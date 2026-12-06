@@ -50,7 +50,7 @@ function storyEvent(ev){
 
 // ---------- Atmosphere: glitches once JANUS has noticed you, creepier lock screen at the end ----------
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function glitch(ms=420){if(calm.matches)return;document.body.classList.add('glitch');const c=$('#topClock');if(c)c.textContent=new Date(Date.now()+660000).toISOString().slice(11,19)+' Z';setTimeout(()=>document.body.classList.remove('glitch'),ms)}
+function glitch(ms=420){if(calm.matches)return;document.body.classList.add('glitch');const ahead=new Date(Date.now()+660000).toISOString(),c=$('#topClock'),pc=$('#phoneTime');if(c)c.textContent=ahead.slice(11,19)+' Z';if(pc)pc.textContent=ahead.slice(11,16);setTimeout(()=>document.body.classList.remove('glitch'),ms)}
 let watchTimer=null;
 function applyAtmosphere(){
  const s=stage();document.body.dataset.stage=s;

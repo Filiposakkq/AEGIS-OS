@@ -12,7 +12,7 @@ It is a static site: plain HTML, CSS and JavaScript, with no build step and no d
 - **GitHub Pages:** Settings → Pages → Deploy from branch → `main`, folder `/ (root)`.
 - **Local server (optional):** `python3 -m http.server` in this folder, then open http://localhost:8000.
 
-On a phone (narrower than 700px) the desktop becomes an app grid. Apps open full-screen one at a time, and **‹ Back** closes them. On wider screens you get the normal desktop: drag windows by the title bar and double-click to open files.
+On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad lock screen (any 4 digits), a home screen with app tiles and a dock, and a phone status bar you tap for quick settings (sound, air-gap, full screen, lock). Apps open full-screen; **‹ Back** closes one and the home bar at the bottom goes back to the home screen. On wider screens you get the normal desktop: drag windows by the title bar and double-click to open files.
 
 ### Spoiler: the puzzle chain
 Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Terminal**:

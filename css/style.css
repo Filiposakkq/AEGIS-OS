@@ -222,3 +222,85 @@ body.mobile .pin span{display:none}body.mobile .pin.on span{display:block}
 .map-layout .opsmap{margin:0}.map-layout .related-records{grid-template-columns:1fr}
 @media(max-width:900px){.map-layout{display:block}.map-layout .opsmap{margin:10px 0}}
 body.mobile .map-layout{display:block}
+
+/* ---------- Phone: secure handset look (overrides the phone block above) ----------
+   Status bar on top, home screen with app tiles and a dock, home bar at the bottom,
+   quick settings drop down from the status bar, PIN pad on the lock screen. */
+.phonebar,.phone-head,.dock,.homebar,.quick,.lock-phone,.keypad,.phone-only-txt,.shortcut .short{display:none}
+body.mobile{--sb:34px;--hb:26px;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#000}
+body.mobile .top{height:var(--sb);padding:0;background:#010507;border:0}
+body.mobile .top>.brand,body.mobile .top>.meta,body.mobile #lockTop,body.mobile .taskbar{display:none}
+body.mobile .phonebar{display:flex;align-items:center;justify-content:space-between;width:100%;height:100%;padding:0 18px;border:0;background:none;color:#eef5f6;font:600 14px var(--ui)}
+.pb-mid{font:10px Consolas,monospace;color:#7fc7d3;letter-spacing:1.5px}
+.pb-right{display:flex;align-items:center;gap:6px;font:10px Consolas,monospace;color:#9fb5bb}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px}.bars i{width:3px;background:#eef5f6;border-radius:1px}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:11px}
+.batt{position:relative;width:22px;height:11px;border:1.5px solid #cfdde0;border-radius:3px;padding:1px}
+.batt:after{content:'';position:absolute;right:-4px;top:2.5px;width:2px;height:4px;background:#cfdde0;border-radius:0 1px 1px 0}
+.batt i{display:block;width:72%;height:100%;background:#8dffb8;border-radius:1px}
+/* home screen */
+body.mobile #desktop{inset:var(--sb) 0 0;padding-bottom:130px}
+body.mobile .wall{inset:0;filter:brightness(.5) saturate(.8)}
+body.mobile .phone-head{display:block;position:relative;padding:26px 18px 8px;text-align:center;color:#eef5f6}
+.ph-time{font:200 66px/1 var(--ui);letter-spacing:-1px;text-shadow:0 2px 12px #000a}
+.ph-date{margin-top:6px;font:10px Consolas,monospace;letter-spacing:1.5px;color:#a9c4ca}
+.ph-search{display:block;width:100%;margin-top:18px;padding:12px 14px;border:1px solid #ffffff1f;border-radius:14px;background:#0b1820b0;backdrop-filter:blur(14px);color:#9fb5bb;text-align:left;font:14px var(--ui)}
+body.mobile .icons{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;padding:16px 14px 8px}
+body.mobile .shortcut{min-height:0;padding:0;gap:6px;border:0;background:none;backdrop-filter:none;text-shadow:0 1px 4px #000}
+body.mobile .shortcut.selected{background:none}
+body.mobile .shortcut img,.dock img{width:58px;height:58px;padding:13px;border-radius:16px;background:linear-gradient(160deg,#21404e,#0a151c);border:1px solid #ffffff1c;box-shadow:0 6px 14px #0009,inset 0 1px 0 #ffffff17;filter:none;object-fit:contain}
+body.mobile .shortcut:active img,.dock button:active img{filter:brightness(1.5)}
+body.mobile .shortcut span{display:none}
+body.mobile .shortcut .short{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 11px var(--ui);color:#eef5f6}
+body.mobile .icons .shortcut:is([data-shortcut=comms],[data-shortcut=terminal],[data-shortcut=archive],[data-shortcut=ai]){display:none}
+body.mobile .widgets{margin:14px 14px 0}
+body.mobile .widgets .panel{border:1px solid #ffffff14;border-radius:20px;background:#0a161dcc;backdrop-filter:blur(14px);padding:12px 14px;margin-bottom:12px}
+body.mobile .widgets .panel:first-child{display:none}
+body.mobile .widgets .panel:before{display:none}
+/* dock + home bar */
+body.mobile .dock{position:fixed;left:12px;right:12px;bottom:calc(var(--hb) + 6px);z-index:8000;display:flex;justify-content:space-around;align-items:center;height:82px;border:1px solid #ffffff1a;border-radius:28px;background:#0c1a22b8;backdrop-filter:blur(18px)}
+.dock button{padding:0;border:0;background:none}
+body.mobile .homebar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:15000;height:var(--hb);border:0;background:#010507}
+.homebar i{display:block;width:134px;height:5px;margin:0 auto;border-radius:3px;background:#eef5f6b0}
+body.mobile:has(.window.active:not(.min)) .dock,body.mobile:has(.startmenu[style*=block]) .dock{display:none}
+/* apps */
+body.mobile .window{top:var(--sb)!important;bottom:var(--hb)!important}
+body.mobile .titlebar{height:48px;background:#06121a;border-bottom:1px solid #ffffff14}
+body.mobile .titlebar .back{width:84px;border:0;color:#7fd0dc;font:16px var(--ui);padding:0 12px}
+body.mobile .titlebar .title{justify-content:center;font:600 15px var(--ui)}
+body.mobile .titlebar .title img{display:none}
+body.mobile .titlebar .title span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.mobile .controls{width:84px}body.mobile .controls button{display:none}
+/* app library (start menu) */
+body.mobile .startmenu{top:var(--sb);bottom:var(--hb);max-height:none;border:0;border-radius:0;background:#040b10f5;backdrop-filter:blur(18px);padding:14px}
+body.mobile .startmenu button{border-radius:12px;font-family:var(--ui)}
+body.mobile .start-search{border-radius:12px}
+/* quick settings */
+body.mobile .quick{display:block;position:fixed;top:calc(var(--sb) + 6px);left:8px;right:8px;z-index:14000;padding:16px;border:1px solid #ffffff1f;border-radius:24px;background:#0a1820f2;backdrop-filter:blur(20px);box-shadow:0 20px 50px #000c;transform:translateY(-130%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+body.mobile .quick.open{transform:none;visibility:visible}
+.qs-head b{display:block;font:600 15px var(--ui);color:#eef5f6}.qs-head span{font:10px Consolas,monospace;color:#8fa8ae;letter-spacing:1px}
+.qs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.qs-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border:1px solid #ffffff17;border-radius:18px;background:#15262f;color:#cfe0e4;font:11px var(--ui)}
+.qs-grid button i{font-style:normal;font-size:20px}.qs-grid button.on{background:#2f6f7f;color:#fff}
+.qs-rows div{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid #ffffff12;font:12px var(--ui);color:#9fb5bb}.qs-rows b{font-weight:500;color:#eef5f6;text-align:right}
+/* notifications drop from the top */
+body.mobile .toast,body.mobile .alertfeed{top:calc(var(--sb) + 8px);bottom:auto;left:10px;right:10px}
+body.mobile .toast,body.mobile .mini-alert{border:1px solid #ffffff1f;border-radius:16px;background:#0c1a22f2;backdrop-filter:blur(16px);font-family:var(--ui)}
+/* lock screen */
+body.mobile .lockscreen{align-content:start;justify-items:center;gap:10px;padding:56px 20px 30px;overflow-y:auto;background:linear-gradient(#020609d9,#020609f7),url(../img/wallpaper.jpg) center/cover}
+body.mobile .lock-phone{display:block;text-align:center;color:#eef5f6}
+.lk-time{font:200 76px/1 var(--ui);letter-spacing:-2px}.lk-date{margin-top:6px;font:10px Consolas,monospace;letter-spacing:1.5px;color:#a9c4ca}
+body.mobile .lockscreen .card{width:100%;max-width:330px;padding:0;border:0;background:none}
+body.mobile .lockscreen .card>img{display:none}
+body.mobile .lockscreen .card h2{font-size:13px;letter-spacing:3px;margin:18px 0 2px}
+body.mobile .lockscreen .agency-badge{font-size:8px}
+body.mobile #loginPass{width:150px;margin:10px auto 0;display:block;text-align:center;letter-spacing:14px;font-size:24px!important;border:0;border-bottom:1px solid #ffffff40;background:none;caret-color:transparent}
+body.mobile #unlockScreen,body.mobile .desk-only{display:none}
+body.mobile .phone-only-txt{display:inline}
+body.mobile .keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 24px;justify-content:center;margin:18px 0 6px}
+.keypad button{width:72px;height:72px;border:1px solid #ffffff22;border-radius:50%;background:#ffffff10;color:#fff;font:300 28px var(--ui)}
+.keypad button:active{background:#ffffff38}.keypad [data-key=del]{border:0;background:none;font-size:22px}
+@media(max-height:680px){body.mobile .lockscreen{padding-top:24px}.lk-time{font-size:56px}.keypad button{width:62px;height:62px}body.mobile .keypad{grid-template-columns:repeat(3,62px)}}
+body.mobile .top{position:relative;z-index:9500}
+body.mobile .toast{top:auto;bottom:calc(var(--hb) + 14px);text-align:center}
+body.mobile #loginPass{border:0!important;border-bottom:1px solid #ffffff40!important;box-shadow:none;outline:0}
