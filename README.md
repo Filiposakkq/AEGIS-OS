@@ -1,6 +1,8 @@
 # AEGIS OS
 
-A fake "secure workstation" for the fictional **AEGIS Directorate**, played in the browser. You log in as Operator A-7742-06 and look around a desktop with windows, files, an archive of 200 classified records, an inbox, a terminal, an AI analyst (AEGIS-9), camera feeds and a rumor database. Somewhere in it is a sealed record, `0x00`, and the reason every clock on the network is eleven minutes wrong.
+A fake "secure workstation" for the fictional **AEGIS Directorate** (Advanced Early-warning & Global Intelligence Service), played in the browser. You log in as Operator A-7742-06 and look around a desktop with windows, files, an archive of 200+ classified records, equipment spec sheets, a world ops map, an inbox, a terminal, an AI analyst (AEGIS-9), camera feeds and a rumor database. Somewhere in it are four sealed records, `0x00`–`0x03`, and the reason every clock on the network is eleven minutes wrong.
+
+Progress is saved in your browser, new messages arrive as you dig deeper, and some files have sound (synthesised in the browser, no audio files). Turn on ambient sound with the ♩ button in the taskbar.
 
 It is a static site: plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
@@ -12,8 +14,15 @@ It is a static site: plain HTML, CSS and JavaScript, with no build step and no d
 
 On a phone (narrower than 700px) the desktop becomes an app grid. Apps open full-screen one at a time, and **‹ Back** closes them. On wider screens you get the normal desktop: drag windows by the title bar and double-click to open files.
 
-### Spoiler: the main puzzle
-Open the **Secure Terminal** and type `audit`, then `unlock 0x00`, then `open 0x00`. AEGIS-9 will hint at this if you ask it about the missing record.
+### Spoiler: the puzzle chain
+Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Terminal**:
+
+1. `audit`, then `unlock 0x00`, then `open 0x00`
+2. `unlock 0x01 lantern` (the call sign on the hull in the second NIGHTGLASS photo; press **Enhance**)
+3. `unlock 0x02 4218` (the channel 03 frequency on Hale's tape labels)
+4. `unlock 0x03 awake` (the Morse on **Signal Intercept → Listen to channel 03**)
+
+`reset confirm` erases saved progress and starts over. `docs/LORE.md` explains the whole story.
 
 ## File map
 
@@ -21,17 +30,25 @@ Open the **Secure Terminal** and type `audit`, then `unlock 0x00`, then `open 0x
 |---|---|
 | `index.html` | Page skeleton: top bar, desktop, taskbar, start menu, lock screen. Loads the scripts below in order. |
 | `css/style.css` | All styles. The phone layout is the `body.mobile` block at the end. |
-| `js/app.js` | All behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
-| `js/data/archive.js` | The 200 archive records (one per line), the sealed record `hidden` (0x00), and the `crossLinks` table. |
-| `js/data/messages.js` | Secure Comms inbox. |
+| `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
+| `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
+| `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
+| `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
+| `js/data/sealed.js` | Sealed records 0x00–0x03, their passphrases and hints. |
+| `js/data/story.js` | Messages that arrive when you unlock things, with their delays. |
+| `js/data/equipment.js` | 20 equipment spec sheets (Technical_Programs folder). |
+| `js/data/places.js` | Pins and links on the Global Ops Map. |
+| `js/data/messages.js` | Secure Comms inbox (starting messages). |
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
-| `img/` | Wallpaper, logo, taskbar icons and the 14 evidence photos. |
+| `img/` | Wallpaper, logo, icons, evidence photos, equipment placeholders (`eq-*.jpg`) and the map. |
 | `docs/LORE.md` | The world bible: factions, projects, timeline, characters and the answers to the mysteries. |
 | `docs/IMAGES.md` | Every image slot, with its size and a ready-to-paste prompt for generating a replacement. |
 
 ## Editing
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
+- **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, and `app.js` last.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
 - Keep the lore consistent with `docs/LORE.md`.
 

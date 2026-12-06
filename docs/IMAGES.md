@@ -69,7 +69,8 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 
 ### `img/nightglass-rov-2.jpg`  (key `ocean2`)
 - **Prompt:**
-  > Same sunken station as the previous image, second ROV frame from a slightly lower angle closer to the hatch, the lamp catching a brief reflection on the round porthole glass, same teal-black palette, no text, 16:9.
+  > Same sunken station as the previous image, second ROV frame from a slightly lower angle closer to the hatch, the lamp catching a brief reflection on the round porthole glass, same teal-black palette, 16:9. On one corroded hull plate, faded stencilled letters "NGS LANTERN", half-covered in silt but readable.
+- **Puzzle:** this frame is the clue for sealed record 0x01. If the image tool cannot letter it cleanly, leave the text out: the **Enhance** button in the photo viewer prints the name anyway.
 
 ### `img/k17-compute-hall.jpg`  (key `server`)
 - **Lore:** Hall C at Site K-17: liquid-cooled racks. Used by many infrastructure, audit and procurement records.
@@ -108,11 +109,94 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 - **Prompt:**
   > Clean dark-navy signal analysis display: three smooth cyan sine-like waveforms stacked over a faint square grid, one thin flat horizontal line crossing the middle, subtle glow, like an oscilloscope or spectrum screenshot, no text, no numbers, 16:9.
 
+
+## Technical Programs (equipment spec sheets, 16:9)
+
+These start as in-universe placeholders ("IMAGE WITHHELD // NOT DECLASSIFIED"). Generate a real image and save it over the placeholder with the same name. Style: near-future but **realistic**, like a defence-industry press photo or a leaked test photo. No sci-fi glow, no fantasy weapons.
+
+### `img/eq-nightjar.jpg`  (EQ-101, NIGHTJAR Low-Observable Test Vehicle)
+- **Prompt:**
+  > Photoreal long-lens photo at dusk of a small tailless flying-wing test aircraft, matte dark grey, sharp angular edges, no markings, low over a desert test range, heat shimmer, slightly soft focus as if shot from far away, 16:9, no text.
+
+### `img/eq-swiftline.jpg`  (EQ-102, SWIFTLINE Long-Endurance Recon Drone)
+- **Prompt:**
+  > Photoreal photo of a slender long-wing surveillance drone with a small sensor ball under the nose, parked on a desert apron at dawn, technicians in plain coveralls at a distance, muted colours, no logos, no text, 16:9.
+
+### `img/eq-stratos.jpg`  (EQ-103, STRATOS High-Altitude Relay Balloon)
+- **Prompt:**
+  > Photoreal photo of a large white high-altitude research balloon being launched from a snowy polar field at dawn, a small equipment gondola with antennas hanging below, long shadows, cold blue light, no text, 16:9.
+
+### `img/eq-aegis-sat.jpg`  (EQ-201, AEGIS-SAT 03 Imaging Satellite)
+- **Prompt:**
+  > Photoreal photo of a compact imaging satellite in a clean room before launch, gold foil insulation, folded solar panels, a telescope aperture with a cover, engineers in white suits blurred in the background, no logos, no text, 16:9.
+
+### `img/eq-longsight.jpg`  (EQ-202, LONGSIGHT Over-the-Horizon Radar)
+- **Prompt:**
+  > Photoreal photo of a long row of tall lattice radar antennas stretching across a snowy tundra under an overcast sky, a small equipment building at one end, bleak and cold, no text, 16:9.
+
+### `img/eq-ch03-array.jpg`  (EQ-203, Channel 03 Deep Hydrophone)
+- **Prompt:**
+  > Photoreal archive photo, 1980s colour film look: a heavy cylindrical deep-sea hydrophone on a steel frame being lowered from a ship's deck crane, cables coiled, sailors in orange jackets, grey North Atlantic sea, no readable text, 16:9.
+
+### `img/eq-gravimeter.jpg`  (EQ-204, DEEPWELL Cold-Atom Gravimeter)
+- **Prompt:**
+  > Photoreal photo of a portable quantum gravimeter on a tripod in an underground concrete tunnel: a metal vacuum cylinder with laser fibres and a rugged control case, work lights, clean and technical, no logos, no text, 16:9.
+
+### `img/eq-skate4.jpg`  (EQ-301, SKATE-4 Deep Work-Class ROV)
+- **Prompt:**
+  > Photoreal photo of a large yellow-and-black work-class ROV hanging from an A-frame on the deck of a survey ship, manipulator arms folded, thrusters, lamps, wet steel deck, grey sea, no logos, no text, 16:9.
+
+### `img/eq-ng-station.jpg`  (EQ-302, NIGHTGLASS Seabed Station (1984))
+- **Prompt:**
+  > Photoreal 1980s archive photo of a cylindrical steel seabed habitat on a quayside before deployment, three connected modules, small round portholes, workers for scale, overcast harbour, colour film grain, 16:9, no readable text.
+
+### `img/eq-bastion.jpg`  (EQ-303, BASTION Armoured Courier Vehicle)
+- **Prompt:**
+  > Photoreal photo of a boxy armoured courier truck with no markings parked inside a dim aircraft hangar, matte sand colour, small windows, sodium lights, no logos, no text, 16:9.
+
+### `img/eq-kestrel.jpg`  (EQ-304, Survey Vessel KESTREL)
+- **Prompt:**
+  > Photoreal photo of a mid-sized research and survey ship on a grey North Atlantic sea, a large A-frame crane at the stern, a yellow buoy on deck, overcast sky, no readable name or logos, 16:9.
+
+### `img/eq-janus.jpg`  (EQ-401, JANUS Legacy Controller (k17-sl4-11))
+- **Prompt:**
+  > Photoreal photo of a single old server rack alone in a small dark concrete room, a few green status lights, dusty cable bundles, a closed steel door with no number, cold fluorescent light, ominous but ordinary, no text, 16:9.
+
+### `img/eq-sr11-clock.jpg`  (EQ-402, SR-11 Optical Lattice Clock Module)
+- **Prompt:**
+  > Photoreal close-up of a rack-mounted laboratory atomic clock module: brushed metal case, small vacuum chamber with a faint violet laser glow through a viewport, fibre cables, technical and clean, no logos, no text, 16:9.
+
+### `img/eq-aegis9.jpg`  (EQ-403, AEGIS-9 Analyst Core)
+- **Prompt:**
+  > Photoreal photo of a compact liquid-cooled AI compute unit in a secure server room, black chassis with blue status lights and coolant hoses, glass door, no logos, no text, 16:9.
+
+### `img/eq-halberd.jpg`  (EQ-501, HALBERD Laser Point-Defence)
+- **Prompt:**
+  > Photoreal photo of a trailer-mounted laser defence turret at a desert airfield at dusk, a boxy beam director with a large round lens on a pan-tilt mount, generator and cables, no visible beam, no logos, no text, 16:9.
+
+### `img/eq-talus.jpg`  (EQ-502, TALUS Load-Carrying Exoskeleton)
+- **Prompt:**
+  > Photoreal photo of a soldier-technician in plain grey fatigues wearing a powered lower-body exoskeleton carrying heavy crates in a warehouse, carbon-fibre leg frames, small battery pack, no logos, face not visible, no text, 16:9.
+
+### `img/eq-chameleon.jpg`  (EQ-503, CHAMELEON Adaptive Armour Panel)
+- **Prompt:**
+  > Photoreal laboratory photo of a curved body-armour panel on a test stand, half of it shifting colour to match a desert-sand backdrop, a thermal camera screen beside it showing the panel blending into the background, no logos, no text, 16:9.
+
+### `img/eq-siren.jpg`  (EQ-504, SIREN Acoustic Hailing Array)
+- **Prompt:**
+  > Photoreal photo of a large flat square long-range acoustic hailing device mounted on a perimeter tower at a desert outpost, grey, cables, floodlights, dusk sky, no logos, no text, 16:9.
+
+## Global Ops Map
+
+### `img/world-map.jpg`
+- **Where:** background of the Global Ops Map app. The pins are placed by percentage in `js/data/places.js`, so the map can be any fictional geography; keep 16:9.
+- **Prompt:**
+  > Dark navy stylised world map for a secure operations screen: fictional continents as flat dark-teal shapes with thin glowing cyan coastlines, faint square grid, subtle latitude lines, lots of empty ocean, no country borders, no labels, no text, minimal and clean, 16:9, 1600×900.
+
 ---
 
 ## Adding a new evidence image (optional)
 
 1. Save it as `img/your-name.jpg` (16:9).
-2. In `js/app.js`, add a line to the `A` table at the top, for example `bunker:"img/your-name.jpg",`.
-3. To show it in a record, add `"photos":["bunker"]` to that record in `js/data/archive.js`.
-4. To give it a caption in the photo viewer, add it to the `meta` list inside `openPhoto` in `js/app.js`.
+2. To show it in a record, add `"photos":["your-name"]` to that record. Any name that matches a file `img/<name>.jpg` works; the short keys in the `A` table at the top of `js/app.js` (`ocean`, `site`…) are older aliases.
+3. To give it a caption in the photo viewer, add it to `photoMeta` in `js/app.js` (keyed by file name).
