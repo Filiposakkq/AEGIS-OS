@@ -8,7 +8,7 @@
 // Windows that keep their own layout: records, messages and photos, and the small tool windows.
 const CONSOLE_SKIP=/^(file|msg|photo):|^(terminal|ai|rumors|notifications|search)$/;
 // Apps whose content can be redrawn from content(id) without losing anything.
-const REFRESHABLE=new Set(['brief','people','accesslog','security','casefile','mission','vault','archive','guide','hardware','network','server','board','satellite','tech','imagery','signals','comms','taskman','recycle']);
+const REFRESHABLE=new Set(['doors','closure','brief','people','accesslog','security','casefile','mission','vault','archive','guide','hardware','network','server','board','satellite','tech','imagery','signals','comms','taskman','recycle']);
 // Apps that already draw their own section list.
 const OWN_NAV=new Set(['guide','explorer']);
 
