@@ -16,6 +16,7 @@ const people=[
 {id:'sato',name:'E. Sato',role:'Deep Ocean Operations Lead',desk:'DEEP OCEAN',site:'KESTREL (at sea)',clearance:'TS//SCI',reads:['NIGHTGLASS'],boss:'varga',pr:'PR-111',find:'Sato',note:'Aboard KESTREL for the NIGHTGLASS dive season.'},
 {id:'ilyan',name:'D. Ilyan',role:'Materials Science Lead',desk:'SCI',site:'K-17',clearance:'TS//SCI',reads:['GATEWAY'],boss:'varga',pr:'PR-118',find:'Ilyan',note:'Laboratory controls for recovered samples.'},
 {id:'fenn',name:'Niko Fenn',role:'Incident Review Officer',desk:'INCIDENT',site:'K-17',clearance:'TS//SCI',reads:['SI','TK'],boss:'arendt',pr:'PR-119',find:'Fenn',note:'Lessons-learned reports.'},
+{id:'quill',name:'Dana Quill',role:'Special Security Officer',desk:'SECURITY',site:'K-17',clearance:'TS//SCI',reads:['SI','TK','NIGHTGLASS','GATEWAY','JANUS','BLUEBOOK','CROWN'],boss:'varga',pr:'',find:'Quill',note:'Runs read-in briefings, access requests and security incidents for K-17.'},
 {id:'vale',name:'Jonas Vale',role:'Procurement Liaison',desk:'PROCUREMENT',site:'K-17',clearance:'SECRET',reads:[],boss:'varga',pr:'PR-110',find:'Vale',note:'Technical assurance on purchases.'},
 {id:'ward',name:'Selene Ward',role:'Logistics Controller',desk:'LOGISTICS',site:'K-17',clearance:'SECRET',reads:[],boss:'varga',pr:'PR-117',find:'Ward',note:'Manifests for remote sites.'},
 {id:'kess',name:'Nadiya Kess',role:'Field Medical Officer',desk:'MEDICAL',site:'K-17',clearance:'SECRET',reads:[],boss:'varga',pr:'PR-107',find:'Kess',note:'Shift fatigue and occupational health.'},
@@ -26,4 +27,4 @@ const people=[
 ];
 
 // Staff who appear in the access log, and what they tend to open (record ID prefixes).
-const auditHabits={voss:['OP','AE','FO','INC'],petrov:['OP','FO','INC'],orlov:['AR','AU','LG'],rusk:['AU','SYS','IF','INF'],serrin:['SG'],solenne:['SG','AN','OC'],rhee:['IMG','IM','SAT','UA'],dey:['SAT'],sato:['FO','OC','AN'],ilyan:['RT'],fenn:['INC','AU'],vale:['PC'],ward:['LG'],kess:['MR'],arendt:['AU','PR','BP'],varga:['BP','SYS']};
+const auditHabits={voss:['OP','AE','FO','INC'],petrov:['OP','FO','INC'],orlov:['AR','AU','LG'],rusk:['AU','SYS','IF','INF'],serrin:['SG'],solenne:['SG','AN','OC'],rhee:['IMG','IM','SAT','UA'],dey:['SAT'],sato:['FO','OC','AN'],ilyan:['RT'],fenn:['INC','AU'],vale:['PC'],ward:['LG'],kess:['MR'],arendt:['AU','PR','BP'],quill:['AU','PR'],varga:['BP','SYS']};

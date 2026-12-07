@@ -27,6 +27,7 @@ function railMeta(){if(typeof stage!=='function')return;const m={};
  if(typeof data!=='undefined')m.archive=[String(data.length),'dim'];
  if(typeof condition==='function'){const [c]=condition();m.watch=['COND '+c,c<=2?'hot':c===3?'warn':'dim']}
  if(typeof progress!=='undefined'&&progress.access){const f=progress.access.filter(e=>e.flag).length;if(f)m.accesslog=['⚠ '+f,'warn']}
+ if(typeof eligibility==='function'){const rd=ALL_COMPS.filter(c=>eligibility(c)[0]==='brief').length,pq=progress.requests.filter(r=>r.state==='SUBMITTED'||r.state==='IN REVIEW').length;m.security=rd?[rd+' BRIEF','hot']:pq?[pq+' PENDING','warn']:[readInRules().length+' RI','dim']}
  if(typeof readInRules==='function')m.casefile=[readInRules().length+' RI','dim'];
  if(typeof windows!=='undefined')document.querySelectorAll('.icons .shortcut').forEach(b=>b.classList.toggle('running',windows.has(b.dataset.shortcut)));
  document.querySelectorAll('.rail-meta').forEach(el=>{const v=m[el.dataset.meta];const t=v?v[0]:'';if(el.textContent!==t)el.textContent=t;el.className='rail-meta'+(v&&v[1]?' '+v[1]:'')})}

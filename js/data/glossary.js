@@ -117,5 +117,9 @@ const markingNotes={
  'SAR':'SAR: special access required. Only people read into the programme by name.',
  'NOFORN':'NOFORN: not releasable to foreign nationals.',
  'ORCON':'ORCON: the originator controls any further distribution.',
- 'EYES ONLY':'EYES ONLY: named readers only. No copies.'
+ 'EYES ONLY':'EYES ONLY: named readers only. No copies.',
+ 'CUI':'CUI: controlled unclassified information. Not classified, but protected by law or policy.',
+ 'SP-PRVCY':'SP-PRVCY: privacy category. Medical or personnel data about a named person.',
+ 'IMCON':'IMCON: imagery controlled. Not shown outside the Directorate.',
+ 'PROPIN':'PROPIN: proprietary information from a supplier.'
 };

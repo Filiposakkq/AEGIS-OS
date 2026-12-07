@@ -27,7 +27,13 @@ The workstation keeps running while you play. The **Watchfloor** app (and the WA
 ### Records, markings and clearance
 Every record is laid out like a real classified document: a coloured classification banner at the top and bottom (green UNCLASSIFIED, blue CONFIDENTIAL, red SECRET, yellow TOP SECRET, orange special-access), compartments, numbered paragraphs with portion markings such as `(TS//SI//NF)`, and a declassification line. Record IDs inside the text are links. **About this record** (beside the document on wide screens, a button on phones) explains what kind of document it is, what the markings mean, and every programme, person, place and term it mentions.
 
-You hold TOP SECRET // SCI. Some records sit in compartments you are not read into, and their sealed annex stays withheld until you are: GATEWAY at Analyst rank, JANUS once the root audit is restored, and IRON VEIL never officially. The Case File lists your read-ins; `whoami` in the terminal too.
+You hold TOP SECRET // SCI, but clearance is not access. Markings now include **CUI** (purple, for privacy-controlled medical files) and the dissemination controls **IMCON** (imagery), **PROPIN** (procurement) and **ORCON** (audit trails). Compartments: the SI and TK control systems come with your billet; **NIGHTGLASS, BLUEBOOK, GATEWAY, JANUS, CROWN, LANTERN** (dormant until later in the story) and **IRON VEIL** each need a read-in. A record in a compartment you are not read into withholds its annex and offers **Get read in ›**.
+
+**Security Office** (Casework, or `security` in the terminal):
+- **Compartments:** each one's status: read in, briefing ready, request access, frozen or not offered.
+- **Read-in briefing:** read the indoctrination briefing, answer three questions (a wrong answer explains itself), then sign the nondisclosure agreement (Form 4414) by typing your operator ID. The read-in is logged.
+- **Access requests:** for compartments you are not yet eligible for, pick a reason and cite up to three records you have read. The Special Security Officer, Dana Quill, reviews it in a minute or two: two cited records that concern the compartment get it approved by its control officer, otherwise it is denied with the reason. JANUS is frozen until the root audit; IRON VEIL is refused… until much later.
+- **My clearance:** your clearance card (investigation, polygraph, reinvestigation, billet) and security events.
 
 Photos used by several records appear whole in their source record and as a labelled detail crop elsewhere. The taskbar clock shows your local time; Directorate systems stay on Z (UTC). The Surveillance Monitor's **Reticle** button hides the crosshair.
 
@@ -78,6 +84,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/people.js` | Personnel Directory (dossiers, badges, org chart) and the Access Log. |
 | `js/brief.js` | Daily Brief and cable traffic. |
 | `js/login.js` | Card + PIN + token sign-in and the two-person rule for sealed records. |
+| `js/security.js` | Security Office: read-in eligibility, briefings with questions and the NDA, access requests and their review. Data: `js/data/security.js`. |
 | `js/guide.js` | The Operator Handbook app. Its text is in `js/data/guide.js`. |
 | `js/shell.js` | Shell: command-bar values, app-rail counts and collapse, window footers with markings, the phone status card. App groups are `appGroups` in `js/app.js`. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
@@ -91,6 +98,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/data/glossary.js` | Document types by ID prefix, and the programmes, people, places and terms explained in About this record. |
 | `js/data/people.js` | Staff directory entries and which records each person tends to open. |
 | `js/data/brief.js` | Daily Brief items and cables, each optionally tied to a story stage. |
+| `js/data/security.js` | Compartments (billet, control officer, briefing text, handling rules, questions), general questions, request reasons. |
 | `js/data/guide.js` | Operator Handbook text: getting started, abbreviations, desks, what each app does, terminal commands. |
 | `js/data/places.js` | Pins and links on the Global Ops Map. |
 | `js/data/messages.js` | Secure Comms inbox (starting messages). |
@@ -104,7 +112,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `guide.js`, `shell.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `guide.js`, `shell.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
