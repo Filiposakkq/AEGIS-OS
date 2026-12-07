@@ -12,7 +12,7 @@ const plan = [
   ...['story', 'extras', 'os', 'sim', 'ppl', 'login', 'sec'].map(n => [n, [D, P]]),
   ...['con', 'wall', 'ops'].map(n => [n, [D]]),
   ['phone', [[]]],
-  ...['intel', 'desk', 'apps', 'session', 'paper', 'clearance', 'kit', 'shift', 'ci'].map(n => [n, [D, P]]),
+  ...['intel', 'desk', 'apps', 'session', 'paper', 'clearance', 'kit', 'shift', 'ci', 'induct'].map(n => [n, [D, P]]),
   ['display', [['2560', '1440']]]
 ];
 // JSON results report some checks as false when false is the good answer

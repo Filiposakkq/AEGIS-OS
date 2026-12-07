@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => {
     sessionStorage.setItem('aegis-auth', '1');
-    localStorage.setItem('aegis-guide-hint', '1');
+    (localStorage.setItem('aegis-guide-hint', '1'), localStorage.setItem('aegis-induct', 'skip'));
   });
   await p.goto(url);
   await p.waitForTimeout(1200);

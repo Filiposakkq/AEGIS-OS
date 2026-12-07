@@ -5,7 +5,9 @@ const { chromium } = require('playwright');
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mob, isMobile: mob });
   const p = await ctx.newPage();
-  await p.addInitScript(() => sessionStorage.setItem('aegis-auth', '1'));
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => {

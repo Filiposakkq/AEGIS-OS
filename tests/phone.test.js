@@ -13,7 +13,10 @@ const { chromium, devices } = require('playwright');
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   const out = {};
-  await p.addInitScript(() => localStorage.setItem('aegis-guide-hint', '1'));
+  await p.addInitScript(() => {
+    localStorage.setItem('aegis-guide-hint', '1');
+    localStorage.setItem('aegis-induct', 'skip');
+  });
   await p.goto(url);
   await p.waitForTimeout(2200);
   await p.fill('#enrolName', 'Novak');

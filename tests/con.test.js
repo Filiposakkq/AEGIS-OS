@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   });
   await p.addInitScript(() => {
     sessionStorage.setItem('aegis-auth', '1');
-    localStorage.setItem('aegis-guide-hint', '1');
+    (localStorage.setItem('aegis-guide-hint', '1'), localStorage.setItem('aegis-induct', 'skip'));
   });
   await p.goto(url);
   await p.waitForTimeout(1500);

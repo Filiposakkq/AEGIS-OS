@@ -33,6 +33,8 @@ const pic = k => A[k] || (/^[\w-]+$/.test(k || '') ? 'img/' + k + '.jpg' : '');
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const iconArt = {
+  induct:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="25" rx="1.5" fill="#1b1a18" stroke="#c9c2b6"/><path d="M10 10h12M10 14h12M10 18h8" stroke="#8f887e"/><path d="M10 24l2.5 2.5L18 21" fill="none" stroke="#57c878" stroke-width="1.8"/><rect x="12" y="2" width="8" height="4" rx="1" fill="#ff6d1f"/></svg>',
   ach: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="1.5" fill="#141a22" stroke="#8aa4c8"/><path d="M3 11h26M12 5v22M18 5v22M24 5v22" stroke="#8aa4c8" stroke-width=".8"/><path d="M13.5 15l3 3M16.5 15l-3 3" stroke="#ef5a5f" stroke-width="1.5"/><path d="M19.5 22l1.5 1.5 2.5-3" fill="none" stroke="#57c878" stroke-width="1.5"/><path d="M25 15h3" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   sync: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#101820" stroke="#6ea0ff" stroke-width="1.6"/><path d="M16 8v8l6 4" fill="none" stroke="#f2f2f1" stroke-width="1.8" stroke-linecap="round"/><path d="M27 9l1-5M27 9l-5-1" stroke="#ff6d1f" stroke-width="1.6" stroke-linecap="round"/></svg>',
   typelab:
@@ -188,7 +190,8 @@ const apps = {
   fiche: ['Microfiche Reader', 'fiche'],
   sync: ['Time Sync', 'sync'],
   typelab: ['Type Lab', 'typelab'],
-  ach: ['Hypothesis Matrix', 'ach']
+  ach: ['Hypothesis Matrix', 'ach'],
+  induct: ['Induction', 'induct']
 };
 
 // Short labels for the phone home screen
@@ -234,7 +237,8 @@ const shortName = {
   fiche: 'Fiche',
   sync: 'Time',
   typelab: 'Type Lab',
-  ach: 'ACH'
+  ach: 'ACH',
+  induct: 'Induction'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
@@ -260,7 +264,7 @@ const appGroups = [
       'closure'
     ]
   ],
-  ['SYSTEM', ['terminal', 'sl4', 'ai', 'guide', 'hardware', 'server', 'taskman', 'recycle', 'settings']]
+  ['SYSTEM', ['induct', 'terminal', 'sl4', 'ai', 'guide', 'hardware', 'server', 'taskman', 'recycle', 'settings']]
 ];
 $('#icons').innerHTML =
   `<div class="rail-top"><b>APPLICATIONS</b><button id="railToggle" title="Collapse the app rail" aria-label="Collapse the app rail">«</button></div>` +
@@ -626,6 +630,8 @@ function content(id) {
       return typelabApp();
     case 'ach':
       return achApp();
+    case 'induct':
+      return inductApp();
     case 'guide':
       return guideApp();
     case 'settings':
@@ -757,6 +763,7 @@ function openApp(id) {
   if (id === 'sync') opts = { width: 760, height: 520 };
   if (id === 'typelab') opts = { width: 980, height: 700 };
   if (id === 'ach') opts = { width: 980, height: 680 };
+  if (id === 'induct') opts = { width: 720, height: 700 };
   let w = makeWindow(id, title, icon, content(id), opts);
   if (id === 'archive') wireArchive(w);
   if (id === 'terminal') w.querySelector('input').focus();
