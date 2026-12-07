@@ -83,9 +83,10 @@ function openFile(id){
 }
 // Photo viewer captions, keyed by image file name. A third entry adds an "Enhance" button that reveals it.
 const photoMeta={
- 'vanta3-orbital':['OUTPOST VANTA-3 / TOWER CAMERA','Optical tower view of the runway and west apron'],
- 'vanta3-apron':['OUTPOST VANTA-3 / TOWER CAMERA, FRAME 2','West service road and hangars from the optical tower'],
+ 'vanta3-orbital':['OUTPOST VANTA-3 / OPTICAL MAST','Optical mast view of the runway and west apron'],
+ 'vanta3-apron':['OUTPOST VANTA-3 / OPTICAL MAST, FRAME 2','West service road and hangars from the optical mast'],
  'vanta3-sat':['VANTA-3 / ORBITAL PASS','Overhead view of the runway, hangars and west service road'],
+ 'vanta3-sat-night':['VANTA-3 / NIGHT PASS','Runway lights and one lamp on the Hangar 2 taxiway'],
  'vanta3-sat-2':['VANTA-3 / REPEAT PASS','Vehicle tracks on the west service road near the hangar'],
  'north-relay-sat':['NORTH RELAY / WINTER PASS','Relay mast, dishes and equipment shed from above'],
  'nightglass-surface':['NIGHTGLASS / SURFACE MOSAIC','Survey vessel, wake and buoy in the North Atlantic'],

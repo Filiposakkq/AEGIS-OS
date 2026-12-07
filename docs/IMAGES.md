@@ -43,25 +43,30 @@ You can paste each prompt as it is.
 These appear in document galleries (about 170 px tall), in the Surveillance Monitor (large), as Reconnaissance Imagery cards, and full-size in the photo viewer (up to about 790 px wide). Save each still at **1280×720**.
 
 ### `img/vanta3-orbital.jpg`  (key `site`)
-- **Where:** the optical tower feed and VANTA-3 ground records. The filename predates the tower-camera caption.
+- **Where:** the optical mast feed and VANTA-3 ground records. The mast looks north from the south end of the airfield.
 - **Lore:** Outpost VANTA-3, a remote desert airfield outpost. Hangar 2 (IRON VEIL) sits at the south end.
 - **Prompt:**
-  > Photograph the desert runway and apron at dusk from a fixed tower. Two arched hangars stand at the south end beside the west service road, with a watchtower beyond. Low mountains line the horizon. Keep the light subdued and leave out text.
+  > Look north from the optical mast at dusk. The runway runs north–south on the east side, with its striped threshold at the south end. Two arched hangars stand one behind the other on the west side. Their doors face east towards the runway. The control tower stands just north of them on the west edge. The gate road leads south. Keep the low mountains and a faint pink glow at the far left (west) edge of the horizon. The sky ahead is cool grey.
 
 ### `img/vanta3-apron.jpg`  (key `site2`)
-- **Lore:** the same outpost from the same tower a little later, with vehicle tracks converging near the western hangar.
+- **Lore:** the same outpost from the same optical mast a little later, with vehicle tracks converging near the western hangar.
 - **Prompt:**
-  > Use the first tower photograph as a reference. Shift the framing slightly as a few apron lights come on. Show faint tyre tracks on the west service road towards the western hangar.
+  > Use the first optical mast photograph as a reference. Keep the dusk glow at the far left and the sky ahead grey. Shift the framing slightly as a few apron lights come on. Show faint tyre tracks on the west service road towards the western hangar.
 
 ### `img/vanta3-sat.jpg`
 - **Where:** VANTA-3 orbital surveys and Satellite Tasking.
 - **Prompt:**
-  > Look straight down at the same desert airfield shown in the tower photograph. Show one runway, two arched hangars, the tower and the west service road. The ground fills the frame. Use a grainy, low-light dusk exposure.
+  > Look straight down at the same desert airfield shown in the optical mast photograph. Show one runway, two arched hangars, the tower and the west service road. The ground fills the frame. Use a grainy, low-light dusk exposure.
 
 ### `img/vanta3-sat-2.jpg`
 - **Where:** Repeat VANTA-3 passes and change detection.
 - **Prompt:**
   > Use the first pass as a reference. Photograph the same airfield on a later pass, looking 10 to 15 degrees away from straight down. Show a little of the hangar walls and a change in the dusk light. Keep the runway, hangars and roads in place. Keep the same muted brown desert soil. A pair of tyre tracks follows the west service road and bends towards the western hangar.
+
+### `img/vanta3-sat-night.jpg`
+- **Where:** SAT-025, Night Lighting Pass.
+- **Prompt:**
+  > Use vanta3-sat.jpg as the reference. Keep the same north-up view, framing and airfield layout. Take the exposure at night with only a few runway edge lights on. One lone lamp lights the taxiway beside Hangar 2, the southern hangar. Leave the rest of the site dark enough for the lights to stand out.
 
 ### `img/north-relay-sat.jpg`
 - **Where:** North Relay winter satellite passes.
@@ -81,11 +86,11 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 ### `img/ironveil-thermal.jpg`  (key `thermal`)
 - **Lore:** IRON VEIL, Hangar 2 at VANTA-3, seen in thermal infrared. A warm region along the western wall.
 - **Prompt:**
-  > Record the two arched hangars and tower at night with a white-hot thermal camera. People, the vehicle engine, a generator and a patch on the western wall stand out against cool buildings. The sky is uniformly dark grey. Show heat only. Leave out lamp glare, lit interiors and surface markings.
+  > Record the two arched hangars and tower at night with a white-hot thermal camera looking west. The control tower rises behind and slightly to the right of the right-hand hangar. People, the vehicle engine, a generator and a patch on the western wall stand out against cool buildings. The sky is uniformly dark grey. Show heat only. Leave out lamp glare, lit interiors and surface markings.
 
 ### `img/ironveil-thermal-2.jpg`  (key `thermal2`)
 - **Prompt:**
-  > Use the first thermal frame as the reference. A few seconds later the figures have moved slightly. Keep the hangars, tower, vehicle, generator, warm patch and thermal exposure consistent.
+  > Use the first thermal frame as the reference. A few seconds later the figures have moved slightly. Keep the tower behind the right edge of the right-hand hangar. Match the first frame’s buildings, vehicle, generator, warm patch and thermal exposure.
 
 ### `img/nightglass-rov.jpg`  (key `ocean`)
 - **Lore:** Contact 118, the flooded wreck of the 1984 NIGHTGLASS seabed listening station, filmed by an ROV in the North Atlantic. It should read as **old human-made wreckage**: angular hull plates, an open hatch, and maybe a round porthole that could catch the lamp.
@@ -104,16 +109,16 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 
 ### `img/k17-compute-hall-2.jpg`  (key `server2`)
 - **Prompt:**
-  > Move a little closer to the end of rack row C in the first corridor photograph. Match the racks, pipes and lighting. Show a low grey service panel in the end wall, slightly ajar, with a small stencil that reads “SL4”.
+  > Move a little closer to the end of rack row C in the first corridor photograph. Match the racks, pipes and lighting. Keep the same closed steel door on the end wall. Beside it, show a low grey service panel, slightly ajar, with a small stencil that reads “SL4”.
 
 ### `img/track07-ir.jpg`  (key `uap`)
 - **Lore:** UAPTF Track 07, a long-range infrared contact. The sensor has no range solution. Keep “RNG ---” in both frames.
 - **Prompt:**
-  > Photoreal grey long-range infrared targeting-camera still: a small bright blurred point of light in the centre of a square tracking reticle, low cloud tops at the bottom, a minimal monochrome overlay with only these readouts: top left "TRK IR WHT", top right "RNG ---", bottom left "UAPTF-07", bottom right "2031-01-28 14:26Z", grainy sensor noise, 16:9.
+  > Photoreal grey long-range infrared targeting-camera still: a small bright blurred point of light in the centre of a square tracking reticle, low cloud tops at the bottom, a minimal monochrome overlay with only these readouts: top left "TRK IR WHT", top right "RNG ---", bottom left "UAPTF-07", bottom right "2031-01-16 14:26Z", grainy sensor noise, 16:9.
 
 ### `img/track07-ir-2.jpg`  (key `uap2`)
 - **Prompt:**
-  > Same infrared targeting still as the previous image, next frame: the bright point slightly off-centre with a little more bloom, the same overlay text, 16:9.
+  > Same infrared targeting still as the previous image, next frame: the bright point slightly off-centre with a little more bloom, the same overlay text including “2031-01-16 14:26Z” at bottom right, 16:9.
 
 ### `img/gateway-optical.jpg`  (key `gateway`)
 - **Lore:** GATEWAY / Track 13 over Test Sector 09. It is really IRON VEIL's test aircraft seen edge-on from far away, so keep it ambiguous: a dark flattened shape, not a flying saucer.
@@ -141,15 +146,15 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 
 ### `img/eq-nightjar.jpg`  (EQ-101, NIGHTJAR Low-Observable Test Vehicle)
 - **Prompt:**
-  > Photoreal long-lens photo at dusk of a small tailless flying-wing test aircraft, matte dark grey, sharp angular edges, no markings, low over a desert test range, heat shimmer, slightly soft focus as if shot from far away, 16:9, no text.
+  > Photoreal long-lens photo at dusk of a small tailless flying-wing test aircraft, matte dark grey, sharp angular edges, no markings, low over VANTA-3 looking north, with a faint pink dusk glow at the far left of the horizon and grey sky ahead, heat shimmer, slightly soft focus as if shot from far away, 16:9, no text.
 
 ### `img/eq-swiftline.jpg`  (EQ-102, SWIFTLINE Long-Endurance Recon Drone)
 - **Prompt:**
-  > Photoreal photo of a slender long-wing surveillance drone with a small sensor ball under the nose, parked on a desert apron at dawn, technicians in plain coveralls at a distance, muted colours, no logos, no text, 16:9.
+  > Photoreal photo of a slender long-wing surveillance drone with a small sensor ball under the nose, parked on the VANTA-3 apron at dusk looking west, with the control tower behind and slightly to the right of the right-hand hangar, technicians in plain coveralls at a distance, muted colours, no logos, no text, 16:9.
 
 ### `img/eq-stratos.jpg`  (EQ-103, STRATOS High-Altitude Relay Balloon)
 - **Prompt:**
-  > Photoreal photo of a large white high-altitude research balloon being launched from a snowy polar field at dawn, a small equipment gondola with antennas hanging below, long shadows, cold blue light, no text, 16:9.
+  > Photoreal photo of a tall, narrow, partly filled high-altitude research balloon being launched from a snowy polar field at dawn, a small gas-filled cap above a long folded envelope and a small equipment gondola with antennas hanging below, long shadows, cold blue light, no text, 16:9.
 
 ### `img/eq-aegis-sat.jpg`  (EQ-201, AEGIS-SAT 03 Imaging Satellite)
 - **Prompt:**
@@ -197,7 +202,7 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 
 ### `img/eq-halberd.jpg`  (EQ-501, HALBERD Laser Point-Defence)
 - **Prompt:**
-  > Photoreal photo of a trailer-mounted laser defence turret at a desert airfield at dusk, a boxy beam director with a large round lens on a pan-tilt mount, generator and cables, no visible beam, no logos, no text, 16:9.
+  > Photoreal photo of a trailer-mounted laser defence turret at a desert airfield at dusk, a boxy beam director with a large round lens on a pan-tilt mount, generator and cables in the foreground. Look north with the runway on the right. On the left the arched hangars recede one behind the other, seen side-on with their doors facing right towards the runway. Put the pink dusk glow at the far left edge of the horizon, no visible beam, no logos, no text, 16:9.
 
 ### `img/eq-talus.jpg`  (EQ-502, TALUS Load-Carrying Exoskeleton)
 - **Prompt:**
@@ -205,11 +210,11 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 
 ### `img/eq-chameleon.jpg`  (EQ-503, CHAMELEON Adaptive Armour Panel)
 - **Prompt:**
-  > Photograph the curved armour panel on its test stand as half of it changes colour to match the sand backdrop. On the thermal camera screen beside it, the panel and its surroundings have the same colour and brightness. A few faint tile seams give away the panel’s position. Leave out logos and text.
+  > Photograph the curved armour panel on its test stand as half of it changes colour to match the sand backdrop. On the thermal camera screen beside it, show a dark, cool left half and a brighter, warmer right half. Keep the tile seams faint but visible. Leave out logos and text.
 
 ### `img/eq-siren.jpg`  (EQ-504, SIREN Acoustic Hailing Array)
 - **Prompt:**
-  > Photoreal photo of a large flat square long-range acoustic hailing device mounted on a perimeter tower at a desert outpost, grey, cables, floodlights, dusk sky, no logos, no text, 16:9.
+  > Photoreal photo of a large flat square long-range acoustic hailing device mounted on a perimeter tower at a desert outpost, keep the grey mast, cables and floodlights in the foreground. Look north along the runway on the right. On the left the two arched hangars recede one behind the other with their doors facing right towards the runway. Keep the dusk glow at the far left of the horizon, no logos, no text, 16:9.
 
 ## Global Ops Map
 
