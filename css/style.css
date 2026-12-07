@@ -699,3 +699,193 @@ body.mobile .cable-split{grid-template-columns:1fr}body.mobile .cable-list{max-h
 #lockscreen[data-auth="card"] #loginPass,#lockscreen[data-auth="card"] .keypad{display:none}
 #lockscreen.shake .card{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ==========================================================================
+   Shell v3: classification banners, command bar, app rail, status board,
+   window footers, Operator Handbook, phone home sections (js/shell.js, js/guide.js)
+   ========================================================================== */
+:root{--railw:228px;--statw:326px;--clsh:15px;--toph:38px;--tbh:40px;--rail-bg:#050b10eb;--rail-ln:#1c2d36}
+.clsbar,.rail-top,.winfoot,.ph-status,.tb-help{display:none}
+body.mobile #helpTop{display:none}
+
+/* --- banners and command bar --- */
+body:not(.mobile) .clsbar{display:block;position:fixed;left:0;right:0;height:var(--clsh);z-index:30000;background:#f2d94e;color:#111;font:700 9.5px/var(--clsh) var(--mono,Consolas,monospace);letter-spacing:.22em;text-align:center;user-select:none;pointer-events:none}
+body:not(.mobile) .cls-top{top:0}
+body:not(.mobile) .cls-bot{bottom:0}
+body:not(.mobile) header.top{position:fixed;top:var(--clsh);left:0;right:0;height:var(--toph);padding:0;gap:0;background:#060c11;border-bottom:1px solid var(--rail-ln);box-shadow:inset 0 -1px 0 #0d1a21;backdrop-filter:none;font:11px var(--mono)}
+body:not(.mobile) .top .brand{height:100%;flex:none;gap:10px;padding:0 16px 0 12px;width:var(--railw);box-sizing:border-box;border-right:1px solid var(--rail-ln);background:#08121a}
+body:not(.mobile) .top .brand img{width:22px;height:22px}
+body:not(.mobile) .top .brand b{font:700 12px var(--ui);letter-spacing:.2em;color:#eef4f5;white-space:nowrap}
+body:not(.mobile) .top .brand .brand-sub{position:absolute;left:calc(var(--railw) + 14px);font:10px var(--mono);letter-spacing:.08em;color:#6f8a95}
+body:not(.mobile) .top .cls-chip{display:none}
+body:not(.mobile) .top .meta{display:flex;align-items:stretch;height:100%;margin-left:auto;overflow:hidden;color:inherit}
+.tb-seg{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 13px;border-left:1px solid var(--rail-ln);line-height:1.1;white-space:nowrap}
+.tb-seg small{font:8px var(--mono);letter-spacing:.16em;color:#58737e}
+.tb-seg b{font:600 11px var(--mono);color:#d5e3e7}
+.tb-seg .clock{font:700 12px var(--mono);color:#f2d94e}
+.tb-z{background:#0a141b}
+body:not(.mobile) .tb-help,body:not(.mobile) #lockTop{display:grid;place-items:center;flex:none;width:40px;height:100%;border:0;border-left:1px solid var(--rail-ln);background:none;color:#9fbac3;font:700 14px var(--ui);cursor:pointer}
+body:not(.mobile) .tb-help:hover,body:not(.mobile) #lockTop:hover{background:#10222b;color:#fff}
+body:not(.mobile) .tb-help{color:#f2d94e}
+@media(max-width:1240px){body:not(.mobile) .top .brand-sub{display:none}}
+@media(max-width:1100px){body:not(.mobile) .tb-seg:nth-child(4),body:not(.mobile) .tb-seg:nth-child(3){display:none}}
+
+/* --- workspace and taskbar --- */
+body:not(.mobile) #desktop{inset:calc(var(--clsh) + var(--toph)) 0 calc(var(--clsh) + var(--tbh));min-height:0;background:#050b10}
+body:not(.mobile) .taskbar{bottom:var(--clsh);height:var(--tbh);background:#060c11;border-top:1px solid var(--rail-ln);backdrop-filter:none}
+body:not(.mobile) .taskbar button{height:32px}
+body:not(.mobile) .startmenu{bottom:calc(var(--clsh) + var(--tbh) + 2px);left:6px}
+body:not(.mobile) .toast{bottom:calc(var(--clsh) + var(--tbh) + 12px);right:calc(var(--statw) + 12px)}
+body:not(.mobile) .alertfeed{bottom:calc(var(--clsh) + var(--tbh) + 12px);right:calc(var(--statw) + 12px)}
+body:not(.mobile) .sim-ticker{left:calc(var(--railw) + 12px);bottom:12px;max-width:calc(100% - var(--railw) - var(--statw) - 24px)}
+body:not(.mobile) .wall{left:var(--railw);right:var(--statw)}
+.wall.aegis{background-size:cover;background-position:center 44%;opacity:1;filter:none;animation:none;transform:none}
+body:not(.mobile) #desktop:after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);mix-blend-mode:normal}
+
+/* --- app rail (left) --- */
+body:not(.mobile) .icons{position:absolute;left:0;top:0;bottom:0;width:var(--railw);box-sizing:border-box;display:flex;flex-direction:column;gap:0;padding:0 0 10px;overflow-y:auto;overflow-x:hidden;background:var(--rail-bg);border-right:1px solid var(--rail-ln);backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#22343d transparent;z-index:3}
+body:not(.mobile) .rail-top{display:flex;align-items:center;justify-content:space-between;flex:none;height:30px;padding:0 6px 0 12px;border-bottom:1px solid var(--rail-ln);font:700 9.5px var(--mono);letter-spacing:.2em;color:#7f97a1}
+.rail-top button{width:22px;height:22px;padding:0;border:1px solid #23363f;background:#0b151b;color:#9fb8c1;font:12px var(--ui);cursor:pointer}
+.rail-top button:hover{border-color:var(--acc);color:#fff}
+body:not(.mobile) .rail-h{display:flex;align-items:center;gap:8px;flex:none;padding:11px 12px 4px;font:700 9px var(--mono);letter-spacing:.22em;color:#58737e}
+body:not(.mobile) .rail-h:after{content:'';flex:1;height:1px;background:var(--rail-ln)}
+body:not(.mobile) .icons .shortcut{flex-direction:row;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;max-width:none;height:24px;padding:0 10px 0 12px;border:0;border-left:2px solid transparent;border-radius:0;background:none;backdrop-filter:none;text-align:left;font:12px/1 var(--ui);white-space:nowrap;text-shadow:none;color:#c3d3d8;transform:none;animation:none}
+body:not(.mobile) .icons .shortcut img{width:16px;height:16px;flex:none;filter:none;transform:none}
+body:not(.mobile) .icons .shortcut>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.mobile) .icons .shortcut:hover,body:not(.mobile) .icons .shortcut.selected{background:#0f2029;border-left-color:var(--acc);color:#fff;transform:none}
+body:not(.mobile) .icons .shortcut:hover img{transform:none;filter:none}
+body:not(.mobile) .icons .shortcut::after{display:none}
+body:not(.mobile) .icons .shortcut.running{border-left-color:#3f6270;background:#0b171e}
+.rail-meta{display:none;font:600 9px/14px var(--mono);font-style:normal;letter-spacing:.04em;color:#7fa3ae;white-space:nowrap}
+body:not(.mobile) .rail-meta{display:block}
+.rail-meta:empty{display:none!important}
+.rail-meta.hot{padding:0 4px;background:#f2d94e;color:#111}
+.rail-meta.warn{color:#e2b56a}
+.rail-meta.dim{color:#4f6873}
+body.rail-mini:not(.mobile){--railw:44px}
+body.rail-mini:not(.mobile) .rail-top b,body.rail-mini:not(.mobile) .icons .shortcut>span,body.rail-mini:not(.mobile) .rail-meta,body.rail-mini:not(.mobile) .top .brand b{display:none!important}
+body.rail-mini:not(.mobile) .rail-top{justify-content:center;padding:0}
+body.rail-mini:not(.mobile) .rail-h{font-size:0;padding:8px 10px 4px}
+body.rail-mini:not(.mobile) .icons .shortcut{justify-content:center;padding:0;height:28px}
+body.rail-mini:not(.mobile) .icons .shortcut img{width:18px;height:18px}
+
+/* --- status board (right) --- */
+body:not(.mobile) .widgets{top:0;right:0;bottom:0;width:var(--statw);min-width:0;max-width:none;box-sizing:border-box;display:flex;flex-direction:column;gap:0;overflow-y:auto;overflow-x:hidden;background:var(--rail-bg);border-left:1px solid var(--rail-ln);backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#22343d transparent;z-index:3}
+body:not(.mobile) .widgets:before{content:'STATUS BOARD · NODE K-17';display:flex;align-items:center;flex:none;height:30px;padding:0 12px;border-bottom:1px solid var(--rail-ln);font:700 9.5px var(--mono);letter-spacing:.2em;color:#7f97a1}
+body:not(.mobile) .widgets .panel{flex:none;margin:0;padding:9px 12px 11px;border:0;border-bottom:1px solid var(--rail-ln);border-radius:0;background:none;box-shadow:none}
+body:not(.mobile) .widgets .panel:before,body:not(.mobile) .widgets .panel:after{display:none}
+body:not(.mobile) .widgets .panel h2{margin:0 0 7px;padding:0;border:0;font:700 9.5px var(--mono);letter-spacing:.18em;color:#9fbac3}
+body:not(.mobile) .widgets .panel h2 small{font:9px var(--mono);letter-spacing:.06em}
+body:not(.mobile) .widgets .sys{font-size:10.5px}
+body:not(.mobile) .widgets .live .feedrow img{height:118px}
+
+/* --- windows --- */
+body:not(.mobile) .window{border-color:#2a3d46;background:#0a1318}
+body:not(.mobile) .window.active{border-color:#4c6b77}
+body:not(.mobile) .titlebar{height:28px;background:#0b151b}
+body:not(.mobile) .window.active .titlebar{background:#0f1d25;box-shadow:inset 3px 0 0 var(--acc,#84c7d4),inset 0 -1px 0 #1c2d36}
+body:not(.mobile) .titlebar .title span{font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+body:not(.mobile) .winfoot{display:flex;flex:none;align-items:center;gap:10px;height:19px;padding:0 6px 0 0;border-top:1px solid #1c2d36;background:#060d12;font:9px/19px var(--mono);letter-spacing:.06em;color:#58737e;white-space:nowrap;overflow:hidden}
+.wf-cls{flex:none;height:100%;padding:0 8px;font-weight:700;letter-spacing:.12em}
+.wf-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wf-aud{flex:none;color:#4f9d68}
+
+/* --- start menu groups --- */
+body:not(.mobile) .startmenu{width:480px}
+#startitems{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+body.mobile #startitems{grid-template-columns:1fr}
+.sm-group h4{margin:8px 8px 2px;font:700 9px var(--mono);letter-spacing:.22em;color:#58737e}
+.sm-group button img{width:16px;height:16px}
+
+/* --- phone home: sections and status card --- */
+.rail-h{display:none}
+body.mobile .rail-h{display:block;grid-column:1/-1;margin:8px 2px -6px;padding-top:10px;border-top:1px solid #ffffff12;font:700 10px var(--mono);letter-spacing:.24em;color:#8fb0ba;text-align:left}
+body.mobile .rail-h:first-of-type{border-top:0;margin-top:0;padding-top:0}
+body.mobile .ph-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 0;border:1px solid #ffffff16;border-radius:14px;background:#08131acc;backdrop-filter:blur(14px);overflow:hidden}
+body.mobile .ph-status button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 2px;border:0;border-left:1px solid #ffffff10;background:none;color:#e6eef0;font:600 11.5px var(--ui)}
+body.mobile .ph-status button:first-child{border-left:0}
+body.mobile .ph-status small{font:600 8.5px var(--mono);letter-spacing:.16em;color:#7f97a1}
+body.mobile .ph-status b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.mobile .wall.aegis{filter:none;background-position:50% 38%}
+body.mobile .lockscreen{background:linear-gradient(#020609b0,#020609f2),url(../img/wallpaper-aegis.jpg) 50% 30%/cover}
+.lockscreen{background:linear-gradient(#050c11d9,#050c11f2),url(../img/wallpaper-aegis.jpg) center/cover}
+
+/* --- Operator Handbook --- */
+.guide{display:grid;grid-template-columns:210px minmax(0,1fr);height:100%;min-height:0}
+.guide [hidden]{display:none!important}
+.g-nav{display:flex;flex-direction:column;gap:1px;padding:12px 8px;border-right:1px solid #1c2d36;background:#08121a;overflow-y:auto}
+.g-brand{padding:2px 6px 0}
+.g-brand b{display:block;font:700 11px var(--mono);letter-spacing:.18em;color:#eef4f5}
+.g-brand small{display:block;margin-top:2px;font:8.5px var(--mono);letter-spacing:.1em;color:#6c8791}
+.g-search{margin:10px 0 8px;width:100%;box-sizing:border-box}
+.g-nav button{padding:7px 10px;border:0;border-left:2px solid transparent;background:none;color:#a9bec5;font:12.5px var(--ui);text-align:left;cursor:pointer}
+.g-nav button:hover{background:#0d1b22;color:#fff}
+.g-nav button.on{background:#10222b;border-left-color:var(--acc);color:#fff}
+.g-body{min-height:0;overflow-y:auto;padding:0 20px 24px}
+.g-body .cls-banner{position:sticky;top:0;z-index:1;margin:0 -20px 10px}
+.g-sec h2{margin:8px 0 10px;font:600 19px var(--ui);color:#eef4f5}
+.g-sec h3{margin:20px 0 6px;font:700 10px var(--mono);letter-spacing:.18em;color:#8fb0ba;text-transform:uppercase}
+.g-sec>p{max-width:760px;line-height:1.55}
+.g-table{border:1px solid #1c2d36}
+.g-row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;align-items:baseline;padding:6px 10px;border-top:1px solid #142329;font-size:12.5px;line-height:1.45}
+.g-row:first-child{border-top:0}
+.g-table .g-row:nth-child(even){background:#09141a}
+.g-row small{display:block;font-size:10.5px;color:#6c8791}
+.g-row .mono{font-family:var(--mono)}
+.g-th{padding:4px 10px;background:#060d12!important;font:700 8.5px var(--mono);letter-spacing:.16em;color:#58737e}
+[data-sec=access] .g-row{grid-template-columns:120px minmax(0,1.1fr) minmax(0,1fr) 96px}
+[data-sec=ids] .g-row{grid-template-columns:56px 210px minmax(0,1fr)}
+[data-sec=apps] .g-row{grid-template-columns:210px minmax(0,1fr) 50px}
+[data-sec=marks] .g-table:first-of-type .g-row{grid-template-columns:76px 190px minmax(0,1fr)}
+.g-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.g-card{display:block;padding:12px 14px;border:1px solid #1c2d36;background:#09141a}
+.g-card b{display:flex;align-items:center;color:#eef4f5}
+.g-card b i{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;margin-right:9px;background:var(--acc);color:#04121a;font:700 11px var(--mono)}
+.g-card p{margin:7px 0 0;color:#b6c8ce}
+.g-anatomy{display:flex;flex-wrap:wrap;width:max-content;max-width:100%;background:#f2d94e;color:#111}
+.g-anatomy span{display:flex;flex-direction:column;padding:6px 10px}
+.g-anatomy b{font:700 15px var(--mono)}
+.g-anatomy small{font:600 9.5px var(--ui);opacity:.7}
+.g-anatomy em{align-self:center;font:700 15px var(--mono);font-style:normal;opacity:.5}
+.g-ok,.g-no{font:700 9.5px var(--mono);font-style:normal;letter-spacing:.06em}
+.g-ok{color:#57c878}.g-no{color:#e2b56a}
+.g-app{display:flex;align-items:center;gap:9px}
+.g-app img{width:18px;height:18px}
+.g-empty{padding:20px 0}
+.ctx-help .rec-link{font-size:11px}
+body.mobile .guide{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+body.mobile .g-nav{flex-direction:row;flex-wrap:wrap;gap:6px;padding:10px;border-right:0;border-bottom:1px solid #1c2d36}
+body.mobile .g-brand{display:none}
+body.mobile .g-search{margin:0 0 2px;flex:1 1 100%}
+body.mobile .g-nav button{padding:6px 10px;border:1px solid #23363f;border-radius:14px;font-size:12px}
+body.mobile .g-nav button.on{border-color:var(--acc)}
+body.mobile .g-body{padding:0 12px 24px}
+body.mobile .g-body .cls-banner{margin:0 -12px 8px}
+body.mobile .g-row,body.mobile [data-sec] .g-row{grid-template-columns:1fr;gap:2px}
+body.mobile .g-th{display:none}
+/* phone home: app tiles in sections, with the same live counts as the desktop rail */
+.g-search{flex:none;height:30px}
+body.mobile .icons{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 8px}
+body.mobile .icons .shortcut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:7px 6px;min-height:0;padding:9px 9px 8px;border:1px solid #ffffff14;border-radius:14px;background:#08131ad9;backdrop-filter:blur(12px);text-shadow:none;text-align:left}
+body.mobile .icons .shortcut img{width:32px;height:32px;padding:6px;border-radius:9px;box-shadow:none}
+body.mobile .icons .shortcut .short{grid-column:1/-1;width:100%;font:600 12px var(--ui)}
+body.mobile .icons .shortcut::after{display:none}
+body.mobile .icons .rail-meta{display:block;justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+body.mobile .icons .shortcut:active{background:#10242ee6}
+body.mobile .rail-h{margin:10px 2px -2px;padding-top:0;border-top:0}
+body.mobile .wall.aegis:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#04090d40 0,#04090d10 22%,#04090dcc 50%,#04090df2 64%)}
+/* desktop rail fits 28 apps at 800 px */
+body:not(.mobile) .icons .shortcut{height:21px}
+body:not(.mobile) .rail-h{padding:7px 12px 3px}
+body:not(.mobile) .rail-top{height:28px}
+body.mobile .icons .rail-meta{grid-row:1;grid-column:2}
+body.mobile .icons .shortcut .short{grid-row:2}
+body.mobile .icons .shortcut img{grid-row:1;grid-column:1}
+body:not(.mobile) .rail-h{padding:5px 12px 2px}
+.guide .g-body>.cls-banner{margin:0 -20px 10px!important}
+body.mobile .guide .g-body>.cls-banner{margin:0 -12px 8px!important}
+.guide .g-sec h2{margin:8px 0 10px!important;font:600 19px/1.2 var(--ui)!important;letter-spacing:0;color:#eef4f5;text-transform:none;border:0;padding:0}
+.guide .g-sec h3{margin:20px 0 6px;font:700 10px var(--mono);letter-spacing:.18em;color:#8fb0ba;text-transform:uppercase;border:0;padding:0}
+body.mobile .g-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px}
+body.mobile .g-nav button{flex:none}
+body.mobile .g-search{flex:none;width:auto;min-width:150px}

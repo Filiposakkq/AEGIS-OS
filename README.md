@@ -41,13 +41,18 @@ The Director's **Daily Brief** for 28 January 2031, with source records for each
 - **Personnel Directory:** every staff member with an ID badge, desk, clearance and read-ins, who they report to, the records they appear in and their recent archive activity. Switch to **Org chart** for the reporting tree. Names in *About this record* link here; `who <name>` in the terminal too.
 - **Access Log:** the security audit trail: who opened, printed or changed what, from which terminal, including your own session. Filter to *My session* or *Anomalies*; `log` in the terminal shows the latest entries. Watch it as the story moves on.
 
+### Operator Handbook
+- **Operator Handbook** (the **?** in the top bar, F1, *Handbook* on the phone home screen, or `guide` in the terminal): plain-language explanations of classification levels and banner markings, clearances and read-ins (with which you hold), abbreviations and short names (SI, TK, NOFORN, SAR, ORCON, AOS/LOS, Z, COND, cable precedence…), record ID prefixes, programmes, places and people, desks, what each app does, terminal commands and keyboard shortcuts. Searchable. *About this record* and the Case File link into it.
+
 ### Workstation
-- **Settings** (desktop icon, Start menu or quick settings): wallpaper, accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
+- **Layout (desktop):** classification banners top and bottom; a command bar with your operator ID, clearance and read-ins, session time, network, watch condition, local time and Zulu time; the **app rail** on the left, grouped into Intelligence, Operations, Casework and System, with live counts (new cables and messages, sealed records, watch condition); the **status board** on the right. « collapses the rail to icons. Every window ends in a footer with its marking.
+- **Layout (phone):** a status card (condition, new cables, sealed records, Handbook) and the apps as tiles in the same four groups.
+- **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
 - **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
 - **Secure Terminal:** ↑/↓ for command history, Tab to complete commands and record IDs.
 - **Windows (desktop):** drag a title bar to the left or right edge to fill half the screen, or to the top to maximise.
-- **Shortcuts:** `/` search · Alt+T terminal · Alt+Q close window · Alt+M minimise · Alt+←/→ snap · Alt+↑ maximise · Alt+` next window. Settings lists them.
+- **Shortcuts:** `/` search · Alt+T terminal · Alt+Q close window · Alt+M minimise · Alt+←/→ snap · Alt+↑ maximise · Alt+` next window · F1 handbook. Settings and the Handbook list them.
 
 ### Spoiler: the puzzle chain
 Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Terminal**:
@@ -64,7 +69,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | Path | What it is |
 |---|---|
 | `index.html` | Page skeleton: top bar, desktop, taskbar, start menu, lock screen. Loads the scripts below in order. |
-| `css/style.css` | All styles. The "Dense ops console" block near the end sets the overall look (desktop chrome is `body:not(.mobile)`); phone layout rules start with `body.mobile`. |
+| `css/style.css` | All styles. The "Shell v3" block at the end sets the current layout (banners, command bar, app rail, status board, window footers, Handbook, phone tiles); desktop rules are `body:not(.mobile)`, phone rules start with `body.mobile`. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
 | `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
@@ -73,6 +78,8 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/people.js` | Personnel Directory (dossiers, badges, org chart) and the Access Log. |
 | `js/brief.js` | Daily Brief and cable traffic. |
 | `js/login.js` | Card + PIN + token sign-in and the two-person rule for sealed records. |
+| `js/guide.js` | The Operator Handbook app. Its text is in `js/data/guide.js`. |
+| `js/shell.js` | Shell: command-bar values, app-rail counts and collapse, window footers with markings, the phone status card. App groups are `appGroups` in `js/app.js`. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
@@ -84,6 +91,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/data/glossary.js` | Document types by ID prefix, and the programmes, people, places and terms explained in About this record. |
 | `js/data/people.js` | Staff directory entries and which records each person tends to open. |
 | `js/data/brief.js` | Daily Brief items and cables, each optionally tied to a story stage. |
+| `js/data/guide.js` | Operator Handbook text: getting started, abbreviations, desks, what each app does, terminal commands. |
 | `js/data/places.js` | Pins and links on the Global Ops Map. |
 | `js/data/messages.js` | Secure Comms inbox (starting messages). |
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
@@ -96,7 +104,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `guide.js`, `shell.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.

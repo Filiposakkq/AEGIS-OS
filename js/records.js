@@ -46,7 +46,7 @@ function recordsEvent(){setTimeout(()=>checkReadIns(false),50)}
 function clearanceHtml(){const all=['SI','TK','NIGHTGLASS','BLUEBOOK','GATEWAY','JANUS','IRON VEIL'];
  return `<h3>Clearance</h3>${spec([['Operator','A-7742-06 / Level 5'],['Clearance','TOP SECRET // SCI'],['Caveat','NOFORN']])}
  <div class="readins">${all.map(c=>{const on=isReadIn(c);return `<span class="readin${on?' on':''}">${on?'✓':'✕'} ${c}${c==='IRON VEIL'&&on?' <small>(inferred)</small>':''}</span>`}).join('')}</div>
- <p class="muted small">Sealed annexes in a compartment you are not read into stay withheld. GATEWAY opens at Analyst rank, JANUS after the root audit. IRON VEIL is never offered.</p>`}
+ <p class="muted small">Sealed annexes in a compartment you are not read into stay withheld. GATEWAY opens at Analyst rank, JANUS after the root audit. IRON VEIL is never offered. <button class="rec-link" data-guide="access">What do these mean?</button></p>`}
 
 // ---------- Context panel ----------
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -66,7 +66,8 @@ function contextHtml(f,m){
  <div class="ctx-sec"><small>MARKING</small>${m.tokens.map(t=>markingNotes[t]?`<p><b>${esc(t)}</b> ${esc(markingNotes[t].split(': ').slice(1).join(': ')||markingNotes[t])}</p>`:'').join('')}${m.comps.length?`<p><b>${m.comps.map(esc).join(', ')}</b> compartment${m.comps.length>1?'s':''}: only people read in may see the restricted parts.</p>`:''}</div>
  <div class="ctx-sec"><small>YOUR ACCESS</small><p class="${access.length?'amber':'green'}">${access.length?`Not read into ${access.map(esc).join(', ')}. Sealed annex withheld.`:'Full access at your clearance.'}</p></div>
  ${order.filter(k=>groups[k]).map(k=>`<div class="ctx-sec"><small>${k==='PERSON'?'PEOPLE':k==='TERM'?'TERMS':k+(k.endsWith('S')?'':'S')}</small>${groups[k].map(g=>{const p=k==='PERSON'&&typeof personByName==='function'&&personByName(g[0]);return `<p>${p?`<button class="rec-link" data-person="${p.id}">${esc(g[2])}</button>`:`<b>${esc(g[2])}</b>`} ${esc(g[3])}</p>`}).join('')}</div>`).join('')}
- ${refs.length?`<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id=>`<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>`:''}`;
+ ${refs.length?`<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id=>`<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>`:''}
+ <div class="ctx-sec ctx-help"><small>HANDBOOK</small><p><button class="rec-link" data-guide="marks">Markings</button> · <button class="rec-link" data-guide="access">Clearances</button> · <button class="rec-link" data-guide="ids">Record IDs</button> · <button class="rec-link" data-guide="abbr">Abbreviations</button></p></div>`;
 }
 // Escape text and turn record IDs into links.
 const linkIds=s=>esc(s).replace(ID_RE,(x,id)=>findFile(id)?`<button class="rec-link" data-file="${id}">${id}</button>`:x);
