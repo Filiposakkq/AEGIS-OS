@@ -536,6 +536,7 @@ window.addEventListener('load', () => {
       infrPending = null;
       setTimeout(() => {
         pushAlert('SECURITY OFFICE', 'Security infraction: ' + w + '.');
+        storyEvent('paper');
         storyEvent('infraction:' + progress.infractions.length);
       }, 1500);
     }

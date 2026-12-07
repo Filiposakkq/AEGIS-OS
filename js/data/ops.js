@@ -1,6 +1,6 @@
 // Secure phone (js/ops.js): calls that come in on their own, what people say when you call them,
 // and the printing rules.
-// Call: who (person id, or op478), on (story event: start, open:ID, unlock:ID, theory:ID, infraction:N),
+// Call: who (person id, or op478), on (story event: start, open:ID, unlock:ID, theory:ID, infraction:N, paper, copy, capture, away, device:lc11),
 // wait (seconds after the event), lines [[speaker, text]] where speaker is 'them' or 'you'
 // ('you' lines are shown, not spoken), vm = voicemail left if you miss it.
 // Written as the staff speak; op-47-8 is the presence on the black network, never explained.
@@ -104,7 +104,7 @@ const callScript = [
   {
     id: 'c-quill2',
     who: 'quill',
-    on: 'infraction:1',
+    on: 'paper',
     wait: 8,
     lines: [
       ['them', 'Quill. You locked your workstation with classified paper outside a container.'],
@@ -112,6 +112,71 @@ const callScript = [
       ['them', 'Shred what you can, burn-bag the rest, seal the bag. Then lock.']
     ],
     vm: 'Quill, Security. You left classified paper out when you locked. That is an infraction. Shred it or bag it, then lock.'
+  },
+  // The Security Office reads your audit trail (events from js/os.js)
+  {
+    id: 'c-quill-copy',
+    who: 'quill',
+    on: 'copy',
+    wait: 25,
+    lines: [
+      ['them', 'Quill, Security. Data-loss prevention just sent me a clipboard event from your terminal.'],
+      ['them', 'Copying is not a crime. Pasting it somewhere is. The banner travels with the text.'],
+      ['you', 'Understood.'],
+      ['them', 'Good. Every copy is on your audit trail, and I read the audit trail.']
+    ],
+    vm: 'Quill, Security. DLP flagged a copy from a classified record on your terminal. The banner travels with the text. Keep it on the system.'
+  },
+  {
+    id: 'c-quill-capture',
+    who: 'quill',
+    on: 'capture',
+    wait: 8,
+    lines: [
+      ['them', 'Quill. Somebody pressed Print Screen on a top secret display. That somebody is you.'],
+      ['them', 'A capture of a classified screen is an infraction, whatever it was for.'],
+      ['you', 'It was an accident.'],
+      ['them', 'Then it is an accidental infraction. Same paperwork.']
+    ],
+    vm: 'Quill, Security. Screen capture on your workstation. That is an infraction. Call me.'
+  },
+  {
+    id: 'c-quill-away',
+    who: 'quill',
+    on: 'away',
+    wait: 12,
+    lines: [
+      ['them', 'Quill. Your workstation sat shielded with nobody at it.'],
+      ['them', 'A blurred screen is not a locked screen. Lock it when you stand up. Every time.'],
+      ['them', 'The cleaners have badges too.']
+    ],
+    vm: 'Quill, Security. You left your workstation unlocked and unattended. Lock it when you stand up.'
+  },
+  {
+    id: 'c-quill-port0',
+    who: 'quill',
+    on: 'device:lc11',
+    wait: 6,
+    lines: [
+      ['them', 'Quill. Device control just logged something on port zero of your workstation.'],
+      ['them', 'I have the hardware manifest open. K17-WS-0614 has four ports, numbered one to four.'],
+      ['you', 'Then what is on port zero?'],
+      ['them', 'Something that calls itself LC-11. That is the instance in room four-eleven. Do not touch anything.']
+    ],
+    vm: 'Quill. Something called LC-11 is on port zero of your workstation. There is no port zero. Do not touch anything.'
+  },
+  {
+    id: 'c-quill-debrief',
+    who: 'quill',
+    on: 'infraction:3',
+    wait: 15,
+    lines: [
+      ['them', 'Quill. That is three infractions on your badge.'],
+      ['them', 'Three is a debrief. You will sit with me and Arendt before your next read-in.'],
+      ['you', 'Is my clearance suspended?'],
+      ['them', 'Not yet. Your next mistake decides that.']
+    ],
+    vm: 'Quill, Security. Three infractions. That is a debrief with me and Arendt. Call me back.'
   }
 ];
 

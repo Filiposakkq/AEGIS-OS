@@ -77,7 +77,10 @@ const { chromium } = require('playwright');
   await p.keyboard.press('PrintScreen');
   await p.waitForTimeout(200);
   ok((await p.evaluate(() => progress.infractions.length)) === n + 1, 'screen capture infraction');
+  await p.waitForTimeout(9000);
+  ok(await p.evaluate(() => call?.who === 'quill' && !callScript.some(c => c.on === 'infraction:1')), 'Quill calls');
   ok(bootLines >= 3, 'boot log');
+  ok(await p.evaluate(() => !!document.querySelector('.window[data-id="file:AU-069"] > .wm')), 'record watermark');
   // device control
   await p.evaluate(() => deviceEvent());
   ok(await p.evaluate(() => progress.access[0].a === 'DEVICE'), 'blocked device logged');
