@@ -9,7 +9,7 @@ const plan=[
  ...['story','extras','os','sim','ppl','login','sec'].map(n=>[n,[[...D,'t'],[...P,'t']]]),
  ...['con','wall','ops'].map(n=>[n,[D]]),
  ['phone',[[]]],
- ...['intel','desk'].map(n=>[n,[D,P]])
+ ...['intel','desk','apps'].map(n=>[n,[D,P]])
 ];
 // JSON results report some checks as false when false is the good answer
 const OK_FALSE=new Set(['overflow','ovf','side','notYet','altQ']); // notYet: not read in before signing; altQ: window gone after Alt+Q
