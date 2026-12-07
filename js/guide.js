@@ -7,9 +7,10 @@ const GUIDE_SECTIONS = [
   ['start', 'Getting started'],
   ['conduct', 'Security & conduct'],
   ['paper', 'Paper & kit'],
+  ['casework', 'Analysis & investigation'],
   ['marks', 'Classification markings'],
   ['access', 'Clearances & read-ins'],
-  ['abbr', 'Abbreviations'],
+  ['abbr', 'Terms & abbreviations'],
   ['ids', 'Record IDs'],
   ['names', 'Programmes, places & people'],
   ['desks', 'Desks'],
@@ -57,8 +58,10 @@ function guideSection(k) {
   if (k === 'paper')
     return `<p>Paper is the one thing nobody can edit afterwards. It is also the easiest way to collect an infraction. Old records, your printouts, and the kit on your desk.</p>${gLegend()}${gRules(guidePaper)}
   <h3>Tracking dots</h3><div class="g-dots"><div class="g-dcol">${[64, 32, 16, 8, 4, 2, 1].map(v => `<button data-gdot="${v}" aria-pressed="false" aria-label="${v}"></button>`).join('')}</div><div><b class="g-dsum mono">0</b><p>Every colour printer adds faint yellow dots that only show under blue light (Print &amp; Burn → Blue light). Each column is one number: add up the lit dots, worth 64, 32, 16, 8, 4, 2 and 1 from the top. Seven columns give minute, hour, day, month, year and the printer's serial. Tap the dots to try: a page printed at 14:27 has 27 in its first column (16 + 8 + 2 + 1).</p></div></div>`;
+  if (k === 'casework')
+    return `<p>The archive does not explain itself. These are the tools the Review gives you to make it, and the rules for the records it keeps sealed.</p>${gLegend()}${gRules(guideCase)}`;
   if (k === 'start')
-    return `<div class="g-cards">${guideStart.map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card')).join('')}</div>`;
+    return `<p>${esc(guideForeword)}</p><div class="g-cards">${guideStart.map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card')).join('')}</div>`;
   if (k === 'marks') {
     const lv = [
       ['u', 'UNCLASSIFIED', 'U', 'Public, or for official use only (FOUO).'],
@@ -117,12 +120,15 @@ function guideSection(k) {
   <p class="muted small"><button class="rec-link" data-open="security">Open the Security Office</button> · Your read-ins also show under whoami in the terminal.</p>`;
   if (k === 'abbr') {
     const groups = [...new Set(guideAbbr.map(a => a[1]))];
-    return groups
-      .map(
-        g =>
-          `<h3>${esc(g)}</h3>${gTable(guideAbbr.filter(a => a[1] === g).map(([s, , t]) => gRow(s + ' ' + t, `<span><b>${esc(s)}</b></span><span>${esc(t)}</span>`)))}`
-      )
-      .join('');
+    return (
+      `<p>Every word you will hear on the floor, on a cable or from the Security Office, in plain language. Search finds any of them.</p>` +
+      groups
+        .map(
+          g =>
+            `<h3>${esc(g)}</h3>${gTable(guideAbbr.filter(a => a[1] === g).map(([s, , t]) => gRow(s + ' ' + t, `<span><b>${esc(s)}</b></span><span>${esc(t)}</span>`)))}`
+        )
+        .join('')
+    );
   }
   if (k === 'ids')
     return `<p class="muted">A record ID is a prefix and a number, like AU-066. The prefix says what kind of document it is and which office wrote it.</p>${gTable(

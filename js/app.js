@@ -33,6 +33,7 @@ const pic = k => A[k] || (/^[\w-]+$/.test(k || '') ? 'img/' + k + '.jpg' : '');
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const iconArt = {
+  ach: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="1.5" fill="#141a22" stroke="#8aa4c8"/><path d="M3 11h26M12 5v22M18 5v22M24 5v22" stroke="#8aa4c8" stroke-width=".8"/><path d="M13.5 15l3 3M16.5 15l-3 3" stroke="#ef5a5f" stroke-width="1.5"/><path d="M19.5 22l1.5 1.5 2.5-3" fill="none" stroke="#57c878" stroke-width="1.5"/><path d="M25 15h3" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   sync: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#101820" stroke="#6ea0ff" stroke-width="1.6"/><path d="M16 8v8l6 4" fill="none" stroke="#f2f2f1" stroke-width="1.8" stroke-linecap="round"/><path d="M27 9l1-5M27 9l-5-1" stroke="#ff6d1f" stroke-width="1.6" stroke-linecap="round"/></svg>',
   typelab:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#2a2724" stroke="#a9a5a0"/><path d="M8 4h16v10H8z" fill="#ece5d3" stroke="#68635e"/><path d="M11 8h10M11 11h7" stroke="#68635e"/><path d="M8 18h2M12 18h2M16 18h2M20 18h2M10 22h12" stroke="#ece5d3" stroke-width="1.6"/><circle cx="25" cy="7" r="4" fill="none" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
@@ -186,7 +187,8 @@ const apps = {
   shreds: ['Shred Bag 1991', 'shreds'],
   fiche: ['Microfiche Reader', 'fiche'],
   sync: ['Time Sync', 'sync'],
-  typelab: ['Type Lab', 'typelab']
+  typelab: ['Type Lab', 'typelab'],
+  ach: ['Hypothesis Matrix', 'ach']
 };
 
 // Short labels for the phone home screen
@@ -231,7 +233,8 @@ const shortName = {
   shreds: 'Shreds',
   fiche: 'Fiche',
   sync: 'Time',
-  typelab: 'Type Lab'
+  typelab: 'Type Lab',
+  ach: 'ACH'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
@@ -245,6 +248,7 @@ const appGroups = [
       'security',
       'vault',
       'board',
+      'ach',
       'compare',
       'people',
       'accesslog',
@@ -620,6 +624,8 @@ function content(id) {
       return syncApp();
     case 'typelab':
       return typelabApp();
+    case 'ach':
+      return achApp();
     case 'guide':
       return guideApp();
     case 'settings':
@@ -750,6 +756,7 @@ function openApp(id) {
   if (id === 'fiche') opts = { width: 900, height: 640 };
   if (id === 'sync') opts = { width: 760, height: 520 };
   if (id === 'typelab') opts = { width: 980, height: 700 };
+  if (id === 'ach') opts = { width: 980, height: 680 };
   let w = makeWindow(id, title, icon, content(id), opts);
   if (id === 'archive') wireArchive(w);
   if (id === 'terminal') w.querySelector('input').focus();
@@ -849,7 +856,7 @@ function term(w, cmd) {
       break;
     case 'help':
       write(
-        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase]\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
+        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase] | approve [name]\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
       );
       break;
     case 'security':
@@ -915,6 +922,9 @@ function term(w, cmd) {
         break;
       }
       write(unlockSealed(args[0], args.slice(1).join(' ')));
+      break;
+    case 'approve':
+      write(tpiApprove(args.join(' ')));
       break;
     case 'progress':
       write(

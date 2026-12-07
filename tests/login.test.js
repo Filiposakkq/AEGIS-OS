@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
   }
   o.relock = await p.evaluate(() => getComputedStyle(document.querySelector('#lockscreen')).display);
   // two-person + brief/cables
-  o.unlock = await p.evaluate(() => unlockSealed('0x00').split('\n').slice(0, 3));
+  o.unlock = await p.evaluate(() => (unlockSealed('0x00'), tpiApprove('')).split('\n').slice(0, 3));
   o.approve = await p.evaluate(() => progress.access.find(e => e.a === 'APPROVE')?.u);
   await p.evaluate(() => openApp('brief'));
   await p.waitForTimeout(400);

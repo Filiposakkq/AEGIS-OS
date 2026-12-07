@@ -1,0 +1,11 @@
+// Cloudflare Workers: serves this repository as a static site (no build step).
+// Files listed in .assetsignore (tests, docs, tooling) are not uploaded.
+{
+  "name": "aegis-os",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  },
+  // Needs filiposakkq.dev as a zone in the same Cloudflare account.
+  "routes": [{ "pattern": "aegis.filiposakkq.dev", "custom_domain": true }]
+}
