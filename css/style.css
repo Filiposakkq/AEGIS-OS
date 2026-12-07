@@ -12409,3 +12409,12 @@ body.mobile .rd-top {
 body.mobile .rd-top > div {
   flex-basis: 100%;
 }
+/* a portrait in an initials circle (board person cards, the call screen) */
+.bcard.k-person .bc-face.photo,
+.callui .cu-face.photo {
+  background-color: #8a8885;
+  background-size: cover;
+  background-position: center 30%;
+  color: transparent;
+  max-height: none;
+}

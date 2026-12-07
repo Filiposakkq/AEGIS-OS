@@ -307,7 +307,33 @@ const people = [
 ];
 
 // Portraits in img/people/<id>.jpg (see docs/PORTRAITS.md). Only ids listed here are shown; the rest keep initials.
-const portraits = [];
+const portraits = [
+  'arendt',
+  'dey',
+  'fenn',
+  'filip',
+  'hale',
+  'ilyan',
+  'kade',
+  'kess',
+  'op478',
+  'orlov',
+  'petrov',
+  'quill',
+  'rhee',
+  'rusk',
+  'sato',
+  'serrin',
+  'solenne',
+  'timea',
+  'vale',
+  'varga',
+  'voss',
+  'ward'
+];
+
+// inline style that puts a portrait behind an initials circle, or '' when there is none
+const faceStyle = id => (portraits.includes(id) ? ` style="background-image:url('img/people/${id}.jpg')"` : '');
 
 // Staff who appear in the access log, and what they tend to open (record ID prefixes).
 const auditHabits = {
