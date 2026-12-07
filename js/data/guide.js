@@ -196,7 +196,10 @@ const guideDesks = [
 
 // What each app is for. [app id, text]
 const guideApps = [
-  ['brief', "Start here each day. The Director's brief and the cable traffic that arrives while you work."],
+  [
+    'brief',
+    "Start here each day. The Director's brief and the cable traffic that arrives while you work. Triage: route each routine cable to the desk that owns it, as fast and as right as you can."
+  ],
   ['mission', 'Your objectives, progress and hints.'],
   ['archive', 'The master index of every record. Filter by directory, classification and status.'],
   ['explorer', 'The same records as files, folder by folder.'],
@@ -253,6 +256,14 @@ const guideApps = [
   [
     'fiche',
     'Microfiche Reader: the North Annex index card from AR-053. Drag it under the lens, turn the focus knob, and note any frame that is out of order.'
+  ],
+  [
+    'sync',
+    'Time Sync: every clock on the black network drifts. Slew each peer back within tolerance before the logs stop lining up. One peer will not be slewed.'
+  ],
+  [
+    'typelab',
+    'Type Lab: questioned-document forensics. Match each page typed before 2000 to the machine that typed it, by its defects.'
   ],
   ['casefile', 'Your findings, your clearance and read-ins, and review memos.'],
   [

@@ -33,6 +33,9 @@ const pic = k => A[k] || (/^[\w-]+$/.test(k || '') ? 'img/' + k + '.jpg' : '');
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const iconArt = {
+  sync: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#101820" stroke="#6ea0ff" stroke-width="1.6"/><path d="M16 8v8l6 4" fill="none" stroke="#f2f2f1" stroke-width="1.8" stroke-linecap="round"/><path d="M27 9l1-5M27 9l-5-1" stroke="#ff6d1f" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  typelab:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#2a2724" stroke="#a9a5a0"/><path d="M8 4h16v10H8z" fill="#ece5d3" stroke="#68635e"/><path d="M11 8h10M11 11h7" stroke="#68635e"/><path d="M8 18h2M12 18h2M16 18h2M20 18h2M10 22h12" stroke="#ece5d3" stroke-width="1.6"/><circle cx="25" cy="7" r="4" fill="none" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   shreds:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M6 4h20v6H6z" fill="#ece5d3" stroke="#68635e"/><path d="M7 10v18M11 10v15M15 10v17M19 10v14M23 10v16" stroke="#ece5d3" stroke-width="2.4"/><path d="M4 9h24" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   fiche:
@@ -181,7 +184,9 @@ const apps = {
   sl4: ['k17-sl4-11', 'sl4'],
   redact: ['Redaction Desk', 'redact'],
   shreds: ['Shred Bag 1991', 'shreds'],
-  fiche: ['Microfiche Reader', 'fiche']
+  fiche: ['Microfiche Reader', 'fiche'],
+  sync: ['Time Sync', 'sync'],
+  typelab: ['Type Lab', 'typelab']
 };
 
 // Short labels for the phone home screen
@@ -224,13 +229,15 @@ const shortName = {
   sl4: '4-11',
   redact: 'Redact',
   shreds: 'Shreds',
-  fiche: 'Fiche'
+  fiche: 'Fiche',
+  sync: 'Time',
+  typelab: 'Type Lab'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
 const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
-  ['OPERATIONS', ['watch', 'mission', 'feed', 'satellite', 'map', 'doors', 'network', 'comms', 'phone']],
+  ['OPERATIONS', ['watch', 'mission', 'feed', 'satellite', 'map', 'doors', 'sync', 'network', 'comms', 'phone']],
   [
     'CASEWORK',
     [
@@ -244,6 +251,7 @@ const appGroups = [
       'printer',
       'redact',
       'shreds',
+      'typelab',
       'polygraph',
       'closure'
     ]
@@ -608,6 +616,10 @@ function content(id) {
       return shredsApp();
     case 'fiche':
       return ficheApp();
+    case 'sync':
+      return syncApp();
+    case 'typelab':
+      return typelabApp();
     case 'guide':
       return guideApp();
     case 'settings':
@@ -736,6 +748,8 @@ function openApp(id) {
   if (id === 'redact') opts = { width: 820, height: 620 };
   if (id === 'shreds') opts = { width: 760, height: 560 };
   if (id === 'fiche') opts = { width: 900, height: 640 };
+  if (id === 'sync') opts = { width: 760, height: 520 };
+  if (id === 'typelab') opts = { width: 980, height: 700 };
   let w = makeWindow(id, title, icon, content(id), opts);
   if (id === 'archive') wireArchive(w);
   if (id === 'terminal') w.querySelector('input').focus();

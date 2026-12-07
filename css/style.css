@@ -10875,6 +10875,218 @@ body.mobile .g-rules .g-rule {
   border-radius: 12px;
 }
 
+/* ===== Shift work: spot check, triage, time sync, type lab ===== */
+#spotCheck {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  border: 1px solid #ef5a5f;
+  background: #1a0d0d;
+  color: #f2f2f1;
+  box-shadow: 0 8px 30px #000a;
+  font-size: 12px;
+}
+#spotCheck b {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  color: #ef5a5f;
+}
+#spotCheck .mono {
+  font-size: 18px;
+}
+#spotCheck button {
+  padding: 5px 10px;
+  border: 1px solid #ef5a5f;
+  background: none;
+  color: #f2f2f1;
+  cursor: pointer;
+}
+body.mobile #spotCheck {
+  top: 52px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: calc(100% - 24px);
+  box-sizing: border-box;
+  border-radius: 14px;
+}
+.triage {
+  max-width: 760px;
+}
+.tri-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 6px;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: #a9a5a0;
+}
+.tri-desks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+}
+.tri-desks button {
+  padding: 10px 8px;
+  border: 1px solid #31302e;
+  background: #151413;
+  color: #f2f2f1;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.tri-desks button:hover {
+  border-color: var(--acc);
+}
+.tri-done {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 12px 0;
+}
+.tri-done small {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: #a9a5a0;
+}
+.tri-done b {
+  font-size: 34px;
+}
+.sync-health {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.sync-list {
+  border: 1px solid #292826;
+}
+.sync-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 90px 64px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid #1f1e1d;
+  font-size: 12.5px;
+}
+.sync-row:first-child {
+  border-top: 0;
+}
+.sync-row small {
+  display: block;
+  color: #857e78;
+}
+.sync-bar {
+  height: 6px;
+  background: #1e1d1c;
+}
+.sync-bar i {
+  display: block;
+  height: 100%;
+  background: #57c878;
+  transition: width 0.6s;
+}
+.sync-row.bad .sync-bar i {
+  background: #e2b56a;
+}
+.sync-row.bad .mono {
+  color: #e2b56a;
+}
+.sync-row.ghost {
+  background: #170c0c;
+}
+.sync-row.ghost .sync-bar i {
+  background: #ef5a5f;
+}
+.sync-row.ghost .mono {
+  color: #ef5a5f;
+}
+body.mobile .sync-row {
+  grid-template-columns: minmax(0, 1fr) 84px 60px;
+}
+body.mobile .sync-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.type-h {
+  margin: 16px 0 6px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: #a9a5a0;
+}
+.type-machines,
+.type-recs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.type-spec,
+.type-rec {
+  padding: 10px 12px;
+  border: 1px solid #292826;
+  background: #121110;
+}
+.type-spec small,
+.type-rec small {
+  display: block;
+  color: #857e78;
+  font-size: 11px;
+}
+.type-rec.done {
+  border-color: #2f5a3a;
+}
+.type-rec-h {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.type-paper {
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: #ece5d3;
+  color: #2b2a28;
+  font:
+    13px/1.7 'Courier New',
+    monospace;
+  letter-spacing: 0.04em;
+}
+.type-paper .q-t {
+  position: relative;
+  top: -0.22em;
+}
+.type-paper .q-a {
+  position: relative;
+  top: 0.2em;
+}
+.type-paper .q-e {
+  opacity: 0.35;
+}
+.type-paper .q-o {
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b2a28 48%, transparent 52%);
+}
+.type-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.type-pick button {
+  padding: 5px 8px;
+  border: 1px solid #31302e;
+  background: #181716;
+  color: #e6e3de;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.type-pick button:hover {
+  border-color: var(--acc);
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;

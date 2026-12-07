@@ -284,3 +284,10 @@ These are open threads that a future update could use. None of them should resol
 - **Security container:** K17-GSA-0614, combination 28-41-66, shown on the clearance card. Drilling it open is an infraction.
 - **Microfiche:** the AR-053 index card. Frame 19, where box 19 should be, reads NA-0411: not migrated, seal broken, re-filed in room 4-11, filed 660 s in the future.
 - **STE key:** the crypto ignition key for the secure phone. It leaves with you when you lock. Taking a call in the clear is an infraction; op-47-8 calls go secure without it.
+
+## Shift work (js/shift.js, js/data/shift.js)
+- **Type Lab:** four machines. Olympia SG3 (NIGHTGLASS station: t high, e faint) typed EQ-302; IBM Selectric II (North Annex: e faint, o filled) typed PR-121 and AR-053; Smith-Corona 2200 (procurement: o filled, a dropped) typed EQ-203. **INC-034**, the 1991 flooding report, was typed on the IBM Selectric III in room 4-11 (a dropped, t high), delivered in 2010. Orlov filed the paper in the 1991 box herself.
+- **Time Sync:** five peers drift at their own rates. 10.17.4.11 (UNREGISTERED) is exactly +660 s, never drifts, and refuses to be slewed ("reference is behind"). Rusk: it is a reference, eleven minutes ahead of everything it serves.
+- **Triage:** from stage 1 each batch carries one cable from K17-SL4-11 addressed to the reference session, saying when you will open it. It belongs to SECURITY.
+- **Night:** Quill, Arendt, Varga, Rhee and Orlov are off after hours; Petrov is duty officer and does the spot checks. D-10 (room 4-11) opens with no badge every eleven minutes.
+

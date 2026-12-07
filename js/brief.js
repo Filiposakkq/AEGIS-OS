@@ -65,7 +65,9 @@ const recButtons = ids =>
 function briefApp() {
   const items = briefItems.filter(b => (b.stage || 0) <= stage());
   const got = progress.cables.map(x => ({ ...x, c: cableById(x.id) })).filter(x => x.c);
-  const tabs = `<div class="toolbar apptabs"><button data-btab="brief" class="${briefTab === 'brief' ? 'on' : ''}">Daily Brief</button><button data-btab="cables" class="${briefTab === 'cables' ? 'on' : ''}">Cables${unreadCables() ? ` (${unreadCables()})` : ''}</button><span class="muted">${briefTab === 'brief' ? 'Prepared 06:00Z for the Director' : got.length + ' received today'}</span></div>`;
+  const tabs = `<div class="toolbar apptabs"><button data-btab="brief" class="${briefTab === 'brief' ? 'on' : ''}">Daily Brief</button><button data-btab="cables" class="${briefTab === 'cables' ? 'on' : ''}">Cables${unreadCables() ? ` (${unreadCables()})` : ''}</button><button data-btab="triage" class="${briefTab === 'triage' ? 'on' : ''}">Triage</button><span class="muted">${briefTab === 'brief' ? 'Prepared 06:00Z for the Director' : briefTab === 'triage' ? 'Route routine traffic to its desk' : got.length + ' received today'}</span></div>`;
+  if (briefTab === 'triage')
+    return `<div class="pad">${header('COMMUNICATIONS CENTER / ROUTING', 'Cable Triage')}${tabs}${triageHtml()}</div>`;
   if (briefTab === 'brief')
     return `<div class="pad">${header('ANALYSIS DIRECTORATE / FOR THE DIRECTOR', 'AEGIS Daily Brief')}${tabs}
   <div class="brief"><div class="cls-banner cls-ts">TOP SECRET//SI//TK//NOFORN</div><div class="brief-head"><b>AEGIS DAILY BRIEF</b><span>TUESDAY 28 JANUARY 2031 · ${items.length} ITEMS</span></div>
