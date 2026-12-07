@@ -42,6 +42,7 @@ const isRead=k=>progress.read.includes(k);
 function markRead(k){if(!isRead(k)){progress.read.push(k);save()}}
 const pending=new Set();
 function storyEvent(ev){
+ if(typeof extraEvent==='function')extraEvent(ev);
  for(const s of storyMessages){if(s.on!==ev||progress.got.includes(s.id)||pending.has(s.id))continue;pending.add(s.id);
   setTimeout(()=>{pending.delete(s.id);if(progress.got.includes(s.id))return;progress.got.push(s.id);progress['t_'+s.id]=time().slice(0,5)+' Z';save();
    renderMessages();const cw=windows.get('comms');if(cw)cw.querySelector('.body').innerHTML=content('comms');

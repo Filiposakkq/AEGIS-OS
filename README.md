@@ -14,6 +14,13 @@ It is a static site: plain HTML, CSS and JavaScript, with no build step and no d
 
 On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad lock screen (any 4 digits), a home screen with app tiles and a dock, and a phone status bar you tap for quick settings (sound, air-gap, full screen, lock). Apps open full-screen; **‹ Back** closes one and the home bar at the bottom goes back to the home screen. On wider screens you get the normal desktop: drag windows by the title bar and double-click to open files.
 
+### Side investigations
+- **Image Compare:** flip between two frames (Blink, Slider or Difference) and tap what changed to log a finding. Seven pairs.
+- **Evidence Board:** pin records (**Pin to board** in any record, or `pin <id>` in the terminal), then tap two cards to tie them with string. The right strings answer four questions and bring new messages.
+- **Case File:** your progress and case rank (Trainee → Analyst → Senior Analyst → Investigator → Reference). Each rank unlocks a review memo. `progress` in the terminal shows the same.
+- **Morse pad** in Signal Intercept decodes the pulses you tap in. AEGIS-9's **What next? (hint)** gets clearer each time you ask.
+- **Install as an app:** when the site is served from a web address (for example GitHub Pages), browsers offer to install it and it works offline. On iPhone: Share → Add to Home Screen.
+
 ### Spoiler: the puzzle chain
 Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Terminal**:
 
@@ -32,15 +39,18 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `css/style.css` | All styles. The phone layout is the `body.mobile` block at the end. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
+| `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
 | `js/data/sealed.js` | Sealed records 0x00–0x03, their passphrases and hints. |
 | `js/data/story.js` | Messages that arrive when you unlock things, with their delays. |
 | `js/data/equipment.js` | 20 equipment spec sheets (Technical_Programs folder). |
+| `js/data/extras.js` | Image Compare pairs and their findings, Evidence Board questions and reward messages, hints, case ranks and memos. |
 | `js/data/places.js` | Pins and links on the Global Ops Map. |
 | `js/data/messages.js` | Secure Comms inbox (starting messages). |
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
 | `img/` | Wallpaper, logo, icons, evidence photos, equipment placeholders (`eq-*.jpg`) and the map. |
+| `manifest.webmanifest`, `sw.js` | Lets browsers install the site as an app and open it offline (only when served over http/https). |
 | `docs/LORE.md` | The world bible: factions, projects, timeline, characters and the answers to the mysteries. |
 | `docs/IMAGES.md` | Every image slot, with its size and a ready-to-paste prompt for generating a replacement. |
 
@@ -48,7 +58,8 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, and `app.js` last.
+- **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
 - Keep the lore consistent with `docs/LORE.md`.
 
