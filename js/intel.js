@@ -138,7 +138,7 @@ function doorSide(rows) {
     ['Normal access', d.who.includes(r.who) ? 'Yes' : 'No']
   ])}
  ${done ? `<p class="dl-why">⚑ <b>${esc(doorAnoms[r.anom].name)}</b><br>${esc(doorAnoms[r.anom].why)}</p><button class="action" data-file="${doorAnoms[r.anom].rec}">Open ${doorAnoms[r.anom].rec}</button>` : `<button class="action" data-dflag="${esc(r.k)}">⚑ Flag as anomaly</button>`}
- ${r.who !== 'me' && r.who !== 'op478' && person(r.who) ? `<button class="action" data-person="${r.who}">Personnel file</button>` : ''}<button class="rec-link" data-drow="">‹ Back</button></div>`;
+ ${r.who !== 'me' && r.who !== 'op478' && person(r.who) ? `<button class="action" data-person="${r.who}">Personnel file</button>` : ''}${evPinBtn('swipe', holder(r.who) + ' · ' + r.door + ' ' + doorName(d), zAt(r.t) + ' · ' + r.res, '2031-01-28 ' + zAt(r.t).slice(0, 5), r.anom || '')}<button class="rec-link" data-drow="">‹ Back</button></div>`;
 }
 function doorsApp() {
   const all = doorRows(),

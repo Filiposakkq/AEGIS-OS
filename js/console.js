@@ -10,6 +10,7 @@ const CONSOLE_SKIP = /^(file|msg|photo):|^(terminal|ai|rumors|notifications|sear
 // Apps whose content can be redrawn from content(id) without losing anything.
 const REFRESHABLE = new Set([
   'doors',
+  'radar',
   'closure',
   'brief',
   'people',

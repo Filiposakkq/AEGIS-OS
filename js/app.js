@@ -191,7 +191,8 @@ const apps = {
   sync: ['Time Sync', 'sync'],
   typelab: ['Type Lab', 'typelab'],
   ach: ['Hypothesis Matrix', 'ach'],
-  induct: ['Induction', 'induct']
+  induct: ['Induction', 'induct'],
+  radar: ['Range Control', 'radar']
 };
 
 // Short labels for the phone home screen
@@ -238,13 +239,17 @@ const shortName = {
   sync: 'Time',
   typelab: 'Type Lab',
   ach: 'ACH',
-  induct: 'Induction'
+  induct: 'Induction',
+  radar: 'Range'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
 const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
-  ['OPERATIONS', ['watch', 'mission', 'feed', 'satellite', 'map', 'doors', 'sync', 'network', 'comms', 'phone']],
+  [
+    'OPERATIONS',
+    ['watch', 'mission', 'feed', 'satellite', 'map', 'radar', 'doors', 'sync', 'network', 'comms', 'phone']
+  ],
   [
     'CASEWORK',
     [
@@ -610,6 +615,8 @@ function content(id) {
       return printerApp();
     case 'doors':
       return doorsApp();
+    case 'radar':
+      return radarApp();
     case 'tapes':
       return tapesApp();
     case 'polygraph':
@@ -753,6 +760,7 @@ function openApp(id) {
   if (id === 'printer') opts = { width: 880, height: 640 };
   if (id === 'map') opts = { width: 1180, height: 700 };
   if (id === 'doors') opts = { width: 1120, height: 700 };
+  if (id === 'radar') opts = { width: 1180, height: 760 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
   if (id === 'closure') opts = { width: 820, height: 700 };

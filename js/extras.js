@@ -30,7 +30,14 @@ function extraEvent(ev) {
 }
 
 // ---------- Case File: score, rank, review memos ----------
-const score = () => progress.seen.length + stage() * 15 + progress.finds.length * 8 + progress.theories.length * 12;
+const casesWon = () => Object.values(progress.cases || {}).filter(c => c.ok === 'yes').length;
+const score = () =>
+  progress.seen.length +
+  stage() * 15 +
+  progress.finds.length * 8 +
+  progress.theories.length * 12 +
+  casesWon() * 10 +
+  Math.min(40, (progress.radar?.ok || 0) * 2);
 function rankNow() {
   const s = score();
   let r = 0;
@@ -53,14 +60,14 @@ function checkRank() {
 function caseSoFar() {
   const done = theories.filter(t => progress.theories.includes(t.id)),
     n = progress.pins.length;
-  const kinds = ['record', 'person', 'place', 'photo', 'note']
+  const kinds = ['record', 'person', 'place', 'photo', 'note', 'ev']
     .map(k => [
       k,
-      progress.pins.filter(p => (p.id.match(/^(person|place|photo|note):/) || [, 'record'])[1] === k).length
+      progress.pins.filter(p => (p.id.match(/^(person|place|photo|note|ev):/) || [, 'record'])[1] === k).length
     ])
     .filter(x => x[1]);
   return `<h3>The case so far</h3><div class="case-sofar">${done.length ? done.map(t => `<div class="cs-item"><b>✓ ${esc(t.name)}</b><small>${esc(t.ask)} · ${t.links.map(([a, b]) => esc(a) + ' ↔ ' + esc(b)).join(', ')}</small></div>`).join('') : '<p class="muted small">No theory confirmed yet. Tie records together on the Evidence Board.</p>'}
- <div class="cs-wall"><span>${n ? `${n} cards on the board (${kinds.map(([k, c]) => c + ' ' + (c > 1 ? (k === 'person' ? 'people' : k + 's') : k)).join(', ')}) · ${progress.links.length} strings` : 'The Evidence Board is empty.'}</span><button class="action" data-open="board">Open the board</button></div></div>`;
+ <div class="cs-wall"><span>${n ? `${n} cards on the board (${kinds.map(([k, c]) => c + ' ' + (k === 'ev' ? 'evidence' : c > 1 ? (k === 'person' ? 'people' : k + 's') : k)).join(', ')}) · ${progress.links.length} strings` : 'The Evidence Board is empty.'}</span><button class="action" data-open="board">Open the board</button></div></div>`;
 }
 function caseApp() {
   const r = progress.rank,
@@ -73,7 +80,7 @@ function caseApp() {
     `<tr><th>${k}</th><td>${bar(n, of)}</td><td>${n} / ${of}</td><td>${app ? `<button class="action" data-open="${app}">Open</button>` : ''}</td></tr>`;
   return `<div class="pad">${header('REVIEW / REFERENCE SESSION A-7742-06', 'Case File')}
  <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next ? `Next: ${next.name} at ${next.at} points${next.sealed ? ' and all sealed records restored' : ''}` : 'Highest rank reached'}<br>Score ${s}</div></div>
- <table class="case-table">${row('Records read', progress.seen.filter(isRecord).length, total, 'archive')}${row('Sealed records restored', stage(), sealed.length, 'internal')}${row('Image findings', progress.finds.length, comparePairs.length, 'compare')}${row('Board theories', progress.theories.length, theories.length, 'board')}</table>
+ <table class="case-table">${row('Records read', progress.seen.filter(isRecord).length, total, 'archive')}${row('Sealed records restored', stage(), sealed.length, 'internal')}${row('Image findings', progress.finds.length, comparePairs.length, 'compare')}${row('Board theories', progress.theories.length, theories.length, 'board')}${row('Cases accepted', casesWon(), boardCases.length, 'board')}</table>
  ${caseSoFar()}
  <p class="muted">Points: 1 per record read, 15 per sealed record, 8 per image finding, 12 per confirmed theory.</p>
  ${typeof clearanceHtml === 'function' ? clearanceHtml() : ''}
