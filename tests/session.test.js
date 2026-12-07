@@ -12,7 +12,9 @@ const { chromium } = require('playwright');
     localStorage.setItem('aegis-guide-hint', '1');
   });
   await p.goto(url);
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(700);
+  const bootLines = await p.evaluate(() => document.querySelectorAll('#orionBoot .boot-log div').length);
+  await p.waitForTimeout(500);
   await p.evaluate(() => {
     if (isPhone()) for (const k of '1234') document.querySelector(`[data-key="${k}"]`).click();
     else {
@@ -75,6 +77,23 @@ const { chromium } = require('playwright');
   await p.keyboard.press('PrintScreen');
   await p.waitForTimeout(200);
   ok((await p.evaluate(() => progress.infractions.length)) === n + 1, 'screen capture infraction');
+  ok(bootLines >= 3, 'boot log');
+  // device control
+  await p.evaluate(() => deviceEvent());
+  ok(await p.evaluate(() => progress.access[0].a === 'DEVICE'), 'blocked device logged');
+  // shut down ends the session
+  await p.evaluate(() => powerDown('shutdown'));
+  await p.waitForTimeout(2600);
+  ok(
+    await p.evaluate(
+      () =>
+        !!document.querySelector('#powerOn') &&
+        !sessionStorage.getItem('aegis-auth') &&
+        /safe to switch off/.test(document.querySelector('#powerScreen').textContent) &&
+        progress.access.some(x => x.a === 'SHUTDOWN')
+    ),
+    'shut down'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

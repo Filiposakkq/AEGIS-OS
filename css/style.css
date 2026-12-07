@@ -10324,6 +10324,54 @@ body.shielded .taskbar {
   text-align: left;
 }
 
+/* ===== Boot log, log off and shut down ===== */
+.boot-log {
+  min-height: 96px;
+  margin: 10px 0 4px;
+  text-align: left;
+  font:
+    9px/1.65 Consolas,
+    monospace;
+  color: #928c86;
+}
+.boot-log div {
+  display: flex;
+  gap: 6px;
+}
+.boot-log b {
+  color: #68c6a0;
+  font-weight: 400;
+}
+.boot-log span {
+  margin-left: auto;
+  color: #6f6a65;
+  text-align: right;
+}
+.boot-log .warn b,
+.boot-log .warn span {
+  color: #ff7327;
+}
+/* the start menu grew past the screen with the app list: cap it and let it scroll */
+body:not(.mobile) .startmenu {
+  max-height: calc(100vh - 2 * var(--clsh) - var(--tbh) - 24px);
+  overflow-y: auto;
+}
+#powerScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 30001;
+  background: #050505;
+  color: #b9b4ae;
+  padding: 8vh 7vw;
+  font:
+    12px/1.7 Consolas,
+    monospace;
+}
+#powerScreen pre {
+  margin: 0 0 18px;
+  white-space: pre-wrap;
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;
