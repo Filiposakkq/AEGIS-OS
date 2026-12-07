@@ -1,0 +1,176 @@
+// Data for js/radar.js: Range Control, the air picture over Outpost VANTA-3 and the coast.
+// The scope is a 100 × 100 box with VANTA-3 in the middle; one unit is 1.33 nautical miles.
+// Tier 1 of the facility controls; the later tiers are listed in RADAR_TIERS and are not built yet.
+
+const RADAR_RANK = 1; // ANALYST
+const RADAR_NM = 1.33;
+const RADAR_TIMEX = 4; // the scope runs four times faster than the clock, so a crossing takes minutes, not an hour
+const RADAR_MAP = {
+  base: { x: 50, y: 50 },
+  range: { x: 66, y: 66, r: 13, name: 'R-4808' }, // IRON VEIL test range, south of Hangar 2
+  moa: { x: 12, y: 60, w: 22, h: 28, name: 'SABLE' }, // military training area
+  airway: [
+    [0, 22],
+    [100, 36]
+  ], // J-19
+  coast: 'M18 0 C14 14 22 22 15 34 C9 46 17 56 12 68 C8 80 15 90 11 100',
+  met: { x: 12, y: 40 } // Coastal Met balloon station
+};
+// The truth of each kind of track: what it is, the right classification and the right actions.
+// acts: log = no action, radio = hail on guard, intercept = scramble the alert pair, close = stop the range, report = to Security
+const RADAR_KINDS = {
+  civil: { name: 'Airliner on J-19', cls: 'airliner', acts: ['log'] },
+  mil: { name: 'Military trainer working SABLE', cls: 'military', acts: ['log'] },
+  balloon: { name: 'Weather balloon from Coastal Met', cls: 'balloon', acts: ['log'] },
+  clutter: { name: 'Anomalous propagation off the coast (clutter)', cls: 'clutter', acts: ['log'] },
+  stray: { name: 'Light aircraft, lost, no flight plan', cls: 'light', acts: ['log'], radio: true },
+  drone: { name: 'Small drone heading for the airfield', cls: 'drone', acts: ['intercept'] },
+  veil: { name: 'R-4808 test vehicle (compartmented)', cls: 'test', acts: ['log'] },
+  ghost: { name: 'A track filed eleven minutes before it flew', cls: 'unknown', acts: ['report'] }
+};
+const RADAR_CLASSES = [
+  ['', 'Identify as…'],
+  ['airliner', 'Airliner'],
+  ['military', 'Military'],
+  ['light', 'Light aircraft'],
+  ['balloon', 'Balloon'],
+  ['clutter', 'Clutter'],
+  ['test', 'Range test'],
+  ['drone', 'Drone'],
+  ['unknown', 'Unknown']
+];
+const RADAR_ACTS = [
+  ['log', 'Log, no action', 'Identified and harmless. Leave it.'],
+  ['intercept', 'Scramble intercept', 'Send the alert pair. Expensive, and loud.'],
+  ['close', 'Close the range', 'Stop the R-4808 test because something is heading in.'],
+  ['report', 'Report to Security', 'For what should not be possible.']
+];
+// spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
+const RADAR_MIX = { civil: 30, mil: 14, balloon: 8, clutter: 12, stray: 11, drone: 9, veil: 12, ghost: 3 };
+const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
+const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
+const RADAR_RADIO = {
+  civil: c =>
+    `${c}, maintaining flight level ${c.length % 2 ? 'three seven zero' : 'three five zero'}, on the airway. Good day.`,
+  mil: c => `${c}, working SABLE, flight level one five zero block, will remain in the area.`,
+  stray: () => 'Cessna four-kilo-delta… sorry, I think I am lost. Turning north now, back to the coast.',
+  none: () => '(Guard frequency. No reply.)'
+};
+// R-4808 is hot for six minutes, cold for six
+const RADAR_HOT_MS = 360000;
+const RADAR_TIERS = [
+  ['1', 'Airspace', 'Range Control over VANTA-3 and the coast.', 1],
+  ['2', 'K-17 site', 'Doors and lockdown, cameras, power and generator, Sublevel 4 air, the time service.', 2],
+  ['3', 'Other sites', 'VANTA-3 runway and hangar doors, North Relay links, KESTREL and the SKATE-4 ROV.', 3],
+  ['4', 'Major actions', 'Site-wide lockdown, evacuation, cutting JANUS off the clocks.', 4]
+];
+
+// Consequences, by phone: once each. Kade runs VANTA-3; Quill handles what is a security matter.
+callScript.push(
+  {
+    id: 'c-radar-veil',
+    who: 'kade',
+    on: 'radar:veil',
+    wait: 6,
+    lines: [
+      ['them', 'Kade, VANTA-3. You just sent the alert pair into R-4808. Into an active range.'],
+      [
+        'them',
+        'I am not read in to what flies in there, and now neither are two fighter pilots. Their reports go to Security.'
+      ],
+      ['you', 'It had no transponder and it was doing nine hundred knots.'],
+      [
+        'them',
+        'Inside a hot range with a notice on it. That is the one place a thing like that is allowed to be. Leave it alone next time.'
+      ]
+    ],
+    vm: 'Kade, VANTA-3. You scrambled the alert pair into an active range. Call me.'
+  },
+  {
+    id: 'c-radar-scramble',
+    who: 'kade',
+    on: 'radar:scramble',
+    wait: 6,
+    lines: [
+      [
+        'them',
+        'Kade. The alert pair just came back. They intercepted something with a flight plan and a working transponder.'
+      ],
+      [
+        'them',
+        'Every scramble is a report, fuel and two tired pilots. Check the plans and the squawk before you press that button.'
+      ],
+      ['you', 'Understood.']
+    ],
+    vm: 'Kade. Your intercept was on a cleared aircraft. Check the flight plans before you scramble.'
+  },
+  {
+    id: 'c-radar-breach',
+    who: 'kade',
+    on: 'radar:breach',
+    wait: 4,
+    lines: [
+      ['them', 'Kade. Something just flew over my runway at six hundred feet and nobody stopped it.'],
+      [
+        'them',
+        'It was on your scope for minutes. A drone with no transponder heading straight for an airfield is not a balloon.'
+      ],
+      ['you', 'I missed it.'],
+      ['them', 'The tower has the photos now. So, I expect, does whoever sent it.']
+    ],
+    vm: 'Kade. A drone overflew VANTA-3 and nobody intercepted it. Call me.'
+  },
+  {
+    id: 'c-radar-exposed',
+    who: 'quill',
+    on: 'radar:exposed',
+    wait: 6,
+    lines: [
+      ['them', 'Quill. A civilian light aircraft flew through R-4808 while it was hot. The pilot had a camera.'],
+      ['them', 'You had it on your scope. You could have called it on guard, or closed the range.'],
+      ['you', 'I thought it would turn.'],
+      [
+        'them',
+        'It did not. I am writing up a compromise of a compartment you are not even read in to. Think about that.'
+      ]
+    ],
+    vm: 'Quill. A civilian flew through the active range on your watch. We need to talk.'
+  },
+  {
+    id: 'c-radar-closed',
+    who: 'kade',
+    on: 'radar:closed',
+    wait: 6,
+    lines: [
+      ['them', 'Kade. You closed R-4808. The test team wants to know why.'],
+      [
+        'them',
+        'Nothing was heading in. A closed range costs them the window. Close it when something is about to cross the line, not before.'
+      ]
+    ],
+    vm: 'Kade. You closed the range with nothing heading in. Please do not.'
+  },
+  {
+    id: 'c-radar-ghost',
+    who: 'op478',
+    on: 'radar:ghost',
+    wait: 10,
+    lines: [
+      ['them', 'You saw the track before it flew.'],
+      ['them', 'The radar clock is set from the archive clock. The archive clock is set from me.'],
+      ['them', 'Watch the airway. It will be there in eleven minutes.']
+    ],
+    vm: 'Eleven minutes. Watch the airway.'
+  }
+);
+storyMessages.push({
+  id: 's-radar-issued',
+  on: 'radar:issued',
+  wait: 4,
+  msg: [
+    'VANTA-3',
+    'Range Control is yours',
+    'AE-021',
+    'K-17 watches the air over VANTA-3 for us from tonight. Most of what you see is airliners on J-19 and our trainers in SABLE. When R-4808 is hot, whatever is inside it is not your business. Anything heading for my runway is. Check the plans and the notices before you scramble anyone. — O. Kade, Site Chief'
+  ]
+});

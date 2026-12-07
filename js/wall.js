@@ -22,7 +22,14 @@ let boardSel = null,
   wallTab = 'questions',
   wallMenu = null,
   wallHints = true;
-Object.assign(progress, { tags: {}, wnotes: {} }, { ...progress });
+Object.assign(progress, { tags: {}, wnotes: {}, wev: {}, cases: {} }, { ...progress });
+// Evidence cards: a door swipe, a call, a statement or a radar track, pinned as a snapshot of what you saw.
+const EV_KINDS = { swipe: 'DOOR SWIPE', call: 'CALL', stmt: 'STATEMENT', track: 'RADAR TRACK' };
+function pinEvidence(k, label, sub, date, ref) {
+  const id = 'ev:' + hash(k + '|' + label + '|' + sub).toString(36);
+  progress.wev[id] = progress.wev[id] || { k, label, sub, date, ref };
+  if (pinItem(id)) toast('PINNED ' + EV_KINDS[k] + ' TO EVIDENCE BOARD');
+}
 const linkKey = (a, b) => [a, b].sort().join('|');
 const hasLink = (a, b) => progress.links.some(([x, y]) => linkKey(x, y) === linkKey(a, b));
 
@@ -64,6 +71,10 @@ function wallItem(id) {
   }
   if (id.startsWith('note:'))
     return { kind: 'note', id, label: 'Note', sub: progress.wnotes[id] || '', meta: 'YOUR NOTE' };
+  if (id.startsWith('ev:')) {
+    const v = progress.wev[id];
+    return v && { kind: 'ev', id, label: v.label, sub: v.sub, meta: EV_KINDS[v.k], date: v.date, ek: v.k, ref: v.ref };
+  }
   const f = typeof findFile === 'function' && findFile(id);
   if (!f) return null;
   const m = marking(f),
@@ -168,6 +179,7 @@ function unpin(id) {
   progress.links = progress.links.filter(l => !l.includes(id));
   for (const k of Object.keys(progress.tags)) if (k.split('|').includes(id)) delete progress.tags[k];
   if (id.startsWith('note:')) delete progress.wnotes[id];
+  if (id.startsWith('ev:')) delete progress.wev[id];
   if (boardSel === id) boardSel = null;
   save();
   refreshApp('board');
@@ -291,7 +303,7 @@ function cardHtml(it, [x, y]) {
             .slice(0, 2)
         )}</span>`
       : ''
-  }${it.kind === 'photo' ? pic2 : ''}${head}<span class="bc-t">${esc(it.label)}</span><small>${esc(it.kind === 'record' ? it.sub : it.kind === 'person' ? it.sub : '')}</small>${it.kind === 'record' ? pic2 : ''}${btns}</div>`;
+  }${it.kind === 'photo' ? pic2 : ''}${head}<span class="bc-t">${esc(it.label)}</span><small>${esc(['record', 'person', 'ev'].includes(it.kind) ? it.sub : '')}</small>${it.kind === 'record' ? pic2 : ''}${btns}</div>`;
 }
 function boardApp() {
   const L = boardLayout(),
@@ -304,12 +316,13 @@ function boardApp() {
   return `<div class="wall-app"><div class="wall-main">${tools}${wall}${timelineHtml(items)}</div><aside class="wall-side">${pickedHtml()}<div class="wall-tabs">${[
     ['questions', 'Questions'],
     ['leads', 'Leads'],
+    ['case', 'Case' + (boardCases.filter(caseOpen).some(c => progress.cases[c.id]?.ok !== 'yes') ? ' •' : '')],
     ['add', 'Add']
   ]
     .map(([k, n]) => `<button data-wtabk="${k}" class="${wallTab === k ? 'on' : ''}">${n}</button>`)
     .join(
       ''
-    )}</div>${wallTab === 'leads' ? leadsHtml() : wallTab === 'add' ? addHtml() : questionsHtml()}</aside></div>`;
+    )}</div>${wallTab === 'leads' ? leadsHtml() : wallTab === 'add' ? addHtml() : wallTab === 'case' ? casesHtml() : questionsHtml()}</aside></div>`;
 }
 function tagMenu() {
   const [a, b] = wallMenu.split('|'),
@@ -425,6 +438,73 @@ function addHtml() {
  <div class="wa-row"><label>Note</label><button class="action" data-wall="note">＋ Add a sticky note</button></div>
  <p class="muted small">You can also pin from a dossier in the Personnel Directory or from the photo viewer.</p></div>`;
 }
+// ---------- present your case to the Independent Review ----------
+const caseOpen = c => !c.stage || stage() >= c.stage;
+const caseKey = id => (id.startsWith('ev:') ? (progress.wev[id]?.ref ? 'ref:' + progress.wev[id].ref : id) : id);
+const CASE_WAIT = 60000; // a rejected case can be presented again after a minute
+function casesHtml() {
+  const cards = progress.pins.map(p => wallItem(p.id)).filter(Boolean);
+  const nm = it => (it.kind === 'record' ? it.id + ' · ' + it.label : (it.meta ? it.meta + ' · ' : '') + it.label);
+  return `<div class="wall-case"><p class="muted small">H. Arendt takes conclusions, not hunches. Choose an answer and cite up to four cards from your board that prove it. A wrong answer is on your record.</p>${boardCases
+    .filter(caseOpen)
+    .map(c => {
+      const r = progress.cases[c.id] || {},
+        wait = r.at && r.ok === 'no' && Date.now() - r.at < CASE_WAIT;
+      if (r.ok === 'yes')
+        return `<div class="case-k done"><b>✓ ${esc(c.ask)}</b><p>${esc(c.opts[c.right])}</p><p class="muted small">Arendt: “${esc(c.yes)}”</p></div>`;
+      return `<form class="case-k" data-case="${c.id}"><b>${esc(c.ask)}</b>${c.opts.map((o, i) => `<label class="case-opt"><input type="radio" name="a" value="${i}"${r.ans === i ? ' checked' : ''}> ${esc(o)}</label>`).join('')}
+ <div class="label">CITE (UP TO 4)</div>${cards.length ? `<div class="case-cite">${cards.map(it => `<label><input type="checkbox" name="c" value="${esc(it.id)}"> ${esc(nm(it))}</label>`).join('')}</div>` : '<p class="muted small">Your board is empty. Pin the records that prove it first.</p>'}
+ ${r.ok ? `<p class="case-r ${r.ok}">${r.ok === 'weak' ? 'Arendt: “Maybe. But nothing you cited shows it. Cite the records that do.”' : 'Arendt: “No. Read the records again before you bring me this.”'}</p>` : ''}
+ <button class="action"${wait ? ' disabled' : ''}>${wait ? 'Arendt is reading your last attempt…' : 'Present to Arendt'}</button></form>`;
+    })
+    .join('')}</div>`;
+}
+function presentCase(f) {
+  const c = boardCases.find(x => x.id === f.dataset.case),
+    fd = new FormData(f),
+    ans = fd.get('a'),
+    cited = fd.getAll('c');
+  if (ans === null) return toast('CHOOSE AN ANSWER FIRST');
+  if (!cited.length) return toast('CITE AT LEAST ONE CARD');
+  if (cited.length > 4) return toast('CITE FOUR CARDS AT MOST');
+  const hits = cited.map(caseKey).filter(k => c.keys.includes(k)).length,
+    ok = +ans !== c.right ? 'no' : hits >= c.need ? 'yes' : 'weak',
+    r = (progress.cases[c.id] = { ok, ans: +ans, at: Date.now(), tries: (progress.cases[c.id]?.tries || 0) + 1 });
+  logAccess('CASE', c.ask, { src: 'INDEPENDENT REVIEW', ...(ok === 'no' ? { flag: 'Conclusion rejected' } : {}) });
+  pushAlert(
+    'INDEPENDENT REVIEW',
+    ok === 'yes'
+      ? 'Case accepted: ' + c.opts[c.right]
+      : ok === 'weak'
+        ? 'Right answer, weak evidence. Cite better cards.'
+        : 'Case rejected.'
+  );
+  if (ok === 'yes') {
+    storyEvent('case:' + c.id);
+    checkRank();
+  }
+  if (ok === 'no' && r.tries >= 3) storyEvent('case:guessing');
+  save();
+  refreshApp('board');
+  if (ok === 'no') setTimeout(() => wallTab === 'case' && refreshApp('board'), CASE_WAIT + 200);
+}
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-case]');
+  if (!f) return;
+  e.preventDefault();
+  presentCase(f);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-evpin]');
+  if (!b) return;
+  const d = b.dataset;
+  pinEvidence(d.evpin, d.l, d.s, d.d, d.r || '');
+  b.textContent = 'Pinned ✓';
+  b.disabled = true;
+});
+// a button that pins an evidence card: k is a key of EV_KINDS
+const evPinBtn = (k, label, sub, date, ref) =>
+  `<button class="ev-pin" data-evpin="${k}" data-l="${esc(label)}" data-s="${esc(sub)}" data-d="${esc(date)}"${ref ? ` data-r="${esc(ref)}"` : ''} title="Pin to the Evidence Board">📌 Pin</button>`;
 function boardTap(id) {
   if (!boardSel || boardSel === id) {
     boardSel = boardSel === id ? null : id;

@@ -211,3 +211,76 @@ const ranks = [
     memo: 'Reference confirmed. Whatever reads channel 03 is reading this session too. Do not lock the workstation. — H.A.'
   }
 ];
+// Present your case (Evidence Board → Case): an answer and up to four cited cards, graded by H. Arendt.
+// keys: cards that support the right answer (record ids, person:/photo: ids, or ref:<anomaly> for a pinned door swipe).
+// need: how many keys the cited cards must include. stage: shown from this sealed stage on.
+const boardCases = [
+  {
+    id: 'k-478',
+    ask: 'Who, or what, is op-47-8?',
+    opts: [
+      'A retired operator who still badges in at night',
+      'JANUS’s own service account, still running in room 4-11',
+      'Someone on the night watch using an old badge',
+      'A test account Pavel Rusk left behind'
+    ],
+    right: 1,
+    keys: ['FO-033', 'OP-016', 'LG-016', 'PC-208', 'FO-038', 'AU-069', 'BP-004', 'ref:a-478', 'person:op478'],
+    need: 2,
+    yes: 'Yes. Nobody signs those handovers. A service account does, on a schedule. I will put your name on the finding.'
+  },
+  {
+    id: 'k-clock',
+    ask: 'Why do the K-17 clocks disagree by 660 seconds?',
+    opts: [
+      'The time server is failing and drifting',
+      'Someone is changing the timestamps by hand',
+      'JANUS sets the archive clock from its eleven-minute forecast',
+      'Two time zones were mixed up in the renovation'
+    ],
+    right: 2,
+    keys: ['INC-033', 'AR-064', 'SG-213', 'IR-022', 'PR-104', 'BP-004'],
+    need: 2,
+    yes: 'Correct, and it is not a fault. A drifting clock wanders. This one is exactly eleven minutes ahead, every time.'
+  },
+  {
+    id: 'k-118',
+    ask: 'What is Contact 118 on the seabed?',
+    opts: [
+      'A natural rock formation',
+      'A wrecked submarine',
+      'An unknown structure that is not ours',
+      'Station LANTERN, the 1984 NIGHTGLASS listening station'
+    ],
+    right: 3,
+    keys: ['OC-118', 'AR-053', 'AR-065', 'INC-034', 'EQ-302', 'photo:nightglass-rov-2', 'person:hale'],
+    need: 2,
+    yes: 'Yes. We surveyed our own station and did not know it. The files never left the North Annex.'
+  },
+  {
+    id: 'k-ch03',
+    ask: 'Why is JANUS always right?',
+    stage: 2,
+    opts: [
+      'It is a very good forecasting model',
+      'Someone feeds it the answers',
+      'It transcribes channel 03, which hears the station eleven minutes early',
+      'It is not; the records are edited after the fact'
+    ],
+    right: 2,
+    keys: ['SG-223', 'AR-065', 'EQ-203', 'INC-034', 'SG-213', 'person:hale'],
+    need: 2,
+    yes: 'That is my conclusion too, and I hoped someone would prove me wrong. Input 212 carries nearly all of the forecast weight.'
+  }
+];
+storyMessages.push({
+  id: 's-case-guess',
+  on: 'case:guessing',
+  wait: 8,
+  msg: [
+    'INDEPENDENT REVIEW',
+    'Stop guessing',
+    'IR-022',
+    'Three wrong answers to the same question. Every attempt goes in the review file, and so does the pattern. Bring me records, not a lottery ticket. — H. Arendt'
+  ]
+});

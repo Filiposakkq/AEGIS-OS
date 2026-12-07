@@ -282,7 +282,10 @@ function guideTasking() {
     n(() => Object.keys(compDefs).filter(c => eligibility(c)[0] === 'brief').length) > 0 &&
       T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
-      T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone')
+      T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
+    n(() => rdIssued() && !progress.radar.on) && T('Range Control is yours', 'Take the watch over VANTA-3.', 'radar'),
+    n(() => rdLive().filter(t => !t.res && ['drone', 'stray'].includes(t.kind)).length) > 0 &&
+      T('Unidentified traffic', 'A track with no flight plan is on the scope.', 'radar')
   ].filter(Boolean);
   const inv = [
     T(
@@ -296,6 +299,12 @@ function guideTasking() {
       `${progress.theories.length} of ${n(() => theories.length)} questions answered.`,
       'board',
       progress.theories.length >= n(() => theories.length, 1)
+    ),
+    T(
+      'Present your case',
+      `${n(() => casesWon())} of ${n(() => boardCases.length)} cases accepted by the Review.`,
+      'board',
+      n(() => casesWon()) >= n(() => boardCases.length, 1)
     ),
     T('Badge & Door Log', 'Flag a swipe that should not be possible.', 'doors', progress.doorFlags.length > 0),
     T('LANTERN Tape Deck', 'Find the message under the carrier.', 'tapes', progress.tapes.includes('r131h')),

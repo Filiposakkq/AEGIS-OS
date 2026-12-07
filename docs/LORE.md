@@ -299,3 +299,15 @@ These are open threads that a future update could use. None of them should resol
 - **Two-person integrity:** sealed records need an approver on site, on shift and read in (0x00 JANUS, 0x01 and 0x02 NIGHTGLASS, 0x03 LANTERN). Nobody at K-17 holds LANTERN, and at night nobody on Petrov's crew holds JANUS or NIGHTGLASS: only op-47-8 answers, at any hour. Its approval is a contact.
 - **Need to know:** op-47-8 sometimes calls the need-to-know line asking how long you were in room 4-11 ("we counted eleven minutes").
 
+
+## Range Control and the facility tiers (js/radar.js, js/data/radar.js)
+
+- From case rank ANALYST, K-17 watches the sky over **Outpost VANTA-3** for Site Chief Kade. The scope shows airway **J-19** (airliners), the **SABLE** training area (military trainers), the **Coastal Met** balloon station, coastal clutter, and the **R-4808** range south of Hangar 2, hot six minutes in every twelve.
+- What flies in a hot R-4808 is the IRON VEIL test vehicle. The player is not read in; the notice says to leave it alone. Intercepting it is an infraction and a call from Kade.
+- Lost light aircraft (squawk 7000) turn away when called on guard; if one crosses the hot range, Quill writes up a compromise. Drones heading for the runway must be intercepted; one that overflies it is an infraction.
+- From sealed stage 1, a **ghost track** can appear: its first-seen time is 660 s ahead of the radar clock, because the radar clock follows the archive clock, which follows JANUS. Reporting it brings op-47-8 on the phone, and eleven minutes later the real aircraft flies the same line.
+- Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 2–4 are planned.
+
+## Present your case (Evidence Board → Case)
+
+Four questions put to H. Arendt (`boardCases` in js/data/extras.js): who op-47-8 is, why the clocks are 660 s apart, what Contact 118 is, and (from stage 2) why JANUS is always right. An answer is accepted only with at least two cited cards that support it. Three wrong answers to one question bring Arendt's "Stop guessing" message.

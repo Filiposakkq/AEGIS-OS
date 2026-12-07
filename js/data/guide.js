@@ -376,7 +376,11 @@ const guideApps = [
   ],
   [
     'board',
-    'An investigation wall. Pin records, people, places, photos and notes; tie them with string and label the strings. Pick a card to see what it might connect to; Leads lists records the wall points at; the timeline puts the cards in order. Tie the right records to answer the open questions.'
+    'An investigation wall. Pin records, people, places, photos, notes and evidence (door swipes, calls, statements, radar tracks); tie them with string and label the strings. Pick a card to see what it might connect to; Leads lists records the wall points at; the timeline puts the cards in order. Tie the right records to answer the open questions, then present your case to H. Arendt in the Case tab.'
+  ],
+  [
+    'radar',
+    'Range Control: the live air picture over Outpost VANTA-3 and the coast, issued at case rank ANALYST. Identify each track from its squawk, height, speed and zone against the flight plans and notices; radio lost pilots, intercept what heads for the runway, close the range when something uncleared is about to enter a hot R-4808, and leave the range traffic alone.'
   ],
   ['compare', 'Put two images side by side.'],
   ['people', 'Staff dossiers and the org chart.'],
@@ -895,9 +899,23 @@ const guideHow = {
     [
       'Pin records, people, places, photos and notes.',
       'Tie two cards with string and label it.',
-      'Answer the open questions by tying the right records.'
+      'Answer the open questions by tying the right records.',
+      'Pin evidence too: a door swipe (Badge & Door Log), a call or statement (a dossier’s What you have tab), a radar track (Range Control).',
+      'Case tab: choose an answer, cite up to four cards that prove it, and present it to H. Arendt. Right answer with the right cards is accepted and raises your rank; a wrong answer is on your record.'
     ],
     'Leads lists records the wall points at; the timeline puts cards in order.'
+  ],
+  radar: [
+    'VANTA-3 cannot watch its own sky, so K-17 does. Most traffic is harmless; the job is knowing which is not. Issued at case rank ANALYST.',
+    [
+      'Opening it takes the watch: tracks appear and move whether the window is open or not. Hand over the watch to stop.',
+      'Pick a track. Read its squawk, height, speed, heading and zone, and compare them with Plans & notices.',
+      'No flight plan and squawk 7000? Radio it on guard first. Lost pilots turn away when called.',
+      'Identify it, then: Log (harmless), Scramble intercept (heading for the runway and not answering), Close the range (something uncleared about to enter a hot R-4808), or Report (what should not be possible).',
+      'Anything inside a hot R-4808 with a notice on it is not yours to intercept.',
+      'Controls lists the facility tiers your rank will issue.'
+    ],
+    'Wrong calls bring calls from Kade or Quill, and some are infractions. Right calls count towards your case rank.'
   ],
   ach: [
     'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',

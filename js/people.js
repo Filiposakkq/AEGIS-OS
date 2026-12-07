@@ -214,20 +214,23 @@ function dossierRecord(p) {
     sec(
       'Badge swipes today',
       sw.length &&
-        `<div class="mini-log">${sw.map(r => `<div><small>${esc(r.ahead ? zAt(r.t) + ' (ahead)' : zAt(r.t))}</small> ${esc(r.door)} ${esc(dname(r.door))} <b class="${r.res === 'DENIED' ? 'red' : ''}">${esc(r.res)}</b>${progress.doorFlags.includes(r.anom) ? ' <i class="sec-chip req">FLAGGED</i>' : ''}</div>`).join('')}</div>`,
+        `<div class="mini-log">${sw.map(r => `<div><small>${esc(r.ahead ? zAt(r.t) + ' (ahead)' : zAt(r.t))}</small> ${esc(r.door)} ${esc(dname(r.door))} <b class="${r.res === 'DENIED' ? 'red' : ''}">${esc(r.res)}</b>${progress.doorFlags.includes(r.anom) ? ' <i class="sec-chip req">FLAGGED</i>' : ''} ${evPinBtn('swipe', p.name + ' · ' + r.door + ' ' + dname(r.door), zAt(r.t) + ' · ' + r.res, '2031-01-28 ' + zAt(r.t).slice(0, 5), r.anom || '')}</div>`).join('')}</div>`,
       'No swipes on the log today.'
     ),
     sec(
       'Calls with you',
       calls.length &&
-        `<div class="mini-log">${calls.map(c => `<div><small>${esc(c.at)}</small> ${c.dir === 'out' ? 'You called' : 'Called you'} · ${esc(c.st)}${c.dur ? ' · ' + c.dur + ' s' : ''}</div>`).join('')}</div>`,
+        `<div class="mini-log">${calls.map(c => `<div><small>${esc(c.at)}</small> ${c.dir === 'out' ? 'You called' : 'Called you'} · ${esc(c.st)}${c.dur ? ' · ' + c.dur + ' s' : ''} ${evPinBtn('call', (c.dir === 'out' ? 'You called ' : 'Call from ') + p.name, c.at + ' · ' + c.st, '2031-01-28 ' + String(c.at).slice(0, 5))}</div>`).join('')}</div>`,
       'You have not spoken on the secure phone.'
     ),
     sec(
       'Statements',
       st.length &&
         st
-          .map(x => `<blockquote class="dos-quote"><small>${esc(x.label)}</small>${esc(x.them.join(' '))}</blockquote>`)
+          .map(
+            x =>
+              `<blockquote class="dos-quote"><small>${esc(x.label)} ${evPinBtn('stmt', p.name + ': ' + x.label, x.them.join(' ').slice(0, 140), '', 'stmt:' + x.id)}</small>${esc(x.them.join(' '))}</blockquote>`
+          )
           .join(''),
       typeof confront !== 'undefined' && confront[p.id]
         ? 'Put evidence to them on a call to take a statement.'
