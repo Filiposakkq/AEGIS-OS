@@ -293,6 +293,10 @@ const guideDesks = [
 // What each app is for. [app id, text]
 const guideApps = [
   [
+    'induct',
+    'Your first shift, step by step, with D. Quill of the Security Office. Each step says why it matters and what to press, and issues the apps it needs. Finished steps stay here to reread; you can replay or skip it.'
+  ],
+  [
     'brief',
     "Start here each day. The Director's brief and the cable traffic that arrives while you work. Triage: route each routine cable to the desk that owns it, as fast and as right as you can."
   ],

@@ -43,6 +43,9 @@ Photos used by several records appear whole in their source record and as a labe
 ### Signing in
 The first time you open AEGIS OS in a browser you **enrol**: give the surname that goes on your access card. Then, once per browser session, you pass the checkpoint like at a real agency: **consent** to monitoring, **insert your access card** (click or tap it), enter a **card PIN** (any 4–8 digits that don't read the same backwards; 4 on the phone), type the six-digit code from the **AEGIS token** (it changes every 30 seconds), then **press and hold the fingerprint reader** until the ring closes. After that, locking and unlocking only asks for the PIN or any phrase, as before. Unsealing a record also needs a **second approver** (two-person rule); the terminal shows who approved, and so does the Access Log.
 
+### Induction day
+A new player (no saved progress in this browser) starts with **induction**: a first shift run by D. Quill of the Security Office. Eight steps, each with Quill's reason and what to press: sign the non-disclosure agreement, take Quill's secure call, read the conduct rules, read a cable, route one in Triage, get read in to NIGHTGLASS, print a record and shred it, lock and unlock the workstation. Apps are **issued** as the steps need them; the rest stay dimmed until induction ends. A reminder in the corner shows the current step. **Skip induction** (press twice) issues everything at once; the Induction app (System) keeps every step to reread or replay. Spot checks and need-to-know questions wait until it is over.
+
 ### Daily Brief & Cables
 The Director's **Daily Brief** for 28 January 2031, with source records for each item; new UPDATE items appear as the story moves on. **Cables** arrive every few minutes from sites and desks in telegram format, marked ROUTINE, PRIORITY, IMMEDIATE or FLASH; story cables arrive soon after each sealed record.
 
@@ -107,6 +110,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/console.js` | Desktop only: the common window frame (toolbar row, section sidebar, status line) and record tabs, so records open as tabs in one reader window (`consoleRender`, wraps `afterRender`, `focus`, `closeWindow`, `renderTasks`). |
 | `js/kit.js` | Workstation kit: the shred-bag puzzle, the security container's dial lock, the microfiche reader and the STE crypto key. Data: `js/data/kit.js`. |
 | `js/shift.js` | Shift work: spot checks, cable triage, Time Sync, Type Lab, the polygraph's audit-trail question and the night shift after hours. Data: `js/data/shift.js`. |
+| `js/induct.js` | Induction day: the eight-step first shift, the NDA form, app issuing and the step reminder. Data: `js/data/induct.js`. |
 | `js/ci.js` | Counterintelligence and analysis: Hypothesis Matrix, staff examinations, reinvestigation, CI file, need-to-know questions and two-person integrity. Data: `js/data/ci.js`. |
 | `js/phone.js` | Phone only: large titles, tab bars and sheets (`afterRender`), edge-swipe back, app switcher, notification shade, lock-screen notifications and face unlock. |
 | `js/guide.js` | The Operator Handbook app. Its text is in `js/data/guide.js`. |

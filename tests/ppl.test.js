@@ -3,7 +3,9 @@ const { chromium } = require('playwright');
   const [, , url, w, h, out = __dirname + '/out'] = process.argv;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: +w, height: +h } });
-  await p.addInitScript(() => sessionStorage.setItem('aegis-auth', '1'));
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(url);
