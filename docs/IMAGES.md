@@ -61,12 +61,12 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 ### `img/vanta3-sat-2.jpg`
 - **Where:** Repeat VANTA-3 passes and change detection.
 - **Prompt:**
-  > Use the first satellite pass as the reference. On a later pass, look down from a slightly different angle. Keep the runway, hangars and roads in place. Show faint vehicle tracks on the west service road leading to the western hangar.
+  > Use the first pass as a reference. Photograph the same airfield on a later pass, looking 10 to 15 degrees away from straight down. Show a little of the hangar walls and a change in the dusk light. Keep the runway, hangars and roads in place. Faint tyre tracks follow the west service road to the western hangar.
 
 ### `img/north-relay-sat.jpg`
 - **Where:** North Relay winter satellite passes.
 - **Prompt:**
-  > Look straight down on the snow-covered station. Show the mast and its shadow, two dishes, the low buildings, the separate equipment shed and one ploughed service road. Use cold winter light.
+  > Look straight down on the station in January. The low polar sun gives the snow a dim blue cast. The mast, both dishes, the low buildings and the separate shed each cast a long shadow in the same direction. Show one ploughed service road.
 
 ### `img/nightglass-surface.jpg`
 - **Where:** NIGHTGLASS satellite mosaics.
@@ -118,11 +118,11 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 ### `img/gateway-optical.jpg`  (key `gateway`)
 - **Lore:** GATEWAY / Track 13 over Test Sector 09. It is really IRON VEIL's test aircraft seen edge-on from far away, so keep it ambiguous: a dark flattened shape, not a flying saucer.
 - **Prompt:**
-  > Photograph the dusk desert horizon through a grainy monochrome long lens. The faraway edge-on NIGHTJAR appears as a dark flattened shape. Heat haze blurs its outline so wings and tail cannot be picked out. A faint light sits just below it.
+  > Photograph the dusk desert horizon through a grainy monochrome long lens. Show the distant NIGHTJAR edge-on as a dark, flattened shape about 6% of the frame width, large enough to see in a small thumbnail. Heat haze blurs its outline and hides the wings and tail. A faint light sits just below it.
 
 ### `img/gateway-optical-2.jpg`  (key `gateway2`)
 - **Prompt:**
-  > Use the first GATEWAY frame as the reference. The small blurred shape has moved slightly right and tilted a little. Keep the same horizon, haze, grain and faint light beneath the contact.
+  > Use the first GATEWAY frame as the reference. Move the blurred shape slightly to the right and tilt it a little. Keep its apparent size and contrast so it stays visible in the thumbnail. Match the horizon, haze, grain and faint light beneath it.
 
 ### `img/north-relay.jpg`  (key `polar`)
 - **Lore:** the North Relay polar station: dishes, a mast, and a small separate equipment shed (which still houses the old LC-11 controller).
@@ -205,7 +205,7 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 
 ### `img/eq-chameleon.jpg`  (EQ-503, CHAMELEON Adaptive Armour Panel)
 - **Prompt:**
-  > Photoreal laboratory photo of a curved body-armour panel on a test stand, half of it shifting colour to match a desert-sand backdrop, a thermal camera screen beside it showing the panel blending into the background, no logos, no text, 16:9.
+  > Photograph the curved armour panel on its test stand as half of it changes colour to match the sand backdrop. On the thermal camera screen beside it, the panel and its surroundings have the same colour and brightness. At most, a few faint tile seams give it away. Leave out logos and text.
 
 ### `img/eq-siren.jpg`  (EQ-504, SIREN Acoustic Hailing Array)
 - **Prompt:**
