@@ -10294,6 +10294,36 @@ body.mobile .cu-ev {
   font-style: normal;
   margin-left: 4px;
 }
+/* ===== Session security: idle warning, privacy shield, consent notice ===== */
+#idleWarn {
+  position: fixed;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 9000;
+  max-width: min(560px, 92vw);
+  padding: 10px 14px;
+  border: 1px solid var(--amber, #e0a030);
+  background: rgba(20, 14, 4, 0.95);
+  color: var(--amber, #e0a030);
+  font: 600 12px/1.4 monospace;
+  letter-spacing: 0.04em;
+}
+body.shielded #desktop,
+body.shielded .top,
+body.shielded .taskbar {
+  filter: blur(14px) grayscale(1);
+  transition: filter 0.2s;
+}
+.lockscreen .consent {
+  max-width: 420px;
+  margin: 12px auto 0;
+  font-size: 10px;
+  line-height: 1.45;
+  opacity: 0.6;
+  text-align: left;
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;

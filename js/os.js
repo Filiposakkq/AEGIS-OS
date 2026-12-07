@@ -435,3 +435,71 @@ addEventListener('load', () => {
   };
   badge();
 });
+
+// ---------- Session security: idle lock, privacy shield, copy and screen-capture logging ----------
+const IDLE_LOCK = 600, // s of no input before the workstation locks itself
+  IDLE_WARN = 30;
+let idleAt = Date.now(),
+  awayAt = 0;
+const isLocked = () => $('#lockscreen').style.display !== 'none';
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t =>
+  addEventListener(
+    t,
+    () => {
+      idleAt = Date.now();
+      $('#idleWarn')?.remove();
+    },
+    { capture: true, passive: true }
+  )
+);
+setInterval(() => {
+  if (isLocked()) return void (idleAt = Date.now());
+  const left = IDLE_LOCK - Math.floor((Date.now() - idleAt) / 1000);
+  if (left > IDLE_WARN) return;
+  if (left <= 0) {
+    idleAt = Date.now();
+    $('#idleWarn')?.remove();
+    $('#lockTop').click();
+    return logAccess('LOCK', 'Session / inactivity');
+  }
+  const el =
+    $('#idleWarn') ||
+    document.body.appendChild(Object.assign(document.createElement('div'), { id: 'idleWarn', role: 'alert' }));
+  el.textContent = `No activity. This workstation locks in ${left} s. Move the mouse or press a key to stay signed in.`;
+}, 1000);
+// the screen blurs while you are away from it, as a privacy filter would
+const shield = on => {
+  document.body.classList.toggle('shielded', on);
+  if (on) return void (awayAt = awayAt || Date.now());
+  const s = awayAt ? Math.round((Date.now() - awayAt) / 1000) : 0;
+  awayAt = 0;
+  if (s >= 60 && !isLocked()) {
+    logAccess('AWAY', `Screen shielded ${Math.round(s / 60)} min`);
+    toast(`SCREEN SHIELDED FOR ${Math.round(s / 60)} MIN · LOGGED`);
+  }
+};
+document.addEventListener('visibilitychange', () => shield(document.hidden));
+addEventListener('blur', () => shield(true));
+addEventListener('focus', () => shield(false));
+// text copied from a record keeps its banner, and the copy is logged
+document.addEventListener('copy', e => {
+  const sel = getSelection(),
+    w = sel.anchorNode?.parentElement?.closest('.window[data-id^="file:"]'),
+    f = w && findFile(w.dataset.id.slice(5));
+  if (!f || sel.isCollapsed) return;
+  const m = marking(f).banner;
+  e.clipboardData.setData('text/plain', `${m}\n${sel}\n${m}\n(Copied from ${f.id} at ${MY_TERM}, ${zNow()}. Logged.)`);
+  e.preventDefault();
+  logAccess('COPY', f.id, { flag: 'Classified text copied to the clipboard' });
+  toast(`COPY LOGGED · ${f.id} · ${m.split('//')[0]}`);
+});
+addEventListener('keyup', e => {
+  if (e.key !== 'PrintScreen' || isLocked()) return;
+  progress.infractions.unshift({ at: zNow(), what: 'Screen capture on a classified display' });
+  logAccess('CAPTURE', 'Screen', { flag: 'Screen capture key pressed' });
+  pushAlert(
+    'DATA LOSS PREVENTION',
+    'Screen capture attempt logged. Classified displays may not be captured or photographed.'
+  );
+  storyEvent('infraction:' + progress.infractions.length);
+});

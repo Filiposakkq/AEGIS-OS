@@ -61,6 +61,7 @@ The Director's **Daily Brief** for 28 January 2031, with source records for each
 - **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
 - **Secure Terminal:** ↑/↓ for command history, Tab to complete commands and record IDs.
 - **Windows (desktop):** drag a title bar to the left or right edge to fill half the screen, or to the top to maximise.
+- **Session security:** after 10 minutes without input the workstation warns you, then locks itself. The screen blurs while you are in another tab or window, and a long absence is logged. Text copied from a record keeps its classification banner and is logged. Pressing Print Screen is a security infraction.
 - **Shortcuts:** `/` search · Alt+T terminal · Alt+Q close window · Alt+M minimise · Alt+←/→ snap · Alt+↑ maximise · Alt+` next window · F1 handbook. Settings and the Handbook list them.
 
 ### Spoiler: the puzzle chain
