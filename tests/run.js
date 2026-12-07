@@ -7,15 +7,9 @@ const { execFile } = require('child_process'),
 const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const D = ['1366', '800'],
   P = ['390', '844'];
-// [test, argument lists]; the older suites take a fourth "t" argument
+// [test, sizes it runs at]
 const plan = [
-  ...['story', 'extras', 'os', 'sim', 'ppl', 'login', 'sec'].map(n => [
-    n,
-    [
-      [...D, 't'],
-      [...P, 't']
-    ]
-  ]),
+  ...['story', 'extras', 'os', 'sim', 'ppl', 'login', 'sec'].map(n => [n, [D, P]]),
   ...['con', 'wall', 'ops'].map(n => [n, [D]]),
   ['phone', [[]]],
   ...['intel', 'desk', 'apps'].map(n => [n, [D, P]])
