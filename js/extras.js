@@ -16,6 +16,11 @@ function extraEvent(ev){
 const score=()=>progress.seen.length+stage()*15+progress.finds.length*8+progress.theories.length*12;
 function rankNow(){const s=score();let r=0;ranks.forEach((k,i)=>{if(s>=k.at&&(!k.sealed||stage()>=k.sealed))r=i});return r}
 function checkRank(){const r=rankNow();if(r>progress.rank){progress.rank=r;save();pushAlert('CASE RANK',`Promoted to ${ranks[r].name}. A review memo is in your Case File.`);toast('CASE RANK: '+ranks[r].name)}refreshApp('casefile')}
+// the case so far, from the Evidence Board
+function caseSoFar(){const done=theories.filter(t=>progress.theories.includes(t.id)),n=progress.pins.length;
+ const kinds=['record','person','place','photo','note'].map(k=>[k,progress.pins.filter(p=>(p.id.match(/^(person|place|photo|note):/)||[,'record'])[1]===k).length]).filter(x=>x[1]);
+ return `<h3>The case so far</h3><div class="case-sofar">${done.length?done.map(t=>`<div class="cs-item"><b>✓ ${esc(t.name)}</b><small>${esc(t.ask)} · ${t.links.map(([a,b])=>esc(a)+' ↔ '+esc(b)).join(', ')}</small></div>`).join(''):'<p class="muted small">No theory confirmed yet. Tie records together on the Evidence Board.</p>'}
+ <div class="cs-wall"><span>${n?`${n} cards on the board (${kinds.map(([k,c])=>c+' '+(c>1?(k==='person'?'people':k+'s'):k)).join(', ')}) · ${progress.links.length} strings`:'The Evidence Board is empty.'}</span><button class="action" data-open="board">Open the board</button></div></div>`}
 function caseApp(){
  const r=progress.rank,next=ranks[r+1],s=score(),total=data.length+sealed.length;
  const bar=(n,of)=>`<span class="case-bar"><i style="width:${Math.min(100,Math.round(n/of*100))}%"></i></span>`;
@@ -23,6 +28,7 @@ function caseApp(){
  return `<div class="pad">${header('REVIEW / REFERENCE SESSION A-7742-06','Case File')}
  <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next?`Next: ${next.name} at ${next.at} points${next.sealed?' and all sealed records restored':''}`:'Highest rank reached'}<br>Score ${s}</div></div>
  <table class="case-table">${row('Records read',progress.seen.filter(isRecord).length,total,'archive')}${row('Sealed records restored',stage(),sealed.length,'internal')}${row('Image findings',progress.finds.length,comparePairs.length,'compare')}${row('Board theories',progress.theories.length,theories.length,'board')}</table>
+ ${caseSoFar()}
  <p class="muted">Points: 1 per record read, 15 per sealed record, 8 per image finding, 12 per confirmed theory.</p>
  ${typeof clearanceHtml==='function'?clearanceHtml():''}
  <h3>Review memos</h3>${ranks.slice(1).map((k,i)=>i+1<=r?`<div class="memo"><b>MEMO ${i+1} / ${k.name}</b><p>${esc(k.memo)}</p></div>`:`<div class="memo locked"><b>MEMO ${i+1}</b><p>Unlocks at ${k.name}.</p></div>`).join('')}
@@ -52,43 +58,6 @@ function compareTap(stage,e){
  else toast('Nothing unusual logged there. Keep comparing.');
 }
 
-// ---------- Evidence Board ----------
-let boardSel=null,boardDrag=null;
-const linkKey=(a,b)=>[a,b].sort().join('|');
-const hasLink=(a,b)=>progress.links.some(([x,y])=>linkKey(x,y)===linkKey(a,b));
-function pinRecord(id,quiet){
- id=String(id||'').trim();const f=findFile(/^0x/i.test(id)?id.toLowerCase():id.toUpperCase());
- if(!f){toast('No record with that ID.');return}
- if(progress.pins.some(p=>p.id===f.id)){if(!quiet)toast(f.id+' is already on the board.');return}
- if(progress.pins.length>=16){toast('The board is full. Unpin a card first.');return}
- const n=progress.pins.length;progress.pins.push({id:f.id,x:14+(n%4)*24,y:16+Math.floor(n/4)%4*22});save();
- toast('PINNED '+f.id+' TO EVIDENCE BOARD');refreshApp('board');
- document.querySelectorAll(`[data-xa="pin"][data-id="${f.id}"]`).forEach(b=>{b.textContent='Pinned ✓';b.disabled=true});
-}
-function unpin(id){progress.pins=progress.pins.filter(p=>p.id!==id);progress.links=progress.links.filter(l=>!l.includes(id));if(boardSel===id)boardSel=null;save();refreshApp('board')}
-function toggleLink(a,b){
- if(hasLink(a,b))progress.links=progress.links.filter(([x,y])=>linkKey(x,y)!==linkKey(a,b));else progress.links.push([a,b]);
- save();
- for(const t of theories)if(!progress.theories.includes(t.id)&&t.links.every(([x,y])=>hasLink(x,y))){progress.theories.push(t.id);save();toast('THEORY CONFIRMED: '+t.name.toUpperCase());pushAlert('EVIDENCE BOARD','Theory confirmed: '+t.name);storyEvent('theory:'+t.id);checkRank()}
-}
-function boardLayout(){ // phone: cards in two columns; desktop: where the player dragged them
- if(!isPhone())return {h:null,pos:progress.pins.map(p=>[p.x,p.y])};
- const rows=Math.max(2,Math.ceil(progress.pins.length/2)),H=rows*118;
- return {h:H,pos:progress.pins.map((p,i)=>[i%2?73:27,((Math.floor(i/2)*118)+59)/H*100])};
-}
-function boardApp(){
- const L=boardLayout(),at=Object.fromEntries(progress.pins.map((p,i)=>[p.id,L.pos[i]]));
- const lines=progress.links.filter(([a,b])=>at[a]&&at[b]).map(([a,b])=>`<line x1="${at[a][0]}" y1="${at[a][1]}" x2="${at[b][0]}" y2="${at[b][1]}"/>`).join('');
- const cards=progress.pins.map((p,i)=>{const f=findFile(p.id);if(!f)return '';const [x,y]=L.pos[i];return `<div class="bcard${boardSel===p.id?' sel':''}" data-pin="${p.id}" style="left:${x}%;top:${y}%"><b>${esc(f.id)}</b><span>${esc(f.title)}</span><div class="bcard-btns"><button data-file="${esc(f.id)}" title="Open record">Open</button><button data-xa="unpin" data-id="${esc(f.id)}" title="Unpin" aria-label="Unpin ${esc(f.id)}">✕</button></div></div>`}).join('');
- return `<div class="pad">${header('ANALYSIS / CROSS-REFERENCE','Evidence Board')}<p class="muted">Pin records here (Pin to board in any record). Tap one card, then another, to tie them with string; tap the pair again to cut it. Tie the right records together to answer a question below.${isPhone()?'':' Drag cards to arrange them.'}</p>
- <form class="board-add"><input class="address" placeholder="Record ID, e.g. UA-013" aria-label="Record ID to pin"><button class="action">Pin</button></form>
- <div class="board"${L.h?` style="height:${L.h}px"`:''}><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${cards||'<p class="board-empty">The board is empty. Open a record and press <b>Pin to board</b>.</p>'}</div>
- <h3>Open questions</h3><div class="theories">${theories.map(t=>progress.theories.includes(t.id)?`<div class="theory done"><b>✓ ${esc(t.name)}</b><small>${esc(t.ask)}</small></div>`:`<div class="theory"><b>${esc(t.ask)}</b><small>Needs ${t.links.length} strings between the right records.</small></div>`).join('')}</div></div>`;
-}
-function boardTap(id){
- if(!boardSel||boardSel===id){boardSel=boardSel===id?null:id}else{toggleLink(boardSel,id);boardSel=null}
- refreshApp('board');
-}
 
 // ---------- Morse pad (Signal Intercept) ----------
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
@@ -130,14 +99,5 @@ document.addEventListener('click',e=>{
   case'install':if(installPrompt){installPrompt.prompt();installPrompt=null;refreshApp('casefile')}break;
  }return}
  const st=e.target.closest('.cmp-stage');if(st&&!e.target.closest('button')){compareTap(st,e);return}
- const c=e.target.closest('.bcard');if(c&&!e.target.closest('button')&&!c.dataset.dragged)boardTap(c.dataset.pin);
 });
 document.addEventListener('input',e=>{if(e.target.classList.contains('cmp-range'))e.target.parentElement.querySelector('.cmp-stage').style.setProperty('--cut',e.target.value+'%')});
-document.addEventListener('submit',e=>{const f=e.target.closest('.board-add');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const i=f.querySelector('input');if(i.value.trim()){pinRecord(i.value);i.value=''}},true);
-document.addEventListener('pointerdown',e=>{const c=e.target.closest('.bcard');if(!c||isPhone()||e.target.closest('button'))return;const b=c.parentElement.getBoundingClientRect();boardDrag={c,b,x:e.clientX,y:e.clientY,moved:false};delete c.dataset.dragged});
-document.addEventListener('pointermove',e=>{const d=boardDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.moved=true;
- const x=Math.max(6,Math.min(94,(e.clientX-d.b.left)/d.b.width*100)),y=Math.max(6,Math.min(94,(e.clientY-d.b.top)/d.b.height*100));
- d.c.style.left=x+'%';d.c.style.top=y+'%';const p=progress.pins.find(p=>p.id===d.c.dataset.pin);if(p){p.x=x;p.y=y}
- const id=d.c.dataset.pin,svg=d.c.parentElement.querySelector('svg');
- svg.innerHTML=progress.links.map(([a,b])=>{const A=progress.pins.find(p=>p.id===a),B=progress.pins.find(p=>p.id===b);return A&&B?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`:''}).join('')});
-document.addEventListener('pointerup',()=>{const d=boardDrag;boardDrag=null;if(d&&d.moved){d.c.dataset.dragged='1';save();setTimeout(()=>delete d.c.dataset.dragged,50)}});
