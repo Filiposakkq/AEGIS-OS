@@ -118,6 +118,21 @@ const { chromium } = require('playwright');
   const nokey = await p.evaluate(() => call.st === 'nokey');
   await p.evaluate(() => document.querySelector('[data-callact="key"]').click());
   ok(nokey && (await p.evaluate(() => steKey && call.st === 'secure')), 'STE key');
+  // handbook: new sections render, the dot column adds up, search finds a rule card
+  const hb = await p.evaluate(() => {
+    openGuide('conduct');
+    const w = windows.get('guide'),
+      cards = w.querySelectorAll('[data-sec="conduct"] .g-rule').length;
+    openGuide('paper');
+    for (const v of [16, 8, 2, 1]) w.querySelector(`[data-sec="paper"] [data-gdot="${v}"]`).click();
+    const sum = w.querySelector('[data-sec="paper"] .g-dsum').textContent;
+    const q = w.querySelector('.g-search');
+    q.value = 'duress';
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    const hit = [...w.querySelectorAll('.g-rule')].filter(r => !r.hidden && r.offsetParent).length;
+    return cards === guideConduct.length && sum === '27' && hit >= 1;
+  });
+  ok(hb, 'handbook sections');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();
