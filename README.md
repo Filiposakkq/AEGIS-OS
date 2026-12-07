@@ -39,6 +39,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `css/style.css` | All styles. The phone layout is the `body.mobile` block at the end. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
+| `js/os.js` | OS polish: typing effect for AEGIS-9, desktop entrance after unlock (more OS behaviour is added here). |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
@@ -58,7 +59,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, and `app.js` last.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
 - Keep the lore consistent with `docs/LORE.md`.
