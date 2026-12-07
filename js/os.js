@@ -475,6 +475,7 @@ const shield = on => {
   awayAt = 0;
   if (s >= 60 && !isLocked()) {
     logAccess('AWAY', `Screen shielded ${Math.round(s / 60)} min`);
+    storyEvent('away');
     toast(`SCREEN SHIELDED FOR ${Math.round(s / 60)} MIN · LOGGED`);
   }
 };
@@ -491,6 +492,7 @@ document.addEventListener('copy', e => {
   e.clipboardData.setData('text/plain', `${m}\n${sel}\n${m}\n(Copied from ${f.id} at ${MY_TERM}, ${zNow()}. Logged.)`);
   e.preventDefault();
   logAccess('COPY', f.id, { flag: 'Classified text copied to the clipboard' });
+  storyEvent('copy');
   toast(`COPY LOGGED · ${f.id} · ${m.split('//')[0]}`);
 });
 addEventListener('keyup', e => {
@@ -501,6 +503,7 @@ addEventListener('keyup', e => {
     'DATA LOSS PREVENTION',
     'Screen capture attempt logged. Classified displays may not be captured or photographed.'
   );
+  storyEvent('capture');
   storyEvent('infraction:' + progress.infractions.length);
 });
 
@@ -551,12 +554,13 @@ const DEVICES = [
   'USB network adapter on port 2'
 ];
 function deviceEvent() {
-  const d =
-    stage() >= 3 && Math.random() < 0.3
+  const lc = stage() >= 3 && Math.random() < 0.3,
+    d = lc
       ? 'USB device "LC-11" on port 0. This workstation has no port 0'
       : DEVICES[Math.floor(Math.random() * DEVICES.length)];
   logAccess('DEVICE', d.split(' on ')[0], { flag: 'Blocked by device-control policy' });
   if (simLoud()) pushAlert('DEVICE CONTROL', d + '. Blocked by policy and logged.');
+  if (lc) storyEvent('device:lc11');
 }
 (function nextDevice() {
   setTimeout(
@@ -567,3 +571,18 @@ function deviceEvent() {
     (8 + Math.random() * 14) * 60000
   );
 })();
+
+// ---------- Tracing watermark: every record shows who opened it, where and when ----------
+addEventListener('load', () => {
+  const ar = afterRender;
+  afterRender = function (w) {
+    ar(w);
+    if (!w || !w.dataset.id.startsWith('file:') || w.querySelector(':scope>.wm')) return;
+    const t = `A-7742-06 · ${MY_TERM} · ${zAt(Date.now())}`,
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="190"><text x="190" y="105" text-anchor="middle" transform="rotate(-24 190 95)" font-family="monospace" font-size="13" fill="#8a8a8a" fill-opacity=".13">${t}</text></svg>`,
+      d = w.appendChild(document.createElement('div'));
+    d.className = 'wm';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
+});

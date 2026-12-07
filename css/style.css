@@ -10356,6 +10356,12 @@ body:not(.mobile) .startmenu {
   max-height: calc(100vh - 2 * var(--clsh) - var(--tbh) - 24px);
   overflow-y: auto;
 }
+.window > .wm {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
 #powerScreen {
   position: fixed;
   inset: 0;
