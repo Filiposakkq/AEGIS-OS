@@ -97,9 +97,9 @@ function photoHome(k){if(!photoUse){photoUse={};const keep=new Set((typeof compa
  return photoUse[k]}
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function photoHtml(f,k,i){const src=pic(k);if(!src)return '';const u=photoHome(k);
- if(!u||u.n<3||u.home===f.id||u.keep.has(f.id)||f.id.startsWith('EQ'))return `<img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} evidence image ${i+1}" title="Open image">`;
+ if(!u||u.n<3||u.home===f.id||u.keep.has(f.id)||f.id.startsWith('EQ'))return `<img loading="lazy" decoding="async" src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} evidence image ${i+1}" title="Open image">`;
  const h=hash(f.id+k),x=15+h%70,y=20+(h>>>8)%60,s=(1.7+((h>>>16)%9)/10).toFixed(2);
- return `<figure class="chip" title="Open full image"><img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i+1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`}
+ return `<figure class="chip" title="Open full image"><img loading="lazy" decoding="async" src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i+1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`}
 
 // Short coloured marking for lists (Archive Registry, File Explorer).
 function clsTag(f){const m=marking(f);return `<span class="cls-tag cls-${m.css}" title="${esc(m.banner)}">${esc(m.portion.slice(1,-1).replace('//NF',''))}</span>`}

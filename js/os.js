@@ -19,15 +19,15 @@ document.addEventListener('click',e=>{
 
 // ---------- Settings (saved separately from story progress) ----------
 const SET_KEY='aegis-os-settings-v1';
-const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'aegis',accent:'arctic',motion:'full',text:100,live:'on'},s)})();
+const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'aegis',accent:'signal',motion:'full',text:100,live:'on'},s)})();
 // the photo wallpapers were retired: anything but plain dark becomes the AEGIS wallpaper
 if(settings.wall!=='dark')settings.wall='aegis';
-const wallpapers={aegis:['AEGIS Directorate','img/wallpaper-aegis.jpg','img/wallpaper-aegis-sm.jpg'],dark:['Plain dark','','']};
-const accents={arctic:['Arctic','#84c7d4'],amber:['Amber','#e2b56a'],phosphor:['Phosphor','#6ee69a'],alert:['Alert red','#ef7a7a']};
+const wallpapers={aegis:['AEGIS Directorate','img/wallpaper-graphite.jpg','img/wallpaper-graphite-sm.jpg'],dark:['Plain dark','','']};
+const accents={signal:['Signal orange','#ff6a1a'],amber:['Amber','#e2b56a'],phosphor:['Phosphor','#6ee69a'],alert:['Alert red','#ef7a7a']};if(!accents[settings.accent])settings.accent='signal';
 function applySettings(){
  const w=wallpapers[settings.wall]||wallpapers.aegis,wall=document.querySelector('.wall');
- if(wall){wall.style.backgroundImage=w[1]?`url('${w[1]}')`:'none';wall.classList.toggle('aegis',!!w[1])}
- document.documentElement.style.setProperty('--acc',(accents[settings.accent]||accents.arctic)[1]);
+ if(wall){const src=(matchMedia('(max-width:700px)').matches&&w[2])||w[1];wall.style.backgroundImage=src?`url('${src}')`:'none';wall.classList.toggle('aegis',!!w[1])}
+ document.documentElement.style.setProperty('--acc',(accents[settings.accent]||accents.signal)[1]);
  document.body.classList.toggle('calm',settings.motion==='calm');document.body.classList.toggle('no-reticle',settings.reticle==='off');
  document.documentElement.style.setProperty('--textzoom',settings.text/100);
 }
