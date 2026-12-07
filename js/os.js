@@ -586,3 +586,57 @@ addEventListener('load', () => {
     d.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   };
 });
+
+// ---------- Duress code: your card PIN backwards unlocks as usual, but alerts the Security Office ----------
+// The sign-in PIN is kept only as a hash for this browser session.
+const rev = s => [...s].reverse().join('');
+document.addEventListener(
+  'click',
+  e => {
+    if (!e.target.closest('#unlockScreen')) return;
+    const v = ($('#loginPass').value || '').replace(/\s/g, '');
+    if (authStep === 'pin' && /^\d{4,8}$/.test(v))
+      try {
+        sessionStorage.setItem('aegis-pin', hash('pin' + v));
+      } catch (e) {}
+    else if (
+      authStep === 'done' &&
+      isLocked() &&
+      v !== rev(v) &&
+      sessionStorage.getItem('aegis-pin') === String(hash('pin' + rev(v)))
+    )
+      duress();
+  },
+  true
+);
+function duress() {
+  if (document.body.classList.contains('duress')) return;
+  document.body.classList.add('duress'); // records open blacked out until Security stands down
+  const id = 'c-duress-' + Date.now();
+  setTimeout(() => {
+    incoming({
+      id,
+      who: 'quill',
+      lines: [
+        ['them', 'Quill. Do not say my name. You unlocked with your duress code.'],
+        ['them', 'If someone is with you, end this call now. A team is on the stairs.'],
+        ['you', 'I am alone. I keyed it backwards by mistake.'],
+        ['them', 'Then I stand the team down. Your records were blacked out on screen until now. They are back.']
+      ],
+      vm: 'Quill. Duress code at your workstation and no answer. The response team is on its way and your workstation is locked.'
+    });
+    const chk = setInterval(() => {
+      if (!progress.callsDone.includes(id) || call?.c?.id === id) return; // not rung yet, or still on the line
+      clearInterval(chk);
+      document.body.classList.remove('duress');
+      if (!progress.vm.some(v => v.id === id))
+        return logAccess('DURESS', 'Stood down', { src: 'SECURITY OFFICE', flag: 'Duress code used at unlock' });
+      logAccess('DURESS', 'Response team sent, workstation locked', {
+        src: 'SECURITY OFFICE',
+        flag: 'Duress code, call not answered'
+      });
+      $('#lockTop').click();
+      toast('WORKSTATION LOCKED BY THE SECURITY OFFICE');
+    }, 1000);
+  }, 40000);
+}

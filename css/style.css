@@ -10362,6 +10362,12 @@ body:not(.mobile) .startmenu {
   z-index: 6;
   pointer-events: none;
 }
+/* duress: the system looks normal, but record text is blacked out */
+body.duress .window[data-id^='file:'] .body :is(p, li, td, .doc > div[class=''], .doc > div:not([class])) {
+  color: transparent !important;
+  background: #0b0b0b;
+  user-select: none;
+}
 #powerScreen {
   position: fixed;
   inset: 0;

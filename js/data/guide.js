@@ -30,7 +30,7 @@ const guideStart = [
   ],
   [
     'Lock and sign-in',
-    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN.'
+    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Under threat, enter your PIN backwards: the workstation unlocks as usual, records stay blacked out on screen, and the Security Office calls you.'
   ]
 ];
 
