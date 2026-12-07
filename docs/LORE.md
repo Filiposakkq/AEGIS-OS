@@ -235,6 +235,11 @@ Characters on the channel use the cast below; keep their voices consistent with 
 - **Stage 2+:** each record the player opens is logged twice: once normally, and once 660 s earlier from "INDEX-2 / UNREGISTERED". This is what Arendt's Senior Analyst memo describes.
 - **Stage 4:** op-47-8 appears in the Personnel Directory, at Room 4-11.
 
+## Brief, cables and approvals (js/data/brief.js, js/login.js)
+
+- Daily Brief items and cables follow the story stage. Stage 1: Arendt orders desks not to contact the reference session; North Relay asks who 47-8 is. Stage 2: Orlov writes to the session about the tapes. Stage 3: the array sends a FLASH cable about channel 03. Stage 4: a FLASH cable from 47-8 to A-7742-06: "AWAKE.", and the brief's last item is withdrawn "before it was written".
+- Two-person approvals for unsealing: 0x00 Arendt, 0x01 Orlov, 0x02 Solenne, 0x03 op-47-8 (no second operator is logged in).
+
 ## Hooks for later
 
 These are open threads that a future update could use. None of them should resolve the crack.
