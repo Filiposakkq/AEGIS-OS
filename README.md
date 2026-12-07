@@ -31,6 +31,10 @@ You hold TOP SECRET // SCI. Some records sit in compartments you are not read in
 
 Photos used by several records appear whole in their source record and as a labelled detail crop elsewhere. The taskbar clock shows your local time; Directorate systems stay on Z (UTC). The Surveillance Monitor's **Reticle** button hides the crosshair.
 
+### Personnel and access
+- **Personnel Directory:** every staff member with an ID badge, desk, clearance and read-ins, who they report to, the records they appear in and their recent archive activity. Switch to **Org chart** for the reporting tree. Names in *About this record* link here; `who <name>` in the terminal too.
+- **Access Log:** the security audit trail: who opened, printed or changed what, from which terminal, including your own session. Filter to *My session* or *Anomalies*; `log` in the terminal shows the latest entries. Watch it as the story moves on.
+
 ### Workstation
 - **Settings** (desktop icon, Start menu or quick settings): wallpaper, accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
@@ -60,6 +64,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
 | `js/sim.js` | Live operations: satellite passes, network traffic, staff chatter, events and alarms; the Watchfloor app, widget and ticker. |
 | `js/records.js` | Record markings and compartments, clearance and read-ins, the About this record panel, record-ID links and detail crops. |
+| `js/people.js` | Personnel Directory (dossiers, badges, org chart) and the Access Log. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
@@ -69,6 +74,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/data/extras.js` | Image Compare pairs and their findings, Evidence Board questions and reward messages, hints, case ranks and memos. |
 | `js/data/sim.js` | Live operations data: passes, network links, routine events, staff chatter and alarms, each optionally tied to a story stage. |
 | `js/data/glossary.js` | Document types by ID prefix, and the programmes, people, places and terms explained in About this record. |
+| `js/data/people.js` | Staff directory entries and which records each person tends to open. |
 | `js/data/places.js` | Pins and links on the Global Ops Map. |
 | `js/data/messages.js` | Secure Comms inbox (starting messages). |
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
@@ -81,7 +87,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.

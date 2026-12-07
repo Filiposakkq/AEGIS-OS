@@ -228,6 +228,13 @@ The Watchfloor shows the Directorate running around the player: satellite passes
 
 Characters on the channel use the cast below; keep their voices consistent with their records.
 
+## Access Log and directory (js/people.js)
+
+- Staff activity is generated from the clock, so it is the same for everyone at the same time. Each person opens the kinds of record their desk would.
+- **Stage 1+:** op-47-8 appears in the log (SIGN, WRITE, SCHEDULE on the paperwork JANUS raises), stamped 660 s ahead of the network clock. Terminal "UNRESOLVED", or `k17-sl4-11` from stage 3.
+- **Stage 2+:** each record the player opens is logged twice: once normally, and once 660 s earlier from "INDEX-2 / UNREGISTERED". This is what Arendt's Senior Analyst memo describes.
+- **Stage 4:** op-47-8 appears in the Personnel Directory, at Room 4-11.
+
 ## Hooks for later
 
 These are open threads that a future update could use. None of them should resolve the crack.
