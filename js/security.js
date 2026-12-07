@@ -77,7 +77,7 @@ window.addEventListener('load',()=>setInterval(requestTick,3000));
 // ---------- app ----------
 function clearanceCard(){const me=person('me'),reads=readInRules();
  return `<div class="sec-card"><div class="sec-card-top"><b>AEGIS DIRECTORATE</b><span>SECURITY CLEARANCE</span></div><div class="sec-card-body">${staffBadge(me,true)}
- <div>${spec([['Holder','A-7742-06 (reference session)'],['Clearance','TOP SECRET'],['Eligibility','SCI · SAP by name'],['Investigation','Tier 5 · closed 2029-11'],['Polygraph','Full scope · 2030-06'],['Reinvestigation','Due 2034-11'],['Access level','5 (whole local archive)'],['Caveat','NOFORN']])}</div></div>
+ <div>${spec([['Holder','A-7742-06 (reference session)'],['Clearance','TOP SECRET'],['Eligibility','SCI · SAP by name'],['Investigation','Tier 5 · closed 2029-11'],['Polygraph','Full scope · 2030-06'],['Reinvestigation','Due 2034-11'],['Access level','5 (whole local archive)'],['Caveat','NOFORN'],['Infractions',(progress.infractions||[]).length?`${progress.infractions.length} on file`:'None']])}</div></div>
  <div class="sec-card-reads">${reads.map(c=>`<span class="readin on">✓ ${c}</span>`).join('')}</div></div>`}
 function securityApp(){const pend=progress.requests.filter(r=>r.state==='SUBMITTED'||r.state==='IN REVIEW').length,ready=ALL_COMPS.filter(c=>eligibility(c)[0]==='brief').length;
  const tabs=`<div class="toolbar sec-tabs apptabs">${[['comps','Compartments'+(ready?` (${ready})`:'')],['reqs','Requests'+(pend?` (${pend})`:'')],['card','My clearance']].map(([k,n])=>`<button data-sectab="${k}" class="${secTab===k?'on':''}">${n}</button>`).join('')}<span class="muted">Special Security Officer: ${esc(pname(SSO))}</span></div>`;

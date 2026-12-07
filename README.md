@@ -88,6 +88,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/brief.js` | Daily Brief and cable traffic. |
 | `js/login.js` | Card + PIN + token sign-in and the two-person rule for sealed records. |
 | `js/security.js` | Security Office: read-in eligibility, briefings with questions and the NDA, access requests and their review. Data: `js/data/security.js`. |
+| `js/ops.js` | Secure phone (incoming calls from `callScript`, speech, call log, voicemail, keypad), Print & Burn (printouts, shredder, burn bags, infractions at lock) and the live ops wall on the Global Ops Map. Data: `js/data/ops.js`. |
 | `js/wall.js` | Evidence Board as an investigation wall: record, person, place, photo and note cards; strings pinned between cards, with labels; suggested strings, leads, timeline; theories (`pinRecord`, `pinItem`, `toggleLink`, `boardApp`). Saves `progress.pins`, `links`, `tags`, `wnotes`. |
 | `js/console.js` | Desktop only: the common window frame (toolbar row, section sidebar, status line) and record tabs, so records open as tabs in one reader window (`consoleRender`, wraps `afterRender`, `focus`, `closeWindow`, `renderTasks`). |
 | `js/phone.js` | Phone only: large titles, tab bars and sheets (`afterRender`), edge-swipe back, app switcher, notification shade, lock-screen notifications and face unlock. |
@@ -118,7 +119,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `wall.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `phone.js`, `console.js`, `guide.js`, `shell.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `wall.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `ops.js`, `phone.js`, `console.js`, `guide.js`, `shell.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.

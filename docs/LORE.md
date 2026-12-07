@@ -255,3 +255,9 @@ These are open threads that a future update could use. None of them should resol
 - The unopened case in the intake bay (LG-019): "Room 4-11. Eleven minutes."
 - The 2012 North Relay jump (INC-020), which happened before JANUS existed.
 - Whether the AEGIS-9 assistant's own clock is the archive clock (it says it is).
+
+## Calls, paper and the ops wall (js/ops.js, js/data/ops.js)
+- **Incoming calls:** Quill (start, printing rules), Sato (after AN-014), Voss (after PR-105, the 04:41Z gap), Rusk (theory t-room), and op-47-8 twice: after 0x00 ("You are eleven minutes late") and after 0x02 ("Awake"). Missed calls leave voicemail. A first infraction brings a call from Quill.
+- **Calling out:** Contacts or the keypad. Quill is 4414 and tells you how much paper is out. 478 reaches op-47-8 from stage 2; 1984 reaches the dead LANTERN extension.
+- **Printing:** K17-PRN-02 is accredited to TS//SCI. EYES ONLY/ORCON records refuse to print. The shredder is approved to SECRET; TOP SECRET goes in a burn bag, which must be sealed. Locking with paper in the tray, on the desk or in an open bag is an infraction (Access Log, Security Office card, Print & Burn ledger).
+- **Ops wall:** satellites fly sine ground tracks and sit over their site at mid-pass; links pulse faster with more traffic and go red when air-gapped; the current alarm flashes at its site. Contact 118 pulses from stage 3.
