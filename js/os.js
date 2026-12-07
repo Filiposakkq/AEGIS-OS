@@ -19,7 +19,7 @@ document.addEventListener('click',e=>{
 
 // ---------- Settings (saved separately from story progress) ----------
 const SET_KEY='aegis-os-settings-v1';
-const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'k17',accent:'arctic',motion:'full',text:100},s)})();
+const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'k17',accent:'arctic',motion:'full',text:100,live:'on'},s)})();
 const wallpapers={k17:['Site K-17 coast','img/wallpaper.jpg'],relay:['North Relay','img/north-relay.jpg'],vanta:['VANTA-3 dusk','img/vanta3-apron.jpg'],seabed:['NIGHTGLASS seabed','img/nightglass-rov.jpg'],dark:['Plain dark','']};
 const accents={arctic:['Arctic','#84c7d4'],amber:['Amber','#e2b56a'],phosphor:['Phosphor','#6ee69a'],alert:['Alert red','#ef7a7a']};
 function applySettings(){
@@ -43,6 +43,7 @@ function settingsApp(){
  <h3>Wallpaper</h3><div class="toolbar set-row wall-pick">${Object.entries(wallpapers).map(([k,[n,src]])=>`<button data-set="wall" data-val="${k}" class="${settings.wall===k?'on':''}"><span style="background-image:${src?`url('${src}')`:'none'}"></span>${esc(n)}</button>`).join('')}</div>
  <h3>Accent colour</h3><div class="toolbar set-row">${Object.entries(accents).map(([k,[n,c]])=>`<button data-set="accent" data-val="${k}" class="${settings.accent===k?'on':''}"><i class="swatch" style="background:${c}"></i>${n}</button>`).join('')}</div>
  <h3>Motion</h3><div class="toolbar set-row">${opt('motion',{full:'Full animation',calm:'Reduced motion'})}</div>
+ <h3>Live operations</h3><div class="toolbar set-row">${opt('live',{on:'On',quiet:'Quiet (no pop-ups)',off:'Paused'})}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text',{100:'100%',112:'112%',125:'125%'})}</div>
  <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn?'on':''}">${audioOn?'Ambient sound on':'Ambient sound off'}</button></div>
  <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off.</p>
@@ -127,6 +128,6 @@ document.addEventListener('submit',e=>{
 },true);
 addEventListener('load',()=>{
  // every alert is kept in the notification centre
- const show=pushAlert;pushAlert=function(t,m){logNote(t,m);return show(t,m)};
+ const show=pushAlert;pushAlert=function(t,m,quiet){if(!quiet)logNote(t,m);return show(t,m)};
  badge();
 });

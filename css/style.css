@@ -444,3 +444,60 @@ body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transi
 .window.snapped{transition:left .2s,top .2s,width .2s,height .2s}
 body.mobile #snapHint,body.mobile #bell{display:none}
 body.mobile .wall-pick span{width:84px;height:48px}
+
+/* ---------- Live operations (js/sim.js): Watchfloor app, WATCHFLOOR widget, ticker, phone line ---------- */
+.simw .simw-body{display:grid;gap:5px;width:100%;padding:2px 0 0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+#simNext{font:11px/1.3 Consolas,monospace;color:#cfe3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#simSpark svg{width:100%;height:22px;display:block}
+#simSpark polyline,.wf-spark polyline{fill:none;stroke:var(--acc,#84c7d4);stroke-width:1.3;vector-effect:non-scaling-stroke}
+#simLatest{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#simLatest b,.sim-ticker b{color:#9fc3cc;font-weight:600;margin-right:5px}
+.simw.alarm{border-color:#8a6a3a;animation:alarmGlow 1.6s ease-in-out infinite}
+body[data-alarm="red"] .simw.alarm{border-color:#9a4040}
+@keyframes alarmGlow{50%{box-shadow:0 0 0 1px #e2b56a55,0 0 18px #e2b56a22}}
+@keyframes tickIn{from{opacity:0;transform:translateY(6px)}}
+.sim-ticker{position:absolute;z-index:3;left:12px;bottom:10px;max-width:min(540px,46%);height:22px;padding:0 10px;overflow:hidden;border:1px solid #243b45;border-radius:4px;background:#071118d9;color:#8fb0ba;font:10.5px/20px Consolas,monospace;pointer-events:none}
+.sim-ticker span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:tickIn .4s ease}
+.shortcut{position:relative}
+.shortcut[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:4px;right:14px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font:600 10px/16px system-ui,sans-serif;text-shadow:none}
+.wf-top{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin:6px 0 4px}
+.wf-card{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0a141a}
+.wf-card small{font:10px Consolas,monospace;letter-spacing:.06em;color:var(--muted)}
+.wf-card b{font:600 15px/1.25 Consolas,monospace;color:#e8f1f3}
+.wf-card .muted{font-size:12px}
+.wf-alarm.on{border-color:#8a6a3a;background:#1b1610}
+body[data-alarm="red"] .wf-alarm.on{border-color:#9a4040;background:#1e1012}
+.wf-alarm .toolbar{margin-top:6px}
+.cond-4{color:var(--green)!important}.cond-3{color:#e2b56a!important}.cond-2,.cond-1{color:var(--red)!important}
+.wf-passes,.wf-links{display:grid;gap:4px}
+.wf-pass{display:grid;grid-template-columns:118px 140px minmax(0,1fr) 190px;gap:10px;align-items:center;padding:7px 10px;border:1px solid #1e313a;border-radius:5px;background:#0b161c;font-size:12px}
+.wf-pass b{font:600 12px Consolas,monospace;color:#dfeef1}
+.wf-pass small{color:var(--muted)}
+.wf-when{font:11px Consolas,monospace;text-align:right}
+.wf-when small{color:var(--muted)}
+.wf-bar{display:block;height:3px;margin-top:4px;background:#1c2e36;border-radius:2px;overflow:hidden}
+.wf-bar i{display:block;height:100%;background:var(--green);transition:width 1s linear}
+.wf-link{display:grid;grid-template-columns:190px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:5px 10px;border:1px solid #1e313a;border-radius:5px;background:#0b161c;font:11.5px Consolas,monospace}
+.wf-link b{text-align:right;color:#dfeef1}
+.wf-link.idle{opacity:.55}
+.wf-spark svg{width:100%;height:24px;display:block}
+.wf-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wf-list{max-height:240px;overflow:auto;border:1px solid #1e313a;border-radius:5px;background:#081117}
+.wf-msg,.wf-ev{padding:6px 10px;border-bottom:1px solid #15252c;font-size:12px;line-height:1.45}
+.wf-msg small,.wf-ev small{display:block;font:10px Consolas,monospace;color:var(--muted)}
+.wf-msg b,.wf-ev b{color:#a9cfd8;margin-right:4px}
+.wf-msg.ghost{color:#f0a0a0}.wf-msg.ghost b{color:var(--red)}
+.wf-ev.alarm b{color:#e2b56a}
+.wf-list>div:first-child{animation:tickIn .4s ease}
+.ph-live{display:block;margin:10px auto 0;max-width:92%;padding:5px 12px;border:1px solid #ffffff26;border-radius:999px;background:#0009;color:#dfeef1;font:11px Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile .sim-ticker{display:none}
+@media(max-width:1000px){.wf-pass{grid-template-columns:1fr 1fr}.wf-pass small,.wf-when{grid-column:1/-1;text-align:left}}
+body.mobile .wf-top{grid-template-columns:1fr 1fr}body.mobile .wf-alarm{grid-column:1/-1}
+body.mobile .wf-pass{grid-template-columns:1fr 1fr}body.mobile .wf-pass small,body.mobile .wf-when{grid-column:1/-1;text-align:left}
+body.mobile .wf-link{grid-template-columns:minmax(0,1fr) 84px}body.mobile .wf-spark{grid-column:1/-1;order:3}
+body.mobile .wf-cols{grid-template-columns:1fr}
+@media(prefers-reduced-motion:reduce){.simw.alarm,.sim-ticker span,.wf-list>div:first-child{animation:none!important}}
+.sim-ticker{bottom:82px}
+.widgets .live .feedrow img{height:112px}
+@media(max-height:760px){.widgets .live .feedrow img{height:86px}.widgets .live .feedmeta canvas{display:none}#simLatest{display:none}}
+@media(min-height:880px){.widgets .live .feedrow img{height:147px}}
