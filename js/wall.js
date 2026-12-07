@@ -7,7 +7,7 @@
 // Loaded after js/extras.js; uses helpers from later scripts only when called.
 
 const WALL_MAX=24;
-const WALL_TAGS=[['','String',''],['person','Same person','#e0a63c'],['place','Same place','#59b37a'],['time','Same time','#6aa8e0'],['object','Same object','#b989e0'],['contra','Contradicts','#f2d94e'],['cause','Led to','#e0703c'],['cover','Cover-up','#9aa5ab']];
+const WALL_TAGS=[['','String',''],['person','Same person','#e0a63c'],['place','Same place','#59b37a'],['time','Same time','#c9c3b8'],['object','Same object','#b989e0'],['contra','Contradicts','#f2d94e'],['cause','Led to','#e0703c'],['cover','Cover-up','#9aa5ab']];
 let boardSel=null,boardDrag=null,wallTab='questions',wallMenu=null,wallHints=true;
 Object.assign(progress,{tags:{},wnotes:{}},{...progress});
 const linkKey=(a,b)=>[a,b].sort().join('|');
@@ -87,7 +87,7 @@ function boardApp(){
  const L=boardLayout(),items=progress.pins.map((p,i)=>[wallItem(p.id),L.pos[i]]).filter(([it])=>it),at=Object.fromEntries(items.map(([it,xy])=>[it.id,xy]));
  const S=stringsHtml(at);
  const tools=`<div class="wall-tools"><form class="board-add"><input class="address" placeholder="Pin a record ID, e.g. UA-013" aria-label="Record ID to pin"><button class="action">Pin</button></form><button data-wall="note">＋ Note</button><button data-wall="tidy" title="Arrange the cards in a grid">Tidy</button><label class="wall-chk"><input type="checkbox" data-wall="hints"${wallHints?' checked':''}> Suggest strings</label><span class="wall-sp"></span><span class="muted">${items.length}/${WALL_MAX} cards · ${progress.links.length} strings · ${progress.theories.length}/${theories.length} theories</span></div>`;
- const wall=`<div class="board${boardSel?' picking':''}"${L.h?` style="height:${L.h}px"`:''}>${S.svg}${items.map(([it,xy])=>cardHtml(it,xy)).join('')}${S.tags}${items.length?'':'<p class="board-empty">The board is empty.<br>Pin records with <b>Pin to board</b>, or add people, places, photos and notes from <b>Add</b>.</p>'}${wallMenu?tagMenu():''}</div>`;
+ const wall=`<div class="board${boardSel?' picking':''}"${L.h?` style="height:${L.h}px"`:''}>${S.svg}${items.map(([it,xy])=>cardHtml(it,xy)).join('')}${S.tags}${items.length?'':'<p class="board-empty"><span>The board is empty.<br>Pin records with <b>Pin to board</b>, or add people, places, photos and notes from <b>Add</b>.</span></p>'}${wallMenu?tagMenu():''}</div>`;
  requestAnimationFrame(fixStrings);
  return `<div class="wall-app"><div class="wall-main">${tools}${wall}${timelineHtml(items)}</div><aside class="wall-side">${pickedHtml()}<div class="wall-tabs">${[['questions','Questions'],['leads','Leads'],['add','Add']].map(([k,n])=>`<button data-wtabk="${k}" class="${wallTab===k?'on':''}">${n}</button>`).join('')}</div>${wallTab==='leads'?leadsHtml():wallTab==='add'?addHtml():questionsHtml()}</aside></div>`}
 function tagMenu(){const [a,b]=wallMenu.split('|'),at=boardLayout(),i=progress.pins.findIndex(p=>p.id===a),j=progress.pins.findIndex(p=>p.id===b);if(i<0||j<0)return '';

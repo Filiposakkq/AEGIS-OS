@@ -238,3 +238,6 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 1. Save it as `img/your-name.jpg` (16:9).
 2. To show it in a record, add `"photos":["your-name"]` to that record. Any name that matches a file `img/<name>.jpg` works; the short keys in the `A` table at the top of `js/app.js` (`ocean`, `site`…) are older aliases.
 3. To give it a caption in the photo viewer, add it to `photoMeta` in `js/app.js` (keyed by file name).
+
+## Graphite wallpapers
+`img/wallpaper-graphite.jpg` (2560×1440) and `img/wallpaper-graphite-sm.jpg` (960×540, used on phones) are greyscale, warm-toned versions of `wallpaper-aegis.jpg`, made with Pillow (grayscale, contrast 1.12, colorize black #0a0909 → mid #625c56 → white #ece4da). Baking the tone in avoids a live CSS filter.
