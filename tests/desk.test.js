@@ -37,5 +37,6 @@ const inf0=await p.evaluate(()=>progress.infractions.length);
 await p.evaluate(()=>{document.querySelector('[data-rel="RL-02"]').click()});await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('[data-relact="send"]').click());await p.waitForTimeout(200);
 ok(await p.evaluate(n=>progress.redactions['RL-02'].under===3&&progress.infractions.length===n+1,inf0),'unredacted release is an infraction');
 ok(await p.evaluate(()=>closureScore({}).conduct.some(c=>c[0]==='Clean releases to the Review'&&c[1]===2)),'clean release counts in closure');
+if(mob)ok(await p.evaluate(()=>{let got=null;navigator.vibrate=x=>{got=x;return true};snd.morse('AW');return Array.isArray(got)&&got.length===1+2*5&&got[2]===150}),'Morse vibrates on a phone');
 ok(errs.length===0,'no errors '+errs.join(' | '));
 await b.close()})();

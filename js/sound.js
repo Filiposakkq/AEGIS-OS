@@ -1,6 +1,6 @@
 // AEGIS OS sound: everything is synthesised with Web Audio (no audio files).
 // snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge.
-// snd.voice(text) uses the browser's speech voice. snd.morse(text, lamp) keys Morse and calls lamp(true/false).
+// snd.voice(text) uses the browser's speech voice. snd.morse(text, lamp) keys Morse, calls lamp(true/false) and vibrates on phones.
 // snd.ambient(on) starts or stops the background hum + static used by the taskbar sound button.
 const snd=(()=>{
  let ctx=null,amb=null;
@@ -25,7 +25,9 @@ const snd=(()=>{
  function morse(text,lamp,unit=.15){let c=null;try{c=ac()}catch(e){}const t0=(c?c.currentTime:0)+.3;let t=0;const marks=[];
   for(const ch of text.toUpperCase()){if(ch===' '){t+=unit*4;continue}for(const s of MORSE[ch]||''){const d=s==='.'?unit:unit*3;marks.push([t,d]);t+=d+unit}t+=unit*2}
   if(c){hiss(t0-.2,t+.6,.025,700);for(const [s,d] of marks)tone(600,t0+s,d,.07,'sine')}
-  if(lamp)for(const [s,d] of marks){setTimeout(()=>lamp(true),(s+.3)*1000);setTimeout(()=>lamp(false),(s+.3+d)*1000)}
+  // phones also vibrate the Morse, so it can be read by touch with the sound off
+ if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches){const pat=[0];let cur=0;for(const [s,d] of marks){const st=(s+.3)*1000;pat.push(Math.round(st-cur),Math.round(d*1000));cur=st+d*1000}try{navigator.vibrate(pat)}catch(e){}}
+ if(lamp)for(const [s,d] of marks){setTimeout(()=>lamp(true),(s+.3)*1000);setTimeout(()=>lamp(false),(s+.3+d)*1000)}
   return t+.3}
  function ambient(on){try{if(on&&!amb){const c=ac(),g=gain(c,.0001);g.gain.linearRampToValueAtTime(.04,c.currentTime+2);const o1=c.createOscillator(),o2=c.createOscillator(),n=noise(c,4),f=c.createBiquadFilter(),ng=c.createGain();o1.frequency.value=55;o2.frequency.value=110.4;o2.type='triangle';f.type='lowpass';f.frequency.value=900;ng.gain.value=.25;n.loop=true;n.connect(f);f.connect(ng);ng.connect(g);o1.connect(g);o2.connect(g);o1.start();o2.start();n.start();amb={g,stop:()=>{g.gain.linearRampToValueAtTime(.0001,c.currentTime+.6);setTimeout(()=>{o1.stop();o2.stop();n.stop()},700)}}}
   else if(!on&&amb){amb.stop();amb=null}}catch(e){}}

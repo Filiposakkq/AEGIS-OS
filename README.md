@@ -91,6 +91,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/ops.js` | Secure phone (incoming calls from `callScript`, speech, call log, voicemail, keypad), Print & Burn (printouts, shredder, burn bags, infractions at lock) and the live ops wall on the Global Ops Map. Data: `js/data/ops.js`. |
 | `js/intel.js` | Badge & Door Log (K-17 floor plan, Sublevel 4, swipe log and anomalies), the LANTERN tape deck (reels, scrub, reverse, carrier filters, hidden passages), the Polygraph Suite (timed questions, trace, effect on eligibility) and Case Closure (scored memo). Data: `js/data/intel.js`. |
 | `js/desk.js` | The room 4-11 terminal (`ssh k17-sl4-11`), putting evidence to people on calls (statements), the night shift (20:00–06:00 local) and the Redaction Desk. Data: `js/data/desk.js`. |
+| `js/views.js` | One function per simpler app window (archiveApp, feedApp, signalsApp…), called from `content()` in `js/app.js`. |
 | `js/wall.js` | Evidence Board as an investigation wall: record, person, place, photo and note cards; strings pinned between cards, with labels; suggested strings, leads, timeline; theories (`pinRecord`, `pinItem`, `toggleLink`, `boardApp`). Saves `progress.pins`, `links`, `tags`, `wnotes`. |
 | `js/console.js` | Desktop only: the common window frame (toolbar row, section sidebar, status line) and record tabs, so records open as tabs in one reader window (`consoleRender`, wraps `afterRender`, `focus`, `closeWindow`, `renderTasks`). |
 | `js/phone.js` | Phone only: large titles, tab bars and sheets (`afterRender`), edge-swipe back, app switcher, notification shade, lock-screen notifications and face unlock. |
@@ -121,10 +122,22 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `wall.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `ops.js`, `intel.js`, `desk.js`, `phone.js`, `console.js`, `guide.js`, `shell.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `wall.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `ops.js`, `intel.js`, `desk.js`, `phone.js`, `console.js`, `guide.js`, `shell.js`, `views.js` (the HTML of the simpler apps), and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
 - Keep the lore consistent with `docs/LORE.md`.
+
+## Tests and formatting
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+`npm test` opens the game in a headless browser and runs every suite in `tests/` at desktop (1366×800) and phone (390×844) sizes, one line per run. `node tests/run.js desk intel` runs only those suites. Screenshots go to `tests/out/` (not committed).
+
+`npm run format` formats the JavaScript and CSS with Prettier (settings in `.prettierrc`).
 
 Everything here is fiction. The rumor database refers to real-world conspiracy theories only to label them as unsupported.
