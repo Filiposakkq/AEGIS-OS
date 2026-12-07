@@ -14,13 +14,16 @@ VOICE = {
     'dey': 'bf_lily', 'ward': 'af_kore', 'kess': 'af_heart', 'arendt': 'af_aoede', 'sato': 'af_jessica',
     'varga': 'bm_george', 'rusk': 'am_michael', 'serrin': 'bm_lewis', 'rhee': 'am_adam', 'fenn': 'bm_daniel',
     'vale': 'am_eric', 'kade': 'am_liam', 'hale': 'bm_fable', 'ilyan': 'am_puck', 'me': 'am_echo',
+    'timea': 'af_bella', 'filip': 'am_fenrir',
     'op478': 'am_onyx', 'tape': 'bm_fable', 'ext1984': 'bm_fable',
 }
 SPEED = {'op478': 0.82, 'tape': 0.9, 'ext1984': 0.9}
-# a secure phone line; op-47-8 lower and with an echo; the 1980s reels thinner still
+# a secure phone line; op-47-8 lower, doubled and with an echo; the 1980s reels thinner still
 PHONE = 'highpass=f=220,lowpass=f=3600,acompressor=threshold=-20dB:ratio=3:makeup=2'
 FILTER = {
-    'op478': 'asetrate=24000*0.86,aresample=24000,highpass=f=280,lowpass=f=3000,aecho=0.7:0.5:70:0.3,acompressor=threshold=-26dB:ratio=3:makeup=4',
+    # two voices a few semitones apart speaking as one, then the echo
+    'op478': 'asplit=2[a][b];[a]asetrate=24000*0.86,aresample=24000[x];[b]asetrate=24000*0.78,aresample=24000,atempo=1.1026,adelay=18[y];'
+             '[x][y]amix=inputs=2:weights=1 0.7:duration=first,highpass=f=200,lowpass=f=3000,aecho=0.7:0.5:90:0.3,acompressor=threshold=-26dB:ratio=3:makeup=5',
     'tape': 'highpass=f=320,lowpass=f=2700,acompressor=threshold=-20dB:ratio=4:makeup=2',
     'ext1984': 'highpass=f=320,lowpass=f=2700,acompressor=threshold=-20dB:ratio=4:makeup=2',
 }

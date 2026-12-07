@@ -152,3 +152,15 @@ storyMessages.push({
     'Induction complete. Your workstation is fully issued. Two things nobody tells new analysts: the clocks here disagree with each other, and the door to room 4-11 opens on its own. Report both if you see them. Do not go looking. — D. Quill'
   ]
 });
+// Timea introduces herself once induction ends, whether it was finished or skipped.
+storyMessages.push({
+  id: 's-timea-hi',
+  on: 'induct:end',
+  wait: 45,
+  msg: [
+    'WATCHFLOOR',
+    'Hi from the next desk',
+    'AE-021',
+    "Hi, I'm Timea, the next desk over. Quill is strict but fair, and Voss is nicer than she sounds. If you get stuck on anything, ring me from the Secure Phone contacts. I've been here three years; I know where things are. — Timea"
+  ]
+});

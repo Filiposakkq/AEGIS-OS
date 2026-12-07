@@ -53,6 +53,7 @@ function inductEnd(skipped) {
     pushAlert('INDUCTION COMPLETE', 'Your workstation is fully issued.');
     storyEvent('induct:done');
   }
+  storyEvent('induct:end');
 }
 // dim the apps not issued yet, wherever they are listed
 function inductStyle() {

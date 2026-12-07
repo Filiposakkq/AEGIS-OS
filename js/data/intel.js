@@ -30,7 +30,7 @@ const doors = [
       'arendt'
     ]
   },
-  { id: 'D-02', name: 'Watchfloor', lvl: 1, x: 30, y: 30, who: ['voss', 'petrov', 'serrin', 'dey', 'kess'] },
+  { id: 'D-02', name: 'Watchfloor', lvl: 1, x: 30, y: 30, who: ['voss', 'petrov', 'serrin', 'dey', 'kess', 'timea'] },
   { id: 'D-03', name: 'Security Office', lvl: 1, x: 30, y: 72, who: ['quill', 'arendt'] },
   { id: 'D-04', name: 'Archive vault', lvl: 1, x: 55, y: 30, who: ['orlov', 'arendt', 'rhee'] },
   { id: 'D-05', name: 'Hall C (compute)', lvl: 1, x: 72, y: 56, who: ['rusk', 'kade', 'fenn', 'vale'] },

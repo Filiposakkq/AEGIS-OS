@@ -227,6 +227,23 @@ const callBack = {
   ],
   arendt: s => [`Arendt.`, `Keep going. Everything you find comes to the Review, not to the Director.`],
   rhee: s => [`Imagery, Rhee.`, `Look at Track 13 edge-on. That's all I'll say on a phone.`],
+  // Timea is the colleague at the next desk: call her when you are stuck. Her tip follows the story.
+  timea: s => [
+    `Timea. Hey, neighbour.`,
+    [
+      `First week, everyone gets stuck on the same thing. Somebody went through the archive index with an eraser. The terminal can audit the index. Type help and look.`,
+      `Contact one eighteen is not a submarine. Orlov knows what it is. And look hard at the second ROV dive photo: the hull has paint on it.`,
+      `Hale was a creature of habit. Every one of his reels has the same number on the label. Check the tape index.`,
+      `Can you hear the pulsing on channel zero three? Short and long. Get the Morse pad out, and if your sound is off, watch the lamp.`,
+      `You opened all four. I don't know whether to congratulate you or worry. Write it up for the Review before someone writes it for you.`
+    ][Math.min(s, 4)]
+  ],
+  filip: s => [
+    `Document Control, Dvořák.`,
+    printsOut()
+      ? `You've got paper out. Seal it in a bag and I'll come for it. I count every page twice.`
+      : `Nothing for me to collect. That's how I like it.`
+  ],
   varga: s => [`Director's office. Dr. Varga is in the change board.`, `Leave a message and he'll return your call.`]
 };
 // Dialled on the keypad.

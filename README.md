@@ -50,7 +50,7 @@ A new player (no saved progress in this browser) starts with **induction**: a fi
 The Director's **Daily Brief** for 28 January 2031, with source records for each item; new UPDATE items appear as the story moves on. **Cables** arrive every few minutes from sites and desks in telegram format, marked ROUTINE, PRIORITY, IMMEDIATE or FLASH; story cables arrive soon after each sealed record.
 
 ### Personnel and access
-- **Personnel Directory:** every staff member with an ID badge, desk, clearance and read-ins, who they report to, the records they appear in and their recent archive activity. Switch to **Org chart** for the reporting tree. Names in *About this record* link here; `who <name>` in the terminal too.
+- **Personnel Directory:** every staff member with an ID badge, desk, clearance and read-ins, who they report to, the records they appear in and their recent archive activity. **What you have** gathers their badge swipes, your calls, their statements and staff examination; **Notes** holds your own notes and a *Report a concern* to the Security Office, which Quill answers. Badge photos: `docs/PORTRAITS.md`. Switch to **Org chart** for the reporting tree. Names in *About this record* link here; `who <name>` in the terminal too.
 - **Access Log:** the security audit trail: who opened, printed or changed what, from which terminal, including your own session. Filter to *My session* or *Anomalies*; `log` in the terminal shows the latest entries. Watch it as the story moves on.
 
 ### Operator Handbook
@@ -134,6 +134,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `img/` | Wallpaper, logo, icons, evidence photos, equipment placeholders (`eq-*.jpg`) and the map. |
 | `manifest.webmanifest`, `sw.js` | Lets browsers install the site as an app and open it offline (only when served over http/https). |
 | `docs/LORE.md` | The world bible: factions, projects, timeline, characters and the answers to the mysteries. |
+| `docs/PORTRAITS.md` | Prompts for staff badge photos, and how to add them to the Personnel Directory. |
 | `docs/IMAGES.md` | Every image slot, with its size and a ready-to-paste prompt for generating a replacement. |
 
 ## Editing

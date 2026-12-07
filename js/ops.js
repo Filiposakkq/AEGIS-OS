@@ -126,7 +126,9 @@ const callerVoice = {
   vale: 'm',
   kade: 'm',
   hale: 'm',
-  op478: 'm'
+  op478: 'm',
+  timea: 'f',
+  filip: 'm'
 };
 // Speaks a line; done() runs when it finishes, word(i) as each word starts. Returns false when there is no voice.
 // Pre-made voice clips (tools/voices → audio/voice, js/data/voices.js) where a line has one;
@@ -522,7 +524,7 @@ function sealBag() {
   b.burnAt = Date.now() + 90000;
   save();
   logAccess('SEAL', b.id, { src: 'BURN BAG' });
-  toast(`${b.id} SEALED · BURN RUN IN 01:30`);
+  toast(`${b.id} SEALED · F. DVOŘÁK COLLECTS IT IN 01:30`);
   refreshApp('printer');
 }
 function burnTick() {
@@ -536,7 +538,11 @@ function burnTick() {
           p.st = 'burned';
           p.done = b.done;
         }
-      pushAlert('BURN RUN', `${b.id} destroyed. Certificate of destruction filed with the Security Office.`);
+      pushAlert(
+        'BURN RUN',
+        `${b.id} collected by F. Dvořák, Document Control, and destroyed. Certificate filed with the Security Office.`
+      );
+      logAccess('DESTROY', b.id, { src: 'DOCUMENT CONTROL', u: 'filip' });
     }
   if (ch) {
     save();

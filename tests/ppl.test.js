@@ -62,6 +62,23 @@ const { chromium } = require('playwright');
     ];
   });
   if (out) await p.screenshot({ path: out + '/' + (w < 700 ? 'm' : 'd') + '-people.png' });
+  // the personnel file's other tabs: what you have on them, your notes and a report to Security
+  await p.evaluate(() => document.querySelector('[data-dostab="record"]').click());
+  await p.waitForTimeout(200);
+  o.record = await p.evaluate(() => windows.get('people').querySelectorAll('.people-view h3').length >= 3);
+  if (out) await p.screenshot({ path: out + '/' + (w < 700 ? 'm' : 'd') + '-people-record.png' });
+  await p.evaluate(() => document.querySelector('[data-dostab="notes"]').click());
+  await p.waitForTimeout(200);
+  await p.fill('.dos-notes', 'Badge used at 4-11 twice.');
+  await p.evaluate(() => document.querySelector('[data-pflag="voss"]').click());
+  await p.waitForTimeout(200);
+  o.notes = await p.evaluate(() => [
+    progress.pnotes.voss === 'Badge used at 4-11 twice.',
+    !!progress.pflags.voss,
+    progress.access.some(e => e.a === 'REPORT'),
+    !!document.querySelector('.dos-flag')
+  ]);
+  await p.evaluate(() => (dosTab = 'file'));
   await p.evaluate(() => document.querySelector('[data-pview="org"]').click());
   await p.waitForTimeout(300);
   o.org = await p.evaluate(() => document.querySelectorAll('.org-node').length);
