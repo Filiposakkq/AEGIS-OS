@@ -115,7 +115,7 @@ const guideApps=[
  ['ai','AEGIS-9, the local AI analyst. Ask it about records.'],
  ['casefile','Your findings, your clearance and read-ins, and review memos.'],
  ['security','Your clearance card, read-in briefings, and access requests.'],
- ['board','Pin records and link them into theories.'],
+ ['board','An investigation wall. Pin records, people, places, photos and notes; tie them with string and label the strings. Pick a card to see what it might connect to; Leads lists records the wall points at; the timeline puts the cards in order. Tie the right records to answer the open questions.'],
  ['compare','Put two images side by side.'],
  ['people','Staff dossiers and the org chart.'],
  ['accesslog','The audit trail: who opened what, and from which terminal.'],

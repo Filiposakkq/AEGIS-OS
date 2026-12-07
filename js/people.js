@@ -48,7 +48,7 @@ function dossier(p){const boss=person(p.boss),reports=visiblePeople().filter(x=>
  return `<div class="dossier">${staffBadge(p,true)}<div class="dossier-main"><div class="label">${esc(p.desk)} · ${esc(p.site)}</div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.role)}</p>
  ${spec([['Clearance',p.clearance],['Read-ins',reads.length?reads.join(', '):'None'],['Reports to',boss?boss.name:p.id==='arendt'?'Inspector General (off-site)':'—']])}
  <p>${esc(p.note)}</p>
- <div class="toolbar">${p.pr&&findFile(p.pr)?`<button data-file="${p.pr}">Personnel record ${p.pr}</button>`:''}${boss?`<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>`:''}</div></div></div>
+ <div class="toolbar">${p.pr&&findFile(p.pr)?`<button data-file="${p.pr}">Personnel record ${p.pr}</button>`:''}${boss?`<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>`:''}${p.self?'':`<button data-wpin="person:${p.id}">${progress.pins.some(x=>x.id==='person:'+p.id)?'On the board ✓':'Pin to board'}</button>`}</div></div></div>
  ${reports.length?`<h3>Direct reports</h3><div class="people-chips">${reports.map(r=>`<button data-person="${r.id}">${esc(r.name)} <small>${esc(r.desk)}</small></button>`).join('')}</div>`:''}
  ${m.length?`<h3>Appears in ${m.length}${m.length===14?'+':''} records</h3><div class="related-records">${m.map(f=>`<button data-file="${f.id}"><span class="related-id">${f.id}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_',' '))}</small></button>`).join('')}</div>`:''}
  ${acts.length?`<h3>Recent archive activity</h3><div class="mini-log">${acts.map(e=>`<div><small>${zAt(e.at)}</small> ${esc(e.a)} <button class="rec-link" data-file="${e.o}">${e.o}</button></div>`).join('')}</div>`:''}`}

@@ -1145,3 +1145,111 @@ body:not(.mobile) .w-tabs{display:flex;align-items:stretch;height:31px;flex:none
 .window.tab-off{display:none!important}
 body.mobile .w-tools,body.mobile .w-side,body.mobile .w-status,body.mobile .w-tabs{display:none!important}
 body:not(.mobile) .window.console.has-side #archiveFolder{display:none}
+
+/* ===== Evidence Board: investigation wall (js/wall.js) ===== */
+.wall-app{display:grid;grid-template-columns:minmax(0,1fr) 292px;height:100%;min-height:0}
+.wall-main{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:10px}
+.wall-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+.wall-tools .board-add{margin:0;flex:0 1 270px}
+.wall-tools button:not(.action){height:29px;padding:0 10px;border:1px solid #3a5664;background:#142b36;border-radius:2px;color:#b5dce5;font-size:11px}
+.wall-tools button:not(.action):hover{background:#254b5b}
+.wall-chk{display:flex;align-items:center;gap:5px;color:#9db2bb;cursor:pointer}
+.wall-sp{flex:1}
+.wall-app .board{flex:1;height:auto;min-height:380px;overflow:hidden;border:1px solid #3d2a18;border-radius:3px;box-shadow:inset 0 0 40px #0008,inset 0 0 0 6px #4a3320;background:#6e4c2c;background-image:radial-gradient(#0000002e 1px,transparent 1.6px),radial-gradient(#ffffff14 1px,transparent 1.4px),radial-gradient(ellipse at 30% 20%,#8a6038,transparent 70%);background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0}
+.wall-app .board.picking{cursor:crosshair}
+.wall-app .board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.board path{fill:none;vector-effect:non-scaling-stroke}
+.board path.str{stroke:#c8312f;stroke-width:2.4;opacity:.92;filter:drop-shadow(0 3px 2px #000a)}
+.board path.str.hot{stroke-width:3.6}
+.board path.ghost{stroke:#9fe3f0;stroke-width:1.6;stroke-dasharray:5 5;opacity:.85;animation:ghostDash 1s linear infinite}
+@keyframes ghostDash{to{stroke-dashoffset:-20}}
+.wall-app .bcard{position:absolute;z-index:2;width:156px;padding:16px 9px 7px;transform:translate(-50%,-50%) rotate(var(--r,-1deg));background:#ece5d3;color:#2a2a26;box-shadow:0 4px 10px #0008,0 1px 0 #fff8 inset;cursor:pointer;font:11px/1.3 Arial,sans-serif;touch-action:none;transition:box-shadow .15s,outline-color .15s}
+.wall-app .bcard:nth-of-type(3n){--r:1.4deg}.wall-app .bcard:nth-of-type(3n+1){--r:-.6deg}
+.wall-app .bcard:before{display:none}
+.bcard .tack{position:absolute;top:4px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f07a74,#a52421 70%);box-shadow:0 2px 2px #0008;z-index:3}
+.bcard .bc-id{display:flex;align-items:center;gap:5px;font:700 10.5px Consolas,monospace;color:#7a2121;letter-spacing:.02em}
+.bcard .bc-id i{font-style:normal;font-size:8.5px;padding:0 3px;border-radius:1px}
+.bcard .bc-t{display:block;margin-top:3px;font-weight:700;max-height:2.6em;overflow:hidden}
+.bcard small{display:block;margin-top:2px;color:#6d6a60;font-size:10px;max-height:1.3em;overflow:hidden}
+.bcard .bc-img{display:block;height:40px;margin-top:6px;background:#222 center/cover;filter:grayscale(.65) contrast(1.05);border:1px solid #0003}
+.wall-app .bcard.k-photo{width:150px;padding:10px 8px 8px;background:#f7f5ef}
+.bcard.k-photo .bc-img{height:92px;margin:0 0 6px;filter:grayscale(.3) sepia(.15)}
+.bcard.k-photo .bc-id{color:#57534a;font-size:9px}
+.wall-app .bcard.k-person{width:146px;background:linear-gradient(#cfdbe1 0 22px,#eef2f3 22px);padding-top:28px}
+.bcard.k-person .bc-face{position:absolute;top:8px;right:9px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#3d5563;color:#e6eef1;font:700 12px Consolas,monospace;border:2px solid #eef2f3}
+.bcard.k-person .bc-id{color:#2f5566;font-size:9px}
+.wall-app .bcard.k-place{width:142px;background:#dfe7d6;background-image:repeating-linear-gradient(35deg,#0000 0 9px,#7a9a6a22 9px 10px),repeating-linear-gradient(-55deg,#0000 0 13px,#7a9a6a1a 13px 14px)}
+.bcard.k-place .bc-id{color:#3e6b3a}
+.bcard.k-place .bc-id:before{content:'◉';color:#b33}
+.wall-app .bcard.k-note{width:150px;min-height:110px;padding:16px 8px 6px;background:#f2df72;box-shadow:0 5px 10px #0007;--r:2deg}
+.wnote{display:block;width:100%;height:70px;resize:none;border:0;background:none;outline:none;font:14px/1.25 'Segoe Print','Bradley Hand','Marker Felt','Comic Sans MS',cursive;color:#2d2a1c}
+.wall-app .bcard-btns{display:flex;justify-content:space-between;gap:4px;margin-top:6px;opacity:.0;transition:opacity .15s}
+.wall-app .bcard:hover .bcard-btns,.wall-app .bcard.sel .bcard-btns{opacity:1}
+.wall-app .bcard-btns button{font-size:10px;color:#2f5566;padding:2px 6px;border:1px solid #b9b19e;background:#f6f1e4}
+.wall-app .bcard.sel{outline:3px solid #f0c95a;outline-offset:2px;z-index:4}
+.wall-app .bcard.hint{outline:2px dashed #9fe3f0;outline-offset:3px}
+.wall-app .bcard.tied{outline:2px solid #c8312faa;outline-offset:2px}
+.wall-app .bcard.lift{z-index:7;box-shadow:0 14px 26px #000a;transition:none;cursor:grabbing}
+.str-tag{position:absolute;z-index:6;transform:translate(-50%,-50%);padding:1px 6px;border:1px solid #0006;border-radius:9px;background:#2a1712e6;color:#f1d6c9;font:700 9px/14px Consolas,monospace;letter-spacing:.04em;white-space:nowrap;opacity:.55}
+.str-tag.set{opacity:1;background:var(--c);color:#14100c;border-color:#0005}
+.board:hover .str-tag{opacity:1}
+.tag-menu{position:absolute;z-index:8;transform:translate(-50%,10px);min-width:150px;padding:4px;background:#0d1a21f5;border:1px solid #3c5562;box-shadow:0 8px 22px #000b}
+.tag-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;text-align:left;font-size:11px;color:#c8d9df}
+.tag-menu button i{width:10px;height:10px;border-radius:2px}
+.tag-menu button:hover,.tag-menu button.on{background:#1d3a48}
+.tag-menu .cut{border-top:1px solid #26404c;color:#f08a84}
+.wall-app .board-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#f1e3c6;text-align:center;line-height:1.6;text-shadow:0 1px 2px #000}
+/* timeline */
+.wall-time{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 8px;border:1px solid #1f3039;background:#07121a}
+.wall-time.empty{justify-content:center}
+.tl-h{flex:none;font:700 9px Consolas,monospace;letter-spacing:.2em;color:#58737e;writing-mode:vertical-rl;transform:rotate(180deg)}
+.tl-row{flex:1;display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:thin;padding:2px 0;background:linear-gradient(#2b4552,#2b4552) 0 50%/100% 1px no-repeat}
+.tl-item,.tl-now{flex:none;display:flex;flex-direction:column;align-items:flex-start;margin-right:10px;padding:3px 8px;border:1px solid #2b4552;border-radius:2px;background:#0b1a22;text-align:left}
+.tl-item small,.tl-now small{font:9px Consolas,monospace;color:#6f8a95}
+.tl-item b,.tl-now b{font:700 10.5px Consolas,monospace;color:#cfe2e8;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-item:hover,.tl-item.on{border-color:#f0c95a;background:#1d2a20}
+.tl-now{border-color:#e66565;background:#2a1013}.tl-now b{color:#f3b3ae}
+.tl-gap{flex:none;margin-right:10px;padding:0 6px;font:9px Consolas,monospace;color:#58737e;background:#07121a}
+/* side drawer */
+.wall-side{display:flex;flex-direction:column;min-height:0;overflow-y:auto;border-left:1px solid #1f3039;background:#081218;scrollbar-width:thin}
+.wb-pick{padding:12px;border-bottom:1px solid #1f3039;background:linear-gradient(#10232c,#0a161d)}
+.wb-pick.none{background:none}
+.wb-pick>b{display:block;font-size:13px;color:#eef5f7;line-height:1.35}
+.wb-pick h4{margin:10px 0 4px;font:700 9px Consolas,monospace;letter-spacing:.18em;color:#6f8a95}
+.wp-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:5px 6px;border-bottom:1px solid #15252d;text-align:left;font-size:11px;color:#c3d4da}
+.wp-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wp-row small{display:block;color:#7fbfcc;font-size:10px}
+.wp-row em{flex:none;font:9px Consolas,monospace;font-style:normal;color:#f0c95a}
+.wp-row button{flex:none;padding:3px 9px;border:1px solid #3a6a7a;background:#123341;color:#bfe8f2;font-size:10px;border-radius:2px}
+button.wp-row:hover{background:#0f2029}
+.wp-done{margin-top:8px;font:9.5px Consolas,monospace;letter-spacing:.1em;color:#6f8a95}
+.wall-tabs{display:flex;gap:0;padding:8px 10px 0;border-bottom:1px solid #1f3039}
+.wall-tabs button{flex:1;padding:7px 0;border-bottom:2px solid transparent;font:700 10px Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#6f8a95}
+.wall-tabs button.on{border-bottom-color:var(--acc,#84c7d4);color:#e6f0f3}
+.wall-q,.wall-leads,.wall-add,.wall-pad{padding:10px}
+.wall-q .theory{margin:0 0 8px}
+.wall-q .theory .case-bar{display:block;margin-top:6px}
+.lead{display:flex;align-items:center;gap:5px;padding:7px 0;border-bottom:1px solid #15252d;font-size:11px;color:#c3d4da}
+.lead>div{flex:1;min-width:0}
+.lead b{font:700 10.5px Consolas,monospace;color:#84c7d4}
+.lead small{display:block;color:#6f8a95;font-size:10px}
+.lead button{flex:none;padding:3px 7px;border:1px solid #2f4c58;background:#0f2530;color:#b5dce5;font-size:10px;border-radius:2px}
+.wa-row{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin:0 0 9px}
+.wa-row label{font:700 9px Consolas,monospace;letter-spacing:.14em;color:#6f8a95;text-transform:uppercase}
+.wa-row select{min-width:0;padding:6px;background:#0a1319;border:1px solid #314953;color:#c3d4da}
+/* case file: the case so far */
+.case-sofar{display:grid;gap:6px}
+.cs-item{padding:8px 10px;border-left:3px solid #57c878;background:#0e1e17}
+.cs-item b{display:block;color:#bfe8cc}
+.cs-item small{color:#7d9a8a}
+.cs-wall{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px dashed #3a5664;font-size:11.5px;color:#9db2bb}
+/* phone */
+body.mobile .wall-app{display:block;height:auto}
+body.mobile .wall-main{padding:8px}
+body.mobile .wall-tools .board-add{flex:1 1 100%}
+body.mobile .wall-app .board{flex:none;min-height:0}
+body.mobile .wall-app .bcard{width:44%;max-width:170px}
+body.mobile .wall-app .bcard-btns{opacity:1}
+body.mobile .wall-side{border-left:0;border-top:1px solid #1f3039}
+body.mobile .tl-h{writing-mode:horizontal-tb;transform:none}
+body.mobile .wall-time{flex-direction:column;align-items:stretch}
