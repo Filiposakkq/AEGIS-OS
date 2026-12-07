@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const [url, w, h, dir] = [process.argv[2], +process.argv[3], +process.argv[4], process.argv[5]];
+  const [url, w, h, dir] = [process.argv[2], +process.argv[3], +process.argv[4], process.argv[5] || __dirname + '/out'];
   const mob = w < 700;
   const t = mob ? 'm' : 'd';
   const b = await chromium.launch();
