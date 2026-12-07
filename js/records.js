@@ -1,0 +1,86 @@
+// Records: classification markings, clearances and read-ins, the "About this record" context panel,
+// record-ID links inside text, and detail crops for photos shared by many records.
+// Data: js/data/glossary.js. Loaded before js/app.js; openFile() in app.js builds the page from these.
+
+// ---------- Classification markings ----------
+// Record "class" → level. Compartments come from what the record is about.
+const LEVELS={
+ 'UNCLASSIFIED':{lv:'U',word:'UNCLASSIFIED',css:'u'},
+ 'RESTRICTED':{lv:'C',word:'CONFIDENTIAL',css:'c'},
+ 'SECRET':{lv:'S',word:'SECRET',css:'s'},
+ 'TS // SCI':{lv:'TS',word:'TOP SECRET',css:'ts'},
+ 'TS // SAP':{lv:'TS',word:'TOP SECRET',css:'sap'},
+ 'EYES ONLY':{lv:'TS',word:'TOP SECRET',css:'eo'}
+};
+const COMPARTMENTS=[
+ ['IRON VEIL',/IRON VEIL|Hangar 2|NIGHTJAR/i],
+ ['JANUS',/JANUS|sl4|Sublevel 4|room 4-11|op-47-8|HOUSEKEEPER|LC-11/i],
+ ['GATEWAY',/GATEWAY|13B|Track 13|UA-013/i],
+ ['NIGHTGLASS',/NIGHTGLASS|LANTERN|channel 03|Contact 118/i],
+ ['BLUEBOOK',/BLUEBOOK|UAPTF/i]
+];
+function compartmentsOf(f){if(f.id.startsWith('0x'))return ['JANUS'];const t=[f.id,f.title,f.subject,f.body].join(' ');return COMPARTMENTS.filter(([,re])=>re.test(t)).map(([c])=>c).slice(0,2)}
+function marking(f){
+ const L=LEVELS[f.class]||LEVELS.SECRET,pre=(f.id.match(/^[A-Z]+|^0x/)||[''])[0];
+ const comps=L.lv==='TS'||L.lv==='S'?compartmentsOf(f):[];
+ const ctl=L.lv==='TS'?[pre==='SG'?'SI':pre==='SAT'||pre==='IMG'||pre==='IM'?'TK':''].filter(Boolean):[];
+ const sap=L.css==='sap'||L.css==='eo'?comps.map(c=>'SAR-'+c.replace(' ','')):[];
+ const parts=[L.word,...ctl,...(sap.length?sap:comps)];
+ const handling=L.lv==='U'?[]:L.css==='eo'?['EYES ONLY','ORCON']:['NOFORN'];
+ const portion=[L.lv,...ctl,...(sap.length?['SAR']:[])].join('//');
+ return {lv:L.lv,css:L.css,comps,banner:[...parts,...handling].join('//'),portion:`(${portion}${L.lv==='U'?'':'//NF'})`,tokens:[L.word,...ctl,...(sap.length?['SAR']:[]),...handling]};
+}
+
+// ---------- Clearance and read-ins ----------
+Object.assign(progress,{readins:[]},{...progress});
+const BASE_READINS=['SI','TK','NIGHTGLASS','BLUEBOOK'];
+function readInRules(){const r=[...BASE_READINS];
+ if(stage()>=1||(typeof score==='function'&&score()>=25))r.push('GATEWAY');
+ if(stage()>=1)r.push('JANUS');
+ if((progress.theories||[]).some(t=>t==='t-gateway'||t==='t-13b'))r.push('IRON VEIL');
+ return r}
+const isReadIn=c=>readInRules().includes(c);
+function checkReadIns(quiet){for(const c of readInRules()){if(BASE_READINS.includes(c)||progress.readins.includes(c))continue;progress.readins.push(c);save();
+ if(!quiet){const how=c==='IRON VEIL'?'No one read you in. You worked it out.':`You are now read into ${c}. Its sealed annexes open for you.`;toast('READ-IN: '+c);if(typeof logNote==='function')logNote('CLEARANCE / READ-IN',`${c}. ${how}`)}}}
+function recordsEvent(){setTimeout(()=>checkReadIns(false),50)}
+function clearanceHtml(){const all=['SI','TK','NIGHTGLASS','BLUEBOOK','GATEWAY','JANUS','IRON VEIL'];
+ return `<h3>Clearance</h3><table class="spec-table"><tr><th>Operator</th><td>A-7742-06 / Level 5</td></tr><tr><th>Clearance</th><td>TOP SECRET // SCI</td></tr><tr><th>Caveat</th><td>NOFORN</td></tr></table>
+ <div class="readins">${all.map(c=>{const on=isReadIn(c);return `<span class="readin${on?' on':''}">${on?'✓':'✕'} ${c}${c==='IRON VEIL'&&on?' <small>(inferred)</small>':''}</span>`}).join('')}</div>
+ <p class="muted small">Sealed annexes in a compartment you are not read into stay withheld. GATEWAY opens at Analyst rank, JANUS after the root audit. IRON VEIL is never offered.</p>`}
+
+// ---------- Context panel ----------
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const glossRe=glossary.map(g=>[g,new RegExp(`(?<![\\w-])${reEsc(g[0])}(?![\\w-])`,g[0]==='Z'||g[0]==='IR'||g[0]==='EO'||g[0]==='AOS'?'':'i')]);
+const ID_RE=/(?<![\w-])((?:[A-Z]{2,3}-\d{3})|0x0[0-3])(?![\w-])/g;
+function docType(f){const p=f.id.startsWith('0x')?'0x':(f.id.match(/^[A-Z]+/)||[''])[0];return docTypes[p]||['Record','AEGIS Directorate','An archive record.']}
+function contextHtml(f,m){
+ const [type,office,what]=docType(f);
+ const text=[f.title,f.subject,f.body,f.evidence,f.assessment,f.lore||''].join(' ');
+ const found=glossRe.filter(([g,re])=>re.test(text)).map(([g])=>g);
+ const groups={};for(const g of found)(groups[g[1]]=groups[g[1]]||[]).push(g);
+ const order=['PROGRAMME','COMPARTMENT','EVIDENCE','SYSTEM','ACCOUNT','DOCUMENT','NAME','EQUIPMENT','PLACE','PERSON','TERM'];
+ const refs=[...new Set([...text.matchAll(ID_RE)].map(x=>x[1]))].filter(id=>id!==f.id&&findFile(id));
+ const access=m.comps.filter(c=>!isReadIn(c));
+ return `<div class="ctx-h">ABOUT THIS RECORD</div>
+ <div class="ctx-type"><b>${esc(type)}</b><span>${esc(office)}</span><p>${esc(what)}</p></div>
+ <div class="ctx-sec"><small>MARKING</small>${m.tokens.map(t=>markingNotes[t]?`<p><b>${esc(t)}</b> ${esc(markingNotes[t].split(': ').slice(1).join(': ')||markingNotes[t])}</p>`:'').join('')}${m.comps.length?`<p><b>${m.comps.map(esc).join(', ')}</b> compartment${m.comps.length>1?'s':''}: only people read in may see the restricted parts.</p>`:''}</div>
+ <div class="ctx-sec"><small>YOUR ACCESS</small><p class="${access.length?'amber':'green'}">${access.length?`Not read into ${access.map(esc).join(', ')}. Sealed annex withheld.`:'Full access at your clearance.'}</p></div>
+ ${order.filter(k=>groups[k]).map(k=>`<div class="ctx-sec"><small>${k==='PERSON'?'PEOPLE':k==='TERM'?'TERMS':k+(k.endsWith('S')?'':'S')}</small>${groups[k].map(g=>`<p><b>${esc(g[2])}</b> ${esc(g[3])}</p>`).join('')}</div>`).join('')}
+ ${refs.length?`<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id=>`<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>`:''}`;
+}
+// Escape text and turn record IDs into links.
+const linkIds=s=>esc(s).replace(ID_RE,(x,id)=>findFile(id)?`<button class="rec-link" data-file="${id}">${id}</button>`:x);
+
+// ---------- Photos shared by many records ----------
+// The first record (or the one named here) shows a photo whole; the others show a detail crop
+// of it, labelled with the source record, so reused evidence reads as reused on purpose.
+const PHOTO_HOME={'nightglass-rov-2':'FO-032','track07-ir':'UA-007','ironveil-thermal':'IMG-004','vanta3-sat-2':'SAT-019'};
+let photoUse=null;
+function photoHome(k){if(!photoUse){photoUse={};const keep=new Set((typeof comparePairs!=='undefined'?comparePairs:[]).map(c=>c.file));
+  for(const r of data)for(const p of (r.photos||[])){(photoUse[p]=photoUse[p]||{n:0,home:PHOTO_HOME[p]||r.id,keep:new Set()}).n++;if(keep.has(r.id))photoUse[p].keep.add(r.id)}}
+ return photoUse[k]}
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+function photoHtml(f,k,i){const src=pic(k);if(!src)return '';const u=photoHome(k);
+ if(!u||u.n<3||u.home===f.id||u.keep.has(f.id)||f.id.startsWith('EQ'))return `<img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} evidence image ${i+1}" title="Open image">`;
+ const h=hash(f.id+k),x=15+h%70,y=20+(h>>8)%60,s=(1.7+((h>>16)%9)/10).toFixed(2);
+ return `<figure class="chip" title="Open full image"><img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i+1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`}
