@@ -76,11 +76,15 @@ const { chromium } = require('playwright');
     'audit',
     'unlock 0x01 lantern',
     'unlock 0x00',
+    'approve',
     'unlock 0x01 wrong',
     'unlock 0x01 NGS Lantern',
+    'approve',
     'unlock 0x02 4.218 kHz',
+    'approve',
     'unlock 0x03 wake',
     'unlock 0x03 awake',
+    'approve',
     'status'
   ])
     out.chain.push(c + ' => ' + (await T(c)));

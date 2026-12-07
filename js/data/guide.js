@@ -2,6 +2,9 @@
 // Written as the Directorate's own induction guide. Programmes, places and people come from
 // js/data/glossary.js; record ID prefixes from docTypes; markings from js/records.js.
 
+// The opening paragraph of the handbook.
+const guideForeword =
+  'Issued to every operator posted to Site K-17. Read it once now and keep it open later. Nothing in this handbook is classified; almost everything it describes is.';
 // What to do first. [title, text]
 const guideStart = [
   [
@@ -97,7 +100,11 @@ const guideAbbr = [
     'Access',
     'The rule that a clearance alone is not enough: you also need a reason to see the record.'
   ],
-  ['TPI', 'Access', 'Two-person integrity: some actions, like unsealing a record, need a second named approver.'],
+  [
+    'TPI',
+    'Access',
+    'Two-person integrity. Restoring a sealed record needs a second approver who is on site, on shift and read in to its compartment. In the terminal: approve <name>.'
+  ],
   [
     'SSO',
     'Access',
@@ -106,9 +113,17 @@ const guideAbbr = [
   ['Billet', 'Access', 'A numbered access slot. Each read-in is issued against a billet.'],
   ['Indoctrination', 'Access', 'The briefing you get before a read-in. Ends with a signed nondisclosure agreement.'],
   ['NDA / Form 4414', 'Access', 'The nondisclosure agreement you sign for each compartment. It lasts for life.'],
-  ['Debrief', 'Access', 'Being read out of a compartment. Your NDA still applies.'],
+  [
+    'Debrief',
+    'Access',
+    'Two meanings at K-17: the interview that lifts a suspended clearance, and (older usage) being read out of a compartment.'
+  ],
+  [
+    'Read-out',
+    'Access',
+    'Leaving a compartment: Form 4414-D, signed on its card in the Security Office. Frees a read-in slot. Your NDA still binds you.'
+  ],
   ['T5', 'Access', 'Tier 5: the background investigation behind a TOP SECRET clearance.'],
-  ['Polygraph', 'Access', 'A lie-detector interview. SCI access at K-17 needs a full-scope polygraph.'],
   [
     'STE',
     'Access',
@@ -130,11 +145,6 @@ const guideAbbr = [
     'A badge swipe at a door the holder does not normally use. Usually innocent; sometimes not.'
   ],
   [
-    'Infraction',
-    'Access',
-    'A security rule broken, such as classified paper left out at lock. Logged against your badge by the Security Office.'
-  ],
-  [
     'Access request',
     'Access',
     'A request for a read-in you are not yet eligible for. It must cite records that show need-to-know.'
@@ -145,6 +155,92 @@ const guideAbbr = [
     'Sensitive Compartmented Information Facility: a secured room where SCI may be read. The K-17 watchfloor is one.'
   ],
   ['Level 5', 'Access', 'Your workstation access level. Level 5 can read the whole local archive.'],
+  [
+    'Suspension',
+    'Security',
+    'At three infractions your clearance drops to SECRET until you pass a debrief. The next suspension comes three infractions later.'
+  ],
+  [
+    'Infraction',
+    'Security',
+    'A recorded breach of security rules, against your badge. One is a lesson; three is a debrief.'
+  ],
+  [
+    'Adjudication',
+    'Security',
+    'The decision on your clearance after an investigation or a reinvestigation. Favourable keeps it.'
+  ],
+  [
+    'SF-86',
+    'Security',
+    'The questionnaire behind every clearance. The periodic reinvestigation asks its questions again and checks them against your audit trail.'
+  ],
+  [
+    'NTK',
+    'Security',
+    'Need to know. A clearance is not enough: the person asking must be read in to that compartment. Check the Personnel Directory before you answer.'
+  ],
+  [
+    'CI',
+    'Security',
+    'Counterintelligence. Your CI file adds up contacts, infractions, copies and late hours: LOW, GUARDED, ELEVATED, HIGH.'
+  ],
+  [
+    'Contact report',
+    'Security',
+    'Required within ten minutes of any contact with someone outside the directory. op-47-8 always counts.'
+  ],
+  [
+    'Escort',
+    'Security',
+    'A cleared officer who signs you into a restricted room. Records kept in room 4-11 open only while one is with you.'
+  ],
+  [
+    'Spot check',
+    'Security',
+    'An unannounced container check by the Security Office. Twenty seconds: paper in a container, safe shut.'
+  ],
+  [
+    'Duress code',
+    'Security',
+    'Your PIN entered backwards. The workstation opens, records stay blacked out, and the Security Office calls.'
+  ],
+  ['DLP', 'Security', 'Data-loss prevention: the system that logs every copy from a classified record.'],
+  [
+    'CIK',
+    'Security',
+    'Crypto ignition key: the key that lets the STE go secure. No key, no secure call. It leaves with you when you lock.'
+  ],
+  [
+    'GSA container',
+    'Security',
+    'An approved safe with a dial lock. Yours is K17-GSA-0614; the combination is on your clearance card.'
+  ],
+  [
+    'Control question',
+    'Security',
+    'A polygraph question with a known answer, asked to see how the subject reacts normally.'
+  ],
+  [
+    'MIC',
+    'Paper',
+    'Machine identification code: the yellow tracking dots a printer adds. They give the print time and the printer serial.'
+  ],
+  ['Carbon', 'Paper', 'A carbon copy, typed at the same time as the original. Paper cannot be edited afterwards.'],
+  [
+    'Questioned document',
+    'Paper',
+    'A page whose origin is in doubt. Type Lab matches it to the machine that typed it.'
+  ],
+  [
+    'ACH',
+    'Analysis',
+    'Analysis of competing hypotheses. Mark evidence against every explanation; the one with the fewest inconsistencies survives.'
+  ],
+  ['Triage', 'Analysis', 'Sorting incoming cable traffic by the desk that owns it.'],
+  ['COMMCEN', 'Analysis', 'The communications centre that receives and routes cables.'],
+  ['NTP / slew', 'Network', 'The time service, and bringing a drifting clock back to the reference gradually.'],
+  ['Stratum', 'Network', 'How far a clock is from the reference. Stratum 0 is the reference itself.'],
   ['SIGINT', 'Discipline', 'Signals intelligence: intercepted radio and network traffic.'],
   ['IMINT', 'Discipline', 'Imagery intelligence: photographs from satellites, aircraft and cameras.'],
   ['ACINT', 'Discipline', 'Acoustic intelligence: underwater sound from hydrophones.'],
@@ -470,3 +566,127 @@ const guidePaper = [
     'fiche'
   ]
 ];
+
+// Added with shift work and counterintelligence (js/shift.js, js/ci.js). Cards join their group.
+guideConduct.push(
+  [
+    'At your desk',
+    'Spot checks',
+    'infraction',
+    `The Security Office turns up unannounced. You get ${SPOT_SECS} seconds: every page in a closed container, the safe shut. Fail and it is an infraction. At night Petrov does the rounds.`,
+    'printer'
+  ],
+  [
+    'At your desk',
+    'After hours',
+    'tip',
+    "From 20:00 to 06:00 on your own clock, Petrov's skeleton crew has the watchfloor. Most offices go to voicemail, and room 4-11 opens on its own every eleven minutes."
+  ],
+  [
+    'Your clearance',
+    'Need to know',
+    'infraction',
+    'Now and then someone asks about a compartment on the secure line. Check the Personnel Directory: answer only if they are read in to it. Declining someone who is read in is no fault. Answering someone who is not is an infraction.',
+    'people'
+  ],
+  [
+    'Your clearance',
+    'Reinvestigation',
+    'infraction',
+    `Every ${REINV_MIN} minutes the Security Office wants your form again: infractions, contacts, read-ins, copies, late hours. Answer from memory. Every answer is checked against your audit trail, and a false one is an infraction.`,
+    'security'
+  ],
+  [
+    'Your clearance',
+    'Polygraph',
+    'tip',
+    'The examination changes every time: it asks about what you did this session, and about one line of your own audit trail that may or may not be yours. Know your trail.',
+    'polygraph'
+  ],
+  [
+    'Your clearance',
+    'CI file',
+    'logged',
+    'The Security Office keeps a counterintelligence file on you: contacts with op-47-8, infractions, copies, unattended screens, disclosures, late hours. Each is nothing alone. At ELEVATED, Quill calls.',
+    'security'
+  ]
+);
+
+// Analysis & investigation. Same shape as guideConduct.
+const guideCase = [
+  [
+    'Analytic tools',
+    'Hypothesis Matrix',
+    'tip',
+    'Four explanations across the top, the evidence down the side. Tap each cell: C consistent, I inconsistent, N neither. Do not ask what the evidence proves; ask what it rules out. More rows appear as you find them. Send it to the Review when every cell is marked.',
+    'ach'
+  ],
+  [
+    'Analytic tools',
+    'Evidence Board',
+    'tip',
+    'Pin records, people and photos, then tie them with string. The right ties confirm a theory, and confirmed theories prove your conclusions at case closure.',
+    'board'
+  ],
+  [
+    'Analytic tools',
+    'Staff examinations',
+    'tip',
+    'Polygraph Suite → Staff. The instrument shows a calm or a spike; you decide whether each answer is true, from the door log and the records. A spike is not a lie. Calm is not the truth.',
+    'polygraph'
+  ],
+  [
+    'Analytic tools',
+    'Type Lab',
+    'tip',
+    'Every typewriter leaves defects: a letter high, one faint, one filled in, one dropped. Each known machine has two. Compare each old page with the machines and name the one that typed it.',
+    'typelab'
+  ],
+  [
+    'Analytic tools',
+    'Badge & Door Log',
+    'tip',
+    'Every swipe today on a floor plan. Flag the ones that should not be possible: two doors too far apart, a retired badge, a door that opens itself.',
+    'doors'
+  ],
+  [
+    'Analytic tools',
+    'LANTERN tapes',
+    'tip',
+    'Scrub, change speed, play backwards. Notch removes the 4.218 kHz carrier so you hear what is under it; Band keeps only the carrier, for Morse.',
+    'tapes'
+  ],
+  [
+    'Sealed records',
+    'Restoring',
+    'tip',
+    'Find the passphrase in other records, then type unlock <id> <passphrase> in the Secure Terminal. Each record is chained to the one before it.',
+    'terminal'
+  ],
+  [
+    'Sealed records',
+    'Second approver',
+    'logged',
+    "Two-person integrity: after the passphrase, type approve <name>, or just approve for the first who answers. The approver must be on site, on shift and read in to the record's compartment. At night the list gets very short. Some approvals count as a contact.",
+    'terminal'
+  ],
+  [
+    'The network',
+    'Time Sync',
+    'tip',
+    'Every clock on the black network drifts at its own rate. Slew each peer back within ±250 ms before the logs stop lining up. One peer will not be slewed.',
+    'sync'
+  ],
+  [
+    'The network',
+    'Cable triage',
+    'tip',
+    'Daily Brief → Triage. Six routine cables a batch: tap the desk that owns each one. Accuracy and speed are scored, and your best is kept. Anything from a terminal not on the network goes to SECURITY.',
+    'brief'
+  ]
+];
+guideApps.push([
+  'ach',
+  'Hypothesis Matrix: analysis of competing hypotheses. Mark the evidence against four explanations of channel 03 and send the matrix to the Review.'
+]);
+guideTerminal.splice(5, 0, ['approve [name]', 'Name the second approver for a sealed record (two-person integrity).']);

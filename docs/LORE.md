@@ -291,3 +291,9 @@ These are open threads that a future update could use. None of them should resol
 - **Triage:** from stage 1 each batch carries one cable from K17-SL4-11 addressed to the reference session, saying when you will open it. It belongs to SECURITY.
 - **Night:** Quill, Arendt, Varga, Rhee and Orlov are off after hours; Petrov is duty officer and does the spot checks. D-10 (room 4-11) opens with no badge every eleven minutes.
 
+## Counterintelligence (js/ci.js, js/data/ci.js)
+- **Hypothesis Matrix:** fault, intruder, insider, "channel 03 hears ahead". Only the last has no inconsistent rows in the Review's marking; the others fail on the rows where something knew first (logs 660 s early, Morse "K17" in 1990, the +660 s clock). Arendt: it is the one nobody will sign.
+- **Staff examinations:** Voss tells the truth throughout (her countersign answer spikes from fear). Rusk lies once: he has discussed Sublevel 4 with you. Petrov lies once: she keeps carbons.
+- **Two-person integrity:** sealed records need an approver on site, on shift and read in (0x00 JANUS, 0x01 and 0x02 NIGHTGLASS, 0x03 LANTERN). Nobody at K-17 holds LANTERN, and at night nobody on Petrov's crew holds JANUS or NIGHTGLASS: only op-47-8 answers, at any hour. Its approval is a contact.
+- **Need to know:** op-47-8 sometimes calls the need-to-know line asking how long you were in room 4-11 ("we counted eleven minutes").
+

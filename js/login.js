@@ -166,7 +166,7 @@ window.addEventListener('load', authUI);
 // ---------- Two-person rule for sealed records ----------
 const APPROVERS = { '0x00': 'arendt', '0x01': 'orlov', '0x02': 'solenne', '0x03': 'op478' };
 function twoPerson(id) {
-  const who = APPROVERS[id] || 'voss',
+  const who = progress.tpi?.[id] || APPROVERS[id] || 'voss',
     p = typeof person === 'function' && person(who),
     name = p ? p.name : who;
   if (typeof progress !== 'undefined' && progress.access) {

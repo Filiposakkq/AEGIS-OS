@@ -41,6 +41,9 @@ function unlockSealed(id, pass) {
   if (/^\d+$/.test(s.key || '')) said = said.replace(/\D/g, '');
   if (s.key && said !== s.key && said !== 'NGS' + s.key)
     return `ACCESS DENIED: passphrase ${pass ? 'rejected' : 'required'}.\nUsage: unlock ${s.id} <passphrase>\nHINT: ${s.hint}`;
+  // two-person integrity (js/ci.js): a second approver first
+  const tpi = typeof tpiGate === 'function' && tpiGate(s.id, pass);
+  if (tpi) return tpi;
   progress.open.push(s.id);
   save();
   toast(`SEALED RECORD ${s.id} RESTORED`);

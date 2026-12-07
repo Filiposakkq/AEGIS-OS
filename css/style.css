@@ -11087,6 +11087,218 @@ body.mobile .sync-bar {
   border-color: var(--acc);
 }
 
+/* ===== Counterintelligence: matrix, staff exams, need to know, CI file ===== */
+.ach-wrap {
+  overflow-x: auto;
+}
+.ach {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.ach th,
+.ach td {
+  padding: 6px 8px;
+  border: 1px solid #292826;
+  text-align: center;
+}
+.ach th:first-child,
+.ach td:first-child {
+  text-align: left;
+  line-height: 1.45;
+}
+.ach th {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  color: #a9a5a0;
+  text-transform: uppercase;
+}
+.ach tfoot td {
+  font-weight: 700;
+}
+.ach-cell {
+  width: 34px;
+  height: 30px;
+  border: 1px solid #31302e;
+  background: #151413;
+  color: #857e78;
+  font: 700 13px var(--mono);
+  cursor: pointer;
+}
+.ach-cell.m-C {
+  border-color: #57c878;
+  color: #57c878;
+}
+.ach-cell.m-I {
+  border-color: #ef5a5f;
+  background: #2a1212;
+  color: #ef5a5f;
+}
+.ach-cell.m-N {
+  color: #c9c5bf;
+}
+.ach-key {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  font-size: 12.5px;
+}
+.ach-key dt {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: #f2f2f1;
+  text-transform: uppercase;
+}
+.ach-key dd {
+  margin: 0;
+  color: #c9c5bf;
+}
+body.mobile .ach th,
+body.mobile .ach td {
+  padding: 5px 3px;
+}
+body.mobile .ach-cell {
+  width: 30px;
+}
+.reinv-form input,
+.reinv-form select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #31302e;
+  background: #151413;
+  color: #f2f2f1;
+  font-size: 14px;
+}
+.ach-hidden {
+  margin: 0;
+  padding-left: 18px;
+  color: #a9a5a0;
+}
+.ex-list {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+}
+.ex-q {
+  padding: 10px 12px;
+  border: 1px solid #292826;
+  border-left: 3px solid #31302e;
+  background: #121110;
+}
+.ex-q.ok {
+  border-left-color: #57c878;
+}
+.ex-q.bad {
+  border-left-color: #ef5a5f;
+}
+.ex-q p {
+  margin: 6px 0;
+}
+.ex-trace {
+  width: 160px;
+  height: 26px;
+}
+.ex-trace polyline {
+  fill: none;
+  stroke: #57c878;
+  stroke-width: 1.4;
+}
+.ex-trace.spike polyline {
+  stroke: #ef5a5f;
+}
+.ex-pick {
+  display: flex;
+  gap: 6px;
+}
+.ex-pick button {
+  padding: 6px 12px;
+  border: 1px solid #31302e;
+  background: #181716;
+  color: #f2f2f1;
+  cursor: pointer;
+}
+#ntkCard {
+  position: fixed;
+  right: 18px;
+  bottom: 70px;
+  z-index: 9000;
+  width: 320px;
+  padding: 12px 14px;
+  border: 1px solid #e2b56a;
+  background: #17130b;
+  color: #f2f2f1;
+  box-shadow: 0 8px 30px #000a;
+  font-size: 13px;
+}
+#ntkCard small {
+  display: block;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.12em;
+  color: #e2b56a;
+}
+#ntkCard p {
+  margin: 6px 0 10px;
+  line-height: 1.5;
+}
+#ntkCard div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#ntkCard button {
+  padding: 6px 10px;
+  border: 1px solid #4a3d24;
+  background: none;
+  color: #f2f2f1;
+  cursor: pointer;
+}
+body.mobile #ntkCard {
+  right: 12px;
+  left: 12px;
+  bottom: 96px;
+  width: auto;
+  border-radius: 14px;
+}
+.reinv-form {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+.reinv-form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.reinv-form .action {
+  justify-self: start;
+}
+body.mobile .reinv-form label {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.ci-meter {
+  height: 8px;
+  max-width: 420px;
+  background: #1e1d1c;
+}
+.ci-meter i {
+  display: block;
+  height: 100%;
+  background: #8aa4c8;
+}
+.ci-meter i.green {
+  background: #57c878;
+}
+.ci-meter i.amber {
+  background: #e2b56a;
+}
+.ci-meter i.red {
+  background: #ef5a5f;
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;

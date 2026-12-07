@@ -261,7 +261,8 @@ function clearanceCard() {
    ['Eligibility', 'SCI · SAP by name'],
    ['Investigation', 'Tier 5 · closed 2029-11'],
    ['Polygraph', 'Full scope · 2030-06'],
-   ['Reinvestigation', 'Due 2034-11'],
+   ['Reinvestigation', reinvState()],
+   ['CI file', ciLevel()[1]],
    ['Access level', '5 (whole local archive)'],
    ['Caveat', 'NOFORN'],
    ['Container', `${SAFE.id} · combination ${SAFE.combo.join('-')}`],
@@ -290,7 +291,7 @@ function securityApp() {
   else if (secTab === 'reports') body = reportsHtml();
   else if (secTab === 'escort') body = escortHtml();
   else if (secTab === 'card')
-    body = `${clearanceCard()}<h3>How access works</h3><p>Your <b>clearance</b> (TOP SECRET) says how secret a record you may read. A <b>read-in</b> says which compartments. SI and TK come with your billet; every other compartment needs a short briefing and a signed agreement. Some need an approved access request first. <button class="rec-link" data-guide="access">Handbook: clearances</button></p>
+    body = `${clearanceCard()}${ciHtml()}<h3>How access works</h3><p>Your <b>clearance</b> (TOP SECRET) says how secret a record you may read. A <b>read-in</b> says which compartments. SI and TK come with your billet; every other compartment needs a short briefing and a signed agreement. Some need an approved access request first. <button class="rec-link" data-guide="access">Handbook: clearances</button></p>
   <h3>Security events</h3><div class="mini-log">${
     progress.access
       .filter(e => ['READ-IN', 'REQUEST', 'APPROVE', 'DENY', 'LOGIN'].includes(e.a))
