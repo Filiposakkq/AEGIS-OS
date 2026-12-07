@@ -65,7 +65,7 @@ function contextHtml(f,m){
  <div class="ctx-type"><b>${esc(type)}</b><span>${esc(office)}</span><p>${esc(what)}</p></div>
  <div class="ctx-sec"><small>MARKING</small>${m.tokens.map(t=>markingNotes[t]?`<p><b>${esc(t)}</b> ${esc(markingNotes[t].split(': ').slice(1).join(': ')||markingNotes[t])}</p>`:'').join('')}${m.comps.length?`<p><b>${m.comps.map(esc).join(', ')}</b> compartment${m.comps.length>1?'s':''}: only people read in may see the restricted parts.</p>`:''}</div>
  <div class="ctx-sec"><small>YOUR ACCESS</small><p class="${access.length?'amber':'green'}">${access.length?`Not read into ${access.map(esc).join(', ')}. Sealed annex withheld.`:'Full access at your clearance.'}</p></div>
- ${order.filter(k=>groups[k]).map(k=>`<div class="ctx-sec"><small>${k==='PERSON'?'PEOPLE':k==='TERM'?'TERMS':k+(k.endsWith('S')?'':'S')}</small>${groups[k].map(g=>`<p><b>${esc(g[2])}</b> ${esc(g[3])}</p>`).join('')}</div>`).join('')}
+ ${order.filter(k=>groups[k]).map(k=>`<div class="ctx-sec"><small>${k==='PERSON'?'PEOPLE':k==='TERM'?'TERMS':k+(k.endsWith('S')?'':'S')}</small>${groups[k].map(g=>{const p=k==='PERSON'&&typeof personByName==='function'&&personByName(g[0]);return `<p>${p?`<button class="rec-link" data-person="${p.id}">${esc(g[2])}</button>`:`<b>${esc(g[2])}</b>`} ${esc(g[3])}</p>`}).join('')}</div>`).join('')}
  ${refs.length?`<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id=>`<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>`:''}`;
 }
 // Escape text and turn record IDs into links.
@@ -82,7 +82,7 @@ function photoHome(k){if(!photoUse){photoUse={};const keep=new Set((typeof compa
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function photoHtml(f,k,i){const src=pic(k);if(!src)return '';const u=photoHome(k);
  if(!u||u.n<3||u.home===f.id||u.keep.has(f.id)||f.id.startsWith('EQ'))return `<img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} evidence image ${i+1}" title="Open image">`;
- const h=hash(f.id+k),x=15+h%70,y=20+(h>>8)%60,s=(1.7+((h>>16)%9)/10).toFixed(2);
+ const h=hash(f.id+k),x=15+h%70,y=20+(h>>>8)%60,s=(1.7+((h>>>16)%9)/10).toFixed(2);
  return `<figure class="chip" title="Open full image"><img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i+1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`}
 
 // Short coloured marking for lists (Archive Registry, File Explorer).
