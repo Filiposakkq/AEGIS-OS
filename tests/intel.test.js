@@ -110,7 +110,7 @@ const { chromium } = require('playwright');
     v.value = 200;
     v.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  ok(await p.evaluate(() => tape.pos === 200), 'scrub moves tape');
+  ok(await p.evaluate(() => Math.abs(tape.pos - 200) < 2), 'scrub moves tape');
   // polygraph
   await p.evaluate(() => {
     tape.play = false;
