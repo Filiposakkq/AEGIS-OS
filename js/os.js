@@ -19,12 +19,14 @@ document.addEventListener('click',e=>{
 
 // ---------- Settings (saved separately from story progress) ----------
 const SET_KEY='aegis-os-settings-v1';
-const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'k17',accent:'arctic',motion:'full',text:100,live:'on'},s)})();
-const wallpapers={k17:['Site K-17 coast','img/wallpaper.jpg'],relay:['North Relay','img/north-relay.jpg'],vanta:['VANTA-3 dusk','img/vanta3-apron.jpg'],seabed:['NIGHTGLASS seabed','img/nightglass-rov.jpg'],dark:['Plain dark','']};
+const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'aegis',accent:'arctic',motion:'full',text:100,live:'on'},s)})();
+// the photo wallpapers were retired: anything but plain dark becomes the AEGIS wallpaper
+if(settings.wall!=='dark')settings.wall='aegis';
+const wallpapers={aegis:['AEGIS Directorate','img/wallpaper-aegis.jpg','img/wallpaper-aegis-sm.jpg'],dark:['Plain dark','','']};
 const accents={arctic:['Arctic','#84c7d4'],amber:['Amber','#e2b56a'],phosphor:['Phosphor','#6ee69a'],alert:['Alert red','#ef7a7a']};
 function applySettings(){
- const w=wallpapers[settings.wall]||wallpapers.k17,wall=document.querySelector('.wall');
- if(wall)wall.style.backgroundImage=w[1]?`linear-gradient(90deg,rgba(3,9,13,.58),rgba(3,9,13,.22) 46%,rgba(3,9,13,.46)),url('${w[1]}')`:'none';
+ const w=wallpapers[settings.wall]||wallpapers.aegis,wall=document.querySelector('.wall');
+ if(wall){wall.style.backgroundImage=w[1]?`url('${w[1]}')`:'none';wall.classList.toggle('aegis',!!w[1])}
  document.documentElement.style.setProperty('--acc',(accents[settings.accent]||accents.arctic)[1]);
  document.body.classList.toggle('calm',settings.motion==='calm');document.body.classList.toggle('no-reticle',settings.reticle==='off');
  document.documentElement.style.setProperty('--textzoom',settings.text/100);
@@ -40,7 +42,7 @@ const shortcuts=[['/','Search records and apps'],['Alt + Q','Close the active wi
 function settingsApp(){
  const opt=(key,list)=>Object.entries(list).map(([k,v])=>`<button data-set="${key}" data-val="${k}" class="${settings[key]==k?'on':''}">${esc(Array.isArray(v)?v[0]:v)}</button>`).join('');
  return `<div class="pad">${header('WORKSTATION / PREFERENCES','Settings')}
- <h3>Wallpaper</h3><div class="toolbar set-row wall-pick">${Object.entries(wallpapers).map(([k,[n,src]])=>`<button data-set="wall" data-val="${k}" class="${settings.wall===k?'on':''}"><span style="background-image:${src?`url('${src}')`:'none'}"></span>${esc(n)}</button>`).join('')}</div>
+ <h3>Wallpaper</h3><div class="toolbar set-row wall-pick">${Object.entries(wallpapers).map(([k,[n,src]])=>`<button data-set="wall" data-val="${k}" class="${settings.wall===k?'on':''}"><span style="background-image:${src?`url('${wallpapers[k][2]}')`:'none'}"></span>${esc(n)}</button>`).join('')}</div>
  <h3>Accent colour</h3><div class="toolbar set-row">${Object.entries(accents).map(([k,[n,c]])=>`<button data-set="accent" data-val="${k}" class="${settings.accent===k?'on':''}"><i class="swatch" style="background:${c}"></i>${n}</button>`).join('')}</div>
  <h3>Motion</h3><div class="toolbar set-row">${opt('motion',{full:'Full animation',calm:'Reduced motion'})}</div>
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live',{on:'On',quiet:'Quiet (no pop-ups)',off:'Paused'})}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>

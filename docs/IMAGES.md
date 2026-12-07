@@ -24,9 +24,9 @@ You can paste each prompt as it is.
 - **Prompt:**
   > Photoreal wide shot at blue hour of a low, modern concrete research facility on a rocky northern coastline, a few warm lit windows, two small satellite dishes and a thin radio mast with a red light, low cloud over dark sea and cliffs, cold blue-grey palette, quiet and isolated, cinematic but understated, no people, no text, 16:9.
 
-### `img/wallpaper-aegis.jpg` (new, to be made)
-- **Size:** 2560×1440 JPG (16:9). Must still read when cropped to a tall phone screen (keep the emblem near the centre).
-- **Where:** the default desktop and phone wallpaper, replacing the photo choices. Darkened by CSS, so keep it dark already.
+### `img/wallpaper-aegis.jpg` (done) and `img/wallpaper-aegis-sm.jpg`
+- **Size:** 2560×1440 JPG (16:9); the `-sm` copy (960×540) is the Settings thumbnail. Must still read when cropped to a tall phone screen (keep the emblem near the centre).
+- **Where:** the default desktop, phone and lock-screen wallpaper. It replaced the photo choices (Settings now offers AEGIS or plain dark). Shown without CSS darkening on the desktop; the phone fades its lower half. `img/wallpaper.jpg` stays: records use it as the K-17 photo.
 - **Lore:** the AEGIS Directorate's own system wallpaper, as a government IT department would ship it.
 - **Prompt:**
   > A dark, minimal official system wallpaper for a fictional intelligence agency called the AEGIS Directorate. Near-black blue-grey background (#070d12 to #0f1c24) with a very subtle topographic contour pattern of a northern coastline and faint latitude and longitude grid lines. In the centre, a large, flat, low-contrast emblem: a stylised triangular "A" made of two angled strokes over a thin circular ring, like a shield seen edge-on, in muted steel blue (#84c7d4 at about 25% opacity), with a fine inner ring of tiny tick marks like a compass bezel. Below the emblem, small, widely spaced, crisp capital letters: "AEGIS DIRECTORATE", and under that, smaller: "ADVANCED EARLY-WARNING & GLOBAL INTELLIGENCE SERVICE". A faint radar sweep arc and a few tiny dots in the lower right quarter. Matte, flat vector look, no glow, no lens flare, no 3D bevel, no people, no flags, no real agency seals. Leave the left third and the right quarter calm and empty, because desktop icons and widgets sit there.
