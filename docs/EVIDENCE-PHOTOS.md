@@ -74,3 +74,14 @@ For place cards on the Evidence Board and the record viewer.
   > A small desert airfield control tower at dusk, glass cab at the top lit from inside, a rotating radar antenna on a mast beside it, a long empty runway and hangars in the distance. Warm dusk sky fading to blue, dry hills.
 - **`relay-shed.jpg`**:
   > Inside an old equipment shed at a polar relay station: a single grey equipment rack with blinking status lights, rows of large batteries on the floor connected by thick cables, frost on the window, snow outside, a work lamp. Worn, cold, clearly still running.
+
+---
+
+## Status: parked
+
+Not used by the game. A first batch of all 20 was reviewed; the usable ones were not kept. If you try again, fix these in the prompts above:
+
+- **watchfloor:** the two clocks must differ by exactly 11 minutes (e.g. 3:00 and 3:11), not look like time-zone clocks (INC-033).
+- **hangar-2** and **vanta3-tower:** VANTA-3 hangars are arched half-cylinders (Quonset-style) on a flat desert valley floor, as in `img/vanta3-apron.jpg` and `img/ironveil-thermal.jpg`.
+- **d10-future:** door closed; the card reader on the wall to the left of the door (as in `room-4-11`); the person's hair, face and gender hidden (knit cap).
+- **LG-016** (game text): it says the pallet arrived without a destination, but the brief and the tag say 4-11. Reconcile when the photo goes in.

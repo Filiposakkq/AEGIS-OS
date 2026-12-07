@@ -135,8 +135,9 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
 | `img/` | Wallpaper, logo, icons, evidence photos, equipment placeholders (`eq-*.jpg`) and the map. |
 | `manifest.webmanifest`, `sw.js` | Lets browsers install the site as an app and open it offline (only when served over http/https). |
+| `docs/HANDOFF.md` | Where the project stands, conventions and what to build next. Read first in a new chat. |
 | `docs/LORE.md` | The world bible: factions, projects, timeline, characters and the answers to the mysteries. |
-| `docs/EVIDENCE-PHOTOS.md` | Prompts for the second image set: camera stills, record exhibits, floor plans, the 1989 crew photo, places. |
+| `docs/EVIDENCE-PHOTOS.md` | Prompts for a second image set (parked, not used by the game). |
 | `docs/PORTRAITS.md` | Prompts for staff badge photos, and how to add them to the Personnel Directory. |
 | `docs/IMAGES.md` | Every image slot, with its size and a ready-to-paste prompt for generating a replacement. |
 
