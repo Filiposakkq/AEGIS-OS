@@ -1323,18 +1323,37 @@ setInterval(() => {
   document.querySelectorAll('#sensorTime,.live-ts').forEach(el => (el.textContent = time()));
 }, 1000);
 storyStart();
-const boot = document.createElement('div');
+const boot = document.createElement('div'),
+  bootLog = [
+    ['OK', 'Firmware signature', 'SB-K17-2030.4'],
+    ['OK', 'Measured boot (TPM)', 'PCR 0-7 match'],
+    ['OK', 'Disk S:', 'XTS-AES-256 unlocked'],
+    ['OK', 'Network', 'BLACK / K-17 enclave'],
+    ['OK', 'Removable media', 'ports disabled by policy'],
+    ['OK', 'Audit service', 'forwarding to SECURITY OFFICE'],
+    ['OK', 'Archive index', `${data.length} records / ${sealed.length - stage()} sealed`],
+    stage() ? ['!!', 'Time source', 'JANUS legacy, 660 s ahead'] : ['OK', 'Time source', 'national standard'],
+    ...(stage() >= 4 ? [['!!', 'Input 03', 'CONNECTED']] : [])
+  ],
+  bootStep = calmMotion() ? 0 : 110;
 boot.id = 'orionBoot';
-boot.innerHTML =
-  '<div class="boot-card"><div class="boot-logo">◬</div><div class="boot-title">AEGIS DIRECTORATE</div><div class="boot-copy">ADVANCED EARLY-WARNING &amp; GLOBAL INTELLIGENCE SERVICE<br>' +
-  (stage() >= 4 ? 'INPUT 03 / CONNECTED<br>' : '') +
-  'INITIALIZING SECURE NODE K-17<br>VERIFYING LOCAL ARCHIVE / LOADING SENSOR INTERFACES<br>SESSION: A-7742-06 / LEVEL 5</div><div class="bootbar"><i></i></div><div class="boot-status">SECURE ' +
-  (isPhone() ? 'HANDSET' : 'WORKSTATION') +
-  ' STARTING...</div></div>';
+boot.innerHTML = `<div class="boot-card"><div class="boot-logo">◬</div><div class="boot-title">AEGIS DIRECTORATE</div><div class="boot-copy">AEGIS OS 9.9 · ${isPhone() ? 'SECURE HANDSET' : 'K17-WS-0614'} · TEMPEST ZONE 2</div><div class="boot-log"></div><div class="bootbar"><i style="animation-duration:${(bootLog.length * bootStep) / 1000 + 0.2}s"></i></div><div class="boot-status">SECURE ${isPhone() ? 'HANDSET' : 'WORKSTATION'} STARTING...</div></div>`;
 document.body.append(boot);
+bootLog.forEach(([st, k, v], i) =>
+  setTimeout(
+    () =>
+      boot
+        .querySelector('.boot-log')
+        .insertAdjacentHTML(
+          'beforeend',
+          `<div class="${st === 'OK' ? '' : 'warn'}"><b>[${st === 'OK' ? ' OK ' : ' !! '}]</b> ${k}<span>${v}</span></div>`
+        ),
+    i * bootStep
+  )
+);
 boot.addEventListener('click', () => boot.remove());
-setTimeout(() => boot.classList.add('boot-out'), 1450);
-setTimeout(() => boot.remove(), 1950);
+setTimeout(() => boot.classList.add('boot-out'), bootLog.length * bootStep + 450);
+setTimeout(() => boot.remove(), bootLog.length * bootStep + 950);
 
 // ---------- Phone: secure handset (status bar, dock, home bar, quick settings, PIN pad) ----------
 $('#dock').innerHTML = PHONE_DOCK.map(
@@ -1343,7 +1362,7 @@ $('#dock').innerHTML = PHONE_DOCK.map(
 function renderQuick() {
   $('#quick').innerHTML =
     `<div class="qs-head"><b>OPERATOR A-7742-06</b><span>LEVEL 5 · NODE K-17 · NET ${isolated ? 'AIR-GAPPED' : 'BLACK'}</span></div>
- <div class="qs-grid"><button id="qsSound" class="${audioOn ? 'on' : ''}"><i>♩</i>Ambient</button><button data-action="isolate" class="${isolated ? 'on' : ''}"><i>⛓</i>Air-gap</button><button data-action="fullscreen"><i>⛶</i>Full screen</button><button id="qsLock"><i>⏻</i>Lock</button><button data-open="notifications"><i>🔔</i>Alerts</button><button data-open="settings"><i>⚙</i>Settings</button></div>
+ <div class="qs-grid"><button id="qsSound" class="${audioOn ? 'on' : ''}"><i>♩</i>Ambient</button><button data-action="isolate" class="${isolated ? 'on' : ''}"><i>⛓</i>Air-gap</button><button data-action="fullscreen"><i>⛶</i>Full screen</button><button id="qsLock"><i>⏻</i>Lock</button><button data-power="logoff"><i>⇥</i>Log off</button><button data-power="shutdown"><i>⏼</i>Shut down</button><button data-open="notifications"><i>🔔</i>Alerts</button><button data-open="settings"><i>⚙</i>Settings</button></div>
  <div class="qs-rows"><div><span>Encryption</span><b class="green">AES-256 / ACTIVE</b></div><div><span>Time source</span><b${stage() ? ' class="red"' : ''}>${stage() ? 'JANUS (legacy) · +660 s' : 'National standard'}</b></div><div><span>Sealed records</span><b>${stage()} / ${sealed.length} restored</b></div></div>`;
 }
 function goHome() {

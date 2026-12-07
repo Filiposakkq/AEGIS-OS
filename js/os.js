@@ -503,3 +503,67 @@ addEventListener('keyup', e => {
   );
   storyEvent('infraction:' + progress.infractions.length);
 });
+
+// ---------- Log off and shut down ----------
+// Both end the session (sessionStorage), so the next start asks for card, PIN and token again. Progress stays.
+function powerDown(kind) {
+  hideMenus();
+  const off = kind === 'shutdown',
+    n = windows.size,
+    steps = [
+      `Closing ${n} window${n === 1 ? '' : 's'}`,
+      'Flushing audit log to SECURITY OFFICE',
+      'Revoking session token',
+      'Clearing clipboard and print queue',
+      ...(off ? ['Stopping sensor interfaces', 'Locking disk S: (XTS-AES-256)'] : [])
+    ];
+  logAccess(off ? 'SHUTDOWN' : 'LOGOFF', 'K-17 / SESSION');
+  const sess = $('#tbSess')?.textContent || '';
+  try {
+    sessionStorage.clear();
+  } catch (e) {}
+  const el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'powerScreen' })),
+    pre = el.appendChild(document.createElement('pre'));
+  pre.textContent = `${off ? 'SHUTTING DOWN' : 'LOGGING OFF'} · OPERATOR A-7742-06 · SESSION ${sess}\n\n`;
+  steps.forEach((s, i) => setTimeout(() => (pre.textContent += `[ OK ] ${s}\n`), 260 * (i + 1)));
+  setTimeout(
+    () => {
+      if (!off) return location.reload();
+      pre.textContent +=
+        '\nIt is now safe to switch off your workstation.\n' +
+        (stage() >= 2 ? '\n[ !! ] k17-sl4-11 did not acknowledge the shutdown.\n' : '');
+      el.insertAdjacentHTML('beforeend', '<button class="action" id="powerOn">⏻ Power on</button>');
+    },
+    260 * (steps.length + 2)
+  );
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-power],#powerOn');
+  if (b) b.id === 'powerOn' ? location.reload() : powerDown(b.dataset.power);
+});
+
+// ---------- Device control: now and then a device is plugged in and blocked ----------
+const DEVICES = [
+  'USB mass storage "KINGSTON 32GB" on port 2',
+  'Smartphone (MTP) on front port 1',
+  'USB keyboard with an unknown vendor ID on port 3, 2 keystroke injections dropped',
+  'Bluetooth adapter on port 4',
+  'USB network adapter on port 2'
+];
+function deviceEvent() {
+  const d =
+    stage() >= 3 && Math.random() < 0.3
+      ? 'USB device "LC-11" on port 0. This workstation has no port 0'
+      : DEVICES[Math.floor(Math.random() * DEVICES.length)];
+  logAccess('DEVICE', d.split(' on ')[0], { flag: 'Blocked by device-control policy' });
+  if (simLoud()) pushAlert('DEVICE CONTROL', d + '. Blocked by policy and logged.');
+}
+(function nextDevice() {
+  setTimeout(
+    () => {
+      if (simOn() && !isLocked()) deviceEvent();
+      nextDevice();
+    },
+    (8 + Math.random() * 14) * 60000
+  );
+})();
