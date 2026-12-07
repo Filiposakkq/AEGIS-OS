@@ -108,25 +108,46 @@ function answer(how) {
     nextLine();
   }, 2200);
 }
-function speak(t, who) {
-  if (call && call.muted) return 0;
-  if (!('speechSynthesis' in window)) return 0;
+// Each caller keeps one voice. f / m picks from the browser's English voices; anyone not listed gets any.
+const callerVoice = {
+  quill: 'f',
+  voss: 'f',
+  petrov: 'f',
+  orlov: 'f',
+  solenne: 'f',
+  dey: 'f',
+  ward: 'f',
+  kess: 'f',
+  varga: 'm',
+  rusk: 'm',
+  serrin: 'm',
+  rhee: 'm',
+  fenn: 'm',
+  vale: 'm',
+  kade: 'm',
+  hale: 'm',
+  op478: 'm'
+};
+// Speaks a line; done() runs when it finishes, word(i) as each word starts. Returns false when there is no voice.
+function speak(t, who, done, word) {
+  if ((call && call.muted) || !snd.voiceOn()) return false;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[()…]/g, ' '));
-    if (who === 'op478') {
-      u.rate = 0.7;
-      u.pitch = 0.2;
-    } else {
-      u.rate = 0.98;
-      u.pitch = 0.9 + ((who || '').length % 4) * 0.08;
-    }
-    u.volume = 0.9;
+    const ghost = who === 'op478',
+      u = snd.utter(t.replace(/[()…]/g, ' '), who, callerVoice[who], ghost ? 0.8 : 0.97, ghost ? 0.7 : 1);
+    if (done) u.onend = u.onerror = done;
+    if (word) u.onboundary = e => e.name !== 'sentence' && word(e.charIndex);
     speechSynthesis.speak(u);
-    return 1;
+    return true;
   } catch (e) {
-    return 0;
+    return false;
   }
+}
+// Captions light up word by word while the voice speaks.
+function markSaid(t, i) {
+  const p = document.querySelector('#callUI .cu-log p:last-child');
+  if (p)
+    p.innerHTML = `${p.querySelector('b').outerHTML} <span class="said">${esc(t.slice(0, i))}</span>${esc(t.slice(i))}`;
 }
 function nextLine() {
   if (!call || call.st !== 'talk') return;
@@ -138,9 +159,22 @@ function nextLine() {
   call.shown.push(L);
   call.i++;
   drawCall();
-  const [who, t] = L;
-  if (who === 'them') speak(t, call.who);
-  setTimeout(nextLine, who === 'you' ? 1300 : Math.max(1900, t.length * 62));
+  const [who, t] = L,
+    at = call.i,
+    go = () => call && call.i === at && nextLine();
+  // the next line waits for the voice to finish, never cuts it off; the long timer covers browsers that never say done
+  if (
+    who === 'them' &&
+    speak(
+      t,
+      call.who,
+      () => (markSaid(t, t.length), setTimeout(go, 450)),
+      i => markSaid(t, i)
+    )
+  ) {
+    markSaid(t, 0);
+    setTimeout(go, t.length * 120 + 5000);
+  } else setTimeout(go, who === 'you' ? 1300 : Math.max(1900, t.length * 62));
 }
 function hangUp() {
   if (!call) return;

@@ -1010,8 +1010,9 @@ function openContext(x, y, shortcut) {
     ? `<button data-open="${shortcut}">Open</button><button data-action="refresh-desktop">Refresh</button><button data-open="hardware">Properties</button><button data-open="taskman" class="sep">Task Manager</button>`
     : `<button data-action="refresh-desktop">Refresh desktop</button><button data-open="hardware">System properties</button><button data-open="terminal">Open terminal</button><button data-open="taskman">Task Manager</button><button data-action="fullscreen">Fullscreen</button>`;
   m.style.display = 'block';
-  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 5) + 'px';
-  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 45) + 'px';
+  const z = document.documentElement.currentCSSZoom || 1;
+  m.style.left = Math.min(x, innerWidth / z - m.offsetWidth - 5) + 'px';
+  m.style.top = Math.min(y, innerHeight / z - m.offsetHeight - 45) + 'px';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'),
@@ -1249,7 +1250,8 @@ document.addEventListener('dblclick', e => {
 desk.addEventListener('contextmenu', e => {
   if (e.target.closest('.window')) return;
   e.preventDefault();
-  openContext(e.clientX, e.clientY, e.target.closest('[data-shortcut]')?.dataset.shortcut);
+  const z = document.documentElement.currentCSSZoom || 1;
+  openContext(e.clientX / z, e.clientY / z, e.target.closest('[data-shortcut]')?.dataset.shortcut);
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -1301,14 +1303,14 @@ desk.addEventListener('pointerdown', e => {
   focus(w);
   let h = e.target.closest('.titlebar');
   if (!h || e.target.closest('button') || w.classList.contains('max') || isPhone()) return;
-  drag = { w, x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop };
+  drag = { w, x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop, z: w.currentCSSZoom || 1 };
   h.setPointerCapture(e.pointerId);
 });
 desk.addEventListener('pointermove', e => {
   if (!drag) return;
   let { w, x, y, l, t } = drag;
-  w.style.left = Math.max(0, Math.min(desk.clientWidth - w.offsetWidth, l + e.clientX - x)) + 'px';
-  w.style.top = Math.max(0, Math.min(desk.clientHeight - 38, t + e.clientY - y)) + 'px';
+  w.style.left = Math.max(0, Math.min(desk.clientWidth - w.offsetWidth, l + (e.clientX - x) / drag.z)) + 'px';
+  w.style.top = Math.max(0, Math.min(desk.clientHeight - 38, t + (e.clientY - y) / drag.z)) + 'px';
 });
 desk.addEventListener('pointerup', () => (drag = null));
 desk.addEventListener('pointercancel', () => (drag = null));

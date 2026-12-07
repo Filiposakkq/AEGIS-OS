@@ -46,7 +46,10 @@ const settings = (() => {
   try {
     s = JSON.parse(localStorage.getItem(SET_KEY)) || {};
   } catch (e) {}
-  return Object.assign({ wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on' }, s);
+  return Object.assign(
+    { wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on', voice: 'on', scale: 'auto' },
+    s
+  );
 })();
 // the photo wallpapers were retired: anything but plain dark becomes the AEGIS wallpaper
 if (settings.wall !== 'dark') settings.wall = 'aegis';
@@ -73,7 +76,16 @@ function applySettings() {
   document.body.classList.toggle('calm', settings.motion === 'calm');
   document.body.classList.toggle('no-reticle', settings.reticle === 'off');
   document.documentElement.style.setProperty('--textzoom', settings.text / 100);
+  document.documentElement.style.zoom = uiScale();
 }
+// Interface scale on desktop. Auto grows with the screen: 100% up to 1600 px wide, at most 150%.
+const uiScale = () =>
+  matchMedia('(max-width:700px)').matches || document.body?.classList.contains('mobile')
+    ? 1
+    : settings.scale === 'auto'
+      ? Math.min(1.5, Math.max(1, Math.round((innerWidth / 1600) * 20) / 20))
+      : +settings.scale / 100;
+addEventListener('resize', () => settings.scale === 'auto' && applySettings());
 function saveSettings() {
   try {
     localStorage.setItem(SET_KEY, JSON.stringify(settings));
@@ -127,7 +139,9 @@ function settingsApp() {
    .join('')}</div>
  <h3>Motion</h3><div class="toolbar set-row">${opt('motion', { full: 'Full animation', calm: 'Reduced motion' })}</div>
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
+ <h3>Interface size</h3><div class="toolbar set-row">${opt('scale', { auto: 'Auto (' + Math.round(uiScale() * 100) + '%)', 100: '100%', 115: '115%', 130: '130%', 150: '150%' })}</div><p class="muted small">Everything on a computer screen: menus, panels and windows. Auto grows with large monitors.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
+ <h3>Call voices</h3><div class="toolbar set-row">${opt('voice', { on: 'Spoken', off: 'Captions only' })}</div><p class="muted small">Callers speak with your browser's English voices. Edge and Chrome have the most natural ones.</p>
  <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn ? 'on' : ''}">${audioOn ? 'Ambient sound on' : 'Ambient sound off'}</button></div>
  <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off.</p>
  <textarea class="address prog-code" rows="3" readonly>${progressCode()}</textarea><div class="toolbar set-row"><button data-xa="code-copy">Copy code</button></div>

@@ -22,8 +22,8 @@ document.addEventListener('pointermove', e => {
   const d = e.target.closest?.('.doc.uv');
   if (!d) return;
   const at = (el, r = el.getBoundingClientRect()) => {
-    el.style.setProperty('--x', e.clientX - r.left + 'px');
-    el.style.setProperty('--y', e.clientY - r.top + 'px');
+    el.style.setProperty('--x', (e.clientX - r.left) / (el.currentCSSZoom || 1) + 'px');
+    el.style.setProperty('--y', (e.clientY - r.top) / (el.currentCSSZoom || 1) + 'px');
   };
   at(d);
   d.querySelectorAll('.blackout i').forEach(i => at(i));

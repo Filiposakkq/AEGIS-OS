@@ -11299,6 +11299,13 @@ body.mobile .reinv-form label {
   background: #ef5a5f;
 }
 
+/* call captions: the part already spoken is bright */
+.callui .cu-log p.them:last-child {
+  color: #8f8a84;
+}
+.callui .cu-log p.them:last-child .said {
+  color: #f2f2f1;
+}
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;
