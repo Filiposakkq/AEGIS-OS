@@ -26,14 +26,14 @@ const { chromium } = require('playwright');
     if (!c) process.exitCode = 1;
   };
   // eras
-  await p.evaluate(() => ['PR-121', 'INC-022', 'AU-069'].forEach(id => runFile(id)));
+  await p.evaluate(() => ['PR-121', 'INC-021', 'AU-069'].forEach(id => runFile(id)));
   await p.waitForTimeout(600);
   ok(
     await p.evaluate(() => {
       const d = id => document.querySelector(`.window[data-id="file:${id}"] .doc`);
       return (
         d('PR-121').classList.contains('era-type') &&
-        d('INC-022').classList.contains('era-scan') &&
+        d('INC-021').classList.contains('era-scan') &&
         !/era-/.test(d('AU-069').className) &&
         /xxxx /.test(d('PR-121').textContent)
       );
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   ok(uv.on && uv.x === '20px' && /L A N T E R N/.test(uv.txt) && uv.col !== 'rgba(0, 0, 0, 0)', 'UV lamp');
   // tracking dots decode to the print time and printer serial
   const cols = await p.evaluate(() => {
-    printRecord('INC-022');
+    printRecord('INC-021');
     const pr = progress.prints[0],
       d = new Date(pr.t);
     return { c: dotCols(pr), m: d.getUTCMinutes(), h: d.getUTCHours(), ghost: progress.prints.some(x => x.ghost) };
@@ -71,7 +71,7 @@ const { chromium } = require('playwright');
   // from stage 2 the first print brings the page from 4-11
   await p.evaluate(() => {
     progress.open.push('0x00', '0x01');
-    printRecord('INC-022');
+    printRecord('INC-021');
     openApp('printer');
   });
   await p.waitForTimeout(400);

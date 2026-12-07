@@ -30,10 +30,13 @@ Every record is laid out like a real classified document: a coloured classificat
 You hold TOP SECRET // SCI, but clearance is not access. Markings now include **CUI** (purple, for privacy-controlled medical files) and the dissemination controls **IMCON** (imagery), **PROPIN** (procurement) and **ORCON** (audit trails). Compartments: the SI and TK control systems come with your billet; **NIGHTGLASS, BLUEBOOK, GATEWAY, JANUS, CROWN, LANTERN** (dormant until later in the story) and **IRON VEIL** each need a read-in. A record in a compartment you are not read into withholds its annex and offers **Get read in ›**.
 
 **Security Office** (Casework, or `security` in the terminal):
-- **Compartments:** each one's status: read in, briefing ready, request access, frozen or not offered.
+- **Read-ins:** each compartment's status: read in, briefing ready, request access, frozen or not offered. You hold at most five read-ins (SI and TK not counted): **Read out** of one by signing Form 4414-D to make room. Reading in again means the briefing again.
 - **Read-in briefing:** read the indoctrination briefing, answer three questions (a wrong answer explains itself), then sign the nondisclosure agreement (Form 4414) by typing your operator ID. The read-in is logged.
 - **Access requests:** for compartments you are not yet eligible for, pick a reason and cite up to three records you have read. The Special Security Officer, Dana Quill, reviews it in a minute or two: two cited records that concern the compartment get it approved by its control officer, otherwise it is denied with the reason. JANUS is frozen until the root audit; IRON VEIL is refused… until much later.
-- **My clearance:** your clearance card (investigation, polygraph, reinvestigation, billet) and security events.
+- **Reports:** any call or message from op-47-8 must be reported within 10 minutes (pick what it wanted). A late report is an infraction, and the polygraph asks about it.
+- **Escorts:** records kept in room 4-11 (INC-022, FO-046, LG-016) open only with an escort. Book Voss or Quill; for 10 minutes you can read them, then the escort leaves and they close.
+- **Debrief:** every third infraction suspends your clearance to SECRET. Top secret records and new read-ins close until you pass a debrief: Quill reads entries from your own audit trail and you say which were you. Deny your own, or own one you did not do, and you fail and wait two minutes.
+- **Clearance:** your clearance card (investigation, polygraph, reinvestigation, billet) and security events.
 
 Photos used by several records appear whole in their source record and as a labelled detail crop elsewhere. The taskbar clock shows your local time; Directorate systems stay on Z (UTC). The Surveillance Monitor's **Reticle** button hides the crosshair.
 
