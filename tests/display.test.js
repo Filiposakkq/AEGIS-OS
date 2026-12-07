@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   ]);
   ok(sc[0] === 1.5 && sc[1], 'auto interface scale ' + sc[0]);
   await p.evaluate(() => openApp('archive'));
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(1200); // the window's open animation moves it; measure once it has settled
   const head = '.window[data-id="archive"] .titlebar, .window[data-id="archive"] header';
   const at = async () =>
     p.evaluate(h => {
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   await p.mouse.move(a[0] + 150, a[1] + 90, { steps: 5 });
   await p.mouse.up();
   const c = await at();
-  ok(Math.abs(c[0] - a[0] - 150) < 3 && Math.abs(c[1] - a[1] - 90) < 3, 'window follows the pointer when scaled');
+  ok(Math.abs(c[0] - a[0] - 150) < 3 && Math.abs(c[1] - a[1] - 90) < 3, 'window follows the pointer when scaled ' + [c[0] - a[0], c[1] - a[1]].map(Math.round));
   // voices: English only, one per caller, by gender
   ok(
     await p.evaluate(
@@ -105,23 +105,14 @@ const { chromium } = require('playwright');
   );
   ok(
     await p.evaluate(() => {
-      const k = hash('quill|Test clip.').toString(36),
-        played = [];
+      const k = hash('quill|Test clip.').toString(36);
       voiceClips[k] = 1;
-      window.Audio = class {
-        constructor(s) {
-          this.src = s;
-          played.push(this);
-        }
-        play() {
-          return Promise.resolve();
-        }
-        pause() {}
-      };
+      // every clip goes through the one shared element, so it still plays after the tap is over
+      vox.play = () => Promise.resolve();
       let done = false;
       const r = speak('Test clip.', 'quill', () => (done = true));
-      played[0].onended();
-      return r && played[0].src === 'audio/voice/' + k + '.mp3' && done && !speak('(tape hiss)', 'quill');
+      vox.onended();
+      return r && vox.src.endsWith('audio/voice/' + k + '.mp3') && done && !speak('(tape hiss)', 'quill');
     }),
     'pre-made clip plays; stage directions stay silent'
   );

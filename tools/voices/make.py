@@ -1,6 +1,6 @@
 # Voices every line from collect.js with Kokoro (Apache-2.0, runs offline) and writes
 # audio/voice/<key>.mp3 plus js/data/voices.js. Lines already voiced are kept.
-# Usage: python3 tools/voices/make.py lines.json <model dir>   (model dir holds kokoro-v1.0.int8.onnx
+# Usage: python3 tools/voices/make.py lines.json <model dir>   (model dir holds kokoro-v1.0.onnx or kokoro-v1.0.int8.onnx
 # and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases; needs kokoro-onnx, soundfile, ffmpeg)
 import json, os, subprocess, sys, tempfile
 import soundfile as sf
@@ -17,9 +17,9 @@ VOICE = {
     'timea': 'af_bella', 'filip': 'am_fenrir',
     'op478': 'am_onyx', 'tape': 'bm_fable', 'ext1984': 'bm_fable',
 }
-SPEED = {'op478': 0.82, 'tape': 0.9, 'ext1984': 0.9}
-# a secure phone line; op-47-8 lower, doubled and with an echo; the 1980s reels thinner still
-PHONE = 'highpass=f=220,lowpass=f=3600,acompressor=threshold=-20dB:ratio=3:makeup=2'
+SPEED = {'op478': 0.82, 'tape': 0.9, 'ext1984': 0.9}  # everyone else 0.94: calmer than the model's default
+# a clear secure line with a little room; op-47-8 lower, doubled and with an echo; the 1980s reels thinner still
+PHONE = 'highpass=f=120,lowpass=f=6500,equalizer=f=2500:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=2:makeup=2,aecho=0.8:0.3:18:0.08'
 FILTER = {
     # two voices a few semitones apart speaking as one, then the echo
     'op478': 'asplit=2[a][b];[a]asetrate=24000*0.86,aresample=24000[x];[b]asetrate=24000*0.78,aresample=24000,atempo=1.1026,adelay=18[y];'
@@ -31,17 +31,19 @@ FILTER = {
 def main(lines_path, model):
     lines = json.load(open(lines_path))
     os.makedirs(OUT, exist_ok=True)
-    k = Kokoro(os.path.join(model, 'kokoro-v1.0.int8.onnx'), os.path.join(model, 'voices-v1.0.bin'))
+    # the full-precision model sounds cleaner than the int8 one; use int8 only if that is all there is
+    onnx = 'kokoro-v1.0.onnx' if os.path.exists(os.path.join(model, 'kokoro-v1.0.onnx')) else 'kokoro-v1.0.int8.onnx'
+    k = Kokoro(os.path.join(model, onnx), os.path.join(model, 'voices-v1.0.bin'))
     durs = {}
     for i, (key, who, _text, say) in enumerate(lines):
         mp3 = os.path.join(OUT, key + '.mp3')
         if not os.path.exists(mp3):
             v = VOICE.get(who, 'bm_george')
-            audio, sr = k.create(say, voice=v, speed=SPEED.get(who, 1.0), lang='en-gb' if v[0] == 'b' else 'en-us')
+            audio, sr = k.create(say, voice=v, speed=SPEED.get(who, 0.94), lang='en-gb' if v[0] == 'b' else 'en-us')
             with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
                 sf.write(wav.name, audio, sr)
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav.name, '-af', FILTER.get(who, PHONE),
-                                '-ac', '1', '-ar', '24000', '-b:a', '40k', mp3], check=True)
+                                '-ac', '1', '-ar', '24000', '-b:a', '56k', mp3], check=True)
             print(f'{i + 1}/{len(lines)} {who}: {say[:60]}', flush=True)
         r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3],
                            capture_output=True, text=True, check=True)

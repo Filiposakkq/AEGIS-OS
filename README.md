@@ -136,6 +136,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `img/` | Wallpaper, logo, icons, evidence photos, equipment placeholders (`eq-*.jpg`) and the map. |
 | `manifest.webmanifest`, `sw.js` | Lets browsers install the site as an app and open it offline (only when served over http/https). |
 | `docs/LORE.md` | The world bible: factions, projects, timeline, characters and the answers to the mysteries. |
+| `docs/EVIDENCE-PHOTOS.md` | Prompts for the second image set: camera stills, record exhibits, floor plans, the 1989 crew photo, places. |
 | `docs/PORTRAITS.md` | Prompts for staff badge photos, and how to add them to the Personnel Directory. |
 | `docs/IMAGES.md` | Every image slot, with its size and a ready-to-paste prompt for generating a replacement. |
 
@@ -147,7 +148,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
-- **Voices:** calls, voicemail and recordings play pre-made clips from `audio/voice/`, listed in `js/data/voices.js`; a line without a clip falls back to the browser's speech. The clips are made offline with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (open source, Apache-2.0), one voice per caller, through a phone-line filter. After changing any spoken line, regenerate: `node tools/voices/collect.js > lines.json`, then `python3 tools/voices/make.py lines.json <model dir>` (needs `pip install kokoro-onnx soundfile`, ffmpeg, and the model files `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases). Existing clips are kept; delete `audio/voice/` to redo them all. Voices per caller are at the top of `make.py`.
+- **Voices:** calls, voicemail and recordings play pre-made clips from `audio/voice/`, listed in `js/data/voices.js`; a line without a clip falls back to the browser's speech. The clips are made offline with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (open source, Apache-2.0), one voice per caller, through a light secure-line filter. Every clip plays through one shared audio element, unlocked by the first tap, because phones refuse audio that starts outside a tap. After changing any spoken line, regenerate: `node tools/voices/collect.js > lines.json`, then `python3 tools/voices/make.py lines.json <model dir>` (needs `pip install kokoro-onnx soundfile`, ffmpeg, and the model files `kokoro-v1.0.onnx` (or the smaller `kokoro-v1.0.int8.onnx`) and `voices-v1.0.bin` from the kokoro-onnx releases). Existing clips are kept; delete `audio/voice/` to redo them all. Voices per caller are at the top of `make.py`.
 - Keep the lore consistent with `docs/LORE.md`.
 
 ## Tests and formatting

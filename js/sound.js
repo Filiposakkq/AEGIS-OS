@@ -2,6 +2,22 @@
 // snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge.
 // snd.voice(text) uses the browser's speech voice. snd.morse(text, lamp) keys Morse, calls lamp(true/false) and vibrates on phones.
 // snd.ambient(on) starts or stops the background hum + static used by the taskbar sound button.
+// One audio element plays every voice clip. Phones only let an element play during a tap, so this one is
+// unlocked on the first tap (with a tenth of a second of silence) and reused; a new Audio() per line would be
+// refused once the tap is over, and the call would skip ahead.
+const vox = new Audio();
+const VOX_SILENCE =
+  'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAfgAkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb29vb29vb29v/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDoAAAAAAAAAH4QRrVIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+function voxUnlock() {
+  document.removeEventListener('pointerdown', voxUnlock, true);
+  if (vox.src && vox.src !== VOX_SILENCE) return;
+  vox.src = VOX_SILENCE;
+  vox
+    .play()
+    .then(() => vox.src === VOX_SILENCE && vox.pause())
+    .catch(() => document.addEventListener('pointerdown', voxUnlock, true));
+}
+document.addEventListener('pointerdown', voxUnlock, true);
 const snd = (() => {
   let ctx = null,
     amb = null;
@@ -188,14 +204,14 @@ const snd = (() => {
     return u;
   }
   // recordings: a pre-made clip (tools/voices) if there is one, else the browser's voice
-  let tape = null;
   function voice(text) {
     if (typeof settings !== 'undefined' && settings.voice === 'off') return false;
     const k = hash('tape|' + text).toString(36);
-    if (tape) tape.pause();
+    vox.pause();
     if (typeof voiceClips !== 'undefined' && voiceClips[k]) {
-      tape = new Audio('audio/voice/' + k + '.mp3');
-      tape.play().catch(() => {});
+      vox.onended = vox.onerror = vox.ontimeupdate = null;
+      vox.src = 'audio/voice/' + k + '.mp3';
+      vox.play().catch(() => {});
     } else if (voiceOn()) {
       speechSynthesis.cancel();
       speechSynthesis.speak(utter(text, 'hale', 'm', 0.88, 0.85));

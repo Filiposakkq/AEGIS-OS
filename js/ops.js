@@ -142,7 +142,7 @@ function stopVoice() {
   try {
     speechSynthesis.cancel();
   } catch (e) {}
-  if (clipNow) clipNow.pause();
+  if (clipNow) vox.pause();
   clipNow = null;
 }
 function speak(t, who, done, word) {
@@ -152,16 +152,20 @@ function speak(t, who, done, word) {
   stopVoice();
   const src = clipFor(who, t);
   if (src) {
-    const a = (clipNow = new Audio(src)),
+    const id = (clipNow = {}),
+      // the clip will not play: the browser's voice, or failing that, captions at reading pace
       tts = () => {
-        if (clipNow !== a) return;
+        if (clipNow !== id) return;
         clipNow = null;
-        if (!speakTts(say, who, done, word) && done) done();
+        if (!speakTts(say, who, done, word) && done) setTimeout(done, Math.max(1500, t.length * 62));
       };
-    if (word) a.ontimeupdate = () => a.duration && word(Math.round((t.length * a.currentTime) / a.duration));
-    a.onended = () => clipNow === a && ((clipNow = null), done && done());
-    a.onerror = tts;
-    a.play().catch(tts);
+    vox.ontimeupdate = word
+      ? () => clipNow === id && vox.duration && word(Math.round((t.length * vox.currentTime) / vox.duration))
+      : null;
+    vox.onended = () => clipNow === id && ((clipNow = null), done && done());
+    vox.onerror = tts;
+    vox.src = src;
+    vox.play().catch(tts);
     return true;
   }
   return speakTts(say, who, done, word);
