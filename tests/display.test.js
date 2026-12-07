@@ -103,6 +103,28 @@ const { chromium } = require('playwright');
       next[1] === 'Second line.',
     'lines wait for the voice; captions follow it'
   );
+  ok(
+    await p.evaluate(() => {
+      const k = hash('quill|Test clip.').toString(36),
+        played = [];
+      voiceClips[k] = 1;
+      window.Audio = class {
+        constructor(s) {
+          this.src = s;
+          played.push(this);
+        }
+        play() {
+          return Promise.resolve();
+        }
+        pause() {}
+      };
+      let done = false;
+      const r = speak('Test clip.', 'quill', () => (done = true));
+      played[0].onended();
+      return r && played[0].src === 'audio/voice/' + k + '.mp3' && done && !speak('(tape hiss)', 'quill');
+    }),
+    'pre-made clip plays; stage directions stay silent'
+  );
   await p.evaluate(() => {
     settings.voice = 'off';
   });

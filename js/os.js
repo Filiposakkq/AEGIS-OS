@@ -141,7 +141,7 @@ function settingsApp() {
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
  <h3>Interface size</h3><div class="toolbar set-row">${opt('scale', { auto: 'Auto (' + Math.round(uiScale() * 100) + '%)', 100: '100%', 115: '115%', 130: '130%', 150: '150%' })}</div><p class="muted small">Everything on a computer screen: menus, panels and windows. Auto grows with large monitors.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
- <h3>Call voices</h3><div class="toolbar set-row">${opt('voice', { on: 'Spoken', off: 'Captions only' })}</div><p class="muted small">Callers speak with your browser's English voices. Edge and Chrome have the most natural ones.</p>
+ <h3>Call voices</h3><div class="toolbar set-row">${opt('voice', { on: 'Spoken', off: 'Captions only' })}</div><p class="muted small">Every call has a recorded voice. Lines without one use your browser's English voices.</p>
  <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn ? 'on' : ''}">${audioOn ? 'Ambient sound on' : 'Ambient sound off'}</button></div>
  <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off.</p>
  <textarea class="address prog-code" rows="3" readonly>${progressCode()}</textarea><div class="toolbar set-row"><button data-xa="code-copy">Copy code</button></div>

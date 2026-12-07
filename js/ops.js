@@ -129,12 +129,46 @@ const callerVoice = {
   op478: 'm'
 };
 // Speaks a line; done() runs when it finishes, word(i) as each word starts. Returns false when there is no voice.
-function speak(t, who, done, word) {
-  if ((call && call.muted) || !snd.voiceOn()) return false;
+// Pre-made voice clips (tools/voices → audio/voice, js/data/voices.js) where a line has one;
+// the browser's own speech otherwise. Stage directions in brackets are captions only.
+let clipNow = null;
+const clipFor = (who, t) => {
+  const k = hash(who + '|' + t).toString(36);
+  return typeof voiceClips !== 'undefined' && voiceClips[k] ? 'audio/voice/' + k + '.mp3' : '';
+};
+function stopVoice() {
   try {
     speechSynthesis.cancel();
+  } catch (e) {}
+  if (clipNow) clipNow.pause();
+  clipNow = null;
+}
+function speak(t, who, done, word) {
+  // same length as t, so the browser's word positions still line up with the caption
+  const say = t.replace(/\([^)]*\)|…/g, m => ' '.repeat(m.length));
+  if ((call && call.muted) || settings.voice === 'off' || !say.trim()) return false;
+  stopVoice();
+  const src = clipFor(who, t);
+  if (src) {
+    const a = (clipNow = new Audio(src)),
+      tts = () => {
+        if (clipNow !== a) return;
+        clipNow = null;
+        if (!speakTts(say, who, done, word) && done) done();
+      };
+    if (word) a.ontimeupdate = () => a.duration && word(Math.round((t.length * a.currentTime) / a.duration));
+    a.onended = () => clipNow === a && ((clipNow = null), done && done());
+    a.onerror = tts;
+    a.play().catch(tts);
+    return true;
+  }
+  return speakTts(say, who, done, word);
+}
+function speakTts(say, who, done, word) {
+  if (!snd.voiceOn()) return false;
+  try {
     const ghost = who === 'op478',
-      u = snd.utter(t.replace(/[()…]/g, ' '), who, callerVoice[who], ghost ? 0.8 : 0.97, ghost ? 0.7 : 1);
+      u = snd.utter(say, who, callerVoice[who], ghost ? 0.8 : 0.97, ghost ? 0.7 : 1);
     if (done) u.onend = u.onerror = done;
     if (word) u.onboundary = e => e.name !== 'sentence' && word(e.charIndex);
     speechSynthesis.speak(u);
@@ -198,9 +232,7 @@ function decline() {
   endCall();
 }
 function endCall(quick) {
-  try {
-    speechSynthesis.cancel();
-  } catch (e) {}
+  stopVoice();
   if (call) call.st = 'end';
   drawCall();
   setTimeout(
@@ -320,10 +352,7 @@ document.addEventListener(
       else if (a === 'end') hangUp();
       else if (a === 'mute') {
         call.muted = !call.muted;
-        if (call.muted)
-          try {
-            speechSynthesis.cancel();
-          } catch (x) {}
+        if (call.muted) stopVoice();
         drawCall();
       }
       return;

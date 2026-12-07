@@ -1000,7 +1000,7 @@ const guideHow = {
     'Your workstation’s preferences.',
     [
       'Interface size and text size if text is too small.',
-      'Call voices: spoken or captions only.',
+      'Call voices: recorded voices, or captions only.',
       'Move your progress: copy a code here, paste it on another device.'
     ],
     'Reset is here too (press twice).'
