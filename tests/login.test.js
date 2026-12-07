@@ -14,6 +14,12 @@ const { chromium } = require('playwright');
     getComputedStyle(document.querySelector('#lockscreen')).display
   ]);
   if (out) await p.screenshot({ path: `${out}/${mob ? 'm' : 'd'}-login1.png` });
+  await p.click('#authGo');
+  o.badName = await p.evaluate(() => [authStep, !!document.querySelector('.auth-err')]);
+  await p.fill('#enrolName', 'Novak');
+  await p.press('#enrolName', 'Enter');
+  o.consent = await p.evaluate(() => authStep === 'consent' && localStorage.getItem('aegis-operator') === 'Novak');
+  await p.click('#authGo');
   await p.click('#authCard');
   await p.waitForTimeout(700);
   o.step1 = await p.evaluate(() => document.querySelector('#lockscreen').dataset.auth);
@@ -53,6 +59,9 @@ const { chromium } = require('playwright');
     document.querySelector('.auth-err')?.textContent || ''
   ]);
   await typeCode(await p.evaluate(() => tokenCode()));
+  o.scan = await p.evaluate(() => authStep);
+  await p.evaluate(() => document.getElementById('authScan').click());
+  await p.waitForTimeout(1300);
   o.done = await p.evaluate(() => [
     document.querySelector('#lockscreen').dataset.auth,
     getComputedStyle(document.querySelector('#lockscreen')).display,
