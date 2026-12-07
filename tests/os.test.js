@@ -1,40 +1,136 @@
-const {chromium}=require('playwright');
-(async()=>{const [url,w,h]=[process.argv[2],+process.argv[3],+process.argv[4]];const mob=w<700;const S=__dirname+'/out/look/';
-const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:mob,isMobile:mob});const p=await ctx.newPage();await p.addInitScript(()=>sessionStorage.setItem("aegis-auth","1"));
-const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto(url);await p.waitForTimeout(1500);
-await p.evaluate(()=>{if(isPhone())for(const k of '1234')document.querySelector(`[data-key="${k}"]`).click();else{document.querySelector('#loginPass').value='x';document.querySelector('#unlockScreen').click()}});await p.waitForTimeout(600);
-const out={};
-// notifications
-await p.evaluate(()=>{pushAlert('TEST','one');pushAlert('TEST','two')});out.badge=await p.evaluate(()=>$('#bell').dataset.n);
-await p.evaluate(()=>openApp('notifications'));out.notes=await p.evaluate(()=>document.querySelectorAll('.note-item').length);
-// settings
-await p.evaluate(()=>{for(const w of [...windows.values()])closeWindow(w);openApp('settings')});await p.waitForTimeout(300);
-await p.click('[data-set="accent"][data-val="amber"]');await p.click('[data-set="wall"][data-val="dark"]');await p.click('[data-set="text"][data-val="112"]');
-out.settings=await p.evaluate(()=>[getComputedStyle(document.documentElement).getPropertyValue('--acc'),document.querySelector('.wall').style.backgroundImage==='none',JSON.parse(localStorage.getItem('aegis-os-settings-v1')).text]);
-await p.screenshot({path:S+(mob?'m':'d')+'-settings.png'});
-// progress code roundtrip
-await p.evaluate(()=>{progress.finds.push('c-k17');save()});const code=await p.evaluate(()=>progressCode());
-await p.evaluate(()=>{localStorage.removeItem('aegis-os-progress-v1')});
-await p.fill('.code-in input',code);await p.press('.code-in input','Enter');await p.waitForTimeout(1500);
-out.imported=await p.evaluate(()=>progress.finds);out.settingsKept=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--acc'));
-await p.evaluate(()=>{if(isPhone())for(const k of '1234')document.querySelector(`[data-key="${k}"]`).click();else{document.querySelector('#loginPass').value='x';document.querySelector('#unlockScreen').click()}});await p.waitForTimeout(500);
-// search
-await p.evaluate(()=>runSearch('nightglass station'));out.search=await p.evaluate(()=>[document.querySelectorAll('.window.active .related-records button').length,document.querySelector('.window.active h2').textContent]);
-await p.screenshot({path:S+(mob?'m':'d')+'-search.png'});
-await p.evaluate(()=>runSearch('terminal'));out.searchApp=await p.evaluate(()=>document.querySelectorAll('.window.active [data-open="terminal"]').length);
-// terminal history + tab
-await p.evaluate(()=>{for(const w of [...windows.values()])closeWindow(w);openApp('terminal')});const ti='.window[data-id="terminal"] input';
-await p.fill(ti,'whoami');await p.press(ti,'Enter');await p.fill(ti,'status');await p.press(ti,'Enter');await p.press(ti,'ArrowUp');await p.press(ti,'ArrowUp');out.hist=await p.inputValue(ti);
-await p.fill(ti,'aud');await p.press(ti,'Tab');out.tab=await p.inputValue(ti);await p.fill(ti,'open UA-01');await p.press(ti,'Tab');out.tab2=await p.inputValue(ti);
-if(!mob){// snapping + shortcuts
- await p.evaluate(()=>openApp('archive'));await p.waitForTimeout(500);const tb=await (await p.$('.window[data-id="archive"] .titlebar .title')).boundingBox();
- await p.mouse.move(tb.x+120,tb.y+10);await p.mouse.down();await p.mouse.move(300,tb.y+10,{steps:4});await p.mouse.move(3,300,{steps:8});out.hint=await p.evaluate(()=>$('#snapHint').className);await p.mouse.up();await p.waitForTimeout(300);
- out.snapped=await p.evaluate(()=>{const w=windows.get('archive');return [w.offsetLeft,w.offsetWidth,desk.clientWidth]});
- await p.keyboard.press("Alt+ArrowRight");await p.waitForTimeout(400);out.altRight=await p.evaluate(()=>windows.get('archive').offsetLeft);
- await p.keyboard.press('Alt+q');out.altQ=await p.evaluate(()=>windows.has('archive'));
- await p.keyboard.press('Alt+t');out.altT=await p.evaluate(()=>active);
- await p.click('#desktop',{position:{x:600,y:600}});await p.keyboard.press('/');out.slash=await p.evaluate(()=>document.activeElement.id);
-}
-await p.evaluate(()=>{for(const w of [...windows.values()])closeWindow(w);openApp('settings')});await p.click('[data-set="motion"][data-val="calm"]');out.calm=await p.evaluate(()=>document.body.classList.contains('calm'));
-out.overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);out.errs=errs;console.log(JSON.stringify(out));await b.close()})();
+const { chromium } = require('playwright');
+(async () => {
+  const [url, w, h] = [process.argv[2], +process.argv[3], +process.argv[4]];
+  const mob = w < 700;
+  const S = __dirname + '/out/look/';
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mob, isMobile: mob });
+  const p = await ctx.newPage();
+  await p.addInitScript(() => sessionStorage.setItem('aegis-auth', '1'));
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => {
+    if (m.type() === 'error') errs.push(m.text());
+  });
+  await p.goto(url);
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => {
+    if (isPhone()) for (const k of '1234') document.querySelector(`[data-key="${k}"]`).click();
+    else {
+      document.querySelector('#loginPass').value = 'x';
+      document.querySelector('#unlockScreen').click();
+    }
+  });
+  await p.waitForTimeout(600);
+  const out = {};
+  // notifications
+  await p.evaluate(() => {
+    pushAlert('TEST', 'one');
+    pushAlert('TEST', 'two');
+  });
+  out.badge = await p.evaluate(() => $('#bell').dataset.n);
+  await p.evaluate(() => openApp('notifications'));
+  out.notes = await p.evaluate(() => document.querySelectorAll('.note-item').length);
+  // settings
+  await p.evaluate(() => {
+    for (const w of [...windows.values()]) closeWindow(w);
+    openApp('settings');
+  });
+  await p.waitForTimeout(300);
+  await p.click('[data-set="accent"][data-val="amber"]');
+  await p.click('[data-set="wall"][data-val="dark"]');
+  await p.click('[data-set="text"][data-val="112"]');
+  out.settings = await p.evaluate(() => [
+    getComputedStyle(document.documentElement).getPropertyValue('--acc'),
+    document.querySelector('.wall').style.backgroundImage === 'none',
+    JSON.parse(localStorage.getItem('aegis-os-settings-v1')).text
+  ]);
+  await p.screenshot({ path: S + (mob ? 'm' : 'd') + '-settings.png' });
+  // progress code roundtrip
+  await p.evaluate(() => {
+    progress.finds.push('c-k17');
+    save();
+  });
+  const code = await p.evaluate(() => progressCode());
+  await p.evaluate(() => {
+    localStorage.removeItem('aegis-os-progress-v1');
+  });
+  await p.fill('.code-in input', code);
+  await p.press('.code-in input', 'Enter');
+  await p.waitForTimeout(1500);
+  out.imported = await p.evaluate(() => progress.finds);
+  out.settingsKept = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc'));
+  await p.evaluate(() => {
+    if (isPhone()) for (const k of '1234') document.querySelector(`[data-key="${k}"]`).click();
+    else {
+      document.querySelector('#loginPass').value = 'x';
+      document.querySelector('#unlockScreen').click();
+    }
+  });
+  await p.waitForTimeout(500);
+  // search
+  await p.evaluate(() => runSearch('nightglass station'));
+  out.search = await p.evaluate(() => [
+    document.querySelectorAll('.window.active .related-records button').length,
+    document.querySelector('.window.active h2').textContent
+  ]);
+  await p.screenshot({ path: S + (mob ? 'm' : 'd') + '-search.png' });
+  await p.evaluate(() => runSearch('terminal'));
+  out.searchApp = await p.evaluate(() => document.querySelectorAll('.window.active [data-open="terminal"]').length);
+  // terminal history + tab
+  await p.evaluate(() => {
+    for (const w of [...windows.values()]) closeWindow(w);
+    openApp('terminal');
+  });
+  const ti = '.window[data-id="terminal"] input';
+  await p.fill(ti, 'whoami');
+  await p.press(ti, 'Enter');
+  await p.fill(ti, 'status');
+  await p.press(ti, 'Enter');
+  await p.press(ti, 'ArrowUp');
+  await p.press(ti, 'ArrowUp');
+  out.hist = await p.inputValue(ti);
+  await p.fill(ti, 'aud');
+  await p.press(ti, 'Tab');
+  out.tab = await p.inputValue(ti);
+  await p.fill(ti, 'open UA-01');
+  await p.press(ti, 'Tab');
+  out.tab2 = await p.inputValue(ti);
+  if (!mob) {
+    // snapping + shortcuts
+    await p.evaluate(() => openApp('archive'));
+    await p.waitForTimeout(500);
+    const tb = await (await p.$('.window[data-id="archive"] .titlebar .title')).boundingBox();
+    await p.mouse.move(tb.x + 120, tb.y + 10);
+    await p.mouse.down();
+    await p.mouse.move(300, tb.y + 10, { steps: 4 });
+    await p.mouse.move(3, 300, { steps: 8 });
+    out.hint = await p.evaluate(() => $('#snapHint').className);
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+    out.snapped = await p.evaluate(() => {
+      const w = windows.get('archive');
+      return [w.offsetLeft, w.offsetWidth, desk.clientWidth];
+    });
+    await p.keyboard.press('Alt+ArrowRight');
+    await p.waitForTimeout(400);
+    out.altRight = await p.evaluate(() => windows.get('archive').offsetLeft);
+    await p.keyboard.press('Alt+q');
+    out.altQ = await p.evaluate(() => windows.has('archive'));
+    await p.keyboard.press('Alt+t');
+    out.altT = await p.evaluate(() => active);
+    await p.click('#desktop', { position: { x: 600, y: 600 } });
+    await p.keyboard.press('/');
+    out.slash = await p.evaluate(() => document.activeElement.id);
+  }
+  await p.evaluate(() => {
+    for (const w of [...windows.values()]) closeWindow(w);
+    openApp('settings');
+  });
+  await p.click('[data-set="motion"][data-val="calm"]');
+  out.calm = await p.evaluate(() => document.body.classList.contains('calm'));
+  out.overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  out.errs = errs;
+  console.log(JSON.stringify(out));
+  await b.close();
+})();
