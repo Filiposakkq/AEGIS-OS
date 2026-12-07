@@ -2,7 +2,6 @@
 // Loaded after js/ops.js. Functions from app.js (esc, header, spec, toast, findFile…) are only used when called.
 
 Object.assign(progress,{doorFlags:[],tapes:[],poly:null,closure:null,closeDraft:{a:{},rec:''}},{...progress});
-const iGet=(k,v)=>progress[k]===undefined?v:progress[k];
 
 // ================= Badge & Door Log =================
 let doorLvl=1,doorSel='',doorRow='',doorView='all';

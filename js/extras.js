@@ -60,7 +60,7 @@ function compareTap(stage,e){
 
 
 // ---------- Morse pad (Signal Intercept) ----------
-const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+const MORSE=snd.MORSE; // same table the player keys with (letters and digits)
 const FROM_MORSE=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
 function morsePad(){return `<div class="winbox morse"><div class="label">MORSE PAD</div><p class="muted">Tap · for a short pulse and − for a long one. Tap “next letter” after each letter.</p><div class="morse-out" data-code=""><span class="morse-code">—</span><b class="morse-text"></b></div><div class="toolbar"><button data-xa="m" data-id=".">·</button><button data-xa="m" data-id="-">−</button><button data-xa="m" data-id=" ">next letter</button><button data-xa="m" data-id="bs">⌫</button><button data-xa="m" data-id="clr">Clear</button><button data-xa="m-chart">Chart</button></div><div class="morse-chart hidden">${Object.entries(MORSE).map(([k,v])=>`<span><b>${k}</b> ${v.replaceAll('.','·').replaceAll('-','−')}</span>`).join('')}</div></div>`}
 function morseKey(box,k){

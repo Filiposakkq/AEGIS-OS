@@ -20,7 +20,6 @@ document.addEventListener('scroll',e=>{const b=e.target;if(!isPhone()||!b.classL
 
 // ---------- gestures ----------
 let gest=null;
-const topWin=()=>active&&windows.get(active)&&!windows.get(active).classList.contains('min')?windows.get(active):null;
 document.addEventListener('touchstart',e=>{if(!isPhone()||e.touches.length!==1)return;const t=e.touches[0],w=e.target.closest('.window.active');
  if(w&&t.clientX<24){gest={k:'back',w,x:t.clientX,y:t.clientY};return}
  if(w&&w.classList.contains('sheet')&&e.target.closest('.titlebar')&&!e.target.closest('button')){gest={k:'sheet',w,x:t.clientX,y:t.clientY};return}
