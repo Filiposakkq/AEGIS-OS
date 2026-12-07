@@ -53,6 +53,9 @@ The Director's **Daily Brief** for 28 January 2031, with source records for each
 ### Workstation
 - **Layout (desktop):** classification banners top and bottom; a command bar with your operator ID, clearance and read-ins, session time, network, watch condition, local time and Zulu time; the **app rail** on the left, grouped into Intelligence, Operations, Casework and System, with live counts (new cables and messages, sealed records, watch condition); the **status board** on the right. « collapses the rail to icons. Every window ends in a footer with its marking.
 - **Layout (phone):** a status card (condition, new cables, sealed records, Handbook) and the apps as tiles in the same four groups.
+- **Phone apps:** large titles that shrink into the nav bar as you scroll, the window's classification strip under the nav bar, filter chips, card lists, and a bottom tab bar in apps with tabs (Brief, People, Access Log, Security Office). Records, messages and photos open as sheets: drag the handle down to close.
+- **Phone gestures:** swipe in from the left edge to go back; swipe up on the home bar for the app switcher (swipe a card up to close it); pull down on the status bar for quick settings and notifications.
+- **Phone lock:** scan your access card (NFC-style), enter the PIN, then the token code. Later unlocks offer **Face unlock** or the PIN, and the lock screen shows your latest notifications.
 - **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
 - **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
@@ -85,6 +88,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/brief.js` | Daily Brief and cable traffic. |
 | `js/login.js` | Card + PIN + token sign-in and the two-person rule for sealed records. |
 | `js/security.js` | Security Office: read-in eligibility, briefings with questions and the NDA, access requests and their review. Data: `js/data/security.js`. |
+| `js/phone.js` | Phone only: large titles, tab bars and sheets (`afterRender`), edge-swipe back, app switcher, notification shade, lock-screen notifications and face unlock. |
 | `js/guide.js` | The Operator Handbook app. Its text is in `js/data/guide.js`. |
 | `js/shell.js` | Shell: command-bar values, app-rail counts and collapse, window footers with markings, the phone status card. App groups are `appGroups` in `js/app.js`. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
@@ -112,7 +116,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `guide.js`, `shell.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, `people.js`, `brief.js`, `login.js`, `security.js`, `phone.js`, `guide.js`, `shell.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.

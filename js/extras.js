@@ -3,7 +3,7 @@
 // Loaded after js/story.js and before js/app.js; app.js helpers (esc, toast, findFile…) are only used when called.
 
 Object.assign(progress,{seen:[],finds:[],pins:[],links:[],theories:[],hints:{},rank:0},{...progress});
-const refreshApp=id=>{const w=windows.get(id);if(w)w.querySelector('.body').innerHTML=content(id)};
+const refreshApp=id=>{const w=windows.get(id);if(w){w.querySelector('.body').innerHTML=content(id);if(typeof afterRender==='function')afterRender(w)}};
 const isRecord=id=>!!(data.find(f=>f.id===id)||sealedRec(id));
 
 // Called by storyEvent() in js/story.js for every event
