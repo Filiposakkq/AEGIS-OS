@@ -7,7 +7,8 @@ const guideStart=[
  ['Who you are','You are operator A-7742-06, signed in at terminal K17-WS-0614 on Site K-17. Your clearance is TOP SECRET with SCI access, Level 5. The Independent Review has set this session up as a "reference session": a clean account with no history on K-17, used to check the archive.'],
  ['What you are here to do','Read the archive, follow the cross-references, and restore the four sealed records in the Encrypted Data Vault. Each record you restore moves the review on. Your progress is saved in this browser.'],
  ['Where to start','Open the Daily Brief for today\'s picture, then Mission Control for your objectives. The Archive Registry lists every record. Any blue record ID (like AU-066) opens that record.'],
- ['Reading a record','The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions.'],
+ ['Reading a record','The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions. On a computer, records open as tabs in one reader window: click a tab to switch, × or a middle-click to close it, and Pop out to give a record its own window.'],
+ ['Finding your way','Each app has the same frame: its sections down the left, a toolbar with Refresh and Help along the top, and a status line at the bottom.'],
  ['When you are stuck','Mission Control gives hints. The Secure Terminal has commands for searching and auditing (type help). The Case File keeps your findings and your clearance.'],
  ['Lock and sign-in','Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN.']
 ];
