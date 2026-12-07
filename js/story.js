@@ -25,7 +25,7 @@ function unlockSealed(id,pass){
  toast(`SEALED RECORD ${s.id} RESTORED`);
  const iw=windows.get('internal');if(iw)iw.querySelector('.body').innerHTML=content('internal');
  storyEvent('unlock:'+s.id);applyAtmosphere();
- return `ACCESS GRANTED. Record ${s.id} restored.\nType open ${s.id} to read.`;
+ return `${typeof twoPerson==='function'?twoPerson(s.id)+'\n':''}ACCESS GRANTED. Record ${s.id} restored.\nType open ${s.id} to read.`;
 }
 // 0x03 is written at the moment you open it, stamped from the live clock.
 function sealedBody(f){
