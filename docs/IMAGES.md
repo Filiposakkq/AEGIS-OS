@@ -61,7 +61,7 @@ These appear in document galleries (about 170 px tall), in the Surveillance Moni
 ### `img/vanta3-sat-2.jpg`
 - **Where:** Repeat VANTA-3 passes and change detection.
 - **Prompt:**
-  > Use the first pass as a reference. Photograph the same airfield on a later pass, looking 10 to 15 degrees away from straight down. Show a little of the hangar walls and a change in the dusk light. Keep the runway, hangars and roads in place. Faint tyre tracks follow the west service road to the western hangar.
+  > Use the first pass as a reference. Photograph the same airfield on a later pass, looking 10 to 15 degrees away from straight down. Show a little of the hangar walls and a change in the dusk light. Keep the runway, hangars and roads in place. Keep the same muted brown desert soil. A pair of tyre tracks follows the west service road and bends towards the western hangar.
 
 ### `img/north-relay-sat.jpg`
 - **Where:** North Relay winter satellite passes.
@@ -205,7 +205,7 @@ Use a dark “IMAGE WITHHELD // NOT DECLASSIFIED” card for a missing image. Wh
 
 ### `img/eq-chameleon.jpg`  (EQ-503, CHAMELEON Adaptive Armour Panel)
 - **Prompt:**
-  > Photograph the curved armour panel on its test stand as half of it changes colour to match the sand backdrop. On the thermal camera screen beside it, the panel and its surroundings have the same colour and brightness. At most, a few faint tile seams give it away. Leave out logos and text.
+  > Photograph the curved armour panel on its test stand as half of it changes colour to match the sand backdrop. On the thermal camera screen beside it, the panel and its surroundings have the same colour and brightness. A few faint tile seams give away the panel’s position. Leave out logos and text.
 
 ### `img/eq-siren.jpg`  (EQ-504, SIREN Acoustic Hailing Array)
 - **Prompt:**
