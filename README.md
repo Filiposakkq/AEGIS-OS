@@ -62,7 +62,7 @@ The Director's **Daily Brief** for 28 January 2031, with source records for each
 - **Phone apps:** large titles that shrink into the nav bar as you scroll, the window's classification strip under the nav bar, filter chips, card lists, and a bottom tab bar in apps with tabs (Brief, People, Access Log, Security Office). Records, messages and photos open as sheets: drag the handle down to close.
 - **Phone gestures:** swipe in from the left edge to go back; swipe up on the home bar for the app switcher (swipe a card up to close it); pull down on the status bar for quick settings and notifications.
 - **Phone lock:** consent, scan your access card (NFC-style), enter the PIN, the token code, then hold your finger on the reader. Later unlocks offer **Face unlock** or the PIN, and the lock screen shows your latest notifications.
-- **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, **interface size** (Auto grows everything on large monitors, up to 150% at 2400 px wide), text size in windows, sound, **call voices** (spoken, or captions only), and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
+- **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, **interface size** (Auto grows everything on large monitors, up to 150% at 2400 px wide), text size in windows, sound, **call voices** (recorded voices, or captions only), and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
 - **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
 - **Secure Terminal:** ↑/↓ for command history, Tab to complete commands and record IDs.
@@ -144,6 +144,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
+- **Voices:** calls, voicemail and recordings play pre-made clips from `audio/voice/`, listed in `js/data/voices.js`; a line without a clip falls back to the browser's speech. The clips are made offline with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (open source, Apache-2.0), one voice per caller, through a phone-line filter. After changing any spoken line, regenerate: `node tools/voices/collect.js > lines.json`, then `python3 tools/voices/make.py lines.json <model dir>` (needs `pip install kokoro-onnx soundfile`, ffmpeg, and the model files `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases). Existing clips are kept; delete `audio/voice/` to redo them all. Voices per caller are at the top of `make.py`.
 - Keep the lore consistent with `docs/LORE.md`.
 
 ## Tests and formatting

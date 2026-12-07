@@ -187,10 +187,19 @@ const snd = (() => {
     u.volume = 0.95;
     return u;
   }
+  // recordings: a pre-made clip (tools/voices) if there is one, else the browser's voice
+  let tape = null;
   function voice(text) {
-    if (!voiceOn()) return false;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utter(text, 'hale', 'm', 0.88, 0.85));
+    if (typeof settings !== 'undefined' && settings.voice === 'off') return false;
+    const k = hash('tape|' + text).toString(36);
+    if (tape) tape.pause();
+    if (typeof voiceClips !== 'undefined' && voiceClips[k]) {
+      tape = new Audio('audio/voice/' + k + '.mp3');
+      tape.play().catch(() => {});
+    } else if (voiceOn()) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter(text, 'hale', 'm', 0.88, 0.85));
+    } else return false;
     try {
       hiss(ac().currentTime, Math.min(8, text.length * 0.08), 0.02, 2500);
     } catch (e) {}

@@ -11,3 +11,4 @@ package-lock.json
 .gitignore
 .assetsignore
 wrangler.jsonc
+tools
