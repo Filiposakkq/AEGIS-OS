@@ -1515,6 +1515,28 @@ body.mobile .pg-table th:nth-child(2),body.mobile .pg-table td:nth-child(2){disp
 body.mobile .dl-table tr.den td:first-child{box-shadow:inset 3px 0 0 #e66565}
 body.mobile .dl-table td,body.mobile .dl-table th{padding:7px 6px}
 .window.narrow .dl-grid,.window.narrow .td-grid{grid-template-columns:1fr}.window.narrow .td-reels{grid-template-columns:1fr 1fr}
+/* ===== Room 4-11 terminal, evidence on calls, night shift, redaction desk (js/desk.js) ===== */
+.terminal.sl4{background:#0c0605;color:#ff8a6a}
+.terminal.sl4 pre{color:#ff9a7a}
+.terminal.sl4 form span{color:#e66565}
+.sl4-ghost{padding:0 12px;min-height:16px;font:11px var(--mono,monospace);color:#8a4a3a;font-style:italic}
+.cu-ev{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.cu-ev small{font:10px var(--mono,monospace);letter-spacing:.1em;color:#8f8984}
+.cu-ev button{text-align:left;padding:8px 10px;border:1px solid #ff6a1a;background:#2a1a12;color:#fff;font-size:12px}
+.cu-ev button:hover{background:#3a2216}
+body.night .wall{filter:brightness(.55) saturate(.6)}
+body.night .brand-sub{color:#d7b780}
+.rd-doc{background:#ece5d3;color:#262422;padding:18px 22px;margin:10px 0;font:14px/1.8 Georgia,serif;max-width:720px}
+.rd-doc h3{font:700 14px Arial,sans-serif;margin:10px 0 6px;color:#262422}
+.rd-doc .rec-link{color:#7a2a10}
+.rd-doc .cls-banner .rec-link{color:#fff;text-decoration:underline}
+body.mobile .cu-ev{margin-bottom:16px}
+.rd-seg{cursor:pointer;border-radius:1px;padding:0 1px}
+.rd-seg:hover{background:#d9cfb6}
+.rd-seg.rd-on{background:#151414;color:#151414}
+.rd-seg.rd-miss{outline:2px solid #c0392b;background:#f3c6bd}
+.rd-seg.rd-over{outline:2px solid #c58a12;color:#151414}
+.rd-pad .toolbar i{font-style:normal;margin-left:4px}
 /* ===== Graphite theme: shape, focus and states ===== */
 :root{--g0:#0b0a0a;--g1:#121111;--g2:#181716;--g3:#211f1e;--gl:#2c2a28;--gl2:#3a3734;--sig:var(--acc,#ff6a1a)}
 ::selection{background:var(--sig);color:#111}

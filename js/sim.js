@@ -40,9 +40,10 @@ function simLog(desk,text,{toast=false,cls='',at=null}={}){sim.log.unshift({at:a
  ticker(desk,text);if(toast&&simLoud()&&!locked())pushAlert(desk,text,true)}
 function routine(at){const all=simEvents.filter(e=>(e[2]||0)<=stage()),story=all.filter(e=>e[2]);
  const e=pickOne(story.length&&Math.random()<.35?story:all);simLog(e[0],fillIn(e[1]),{at})}
-function chatter(at){const pool=simChatter.map((c,i)=>[c,i]).filter(([c,i])=>(c[3]||0)<=stage()&&!sim.used.has(i));if(!pool.length)return;
+function chatter(at){const pool=simChatter.map((c,i)=>[c,i]).filter(([c,i])=>(c[3]||0)<=stage()&&!sim.used.has(i)&&(c[4]!=='night'||nightShift()));if(!pool.length)return;
  const top=Math.max(...pool.map(([c])=>c[3]||0)),pref=pool.filter(([c])=>(c[3]||0)===top);
- const [c,i]=top>0&&Math.random()<.75?pref[0]:pickOne(pool); // story lines play in ordersim.used.add(i);
+ const [c,i]=top>0&&Math.random()<.75?pref[0]:pickOne(pool); // story lines play in order
+ if(c[3])sim.used.add(i); // story lines once each; everyday chatter may repeat
  sim.chat.unshift({at:at||time(),who:c[0],desk:c[1],text:c[2]});sim.chat.length=Math.min(sim.chat.length,40);sim.ver++;
  if(!at){if(!windows.get('watch'))sim.unread++;ticker(c[0],c[2]);if(c[0]==='op-47-8')glitch(600)}}
 function raise(a){sim.alarm={...a,since:time(),until:simT()+180};sim.fired.add(a.id);document.body.dataset.alarm=a.level.toLowerCase();
