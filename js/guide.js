@@ -5,6 +5,8 @@
 let guideSec = 'start';
 const GUIDE_SECTIONS = [
   ['start', 'Getting started'],
+  ['conduct', 'Security & conduct'],
+  ['paper', 'Paper & kit'],
   ['marks', 'Classification markings'],
   ['access', 'Clearances & read-ins'],
   ['abbr', 'Abbreviations'],
@@ -17,7 +19,44 @@ const GUIDE_SECTIONS = [
 const gRow = (q, html, cls = '') => `<div class="g-row ${cls}" data-q="${esc(q.toLowerCase())}">${html}</div>`;
 const gTable = (rows, head) =>
   `<div class="g-table">${head ? `<div class="g-row g-th">${head.map(h => `<span>${h}</span>`).join('')}</div>` : ''}${rows.join('')}</div>`;
+const G_TAGS = { auto: 'Automatic', logged: 'Logged', infraction: 'Infraction', tip: 'How to' };
+// Rule cards grouped under headings: [group, title, tag, text, app]
+const gRules = list =>
+  [...new Set(list.map(r => r[0]))]
+    .map(
+      g =>
+        `<h3>${esc(g)}</h3><div class="g-rules">${list
+          .filter(r => r[0] === g)
+          .map(([, t, tag, x, app]) =>
+            gRow(
+              `${t} ${x} ${G_TAGS[tag]}`,
+              `<div class="g-rule-h"><b>${esc(t)}</b><i class="g-tag">${G_TAGS[tag]}</i></div><p>${esc(x)}</p>${app && apps[app] ? `<button class="rec-link" data-open="${app}">Open ${esc(apps[app][0])} →</button>` : ''}`,
+              'g-rule g-' + tag
+            )
+          )
+          .join('')}</div>`
+    )
+    .join('');
+const gLegend = () =>
+  `<div class="g-legend">${Object.entries(G_TAGS)
+    .map(([k, n]) => `<span class="g-${k}"><i class="g-tag">${n}</i></span>`)
+    .join('')}</div>`;
+function gMeter() {
+  const n = (progress.infractions || []).length,
+    lim = 3 * ((progress.debriefs || 0) + 1),
+    on = Math.max(0, n - (lim - 3));
+  return `<div class="g-meter${suspended() ? ' bad' : ''}"><div>${[0, 1, 2].map(i => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</div><p><b>${n} infraction${n === 1 ? '' : 's'} on file.</b> ${
+    suspended()
+      ? 'Your clearance is suspended to SECRET until you pass the debrief.'
+      : `${lim - n} more and your clearance is suspended to SECRET. One is a lesson; three is a debrief.`
+  }</p></div>`;
+}
 function guideSection(k) {
+  if (k === 'conduct')
+    return `<p>K-17 trusts you with top secret material and watches what you do with it. Most of this happens on its own; the red cards are the ones that count against you.</p>${gMeter()}${gLegend()}${gRules(guideConduct)}`;
+  if (k === 'paper')
+    return `<p>Paper is the one thing nobody can edit afterwards. It is also the easiest way to collect an infraction. Old records, your printouts, and the kit on your desk.</p>${gLegend()}${gRules(guidePaper)}
+  <h3>Tracking dots</h3><div class="g-dots"><div class="g-dcol">${[64, 32, 16, 8, 4, 2, 1].map(v => `<button data-gdot="${v}" aria-pressed="false" aria-label="${v}"></button>`).join('')}</div><div><b class="g-dsum mono">0</b><p>Every colour printer adds faint yellow dots that only show under blue light (Print &amp; Burn → Blue light). Each column is one number: add up the lit dots, worth 64, 32, 16, 8, 4, 2 and 1 from the top. Seven columns give minute, hour, day, month, year and the printer's serial. Tap the dots to try: a page printed at 14:27 has 27 in its first column (16 + 8 + 2 + 1).</p></div></div>`;
   if (k === 'start')
     return `<div class="g-cards">${guideStart.map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card')).join('')}</div>`;
   if (k === 'marks') {
@@ -147,10 +186,13 @@ function guideApp() {
   const nav = GUIDE_SECTIONS.map(
     ([k, n]) => `<button data-guide="${k}" class="${guideSec === k ? 'on' : ''}">${n}</button>`
   ).join('');
-  const all = GUIDE_SECTIONS.map(
-    ([k, n]) =>
-      `<section class="g-sec" data-sec="${k}"${k === guideSec ? '' : ' hidden'}><h2>${n}</h2>${guideSection(k)}</section>`
-  ).join('');
+  const S = GUIDE_SECTIONS,
+    all = S.map(([k, n], i) => {
+      const [pk, pn] = S[i - 1] || [],
+        [nk, nn] = S[i + 1] || [];
+      return `<section class="g-sec" data-sec="${k}"${k === guideSec ? '' : ' hidden'}><small class="g-eyebrow">SECTION ${i + 1} OF ${S.length}</small><h2>${n}</h2>${guideSection(k)}
+  <div class="g-pager">${pk ? `<button data-guide="${pk}"><small>← Previous</small>${pn}</button>` : '<span></span>'}${nk ? `<button data-guide="${nk}" class="next"><small>Next →</small>${nn}</button>` : ''}</div></section>`;
+    }).join('');
   return `<div class="guide"><nav class="g-nav"><div class="g-brand"><b>OPERATOR HANDBOOK</b><small>AEGIS DIRECTORATE · K-17 INDUCTION</small></div><input class="address g-search" type="search" placeholder="⌕ Search the handbook" aria-label="Search the handbook">${nav}</nav>
  <div class="g-body"><div class="cls-banner cls-u">UNCLASSIFIED//FOR OFFICIAL USE ONLY</div>${all}<p class="g-empty muted" hidden>Nothing in the handbook matches that.</p></div></div>`;
 }
@@ -162,7 +204,9 @@ function guideFilter(w, q) {
   body.querySelectorAll('.g-sec').forEach(s => {
     if (!q) {
       s.hidden = s.dataset.sec !== guideSec;
-      s.querySelectorAll('.g-row,h3,.g-table,p,.g-anatomy').forEach(r => (r.hidden = false));
+      s.querySelectorAll('.g-row,h3,.g-table,p,.g-anatomy,.g-eyebrow,.g-pager,.g-meter,.g-legend,.g-dots').forEach(
+        r => (r.hidden = false)
+      );
       return;
     }
     let n = 0;
@@ -172,7 +216,9 @@ function guideFilter(w, q) {
       if (m) n++;
     });
     s.querySelectorAll('.g-table').forEach(t => (t.hidden = !t.querySelector('.g-row:not(.g-th):not([hidden])')));
-    s.querySelectorAll('h3,.g-anatomy,p:not(.g-row p)').forEach(x => (x.hidden = true));
+    s.querySelectorAll('h3,.g-anatomy,p:not(.g-row p),.g-eyebrow,.g-pager,.g-meter,.g-legend,.g-dots').forEach(
+      x => (x.hidden = true)
+    );
     s.hidden = !n;
     if (n) any = true;
   });
@@ -186,10 +232,21 @@ function openGuide(sec) {
   } else openApp('guide');
   const b = windows.get('guide')?.querySelector('.g-body');
   if (b) b.scrollTop = 0;
+  b?.parentElement.querySelector('.g-nav .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 document.addEventListener(
   'click',
   e => {
+    const d = e.target.closest('[data-gdot]');
+    if (d) {
+      d.setAttribute('aria-pressed', d.getAttribute('aria-pressed') !== 'true');
+      const w = d.closest('.g-dots');
+      w.querySelector('.g-dsum').textContent = [...w.querySelectorAll('[aria-pressed="true"]')].reduce(
+        (a, x) => a + +x.dataset.gdot,
+        0
+      );
+      return;
+    }
     const b = e.target.closest('[data-guide]');
     if (!b) return;
     e.stopPropagation();

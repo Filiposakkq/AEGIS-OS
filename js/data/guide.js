@@ -18,7 +18,7 @@ const guideStart = [
   ],
   [
     'Reading a record',
-    'The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions. On a computer, records open as tabs in one reader window: click a tab to switch, × or a middle-click to close it, and Pop out to give a record its own window. Old records look their age: typewritten before 2000, photocopied faxes before 2020. UV lamp in the toolbar shows what a typewriter or printer pressed into the paper under the blacked-out lines; move it over them.'
+    'The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions. On a computer, records open as tabs in one reader window: click a tab to switch, × or a middle-click to close it, and Pop out to give a record its own window. Old paper has more to show: see Paper & kit.'
   ],
   [
     'Finding your way',
@@ -30,7 +30,7 @@ const guideStart = [
   ],
   [
     'Lock and sign-in',
-    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Under threat, enter your PIN backwards: the workstation unlocks as usual, records stay blacked out on screen, and the Security Office calls you. A PIN that reads the same backwards is refused, because it would have no duress code.'
+    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Everything you do is on your audit trail: read Security & conduct before your first infraction, not after.'
   ]
 ];
 
@@ -216,11 +216,11 @@ const guideApps = [
   ['ai', 'AEGIS-9, the local AI analyst. Ask it about records.'],
   [
     'phone',
-    'The secure phone (STE). Staff call you; answer to hear them. Call anyone back from Contacts, or dial an extension on the keypad. Missed calls leave voicemail. Once someone has spoken, you can put evidence you have found to them; what they say goes in the Case File as a statement.'
+    'The secure phone (STE). Staff call you; answer to hear them. Call anyone back from Contacts, or dial an extension on the keypad. Missed calls leave voicemail. Once someone has spoken, you can put evidence you have found to them; what they say goes in the Case File as a statement. Calls only go secure with the crypto key in.'
   ],
   [
     'printer',
-    'Print & Burn: printouts from records. Collect them from the tray, then shred them (SECRET and below) or put them in a burn bag and seal it. Locking with paper out is an infraction. Blue light shows the yellow tracking dots every printer adds: seven columns, each the sum of its dots (rows worth 64, 32, 16, 8, 4, 2, 1), giving minute, hour, day, month, year and the printer serial.'
+    'Print & Burn: printouts from records. Collect them from the tray, then shred them (SECRET and below) or put them in a burn bag and seal it. Locking with paper out is an infraction. The Safe tab is your security container. Blue light shows the yellow tracking dots every printer adds: seven columns, each the sum of its dots (rows worth 64, 32, 16, 8, 4, 2, 1), giving minute, hour, day, month, year and the printer serial.'
   ],
   [
     'doors',
@@ -246,8 +246,19 @@ const guideApps = [
     'sl4',
     'k17-sl4-11: the old JANUS terminal in room 4-11. Reachable from the Secure Terminal with ssh k17-sl4-11 once the room is proved. It answers 660 seconds ahead.'
   ],
+  [
+    'shreds',
+    'Shred Bag 1991: one strip-cut page Orlov found in box 19. Tap a strip, then another, to swap them until the lines read.'
+  ],
+  [
+    'fiche',
+    'Microfiche Reader: the North Annex index card from AR-053. Drag it under the lens, turn the focus knob, and note any frame that is out of order.'
+  ],
   ['casefile', 'Your findings, your clearance and read-ins, and review memos.'],
-  ['security', 'Your clearance card, read-in briefings, and access requests.'],
+  [
+    'security',
+    'Your clearance card (with your safe combination), read-in briefings, read-outs, access requests, contact reports, escorts and, if it comes to it, your debrief.'
+  ],
   [
     'board',
     'An investigation wall. Pin records, people, places, photos and notes; tie them with string and label the strings. Pick a card to see what it might connect to; Leads lists records the wall points at; the timeline puts the cards in order. Tie the right records to answer the open questions.'
@@ -284,4 +295,167 @@ const guideTerminal = [
   ['guide', 'Open this handbook.'],
   ['security', 'Open the Security Office.'],
   ['clear / exit', 'Clear the screen / close the terminal.']
+];
+
+// Security & conduct. [group, title, tag, text, app to try it in]
+// Tags: auto (happens by itself), logged (on your audit trail), infraction (counts against you), tip.
+const guideConduct = [
+  [
+    'At your desk',
+    'Idle lock',
+    'auto',
+    'After ten minutes without a key or a tap the workstation warns you for thirty seconds, then locks itself. Unlocking needs your PIN.'
+  ],
+  [
+    'At your desk',
+    'Privacy shield',
+    'logged',
+    'The screen blurs whenever you switch to another tab or window. Gone for more than a minute is logged as AWAY, and Quill will ask why you did not lock.'
+  ],
+  [
+    'At your desk',
+    'Watermark',
+    'auto',
+    'Every record you open carries a faint tracing mark: your operator ID, your terminal and the minute you opened it. A photo of the screen still names you.'
+  ],
+  [
+    'At your desk',
+    'Power and boot',
+    'tip',
+    "Log off and Shut down are in the Start menu and the phone's quick settings. Both end the session: the next start asks for card, PIN and token again. Your progress stays. Read the boot log while it scrolls.",
+    ''
+  ],
+  [
+    'At your desk',
+    'Device control',
+    'logged',
+    'USB and Bluetooth devices are blocked and logged in the Access Log. Your workstation has four ports, numbered one to four.',
+    'accesslog'
+  ],
+  [
+    'Classified text',
+    'Copying',
+    'logged',
+    'Text copied from a record keeps its classification banner when pasted, and every copy is logged. The Security Office reads the log.'
+  ],
+  [
+    'Classified text',
+    'Print Screen',
+    'infraction',
+    'A screen capture of a classified display is an infraction, whatever it was for.'
+  ],
+  [
+    'Classified text',
+    'Releasing',
+    'infraction',
+    'On the Redaction Desk, releasing classified text is an infraction. Black out sources, methods and names; leave the facts.',
+    'redact'
+  ],
+  [
+    'Classified text',
+    'Paper',
+    'infraction',
+    'Locking with a printout outside a closed container is an infraction. See Paper & kit.',
+    'printer'
+  ],
+  [
+    'Under threat',
+    'Duress code',
+    'tip',
+    'Forced to unlock? Enter your PIN backwards. The workstation opens as usual, but records stay blacked out, and Quill calls within a minute. Answer to stand down; leave it ringing and she locks you out remotely. A PIN that reads the same both ways is refused: it would have no duress code.'
+  ],
+  [
+    'The secure phone',
+    'Crypto key',
+    'infraction',
+    'The STE only goes secure with its key in, and the key comes out with you whenever you lock. Insert it from the Phone toolbar, or on the call screen. Talking without it is talking in the clear: an infraction.',
+    'phone'
+  ],
+  [
+    'The secure phone',
+    'Contact reports',
+    'infraction',
+    `Anything from op-47-8, a call or a message, is a contact. File a contact report in Security Office → Reports within ${CONTACT_MINUTES} minutes, or it becomes an infraction on its own.`,
+    'security'
+  ],
+  [
+    'Your clearance',
+    'Read-in limit',
+    'tip',
+    `One billet holds ${READIN_CAP} compartments besides SI and TK. To take another, read out of one: sign Form 4414-D on its card. Your NDA still binds you.`,
+    'security'
+  ],
+  [
+    'Your clearance',
+    'Escorts',
+    'tip',
+    `Records kept in room 4-11 (${escortRecs.join(', ')}) open only with an escort. Book Voss or Quill under Escorts: they arrive in seconds and stay ${ESCORT_MINUTES} minutes. When they leave, those records close.`,
+    'security'
+  ],
+  [
+    'Your clearance',
+    'Debrief',
+    'tip',
+    'Suspended? Sit the debrief with Quill and Arendt. They read you entries from your audit trail; say which were yours. Deny your own, or own one that is not, and you wait two minutes to sit it again. Pass, and your clearance is back.',
+    'security'
+  ]
+];
+
+// Paper & kit. Same shape as guideConduct.
+const guidePaper = [
+  [
+    'Old paper',
+    'Eras',
+    'auto',
+    'Records look their age: typewritten carbons before 2000 (with the odd struck-over letter), photocopied faxes before 2020, digital after.'
+  ],
+  [
+    'Old paper',
+    'UV lamp',
+    'tip',
+    "A typewriter or printer presses into the paper. In a record's toolbar, UV lamp lights the page; move it over the blacked-out lines and read what was pressed in underneath."
+  ],
+  [
+    'Printing',
+    'Print',
+    'logged',
+    "Print from a record's toolbar. Every page is logged against your badge on printer K17-PRN-02.",
+    'printer'
+  ],
+  ['Printing', 'Collect', 'tip', 'Pages wait in the tray. Collect them before someone else does.', 'printer'],
+  [
+    'Printing',
+    'Destroy or store',
+    'tip',
+    'SECRET and below go through the shredder. TOP SECRET goes in a burn bag, and the bag gets sealed. Or put the page in your safe and close it.',
+    'printer'
+  ],
+  [
+    'Printing',
+    'Then lock',
+    'infraction',
+    'Lock with a page on the desk, in the tray, in an open bag or in an open safe, and it is an infraction.',
+    'printer'
+  ],
+  [
+    'Kit',
+    'Safe',
+    'tip',
+    'Print & Burn → Safe. Drag the dial (or use the arrows) to the first number of your combination, reverse to the second, reverse to the third, then Open. The combination is on your clearance card. Drilling it open works, and is an infraction.',
+    'printer'
+  ],
+  [
+    'Kit',
+    'Shred bag',
+    'tip',
+    'Tap one strip, then another, to swap them. The letters line up when the strips are in order.',
+    'shreds'
+  ],
+  [
+    'Kit',
+    'Microfiche',
+    'tip',
+    'Drag the card under the crosshair, turn Focus until the text is sharp (Lamp helps), and note the frame that does not belong.',
+    'fiche'
+  ]
 ];
