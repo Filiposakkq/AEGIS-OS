@@ -889,3 +889,75 @@ body.mobile .guide .g-body>.cls-banner{margin:0 -12px 8px!important}
 body.mobile .g-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px}
 body.mobile .g-nav button{flex:none}
 body.mobile .g-search{flex:none;width:auto;min-width:150px}
+
+/* ===== Security Office (js/security.js) ===== */
+.cls-cui{background:#5b3d8f;color:#fff}
+.sec-tabs .muted{margin-left:auto}
+.sec-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sec-comp{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #1c2d36;border-left:3px solid #33505c;background:#09141a}
+.sec-comp.s-in{border-left-color:#57c878}.sec-comp.s-brief{border-left-color:#f2d94e;background:#13150c}.sec-comp.s-frozen,.sec-comp.s-never{opacity:.78}
+.sec-comp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-comp-h b{font:700 13px var(--mono);letter-spacing:.08em;color:#eef4f5}
+.sec-comp small{font:9.5px var(--mono);letter-spacing:.06em;color:#6c8791}
+.sec-comp p{margin:2px 0;font-size:12.5px;line-height:1.45}
+.sec-comp>button{align-self:flex-start;margin-top:auto}
+.sec-chip{flex:none;padding:1px 6px;font:700 9px/15px var(--mono);font-style:normal;letter-spacing:.08em;border:1px solid currentColor}
+.sec-chip.in{color:#57c878}.sec-chip.brief{color:#111;background:#f2d94e;border-color:#f2d94e}.sec-chip.req{color:#84c7d4}.sec-chip.frz{color:#e2b56a}.sec-chip.no{color:#e66565}
+.sec-steps{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.sec-steps span{padding:3px 10px;border:1px solid #23363f;font:600 10px var(--mono);letter-spacing:.08em;color:#6c8791}
+.sec-steps span.on{border-color:var(--acc);color:#fff}.sec-steps span.ok{color:#57c878;border-color:#2f5c3d}
+.sec-brief-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sec-brief-head small{font:700 9px var(--mono);letter-spacing:.2em;color:#6c8791}
+.sec-brief-head h2{margin:2px 0;font:700 22px var(--mono);letter-spacing:.1em;color:#f2d94e}
+.sec-brief-head span{font-size:11.5px;color:#8fa6ae}
+.sec-text{max-width:720px;padding:6px 2px;line-height:1.6}
+.sec-text h4{margin:14px 0 4px;font:700 10px var(--mono);letter-spacing:.18em;color:#8fb0ba;text-transform:uppercase}
+.sec-text ol{margin:0;padding-left:20px}.sec-text li{margin:3px 0}
+.sec-q{margin:0 0 12px;padding:10px 12px;border:1px solid #1c2d36;background:#09141a}
+.sec-q.right{border-color:#2f5c3d}
+.sec-opts{display:grid;gap:6px;margin-top:8px}
+.sec-opts button{text-align:left;padding:8px 10px;border:1px solid #2a3f49;background:#0c1a21;color:#d5e3e7;font:13px var(--ui);cursor:pointer}
+.sec-opts button:hover:not(:disabled){border-color:var(--acc)}
+.sec-opts button.right{border-color:#57c878;color:#7fd49a;background:#0e2116}.sec-opts button.wrong{border-color:#8a3a3a;color:#e69a9a;background:#1d0f10}
+.sec-opts button:disabled{cursor:default}
+.sec-nda{max-width:640px;padding:16px 18px;border:1px solid #c9c2a8;background:#e9e4d4;color:#1b1b1b}
+.sec-nda>b{display:block;font:700 12px var(--mono);letter-spacing:.06em}
+.sec-nda>small{display:block;margin:3px 0 8px;font:10px var(--mono);color:#555}
+.sec-nda ol{margin:8px 0 14px;padding-left:20px;line-height:1.55;font-size:13px}
+.sec-sign{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px dashed #9a937c}
+.sec-sign label{flex:1 1 100%;font:600 12px var(--ui)}
+.sec-sign label small{color:#666;font-weight:400}
+.sec-sign input{flex:1;min-width:160px;background:#fff;color:#111;border-color:#9a937c;font:16px var(--mono);letter-spacing:.1em}
+.sec-card{max-width:620px;border:1px solid #2a3f49;background:linear-gradient(135deg,#0d1d25,#08121a)}
+.sec-card-top{display:flex;justify-content:space-between;padding:6px 12px;background:#f2d94e;color:#111;font:700 10px var(--mono);letter-spacing:.16em}
+.sec-card-body{display:flex;gap:16px;align-items:flex-start;padding:12px}
+.sec-card-body>div:last-child{flex:1;min-width:0}
+.sec-card-reads{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.sec-form{margin:0 0 14px;padding:12px 14px;border:1px solid #2a3f49;background:#09141a}
+.sec-form h3{margin-top:0}
+.sec-field{margin:0 0 12px}
+.sec-field>label{display:block;margin-bottom:5px;font:700 9.5px var(--mono);letter-spacing:.14em;color:#8fb0ba;text-transform:uppercase}
+.sec-pills{display:flex;flex-wrap:wrap;gap:6px}
+.sec-pills button{padding:5px 10px;border:1px solid #2a3f49;background:#0c1a21;color:#c9d8de;font:12px var(--ui);cursor:pointer}
+.sec-pills button.on{border-color:var(--acc);background:#13303b;color:#fff}
+.sec-recq{width:100%;box-sizing:border-box;margin-bottom:6px}
+.sec-recs{display:grid;gap:3px;max-height:220px;overflow-y:auto}
+.sec-recs button{display:flex;gap:10px;align-items:baseline;padding:5px 8px;border:1px solid #1c2d36;background:#0b161c;color:#c9d8de;text-align:left;font:12px var(--ui);cursor:pointer}
+.sec-recs button b{flex:none;width:58px;font:600 11px var(--mono);color:#84c7d4}
+.sec-recs button.on{border-color:var(--acc);background:#13303b}
+.sec-recs button.on b:before{content:'✓ '}
+.sec-reqlist{display:grid;gap:8px;margin-top:10px}
+.sec-req{padding:10px 12px;border:1px solid #1c2d36;border-left:3px solid #33505c;background:#09141a}
+.sec-req i{float:right;font:700 9.5px var(--mono);font-style:normal;letter-spacing:.1em}
+.sec-req.st-approved{border-left-color:#57c878}.sec-req.st-approved i{color:#57c878}
+.sec-req.st-denied{border-left-color:#e66565}.sec-req.st-denied i{color:#e66565}
+.sec-req.st-in-review,.sec-req.st-submitted{border-left-color:#e2b56a}.sec-req.st-in-review i,.sec-req.st-submitted i{color:#e2b56a}
+.sec-req small{display:block;margin-top:3px;color:#6c8791}
+.sec-req p{margin:6px 0 0;font-size:12.5px}
+.sec-req .action{margin-top:8px}
+.withheld .rec-link{margin-left:6px}
+body.mobile .sec-tabs .muted{display:none}
+body.mobile .sec-card-body{flex-direction:column}
+body.mobile .sec-brief-head h2{font-size:18px}
+.sec-comp>button:not(.action){padding:5px 12px;border:1px solid #2f5260;background:#0d1c23;color:#9fd3de;font:12px var(--ui);cursor:pointer}
+.sec-comp>button:not(.action):hover{border-color:var(--acc);color:#fff}

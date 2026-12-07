@@ -240,6 +240,12 @@ Characters on the channel use the cast below; keep their voices consistent with 
 - Daily Brief items and cables follow the story stage. Stage 1: Arendt orders desks not to contact the reference session; North Relay asks who 47-8 is. Stage 2: Orlov writes to the session about the tapes. Stage 3: the array sends a FLASH cable about channel 03. Stage 4: a FLASH cable from 47-8 to A-7742-06: "AWAKE.", and the brief's last item is withdrawn "before it was written".
 - Two-person approvals for unsealing: 0x00 Arendt, 0x01 Orlov, 0x02 Solenne, 0x03 op-47-8 (no second operator is logged in).
 
+## Security Office (js/security.js, js/data/security.js)
+- **Dana Quill**, Special Security Officer, reports to Varga. Runs read-ins and reviews access requests.
+- **Read-ins:** SI and TK come with the billet. NIGHTGLASS and BLUEBOOK briefings are open from the start. GATEWAY opens at Analyst rank or stage 1; JANUS at stage 1 (requests before that are denied: frozen pending 0x00). CROWN needs an approved request (two cited records about CROWN; Kess approves). LANTERN appears at stage 2 as a reactivated dormant compartment sponsored by Orlov. IRON VEIL requests are refused by Kade, except at stage 4, when slot **47-8** approves one, logged from k17-sl4-11 with no matching request on the VANTA-3 side.
+- Control officers: NIGHTGLASS Sato, BLUEBOOK Rhee, GATEWAY Ilyan, JANUS Varga, CROWN Kess, LANTERN Orlov, IRON VEIL Kade.
+- Markings: MR records marked RESTRICTED are CUI//SP-PRVCY; TS imagery adds IMCON; procurement adds PROPIN; TS audit logs add ORCON.
+
 ## Hooks for later
 
 These are open threads that a future update could use. None of them should resolve the crack.

@@ -16,6 +16,7 @@ const guideStart=[
 const guideAbbr=[
  ['U','Marking','Unclassified. Can still be restricted (see FOUO).'],
  ['FOUO','Marking','For Official Use Only: unclassified, but not for the public.'],
+ ['CUI','Marking','Controlled Unclassified Information. Not classified, but protected by law or policy. SP-PRVCY is the privacy category (medical and personnel files).'],
  ['C','Marking','Confidential: the lowest classified level.'],
  ['S','Marking','Secret.'],
  ['TS','Marking','Top Secret: the highest level.'],
@@ -25,6 +26,9 @@ const guideAbbr=[
  ['SAP / SAR','Marking','Special Access Programme / Special Access Required. Only people read in by name, even with a TS clearance.'],
  ['NOFORN / NF','Marking','Not releasable to foreign nationals.'],
  ['ORCON','Marking','Originator controlled: the office that wrote it decides who else gets it.'],
+ ['IMCON','Marking','Imagery controlled: the image may not be shown outside the Directorate, even as a description of what it shows.'],
+ ['PROPIN','Marking','Proprietary information: a supplier\'s commercial data. Not shared with other suppliers.'],
+ ['Control system','Marking','SI and TK: the families of intelligence that are compartmented by how they were collected.'],
  ['EYES ONLY','Marking','Named readers only. No copies.'],
  ['Portion mark','Marking','The short marking at the start of a paragraph, like (TS//NF). Each paragraph is marked on its own.'],
  ['Banner','Marking','The full marking line at the top and bottom of a page. It shows the highest marking of anything on the page.'],
@@ -32,6 +36,14 @@ const guideAbbr=[
  ['Read-in','Access','Being formally briefed into a compartment. Clearance says how secret; read-ins say which secrets.'],
  ['Need-to-know','Access','The rule that a clearance alone is not enough: you also need a reason to see the record.'],
  ['TPI','Access','Two-person integrity: some actions, like unsealing a record, need a second named approver.'],
+ ['SSO','Access','Special Security Officer: runs read-ins, access requests and security incidents. At K-17: Dana Quill.'],
+ ['Billet','Access','A numbered access slot. Each read-in is issued against a billet.'],
+ ['Indoctrination','Access','The briefing you get before a read-in. Ends with a signed nondisclosure agreement.'],
+ ['NDA / Form 4414','Access','The nondisclosure agreement you sign for each compartment. It lasts for life.'],
+ ['Debrief','Access','Being read out of a compartment. Your NDA still applies.'],
+ ['T5','Access','Tier 5: the background investigation behind a TOP SECRET clearance.'],
+ ['Polygraph','Access','A lie-detector interview. SCI access at K-17 needs a full-scope polygraph.'],
+ ['Access request','Access','A request for a read-in you are not yet eligible for. It must cite records that show need-to-know.'],
  ['SCIF','Access','Sensitive Compartmented Information Facility: a secured room where SCI may be read. The K-17 watchfloor is one.'],
  ['Level 5','Access','Your workstation access level. Level 5 can read the whole local archive.'],
  ['SIGINT','Discipline','Signals intelligence: intercepted radio and network traffic.'],
@@ -79,7 +91,8 @@ const guideDesks=[
  ['INCIDENT','Incident review and lessons learned.'],
  ['PROCUREMENT','Purchasing and technical assurance.'],
  ['LOGISTICS','Shipping to and from remote sites.'],
- ['MEDICAL','Occupational health and shift fatigue.']
+ ['MEDICAL','Occupational health and shift fatigue.'],
+ ['SECURITY','The Special Security Officer: clearances, read-ins and incidents.']
 ];
 
 // What each app is for. [app id, text]
@@ -100,6 +113,7 @@ const guideApps=[
  ['comms','Secure messages from the desks.'],
  ['ai','AEGIS-9, the local AI analyst. Ask it about records.'],
  ['casefile','Your findings, your clearance and read-ins, and review memos.'],
+ ['security','Your clearance card, read-in briefings, and access requests.'],
  ['board','Pin records and link them into theories.'],
  ['compare','Put two images side by side.'],
  ['people','Staff dossiers and the org chart.'],
@@ -131,5 +145,6 @@ const guideTerminal=[
  ['progress','How far the review has got.'],
  ['pin <id>','Pin a record to the Evidence Board.'],
  ['guide','Open this handbook.'],
+ ['security','Open the Security Office.'],
  ['clear / exit','Clear the screen / close the terminal.']
 ];
