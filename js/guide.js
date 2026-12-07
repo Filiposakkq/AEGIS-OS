@@ -5,6 +5,7 @@
 let guideSec = 'start';
 const GUIDE_SECTIONS = [
   ['start', 'Getting started'],
+  ['tasking', 'Tasking: what next'],
   ['conduct', 'Security & conduct'],
   ['paper', 'Paper & kit'],
   ['casework', 'Analysis & investigation'],
@@ -173,17 +174,23 @@ function guideSection(k) {
   }
   if (k === 'desks')
     return `<p class="muted">Desks are the teams on the K-17 org chart. Their names appear on messages, cables and in the Personnel Directory.</p>${gTable(guideDesks.map(([d, t]) => gRow(d + ' ' + t, `<span><b class="mono">${esc(d)}</b></span><span>${esc(t)}</span>`)))}`;
-  if (k === 'apps')
-    return gTable(
-      guideApps
-        .filter(([id]) => apps[id])
-        .map(([id, t]) =>
-          gRow(
-            apps[id][0] + ' ' + t,
-            `<span class="g-app">${img(apps[id][1])}<b>${esc(apps[id][0])}</b></span><span>${esc(t)}</span><span><button class="rec-link" data-open="${id}">Open</button></span>`
-          )
-        )
-    );
+  if (k === 'apps') {
+    const sum = Object.fromEntries(guideApps),
+      grouped = appGroups.map(([g, ids]) => [g, ids.filter(id => apps[id])]);
+    return `<p>Every app on this workstation: why the Directorate gave it to you, how to use it, and where it leads. The ? Help button in any window opens its page here.</p>${grouped
+      .map(
+        ([g, ids]) =>
+          `<h3>${esc(g)}</h3>${ids
+            .map(id => {
+              const [why, how, leads] = guideHow[id] || ['', [], ''];
+              const q = `${apps[id][0]} ${sum[id] || ''} ${why} ${how.join(' ')} ${leads}`.toLowerCase();
+              return `<div class="g-row g-appcard" id="g-app-${id}" data-q="${esc(q)}"><div class="g-app-h">${img(apps[id][1])}<b>${esc(apps[id][0])}</b><button class="rec-link" data-open="${id}">Open →</button></div>${sum[id] ? `<p class="g-sum">${esc(sum[id])}</p>` : ''}${why ? `<div class="g-how"><div><h4>Why</h4><p>${esc(why)}</p></div><div><h4>How</h4><ol>${how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div><div><h4>Leads to</h4><p>${esc(leads)}</p></div></div>` : ''}</div>`;
+            })
+            .join('')}`
+      )
+      .join('')}`;
+  }
+  if (k === 'tasking') return guideTasking();
   if (k === 'terminal')
     return `${gTable(guideTerminal.map(([c, t]) => gRow(c + ' ' + t, `<span><b class="mono">${esc(c)}</b></span><span>${esc(t)}</span>`)))}<h3>Keyboard (desktop)</h3>${gTable([['F1', 'Open this handbook'], ...shortcuts].map(([c, t]) => gRow(c + ' ' + t, `<span><b class="mono">${esc(c)}</b></span><span>${esc(t)}</span>`)))}`;
   return '';
@@ -230,7 +237,90 @@ function guideFilter(w, q) {
   });
   body.querySelector('.g-empty').hidden = !q || any;
 }
+// What to do next, from your own progress: [title, detail, app, done]
+function guideTasking() {
+  const T = (t, x, app, done) => ({ t, x, app, done });
+  const n = (f, d = 0) => {
+    try {
+      return f();
+    } catch (e) {
+      return d;
+    }
+  };
+  const st = stage(),
+    next = sealed[st];
+  const now = [
+    progress.induct?.on &&
+      T('Finish your induction', `Step ${progress.induct.i + 1} of ${inductSteps.length}: ${inductCur().t}.`, 'induct'),
+    next
+      ? T(
+          `Restore sealed record ${next.id}`,
+          `${st} of ${sealed.length} restored. The passphrase is in the records already open to you. Stuck? Ask AEGIS-9 "What next?".`,
+          'ai'
+        )
+      : T('All sealed records restored', 'File your memo in Case Closure when your case is ready.', 'closure', true),
+    n(() => suspended()) && T('Pass your debrief', 'Your clearance is suspended to SECRET until you do.', 'security')
+  ];
+  const duties = [
+    n(() => unreadCables()) > 0 &&
+      T(
+        `${unreadCables()} unread cable${unreadCables() === 1 ? '' : 's'}`,
+        'Read them in Daily Brief & Cables.',
+        'brief'
+      ),
+    n(() => printsOut()) > 0 &&
+      T(
+        `${printsOut()} page${printsOut() === 1 ? '' : 's'} out`,
+        'Shred, burn-bag or lock them away before you lock up.',
+        'printer'
+      ),
+    progress.safe?.open &&
+      T('Your safe is open', 'Lock it in Print & Burn → Safe. An open safe counts as paper out.', 'printer'),
+    n(() => syncPeers.filter(p => Math.abs(syncOff(p)) > SYNC_TOL).length) > 0 &&
+      T('Clocks out of tolerance', 'Slew them back in Time Sync.', 'sync'),
+    n(() => reinvDue()) && T('Reinvestigation due', 'Fill in your form: Security Office → Clearance.', 'security'),
+    n(() => Object.keys(compDefs).filter(c => eligibility(c)[0] === 'brief').length) > 0 &&
+      T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
+    n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
+      T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone')
+  ].filter(Boolean);
+  const inv = [
+    T(
+      'Image Compare',
+      `${progress.finds.length} of ${n(() => comparePairs.length)} differences found.`,
+      'compare',
+      progress.finds.length >= n(() => comparePairs.length, 1)
+    ),
+    T(
+      'Evidence Board',
+      `${progress.theories.length} of ${n(() => theories.length)} questions answered.`,
+      'board',
+      progress.theories.length >= n(() => theories.length, 1)
+    ),
+    T('Badge & Door Log', 'Flag a swipe that should not be possible.', 'doors', progress.doorFlags.length > 0),
+    T('LANTERN Tape Deck', 'Find the message under the carrier.', 'tapes', progress.tapes.includes('r131h')),
+    T('Hypothesis Matrix', 'Mark the evidence and send it to the Review.', 'ach', !!progress.achDone),
+    T(
+      'Type Lab',
+      `${Object.keys(progress.typed).length} of ${Object.keys(typeOf).length} pages matched.`,
+      'typelab',
+      Object.keys(progress.typed).length >= Object.keys(typeOf).length
+    ),
+    T('Shred Bag 1991', 'Put the strips back in order.', 'shreds', !!progress.shredDone),
+    T('Microfiche Reader', 'Find the frame that is out of order.', 'fiche', !!progress.ficheFound),
+    T('Case Closure', 'File your memo to the Review.', 'closure', !!progress.closure)
+  ];
+  const row = x =>
+    gRow(
+      x.t + ' ' + x.x,
+      `<span class="g-task-dot">${x.done ? '✓' : '•'}</span><span><b>${esc(x.t)}</b><small>${esc(x.x)}</small></span><span>${apps[x.app] ? `<button class="rec-link" data-open="${x.app}">Open →</button>` : ''}</span>`,
+      'g-task' + (x.done ? ' done' : '')
+    );
+  return `<p>Your tasking, from your own record. It updates as you work.</p><h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;
+}
 function openGuide(sec) {
+  const app = sec && sec.startsWith('app:') && sec.slice(4);
+  if (app) sec = 'apps';
   if (sec && GUIDE_SECTIONS.some(s => s[0] === sec)) guideSec = sec;
   if (windows.get('guide')) {
     refreshApp('guide');
@@ -239,6 +329,13 @@ function openGuide(sec) {
   const b = windows.get('guide')?.querySelector('.g-body');
   if (b) b.scrollTop = 0;
   b?.parentElement.querySelector('.g-nav .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const card = app && b?.querySelector('#g-app-' + app);
+  if (card) {
+    b.scrollTop = card.offsetTop - b.offsetTop - 40; // clear the sticky classification banner
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  }
 }
 document.addEventListener(
   'click',
