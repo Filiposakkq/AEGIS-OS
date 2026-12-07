@@ -216,6 +216,18 @@ These reward close reading but never change the core answer.
 - **Evidence Board answers:** GATEWAY is our own aircraft (UA-013, EQ-101, IMG-004; message from T. Rhee, desk IMINT); Sample 13B came from IRON VEIL (FO-042, RT-015, IMG-004; D. Ilyan, SCI); the old terminal is in room 4-11 (AU-069, AR-052, EQ-401; P. Rusk, NET); channel 03 never went quiet (AR-065, EQ-203, SG-223; M. Solenne, ACOUSTIC).
 - **Case ranks and memos:** Arendt's review memos about the reference session, one per rank. The last (REFERENCE) needs all four sealed records.
 
+## Live operations (js/data/sim.js)
+
+The Watchfloor shows the Directorate running around the player: satellite passes, network links, routine events, a staff channel and alarms. It follows the story stage (sealed records restored):
+
+- **Stage 0:** ordinary work. Coffee machine, key rotations, Kade's wind reports, Orlov's missing blue pencil.
+- **Stage 1:** the staff notice the reference session. Timing sources disagree by 660 s; some log entries are stamped 11 minutes ahead; the Watchfloor shows the JANUS horizon next to network time.
+- **Stage 2:** LANTERN is named again. An unlisted circuit below Hall C (Sublevel 4) draws power.
+- **Stage 3:** channel 03's carrier rises; the CH-03 receive link opens on its own. Arendt asks staff to stop discussing the session.
+- **Stage 4:** op-47-8 appears in the staff channel.
+
+Characters on the channel use the cast below; keep their voices consistent with their records.
+
 ## Hooks for later
 
 These are open threads that a future update could use. None of them should resolve the crack.
