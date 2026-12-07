@@ -294,7 +294,7 @@ function cardHtml(it, [x, y]) {
       : `<b class="bc-id">${esc(it.meta)}</b>`;
   return `<div class="bcard k-${it.kind}${sel ? ' sel' : ''}${rel}" data-pin="${esc(it.id)}" ${pos}><i class="tack"></i>${
     it.kind === 'person'
-      ? `<span class="bc-face">${esc(
+      ? `<span class="bc-face${portraits.includes(it.id.slice(7)) ? ' photo' : ''}"${faceStyle(it.id.slice(7))}>${esc(
           it.label
             .replace(/^(Dr\.|Cmdr\.)\s*/, '')
             .split(' ')
