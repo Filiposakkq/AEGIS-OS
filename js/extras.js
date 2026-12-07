@@ -24,6 +24,7 @@ function caseApp(){
  <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next?`Next: ${next.name} at ${next.at} points${next.sealed?' and all sealed records restored':''}`:'Highest rank reached'}<br>Score ${s}</div></div>
  <table class="case-table">${row('Records read',progress.seen.filter(isRecord).length,total,'archive')}${row('Sealed records restored',stage(),sealed.length,'internal')}${row('Image findings',progress.finds.length,comparePairs.length,'compare')}${row('Board theories',progress.theories.length,theories.length,'board')}</table>
  <p class="muted">Points: 1 per record read, 15 per sealed record, 8 per image finding, 12 per confirmed theory.</p>
+ ${typeof clearanceHtml==='function'?clearanceHtml():''}
  <h3>Review memos</h3>${ranks.slice(1).map((k,i)=>i+1<=r?`<div class="memo"><b>MEMO ${i+1} / ${k.name}</b><p>${esc(k.memo)}</p></div>`:`<div class="memo locked"><b>MEMO ${i+1}</b><p>Unlocks at ${k.name}.</p></div>`).join('')}
  <h3>Install</h3><p class="muted">${installPrompt?'Install AEGIS OS as an app on this device.':'When AEGIS OS is hosted on a website, it can be installed: on Android or desktop use the browser\'s Install button; on iPhone tap Share → Add to Home Screen.'}</p>${installPrompt?'<button class="action" data-xa="install">Install as app</button>':''}</div>`;
 }

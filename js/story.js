@@ -43,6 +43,7 @@ function markRead(k){if(!isRead(k)){progress.read.push(k);save()}}
 const pending=new Set();
 function storyEvent(ev){
  if(typeof extraEvent==='function')extraEvent(ev);
+ if(typeof recordsEvent==='function')recordsEvent(ev);
  for(const s of storyMessages){if(s.on!==ev||progress.got.includes(s.id)||pending.has(s.id))continue;pending.add(s.id);
   setTimeout(()=>{pending.delete(s.id);if(progress.got.includes(s.id))return;progress.got.push(s.id);progress['t_'+s.id]=time().slice(0,5)+' Z';save();
    renderMessages();const cw=windows.get('comms');if(cw)cw.querySelector('.body').innerHTML=content('comms');
@@ -51,7 +52,7 @@ function storyEvent(ev){
 
 // ---------- Atmosphere: glitches once JANUS has noticed you, creepier lock screen at the end ----------
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function glitch(ms=420){if(calm.matches)return;document.body.classList.add('glitch');const ahead=new Date(Date.now()+660000).toISOString(),c=$('#topClock'),pc=$('#phoneTime');if(c)c.textContent=ahead.slice(11,19)+' Z';if(pc)pc.textContent=ahead.slice(11,16);setTimeout(()=>document.body.classList.remove('glitch'),ms)}
+function glitch(ms=420){if(calm.matches)return;document.body.classList.add('glitch');const ahead=new Date(Date.now()+660000),c=$('#topClock'),pc=$('#phoneTime');if(c)c.textContent=ahead.toISOString().slice(11,19)+' Z';if(pc)pc.textContent=typeof localTime==='function'?localTime(ahead):ahead.toISOString().slice(11,16);setTimeout(()=>document.body.classList.remove('glitch'),ms)}
 let watchTimer=null;
 function applyAtmosphere(){
  const s=stage();document.body.dataset.stage=s;

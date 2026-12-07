@@ -26,7 +26,7 @@ function applySettings(){
  const w=wallpapers[settings.wall]||wallpapers.k17,wall=document.querySelector('.wall');
  if(wall)wall.style.backgroundImage=w[1]?`linear-gradient(90deg,rgba(3,9,13,.58),rgba(3,9,13,.22) 46%,rgba(3,9,13,.46)),url('${w[1]}')`:'none';
  document.documentElement.style.setProperty('--acc',(accents[settings.accent]||accents.arctic)[1]);
- document.body.classList.toggle('calm',settings.motion==='calm');
+ document.body.classList.toggle('calm',settings.motion==='calm');document.body.classList.toggle('no-reticle',settings.reticle==='off');
  document.documentElement.style.setProperty('--textzoom',settings.text/100);
 }
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(e){}applySettings();refreshApp('settings')}
@@ -115,6 +115,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.set){const v=b.dataset.val;settings[b.dataset.set]=b.dataset.set==='text'?+v:v;saveSettings();return}
  if(b.dataset.q){runSearch(b.dataset.q);return}
  switch(b.dataset.xa){
+  case'reticle':settings.reticle=settings.reticle==='off'?'on':'off';saveSettings();break;
   case'snd':$('#sound').click();setTimeout(()=>refreshApp('settings'),30);break;
   case'code-copy':{const t=b.closest('.pad').querySelector('.prog-code');t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('PROGRESS CODE COPIED')).catch(()=>{document.execCommand?.('copy');toast('Code selected: copy it with your keyboard or menu.')});break}
   case'reset':if(document.body.dataset.resetArm){resetProgress()}else{document.body.dataset.resetArm='1';refreshApp('settings');setTimeout(()=>{delete document.body.dataset.resetArm;refreshApp('settings')},4000)}break;

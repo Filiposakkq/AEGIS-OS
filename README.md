@@ -24,6 +24,13 @@ On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad l
 ### Live operations
 The workstation keeps running while you play. The **Watchfloor** app (and the WATCHFLOOR widget, the ticker above the taskbar, and the line under the clock on the phone) shows overhead satellite passes on a real-time schedule, live network traffic, a staff channel, an event log and the AEGIS readiness condition. Now and then an **alarm** goes off: acknowledge it, or inspect it in the app it points to. As you restore sealed records the chatter changes, the clocks slip and channel 03 comes online. `passes` in the terminal lists the schedule. Settings → Live operations: On, Quiet (no pop-ups) or Paused.
 
+### Records, markings and clearance
+Every record is laid out like a real classified document: a coloured classification banner at the top and bottom (green UNCLASSIFIED, blue CONFIDENTIAL, red SECRET, yellow TOP SECRET, orange special-access), compartments, numbered paragraphs with portion markings such as `(TS//SI//NF)`, and a declassification line. Record IDs inside the text are links. **About this record** (beside the document on wide screens, a button on phones) explains what kind of document it is, what the markings mean, and every programme, person, place and term it mentions.
+
+You hold TOP SECRET // SCI. Some records sit in compartments you are not read into, and their sealed annex stays withheld until you are: GATEWAY at Analyst rank, JANUS once the root audit is restored, and IRON VEIL never officially. The Case File lists your read-ins; `whoami` in the terminal too.
+
+Photos used by several records appear whole in their source record and as a labelled detail crop elsewhere. The taskbar clock shows your local time; Directorate systems stay on Z (UTC). The Surveillance Monitor's **Reticle** button hides the crosshair.
+
 ### Workstation
 - **Settings** (desktop icon, Start menu or quick settings): wallpaper, accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
@@ -52,6 +59,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
 | `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
 | `js/sim.js` | Live operations: satellite passes, network traffic, staff chatter, events and alarms; the Watchfloor app, widget and ticker. |
+| `js/records.js` | Record markings and compartments, clearance and read-ins, the About this record panel, record-ID links and detail crops. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
@@ -60,6 +68,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `js/data/equipment.js` | 20 equipment spec sheets (Technical_Programs folder). |
 | `js/data/extras.js` | Image Compare pairs and their findings, Evidence Board questions and reward messages, hints, case ranks and memos. |
 | `js/data/sim.js` | Live operations data: passes, network links, routine events, staff chatter and alarms, each optionally tied to a story stage. |
+| `js/data/glossary.js` | Document types by ID prefix, and the programmes, people, places and terms explained in About this record. |
 | `js/data/places.js` | Pins and links on the Global Ops Map. |
 | `js/data/messages.js` | Secure Comms inbox (starting messages). |
 | `js/data/rumors.js` | Rows of `Conspiracy_Tracking.db`. |
@@ -72,7 +81,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 
 - **Add or change a record:** edit a line in `js/data/archive.js`. Every record needs `id`, `title`, `file`, `folder` (one of the folders listed in `js/app.js`), `class`, `status`, `date`, `size`, `subject`, `body`, `evidence`, `assessment` and `annex`. `photos`, `lore` and `related` are optional. Put each link in `related` on one side only; the app adds the link back automatically.
 - **Add equipment:** copy a record in `js/data/equipment.js`. Extra fields: `cat` (category), `specs` (list of `[name, value]`), optional `audio` (`{"type":"radar","label":"..."}`; types: hydrophone, sonar, burst, static, radar, tape, charge, or `voice` with a `text`).
-- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, and `app.js` last.
+- **Script order matters:** `index.html` loads the data files, then `sound.js`, `story.js`, `extras.js`, `os.js`, `sim.js`, `records.js`, and `app.js` last.
 - **Add live chatter, events or alarms:** edit `js/data/sim.js`. Give a line a stage (1–4) to hold it back until that many sealed records are restored.
 - **Add a comparison or board question:** edit `js/data/extras.js`. A comparison's `spot` is the area that counts as the finding, in percent of the image: `[left, top, width, height]`.
 - **Replace an image:** save the new file over the old one in `img/` with the same name. See `docs/IMAGES.md`.
