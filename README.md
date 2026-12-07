@@ -21,6 +21,14 @@ On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad l
 - **Morse pad** in Signal Intercept decodes the pulses you tap in. AEGIS-9's **What next? (hint)** gets clearer each time you ask.
 - **Install as an app:** when the site is served from a web address (for example GitHub Pages), browsers offer to install it and it works offline. On iPhone: Share → Add to Home Screen.
 
+### Workstation
+- **Settings** (desktop icon, Start menu or quick settings): wallpaper, accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
+- **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
+- **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
+- **Secure Terminal:** ↑/↓ for command history, Tab to complete commands and record IDs.
+- **Windows (desktop):** drag a title bar to the left or right edge to fill half the screen, or to the top to maximise.
+- **Shortcuts:** `/` search · Alt+T terminal · Alt+Q close window · Alt+M minimise · Alt+←/→ snap · Alt+↑ maximise · Alt+` next window. Settings lists them.
+
 ### Spoiler: the puzzle chain
 Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Terminal**:
 
@@ -39,7 +47,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `css/style.css` | All styles. The phone layout is the `body.mobile` block at the end. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
-| `js/os.js` | OS polish: typing effect for AEGIS-9, desktop entrance after unlock (more OS behaviour is added here). |
+| `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
 | `js/extras.js` | Image Compare, Evidence Board, Case File, the Morse pad, AEGIS-9's step-by-step hints and app install. |
 | `js/sound.js` | All sound, synthesised with Web Audio (clips, Morse, ambient hum) plus the browser's speech voice. |
 | `js/data/archive.js` | The archive records (one per line) and the `crossLinks` table. |
