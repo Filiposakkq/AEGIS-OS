@@ -283,3 +283,23 @@ const requestReasons = [
   'Directed by the Independent Review',
   'Cross-checking a timestamp anomaly'
 ];
+
+// ---------- Suspension, contact reports, escorts, read-outs (js/security.js) ----------
+// Three infractions suspend your clearance to SECRET until you pass a debrief about your own audit trail.
+// Any contact with op-47-8 must be reported within this many minutes, or it is an infraction.
+const CONTACT_MINUTES = 10;
+const contactKinds = [
+  'Silence or carrier only',
+  'It asked about me',
+  'It asked to be listened to',
+  'It knew something before it happened'
+];
+// Records kept in room 4-11: read only with an escort, for ESCORT_MINUTES.
+const escortRecs = ['INC-022', 'FO-046', 'LG-016'];
+const ESCORT_MINUTES = 10;
+const escorts = {
+  voss: 'Meet me at the Hall C stairwell. Bring nothing with a battery.',
+  quill: 'I will sign you in. Ten minutes, then we both leave.'
+};
+// The most compartments one billet holds at once (SI and TK not counted). Read out of one to take another.
+const READIN_CAP = 5;

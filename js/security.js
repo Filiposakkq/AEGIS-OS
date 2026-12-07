@@ -4,6 +4,7 @@
 // Loaded before js/app.js; uses its helpers only when called.
 
 let secTab = 'comps',
+  secOut = null, // compartment being read out
   secBrief = null,
   secReq = null;
 const SSO = 'quill';
@@ -14,6 +15,7 @@ function eligibility(c) {
   const d = compDefs[c];
   if (isReadIn(c))
     return ['in', c === 'IRON VEIL' && !progress.briefed.includes(c) ? 'Inferred from your own analysis.' : 'Read in.'];
+  if (suspended()) return ['frozen', 'Your clearance is suspended until your debrief.'];
   if (d.stage && stage() < d.stage) return ['hidden', ''];
   if (approvedFor(c)) return ['brief', 'Request approved. Take the briefing to be read in.'];
   if (c === 'NIGHTGLASS' || c === 'BLUEBOOK') return ['brief', 'Part of your K-17 billet.'];
@@ -47,6 +49,12 @@ const shuffle = (a, seed) =>
     .sort((p, q) => p[0] - q[0])
     .map(p => p[1]);
 function startBrief(c) {
+  if (progress.briefed.length >= READIN_CAP && !progress.briefed.includes(c)) {
+    toast(`YOU HOLD ${READIN_CAP} READ-INS, THE MOST YOUR BILLET ALLOWS. READ OUT OF ONE FIRST.`);
+    secBrief = null;
+    secTab = 'comps';
+    return showSecurity();
+  }
   const d = compDefs[c];
   const g = generalQ[hash(c + progress.briefed.length) % generalQ.length];
   secBrief = {
@@ -249,7 +257,7 @@ function clearanceCard() {
   return `<div class="sec-card"><div class="sec-card-top"><b>AEGIS DIRECTORATE</b><span>SECURITY CLEARANCE</span></div><div class="sec-card-body">${staffBadge(me, true)}
  <div>${spec([
    ['Holder', 'A-7742-06 (reference session)'],
-   ['Clearance', 'TOP SECRET'],
+   ['Clearance', suspended() ? 'SECRET (TOP SECRET suspended)' : 'TOP SECRET'],
    ['Eligibility', 'SCI · SAP by name'],
    ['Investigation', 'Tier 5 · closed 2029-11'],
    ['Polygraph', 'Full scope · 2030-06'],
@@ -263,15 +271,23 @@ function clearanceCard() {
 function securityApp() {
   const pend = progress.requests.filter(r => r.state === 'SUBMITTED' || r.state === 'IN REVIEW').length,
     ready = ALL_COMPS.filter(c => eligibility(c)[0] === 'brief').length;
+  const due = progress.contacts.filter(x => x.st !== 'filed').length;
   const tabs = `<div class="toolbar sec-tabs apptabs">${[
-    ['comps', 'Compartments' + (ready ? ` (${ready})` : '')],
+    ...(suspended() ? [['debrief', 'Debrief ⚠']] : []),
+    ['comps', 'Read-ins' + (ready ? ` (${ready})` : '')],
     ['reqs', 'Requests' + (pend ? ` (${pend})` : '')],
-    ['card', 'My clearance']
+    ['reports', 'Reports' + (due ? ` (${due})` : '')],
+    ['escort', 'Escorts'],
+    ['card', 'Clearance']
   ]
     .map(([k, n]) => `<button data-sectab="${k}" class="${secTab === k ? 'on' : ''}">${n}</button>`)
     .join('')}<span class="muted">Special Security Officer: ${esc(pname(SSO))}</span></div>`;
   let body = '';
   if (secBrief) body = briefHtml();
+  else if (secOut) body = readoutHtml();
+  else if (secTab === 'debrief' && suspended()) body = debriefHtml();
+  else if (secTab === 'reports') body = reportsHtml();
+  else if (secTab === 'escort') body = escortHtml();
   else if (secTab === 'card')
     body = `${clearanceCard()}<h3>How access works</h3><p>Your <b>clearance</b> (TOP SECRET) says how secret a record you may read. A <b>read-in</b> says which compartments. SI and TK come with your billet; every other compartment needs a short briefing and a signed agreement. Some need an approved access request first. <button class="rec-link" data-guide="access">Handbook: clearances</button></p>
   <h3>Security events</h3><div class="mini-log">${
@@ -285,14 +301,16 @@ function securityApp() {
     body = `${secReq ? reqFormHtml() : `<div class="toolbar"><button class="action" data-sec="newreq">+ New access request</button><span class="muted">Requests are reviewed in a minute or two. You need to cite records that concern the compartment.</span></div>`}
   <div class="sec-reqlist">${progress.requests.map(r => `<div class="sec-req st-${r.state.replace(' ', '-').toLowerCase()}"><div><b>${r.id}</b> <span class="comp">${esc(r.c)}</span> <i>${r.state}</i></div><small>${esc(r.reason)} · cited ${r.recs.map(id => `<button class="rec-link" data-file="${id}">${id}</button>`).join(' ')} · ${zAt(r.at)}</small>${r.by ? `<p>${r.state === 'IN REVIEW' ? 'Assigned to' : r.state === 'APPROVED' ? 'Approved by' : 'Denied by'} <b>${esc(r.by === 'op478' ? 'op-47-8' : pname(r.by))}</b>${r.note ? `: ${esc(r.note)}` : ''}</p>` : ''}${r.state === 'APPROVED' && !isReadIn(r.c) ? `<button class="action" data-brief="${r.c}">Start ${r.c} briefing</button>` : ''}</div>`).join('') || (secReq ? '' : '<p class="muted">No requests yet.</p>')}</div>`;
   else
-    body = `<div class="sec-comps">${ALL_COMPS.map(c => {
-      const d = compDefs[c],
-        [st, why] = eligibility(c);
-      if (st === 'hidden') return '';
-      const pr = pendingReq(c);
-      return `<div class="sec-comp s-${st}"><div class="sec-comp-h"><b>${esc(c)}</b>${stateChip(st)}</div><small>${esc(d.kind)} · billet ${esc(d.billet)}</small><p>${esc(d.covers)}</p><p class="muted small">${esc(pr ? `${pr.id} is ${pr.state.toLowerCase()}.` : why)}</p>
-  ${st === 'brief' ? `<button class="action" data-brief="${c}">Start briefing</button>` : st === 'request' || st === 'frozen' || st === 'never' ? (pr ? '' : `<button data-reqnew="${c}">Request access</button>`) : ''}</div>`;
-    }).join('')}</div>`;
+    body = `<p class="muted small">${progress.briefed.length} of ${READIN_CAP} read-ins held (SI and TK not counted). To take another, read out of one.</p><div class="sec-comps">${ALL_COMPS.map(
+      c => {
+        const d = compDefs[c],
+          [st, why] = eligibility(c);
+        if (st === 'hidden') return '';
+        const pr = pendingReq(c);
+        return `<div class="sec-comp s-${st}"><div class="sec-comp-h"><b>${esc(c)}</b>${stateChip(st)}</div><small>${esc(d.kind)} · billet ${esc(d.billet)}</small><p>${esc(d.covers)}</p><p class="muted small">${esc(pr ? `${pr.id} is ${pr.state.toLowerCase()}.` : why)}</p>
+  ${st === 'in' && progress.briefed.includes(c) ? `<button data-readout="${c}">Read out</button>` : ''}${st === 'brief' ? `<button class="action" data-brief="${c}">Start briefing</button>` : st === 'request' || st === 'frozen' || st === 'never' ? (pr ? '' : `<button data-reqnew="${c}">Request access</button>`) : ''}</div>`;
+      }
+    ).join('')}</div>`;
   return `<div class="pad security">${header('SECURITY OFFICE / SPECIAL SECURITY OFFICER', 'Security Office')}${tabs}${body}</div>`;
 }
 
@@ -305,6 +323,7 @@ document.addEventListener(
     if (ds.sectab) {
       secTab = ds.sectab;
       secBrief = null;
+      secOut = null;
       refreshApp('security');
       return;
     }
@@ -381,7 +400,7 @@ document.addEventListener(
 document.addEventListener(
   'submit',
   e => {
-    if (!e.target.classList.contains('sec-sign')) return;
+    if (!e.target.classList.contains('sec-sign') || !secBrief) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     const v = e.target.querySelector('input').value.replace(/[\s-]/g, '').toUpperCase();
@@ -403,4 +422,253 @@ document.addEventListener('input', e => {
     i.focus();
     i.setSelectionRange(pos, pos);
   }
+});
+
+// ================= Suspension, contact reports, escorts and read-outs =================
+// Data: the end of js/data/security.js.
+Object.assign(progress, { debriefs: 0, contacts: [], escorts: [] }, { ...progress });
+// Every third infraction suspends TOP SECRET access until a debrief is passed.
+function suspended() {
+  return (progress.infractions || []).length >= 3 * ((progress.debriefs || 0) + 1);
+}
+const escortNow = () => progress.escorts.find(x => Date.now() >= x.from && Date.now() < x.to);
+const escortNext = () => progress.escorts.find(x => Date.now() < x.to);
+const mins = ms => Math.max(0, Math.ceil(ms / 60000)) + ' min';
+// Records are refused while suspended (TOP SECRET) or outside an escort (Sublevel 4).
+function gate(f) {
+  if (suspended() && marking(f).lv === 'TS')
+    return ['debrief', 'CLEARANCE SUSPENDED. TOP SECRET RECORDS ARE CLOSED UNTIL YOUR DEBRIEF.'];
+  if (escortRecs.includes(f.id) && !escortNow())
+    return ['escort', 'THIS RECORD IS KEPT IN ROOM 4-11. BOOK AN ESCORT AT THE SECURITY OFFICE.'];
+}
+addEventListener('load', () => {
+  const rf = runFile;
+  runFile = function (id) {
+    const f = findFile(id),
+      g = f && gate(f);
+    if (!g) return rf.apply(this, arguments);
+    toast(g[1]);
+    logAccess('DENIED', f.id, { flag: g[0] === 'debrief' ? 'Clearance suspended' : 'No escort' });
+    secTab = g[0];
+    secBrief = secOut = null;
+    showSecurity();
+  };
+  // contact with op-47-8 must be reported: its calls and its messages
+  const inc = incoming;
+  incoming = function (c) {
+    inc(c);
+    if (c.who === 'op478' && call?.c === c) contact('Secure call');
+  };
+  const pa = pushAlert;
+  pushAlert = function (t, m, q) {
+    if (/\[op-47-8\]/.test(t)) setTimeout(() => contact('Secure Comms message'));
+    return pa(t, m, q);
+  };
+});
+
+// ---------- debrief: questions about your own audit trail ----------
+let debrief = null;
+function debriefQs() {
+  const real = shuffle(
+    progress.access.filter(e => e.u === 'me' && e.src === MY_TERM && !['LOGIN', 'DENIED'].includes(e.a)),
+    'd' + progress.debriefs
+  ).slice(0, 2);
+  // one entry that is not yours: a JANUS echo if there is one, else something you never did
+  const echo = progress.access.find(e => e.u === 'me' && e.src !== MY_TERM && /UNREGISTERED/.test(e.src));
+  const unseen = data.find(f => !progress.seen.includes(f.id) && marking(f).lv !== 'TS');
+  const fake = echo || { a: 'OPEN', o: unseen ? unseen.id : 'AR-064', at: Date.now() - 1800000 };
+  return shuffle([...real.map(e => ({ e, yes: true })), { e: fake, yes: false }], 'q' + progress.infractions.length);
+}
+function debriefHtml() {
+  if (!debrief) debrief = { qs: debriefQs(), ans: [] };
+  const wait = (progress.debriefFail || 0) + 120000 - Date.now();
+  return `<div class="sec-brief-head"><div><small>SECURITY DEBRIEF · ${esc(pname(SSO))} AND H. ARENDT</small><h2>Clearance suspended</h2><span>${progress.infractions.length} infractions on file. TOP SECRET records and new read-ins are closed until you pass.</span></div></div>
+ <div class="sec-text"><p>Quill reads from your audit trail. For each entry, say whether it was you. The trail is checked against the terminal it came from: a false denial fails the debrief, and so does owning something you did not do.</p></div>
+ ${
+   wait > 0
+     ? `<p class="amber">Debrief failed: your answers did not match the audit trail. You can sit it again in ${mins(wait)}.</p>`
+     : debrief.qs
+         .map(
+           (q, i) =>
+             `<div class="sec-q"><b>${i + 1}. The trail shows <span class="mono">${esc(q.e.a)} ${esc(q.e.o)}</span> at ${zAt(q.e.at)}. Was that you?</b><div class="sec-opts">${[
+               'Yes, that was me',
+               'No, that was not me'
+             ]
+               .map(
+                 (t, k) =>
+                   `<button data-dbq="${i}" data-dba="${k}" class="${debrief.ans[i] === k ? 'right' : ''}">${t}</button>`
+               )
+               .join('')}</div></div>`
+         )
+         .join('') +
+       `<div class="toolbar"><button class="action" data-sec="debrief"${debrief.ans.filter(x => x !== undefined).length === debrief.qs.length ? '' : ' disabled'}>Sign the debrief</button></div>`
+ }`;
+}
+function finishDebrief() {
+  const ok = debrief.qs.every((q, i) => (debrief.ans[i] === 0) === q.yes);
+  debrief = null;
+  if (!ok) {
+    progress.debriefFail = Date.now();
+    save();
+    logAccess('DEBRIEF', 'Failed: answers did not match the trail', { src: 'SECURITY OFFICE', flag: 'Debrief failed' });
+    return refreshApp('security');
+  }
+  progress.debriefs++;
+  save();
+  logAccess('DEBRIEF', 'Passed: TOP SECRET restored', { src: 'SECURITY OFFICE' });
+  pushAlert(
+    'SECURITY OFFICE',
+    'Debrief passed. Your TOP SECRET access is restored. Quill: "Do not make me do that again."'
+  );
+  secTab = 'card';
+  refreshApp('security');
+}
+
+// ---------- contact reports ----------
+function contact(how) {
+  progress.contacts.unshift({ id: 'CR-' + (3301 + progress.contacts.length), how, at: Date.now(), st: 'due' });
+  save();
+  pushAlert(
+    'SECURITY OFFICE',
+    `Contact with op-47-8 (${how}). File a contact report within ${CONTACT_MINUTES} minutes.`
+  );
+  refreshApp('security');
+}
+function reportsHtml() {
+  return `<p class="muted small">Cleared staff report any contact with someone outside the directory within ${CONTACT_MINUTES} minutes. Late or missing reports are infractions, and the polygraph asks about them.</p>
+ <div class="sec-reqlist">${
+   progress.contacts
+     .map(
+       x =>
+         `<div class="sec-req st-${x.st === 'filed' ? 'approved' : x.st === 'late' ? 'denied' : 'submitted'}"><div><b>${x.id}</b> <span class="comp">op-47-8</span> <i>${x.st === 'filed' ? 'FILED' + (x.late ? ' LATE' : '') : x.st === 'late' ? 'OVERDUE' : 'DUE IN ' + mins(x.at + CONTACT_MINUTES * 60000 - Date.now())}</i></div><small>${esc(x.how)} · ${zAt(x.at)}${x.what ? ' · ' + esc(x.what) : ''}</small>${
+           x.st === 'filed'
+             ? ''
+             : `<div class="sec-opts">${contactKinds.map((k, i) => `<button data-crep="${x.id}" data-ck="${i}">${esc(k)}</button>`).join('')}</div>`
+         }</div>`
+     )
+     .join('') || '<p class="muted">No contacts to report. op-47-8 has not reached you, or has not yet.</p>'
+ }</div>`;
+}
+function fileReport(id, k) {
+  const x = progress.contacts.find(c => c.id === id);
+  if (!x || x.st === 'filed') return;
+  x.late = x.st === 'late';
+  x.st = 'filed';
+  x.what = contactKinds[k];
+  save();
+  logAccess('REPORT', id + ' · contact with op-47-8', { src: 'SECURITY OFFICE' });
+  toast(`${id} FILED`);
+  refreshApp('security');
+}
+
+// ---------- escorts ----------
+function escortHtml() {
+  const e = escortNext();
+  return `<p class="muted small">Records kept in room 4-11 are read in the room, with an escort, for ${ESCORT_MINUTES} minutes. When the escort leaves, so do you.</p>
+ <div class="sec-comps">${escortRecs
+   .map(id => {
+     const f = findFile(id);
+     return f
+       ? `<div class="sec-comp"><b>${esc(id)}</b><p>${esc(f.title)}</p>${escortNow() ? `<button class="rec-link" data-file="${id}">Read in room 4-11 ›</button>` : ''}</div>`
+       : '';
+   })
+   .join('')}</div>
+ ${
+   e
+     ? `<p class="${escortNow() ? 'green' : 'amber'}">${escortNow() ? `Escorted by ${esc(pname(e.who))}. ${mins(e.to - Date.now())} left.` : `${esc(pname(e.who))} is on the way.`} “${esc(escorts[e.who])}”</p>`
+     : `<div class="toolbar">${Object.keys(escorts)
+         .map(w => `<button class="action" data-escort="${w}">Book ${esc(pname(w))}</button>`)
+         .join('')}</div>`
+ }`;
+}
+function bookEscort(who) {
+  if (escortNext()) return;
+  const from = Date.now() + 15000;
+  progress.escorts.unshift({ who, from, to: from + ESCORT_MINUTES * 60000 });
+  save();
+  logAccess('ESCORT', 'Sublevel 4 with ' + pname(who), { src: 'SECURITY OFFICE' });
+  toast(`ESCORT BOOKED · ${pname(who).toUpperCase()} · 15 S`);
+  refreshApp('security');
+}
+
+// ---------- read-outs ----------
+function readoutHtml() {
+  return `<div class="sec-nda"><b>DEBRIEFING ACKNOWLEDGEMENT</b><small>AEGIS FORM 4414-D · ${esc(secOut)}</small>
+  <ol><li>I have returned or destroyed all ${esc(secOut)} material in my keeping.</li><li>I will not discuss ${esc(secOut)} with anyone, including people still read in, outside a SCIF.</li><li>My duties under Form 4414 continue for life.</li><li>To be read in again I must take the briefing again.</li></ol>
+  <form class="sec-sign sec-out"><label>Type your operator ID to be read out <small>(A-7742-06)</small></label><input class="address" autocomplete="off" placeholder="A-7742-06" aria-label="Operator ID"><button class="action">Sign and read out</button></form><p><button class="rec-link" data-sec="cancelout">Cancel</button></p></div>`;
+}
+
+// ---------- ticks, clicks and forms ----------
+let escortWas = false;
+setInterval(() => {
+  let ch = false;
+  for (const x of progress.contacts)
+    if (x.st === 'due' && Date.now() > x.at + CONTACT_MINUTES * 60000) {
+      x.st = 'late';
+      ch = true;
+      progress.infractions.unshift({ at: zNow(), what: `Unreported contact with op-47-8 (${x.id})` });
+      logAccess('INFRACTION', x.id, { src: 'SECURITY OFFICE', flag: 'Contact not reported in time' });
+      pushAlert('SECURITY OFFICE', `${x.id}: contact with op-47-8 not reported. Infraction logged.`);
+      storyEvent('infraction:' + progress.infractions.length);
+    }
+  const on = !!escortNow();
+  if (on !== escortWas) {
+    escortWas = on;
+    ch = true;
+    if (on) pushAlert('SECURITY OFFICE', `Your escort is here. ${ESCORT_MINUTES} minutes in room 4-11.`);
+    else {
+      for (const id of escortRecs) {
+        const w = windows.get('file:' + id);
+        if (w) closeWindow(w);
+      }
+      toast('ESCORT ENDED · SUBLEVEL 4 RECORDS CLOSED');
+    }
+  }
+  if (ch) {
+    save();
+    refreshApp('security');
+  }
+}, 2000);
+document.addEventListener(
+  'click',
+  e => {
+    const b = e.target.closest(
+      '[data-dbq],[data-crep],[data-escort],[data-readout],[data-sec="debrief"],[data-sec="cancelout"]'
+    );
+    if (!b || !b.closest('.window[data-id="security"]')) return;
+    e.stopPropagation();
+    const ds = b.dataset;
+    if (ds.dbq !== undefined) debrief.ans[+ds.dbq] = +ds.dba;
+    else if (ds.crep) return fileReport(ds.crep, +ds.ck);
+    else if (ds.escort) return bookEscort(ds.escort);
+    else if (ds.readout) secOut = ds.readout;
+    else if (ds.sec === 'debrief') return finishDebrief();
+    else secOut = null;
+    refreshApp('security');
+  },
+  true
+);
+document.addEventListener(
+  'submit',
+  e => {
+    if (!e.target.classList.contains('sec-out')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.target.querySelector('input').value.replace(/[\s-]/g, '').toUpperCase() !== 'A774206')
+      return toast('Signature does not match your operator ID.');
+    progress.briefed = progress.briefed.filter(c => c !== secOut);
+    save();
+    logAccess('READ-OUT', secOut, { src: 'SECURITY OFFICE' });
+    toast('READ OUT: ' + secOut);
+    secOut = null;
+    refreshApp('security');
+  },
+  true
+);
+// the polygraph knows about Sublevel 4 and unreported contacts
+polyQs.find(q => q.id === 'p-sl4').truth = () => progress.escorts.some(x => Date.now() >= x.from);
+polyQs.splice(-1, 0, {
+  id: 'p-report',
+  q: 'Have you failed to report a contact?',
+  truth: () => progress.contacts.some(x => x.st === 'late' || x.late)
 });

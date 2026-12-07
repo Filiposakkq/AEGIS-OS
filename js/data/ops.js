@@ -185,11 +185,11 @@ const callScript = [
     wait: 15,
     lines: [
       ['them', 'Quill. That is three infractions on your badge.'],
-      ['them', 'Three is a debrief. You will sit with me and Arendt before your next read-in.'],
-      ['you', 'Is my clearance suspended?'],
-      ['them', 'Not yet. Your next mistake decides that.']
+      ['them', 'Your clearance is suspended to SECRET. Top secret records and read-ins are closed.'],
+      ['you', 'How do I get it back?'],
+      ['them', 'A debrief with me and Arendt. I read you your own audit trail. Do not lie to it.']
     ],
-    vm: 'Quill, Security. Three infractions. That is a debrief with me and Arendt. Call me back.'
+    vm: 'Quill, Security. Three infractions. Your clearance is suspended until your debrief. The Security Office has it.'
   }
 ];
 
