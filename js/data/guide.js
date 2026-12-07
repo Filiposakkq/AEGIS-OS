@@ -33,7 +33,7 @@ const guideStart = [
   ],
   [
     'Lock and sign-in',
-    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Everything you do is on your audit trail: read Security & conduct before your first infraction, not after.'
+    'Signing in takes five steps: consent to monitoring, your access card, your PIN, the six-digit code from your token, and your fingerprint (hold until the ring closes). The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Everything you do is on your audit trail: read Security & conduct before your first infraction, not after.'
   ]
 ];
 
@@ -429,7 +429,7 @@ const guideConduct = [
     'At your desk',
     'Power and boot',
     'tip',
-    "Log off and Shut down are in the Start menu and the phone's quick settings. Both end the session: the next start asks for card, PIN and token again. Your progress stays. Read the boot log while it scrolls.",
+    "Log off and Shut down are in the Start menu and the phone's quick settings. Both end the session: the next start asks for the whole checkpoint again. Your progress stays. Read the boot log while it scrolls.",
     ''
   ],
   [

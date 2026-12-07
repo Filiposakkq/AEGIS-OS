@@ -12,10 +12,23 @@ const authed = () => {
     return true;
   }
 };
-let authStep = authed() ? 'done' : 'card';
+// First visit on this browser: enrolment (your surname for the card). Every session: consent, card, PIN, token, fingerprint.
+const OP_KEY = 'aegis-operator';
+const opName = () => {
+  try {
+    return localStorage.getItem(OP_KEY) || '';
+  } catch (e) {
+    return 'OPERATOR';
+  }
+};
+let authStep = authed() ? 'done' : opName() ? 'consent' : 'enrol';
+const AUTH_STEPS = ['consent', 'card', 'pin', 'token', 'scan'],
+  AUTH_NAMES = ['Consent', 'Card', 'PIN', 'Token', 'Print'];
 // token code: six digits from the current 30-second window, the same on every device
 const tokenWindow = () => Math.floor(Date.now() / 30000);
 const tokenCode = (w = tokenWindow()) => String(hash('aegis-token' + w) % 1000000).padStart(6, '0');
+const authCardHtml = () =>
+  `<span class="chip-gold"></span><b>AEGIS ACCESS CARD</b><em>${esc(opName().toUpperCase())}</em><small>A-7742-06 · LEVEL 5 · SITE K-17</small>`;
 function authUI() {
   const ls = document.getElementById('lockscreen');
   if (!ls) return;
@@ -28,25 +41,42 @@ function authUI() {
     box.insertAdjacentHTML('afterbegin', '<div id="authStep" class="auth-step"></div>');
     s = document.getElementById('authStep');
   }
-  const steps = ['card', 'pin', 'token'],
-    i = steps.indexOf(authStep);
-  const dots = `<div class="auth-dots">${['Card', 'PIN', 'Token'].map((n, k) => `<span class="${k < i ? 'ok' : k === i ? 'on' : ''}">${k < i ? '✓' : k + 1} ${n}</span>`).join('')}</div>`;
-  if (authStep === 'card') {
-    s.innerHTML = isPhone()
-      ? `${dots}<button id="authCard" class="auth-card nfc"><i class="nfc-rings"><i></i><i></i><i></i></i><b>Hold your access card to the handset</b><small>A-7742-06 · LEVEL 5 · tap to scan</small></button>`
-      : `${dots}<button id="authCard" class="auth-card"><span class="chip-gold"></span><b>AEGIS ACCESS CARD</b><small>A-7742-06 · LEVEL 5</small></button><p class="muted small">Insert your access card to begin.</p>`;
-    btn.textContent = 'Insert card';
+  const i = AUTH_STEPS.indexOf(authStep),
+    phone = isPhone();
+  const dots = `<ol class="auth-dots">${AUTH_NAMES.map((n, k) => `<li class="${k < i ? 'ok' : k === i ? 'on' : ''}"><i>${k < i ? '✓' : k + 1}</i>${n}</li>`).join('')}</ol>`;
+  const go = t => `<button id="authGo" class="action auth-go">${t}</button>`;
+  if (authStep === 'enrol') {
+    s.innerHTML = `<div class="auth-head"><b>NEW OPERATOR ENROLMENT</b><small>Personnel office · Site K-17 · 28 JAN 2031</small></div>
+      <p class="auth-lede">Your access card was cut this morning. Give the surname it will carry: it goes on your card, your badge and every record you sign.</p>
+      <input id="enrolName" class="auth-input" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Surname" aria-label="Surname">
+      ${go('Issue my card')}`;
+  } else if (authStep === 'consent') {
+    s.innerHTML = `${dots}<div class="auth-head"><b>SYSTEM USE NOTICE</b><small>Read before you sign in</small></div>
+      <ul class="auth-notice"><li>This is an AEGIS Directorate system, cleared to TOP SECRET.</li><li>Everything you open, print, copy or say on it is recorded in your access log.</li><li>The Security Office reads that log, and can lock your workstation.</li><li>Unauthorised use is a crime. Signing in means you consent to all of this.</li></ul>
+      ${go('I understand and consent')}`;
+  } else if (authStep === 'card') {
+    s.innerHTML = phone
+      ? `${dots}<button id="authCard" class="auth-card nfc"><i class="nfc-rings"><i></i><i></i><i></i></i><b>Hold your access card to the handset</b><small>${esc(opName().toUpperCase())} · A-7742-06 · tap to scan</small></button>`
+      : `${dots}<div class="reader"><span class="slot"></span><span class="led"></span><small>CARD READER · K17-WS-0614</small></div><button id="authCard" class="auth-card">${authCardHtml()}</button><p class="muted small">Click your card to put it in the reader.</p>`;
   } else if (authStep === 'pin') {
-    s.innerHTML = `${dots}<p class="auth-ok">Card read: A-7742-06 · certificate valid to 2031-12</p><p class="muted small">${isPhone() ? 'Enter your card PIN (any 4 digits).' : 'Enter your card PIN (any 4–8 digits).'}</p>`;
+    s.innerHTML = `${dots}<p class="auth-ok">✓ Card read: ${esc(opName().toUpperCase())} · A-7742-06 · valid to 2031-12</p><p class="auth-lede">Enter the PIN for your card. ${phone ? 'Any 4 digits' : 'Any 4 to 8 digits'} that do not read the same backwards.</p>`;
     p.value = '';
-    p.placeholder = isPhone() ? '····' : 'Card PIN';
-    p.inputMode = isPhone() ? 'none' : 'numeric';
+    p.placeholder = phone ? '····' : 'Card PIN';
+    p.inputMode = phone ? 'none' : 'numeric';
     btn.textContent = 'Verify PIN';
   } else if (authStep === 'token') {
-    s.innerHTML = `${dots}<div class="token"><b>AEGIS TOKEN</b><span id="tokenCode">${tokenCode()}</span><i><i id="tokenBar"></i></i></div><p class="muted small">Type the six-digit code shown on your token.</p>`;
+    s.innerHTML = `${dots}<div class="token"><b>AEGIS TOKEN</b><span id="tokenCode">${tokenCode()}</span><i><i id="tokenBar"></i></i></div><p class="auth-lede">The key fob on your lanyard shows a new six-digit code every 30 seconds. Type the code it shows now.</p>`;
     p.value = '';
-    p.placeholder = isPhone() ? '······' : 'Token code';
-    btn.textContent = 'Sign in';
+    p.placeholder = phone ? '······' : 'Token code';
+    btn.textContent = 'Check code';
+  } else if (authStep === 'scan') {
+    s.innerHTML = `${dots}<button id="authScan" class="auth-scan" aria-label="Fingerprint reader: press and hold"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="30"/><g class="print">${[
+      10, 15, 20, 25
+    ]
+      .map(r => `<path d="M${32 - r} 40 a${r} ${r} 0 0 1 ${r * 2} 0"/>`)
+      .join(
+        ''
+      )}<path d="M32 22 v20"/></g></svg></button><p class="auth-lede">${phone ? 'Press and hold' : 'Press and hold the mouse on'} the fingerprint reader until the ring closes.</p>`;
   } else {
     s.innerHTML = '';
     if (typeof phoneInput === 'function') phoneInput();
@@ -54,13 +84,16 @@ function authUI() {
   }
   const hint = ls.querySelector('.hint');
   if (hint) hint.style.display = authStep === 'done' ? '' : 'none';
+  const u = document.querySelector('#startmenu .user');
+  if (u && opName()) u.textContent = `${opName().toUpperCase()} · A-7742-06 / LEVEL 5`;
+  if (authStep === 'enrol') setTimeout(() => document.getElementById('enrolName')?.focus(), 50);
 }
 function authFail(msg) {
   const s = document.getElementById('authStep');
   if (!s) return;
   let e = s.querySelector('.auth-err');
   if (!e) {
-    s.insertAdjacentHTML('beforeend', '<p class="auth-err"></p>');
+    s.insertAdjacentHTML('beforeend', '<p class="auth-err" role="alert"></p>');
     e = s.querySelector('.auth-err');
   }
   e.textContent = msg;
@@ -69,17 +102,35 @@ function authFail(msg) {
   void ls.offsetWidth;
   ls.classList.add('shake');
 }
+function authTo(step) {
+  authStep = step;
+  authUI();
+  if (step === 'pin' || step === 'token') document.getElementById('loginPass').focus();
+}
 function authAdvance() {
   const p = document.getElementById('loginPass'),
     v = (p.value || '').replace(/\s/g, '');
+  if (authStep === 'enrol') {
+    const n = (document.getElementById('enrolName')?.value || '').trim().replace(/\s+/g, ' ');
+    if (!/^[\p{L}][\p{L} '’-]{1,23}$/u.test(n)) {
+      authFail('A surname is 2 to 24 letters.');
+      return false;
+    }
+    try {
+      localStorage.setItem(OP_KEY, n);
+    } catch (e) {}
+    authTo('consent');
+    return false;
+  }
+  if (authStep === 'consent') {
+    authTo('card');
+    return false;
+  }
   if (authStep === 'card') {
     const c = document.getElementById('authCard');
     if (c) c.classList.add('in');
-    setTimeout(() => {
-      authStep = 'pin';
-      authUI();
-      p.focus();
-    }, 450);
+    document.querySelector('#authStep .reader')?.classList.add('ok');
+    setTimeout(() => authTo('pin'), 650);
     return false;
   }
   if (authStep === 'pin') {
@@ -93,9 +144,7 @@ function authAdvance() {
       p.value = '';
       return false;
     }
-    authStep = 'token';
-    authUI();
-    p.focus();
+    authTo('token');
     return false;
   }
   if (authStep === 'token') {
@@ -104,23 +153,62 @@ function authAdvance() {
       p.value = '';
       return false;
     }
-    try {
-      sessionStorage.setItem(AUTH_KEY, '1');
-    } catch (e) {}
-    authStep = 'done';
-    authUI();
-    p.value = 'x';
-    if (typeof logAccess === 'function') logAccess('LOGIN', 'CARD + PIN + TOKEN');
-    return true;
+    authTo('scan');
+    return false;
   }
+  if (authStep === 'scan') return false; // the reader finishes it (authScanned)
   return true;
 }
-// Unlock button: handle the steps before app.js sees the click.
+// Fingerprint: hold for SCAN_MS. A keyboard press (click with no pointer) scans at once.
+const SCAN_MS = 1300;
+let scanT = 0;
+function authScanned() {
+  const b = document.getElementById('authScan');
+  if (!b || authStep !== 'scan') return;
+  b.classList.remove('hold');
+  b.classList.add('ok');
+  document.querySelector('#authStep .auth-lede').innerHTML =
+    `<b class="auth-welcome">IDENTITY VERIFIED · WELCOME, ${esc(opName().toUpperCase())}</b>`;
+  try {
+    sessionStorage.setItem(AUTH_KEY, '1');
+  } catch (e) {}
+  if (typeof logAccess === 'function') logAccess('LOGIN', 'CARD + PIN + TOKEN + PRINT');
+  setTimeout(() => {
+    authStep = 'done';
+    authUI();
+    const p = document.getElementById('loginPass');
+    p.value = 'x';
+    document.getElementById('unlockScreen').click();
+    p.value = '';
+  }, 900);
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('#authScan');
+  if (!b || authStep !== 'scan' || b.classList.contains('ok')) return;
+  b.classList.add('hold');
+  document.querySelector('#authStep .auth-err')?.remove();
+  clearTimeout(scanT);
+  scanT = setTimeout(authScanned, SCAN_MS);
+});
+const scanLift = e => {
+  const b = document.getElementById('authScan');
+  if (!b || !b.classList.contains('hold')) return;
+  clearTimeout(scanT);
+  b.classList.remove('hold');
+  authFail('Too short. Hold until the ring closes.');
+};
+document.addEventListener('pointerup', scanLift);
+document.addEventListener('pointercancel', scanLift);
+// Steps before app.js sees the click.
 document.addEventListener(
   'click',
   e => {
-    const b = e.target.closest('#unlockScreen,#authCard,[data-key]');
+    const b = e.target.closest('#unlockScreen,#authCard,#authGo,#authScan,[data-key]');
     if (!b || authStep === 'done') return;
+    if (b.id === 'authScan') {
+      if (e.detail === 0) authScanned();
+      return;
+    }
     if (b.dataset.key) {
       if (authStep !== 'token') return;
       e.stopImmediatePropagation();
@@ -145,11 +233,11 @@ document.addEventListener(
       authStep !== 'done' &&
       e.key === 'Enter' &&
       document.activeElement &&
-      document.activeElement.id === 'loginPass'
+      /^(loginPass|enrolName)$/.test(document.activeElement.id)
     ) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      document.getElementById('unlockScreen').click();
+      document.getElementById(authStep === 'enrol' ? 'authGo' : 'unlockScreen').click();
     }
   },
   true
