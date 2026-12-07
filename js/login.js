@@ -88,6 +88,11 @@ function authAdvance() {
       p.value = '';
       return false;
     }
+    if (v === rev(v)) {
+      authFail('That PIN reads the same backwards, so it cannot have a duress code. Choose another.');
+      p.value = '';
+      return false;
+    }
     authStep = 'token';
     authUI();
     p.focus();

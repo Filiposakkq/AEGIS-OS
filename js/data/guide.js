@@ -18,7 +18,7 @@ const guideStart = [
   ],
   [
     'Reading a record',
-    'The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions. On a computer, records open as tabs in one reader window: click a tab to switch, × or a middle-click to close it, and Pop out to give a record its own window.'
+    'The coloured banner at the top and bottom is the record\'s classification. The panel "About this record" on the right explains the document type and any names, places and terms it mentions. On a computer, records open as tabs in one reader window: click a tab to switch, × or a middle-click to close it, and Pop out to give a record its own window. Old records look their age: typewritten before 2000, photocopied faxes before 2020. UV lamp in the toolbar shows what a typewriter or printer pressed into the paper under the blacked-out lines; move it over them.'
   ],
   [
     'Finding your way',
@@ -30,7 +30,7 @@ const guideStart = [
   ],
   [
     'Lock and sign-in',
-    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Under threat, enter your PIN backwards: the workstation unlocks as usual, records stay blacked out on screen, and the Security Office calls you.'
+    'Signing in takes your access card, your PIN and the six-digit code from your token. The ⏻ button locks the workstation; unlocking afterwards only needs the PIN. Under threat, enter your PIN backwards: the workstation unlocks as usual, records stay blacked out on screen, and the Security Office calls you. A PIN that reads the same backwards is refused, because it would have no duress code.'
   ]
 ];
 
@@ -220,7 +220,7 @@ const guideApps = [
   ],
   [
     'printer',
-    'Print & Burn: printouts from records. Collect them from the tray, then shred them (SECRET and below) or put them in a burn bag and seal it. Locking with paper out is an infraction.'
+    'Print & Burn: printouts from records. Collect them from the tray, then shred them (SECRET and below) or put them in a burn bag and seal it. Locking with paper out is an infraction. Blue light shows the yellow tracking dots every printer adds: seven columns, each the sum of its dots (rows worth 64, 32, 16, 8, 4, 2, 1), giving minute, hour, day, month, year and the printer serial.'
   ],
   [
     'doors',

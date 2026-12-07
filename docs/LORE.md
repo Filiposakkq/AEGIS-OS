@@ -273,3 +273,8 @@ These are open threads that a future update could use. None of them should resol
 - **Statements:** after a call's lines, each item you hold evidence for is a button. Voss: in the car park at 04:41, someone knew her PIN. Rusk: cloned token, his report went to op-47-8 for approval. Orlov: the Annex was open, box 19's seal broken from the inside. Quill (your future swipe): guard on the stairwell. Solenne (reel 03-112): "Nobody named this site until 2010."
 - **Night shift:** 20:00–06:00 on the player's clock. Petrov's crew on the watchfloor, night-only chatter, and one call from Petrov: the 04:41 countersign is on the computer copy of the shift log but not on her carbon.
 - **Redaction Desk:** RL-01 (AU-069), RL-02 (INC-022), RL-03 (SG-223). Unredacted sources/methods/names are an infraction; blacked-out facts are flagged. Clean releases count as conduct in the closure memo.
+
+## Paper (js/paper.js, js/data/paper.js)
+- **Eras:** records dated before 2000 are typewritten carbon copies (with a struck-over typo); 2000–2019 are photocopied faxes; later ones are digital.
+- **UV impressions** (`uvMarks`) under the blackout bars of PR-121 (NGS LANTERN, the power cell), INC-034 (the withdrawn statements), AR-053 (box 19, 4.218 kHz, op-47-8 cancelled the migration), AU-069 (k17-sl4-11 answers ping) and 0x00. They back up the sealed chain; they never replace it.
+- **Tracking dots:** every printout carries minute, hour, 28, 1, 31 and the serial 17-02 (K17-PRN-02). From stage 2 the first print brings a second page, stamped 660 s ahead, with serial **04-11**: room 4-11 has no printer on any inventory. Decoding it brings a call from Rusk: paper is the one thing JANUS cannot edit afterwards (compare Orlov's ledger, Petrov's carbons).
