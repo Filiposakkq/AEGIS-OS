@@ -251,6 +251,32 @@ const people = [
     note: 'Retired. Record migrated from paper.'
   },
   {
+    id: 'timea',
+    name: 'Timea Horváth',
+    role: 'Watchfloor Analyst',
+    desk: 'WATCHFLOOR',
+    site: 'K-17',
+    clearance: 'TS//SCI',
+    reads: ['SI', 'TK', 'NIGHTGLASS'],
+    boss: 'voss',
+    pr: '',
+    find: 'Horváth',
+    note: 'Sits at the next desk. Three years at K-17; knows where everything is and who to ask.'
+  },
+  {
+    id: 'filip',
+    name: 'Filip Dvořák',
+    role: 'Document Control Clerk',
+    desk: 'DOCUMENT CONTROL',
+    site: 'K-17',
+    clearance: 'SECRET',
+    reads: [],
+    boss: 'quill',
+    pr: '',
+    find: 'Dvořák',
+    note: 'Collects sealed burn bags and walks them to the incinerator. Counts every page twice.'
+  },
+  {
     id: 'me',
     name: 'Operator A-7742-06',
     role: 'Unassigned operator',
@@ -280,6 +306,9 @@ const people = [
   }
 ];
 
+// Portraits in img/people/<id>.jpg (see docs/PORTRAITS.md). Only ids listed here are shown; the rest keep initials.
+const portraits = [];
+
 // Staff who appear in the access log, and what they tend to open (record ID prefixes).
 const auditHabits = {
   voss: ['OP', 'AE', 'FO', 'INC'],
@@ -298,5 +327,7 @@ const auditHabits = {
   kess: ['MR'],
   arendt: ['AU', 'PR', 'BP'],
   quill: ['AU', 'PR'],
-  varga: ['BP', 'SYS']
+  varga: ['BP', 'SYS'],
+  timea: ['OP', 'SG', 'AN', 'AE'],
+  filip: ['LG']
 };

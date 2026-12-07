@@ -18,7 +18,10 @@ const initials = n =>
 function staffBadge(p, big) {
   const h = hash(p.id) % 360,
     cls = p.clearance.startsWith('TS') ? 'ts' : p.clearance === 'SECRET' ? 's' : 'u';
-  return `<div class="badge${big ? ' big' : ''}" style="--h:${h}"><div class="badge-top">AEGIS</div><div class="badge-face">${esc(p.id === 'op478' ? '??' : initials(p.name))}</div><div class="badge-cls cls-${cls}">${esc(p.clearance.split('//').slice(0, 2).join('//'))}</div></div>`;
+  const face = portraits.includes(p.id)
+    ? `<img src="img/people/${p.id}.jpg" alt="${esc(p.name)}" loading="lazy">`
+    : esc(p.id === 'op478' ? '??' : initials(p.name));
+  return `<div class="badge${big ? ' big' : ''}${portraits.includes(p.id) ? ' photo' : ''}" style="--h:${h}"><div class="badge-top">AEGIS</div><div class="badge-face">${face}</div><div class="badge-cls cls-${cls}">${esc(p.clearance.split('//').slice(0, 2).join('//'))}</div></div>`;
 }
 
 // ---------- Access Log ----------
@@ -137,6 +140,9 @@ function mentions(p) {
     )
     .slice(0, 14);
 }
+// The personnel file: File (who they are), Record (what you have on them), Notes (yours, and a report to Security).
+let dosTab = 'file';
+Object.assign(progress, { pnotes: {}, pflags: {} }, { ...progress });
 function dossier(p) {
   const boss = person(p.boss),
     reports = visiblePeople().filter(x => x.boss === p.id),
@@ -145,17 +151,97 @@ function dossier(p) {
     acts = staffEntries()
       .filter(e => e.u === p.id)
       .slice(0, 5);
-  return `<div class="dossier">${staffBadge(p, true)}<div class="dossier-main"><div class="label">${esc(p.desk)} · ${esc(p.site)}</div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.role)}</p>
+  const onShift = typeof tpiAwake === 'function' && !p.self && p.desk !== 'RETIRED' ? tpiAwake(p.id) : null;
+  const head = `<div class="dossier">${staffBadge(p, true)}<div class="dossier-main"><div class="label">PERSONNEL FILE · ${esc(p.desk)} · ${esc(p.site)}</div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.role)}</p>
  ${spec([
+   ['Badge', p.self ? 'A-7742-06' : 'K17-' + String((hash('badge' + p.id) % 90000) + 10000)],
+   ['Extension', typeof ext === 'function' && !p.self ? ext(p.id) : '—'],
    ['Clearance', p.clearance],
    ['Read-ins', reads.length ? reads.join(', ') : 'None'],
-   ['Reports to', boss ? boss.name : p.id === 'arendt' ? 'Inspector General (off-site)' : '—']
+   ['Reports to', boss ? boss.name : p.id === 'arendt' ? 'Inspector General (off-site)' : '—'],
+   ...(onShift === null ? [] : [['Now', onShift ? 'On shift' : 'Off shift']])
  ])}
- <p>${esc(p.note)}</p>
- <div class="toolbar">${p.pr && findFile(p.pr) ? `<button data-file="${p.pr}">Personnel record ${p.pr}</button>` : ''}${boss ? `<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>` : ''}${p.self ? '' : `<button data-wpin="person:${p.id}">${progress.pins.some(x => x.id === 'person:' + p.id) ? 'On the board ✓' : 'Pin to board'}</button>`}</div></div></div>
+ <div class="toolbar">${p.pr && findFile(p.pr) ? `<button data-file="${p.pr}">Personnel record ${p.pr}</button>` : ''}${boss ? `<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>` : ''}${p.self ? '' : `<button data-wpin="person:${p.id}">${progress.pins.some(x => x.id === 'person:' + p.id) ? 'On the board ✓' : 'Pin to board'}</button>`}${!p.self && typeof dial === 'function' && p.desk !== 'RETIRED' ? `<button data-dialp="${p.id}">☎ Call</button>` : ''}</div></div></div>`;
+  const tabs = p.self
+    ? ''
+    : `<div class="toolbar apptabs dos-tabs">${[
+        ['file', 'File'],
+        ['record', 'What you have'],
+        ['notes', 'Notes' + (progress.pnotes[p.id] ? ' •' : '')]
+      ]
+        .map(([k, n]) => `<button data-dostab="${k}" class="${dosTab === k ? 'on' : ''}">${n}</button>`)
+        .join('')}</div>`;
+  const tab = p.self ? 'file' : dosTab;
+  let body = '';
+  if (tab === 'file')
+    body = `<p class="dos-note">${esc(p.note)}</p>
  ${reports.length ? `<h3>Direct reports</h3><div class="people-chips">${reports.map(r => `<button data-person="${r.id}">${esc(r.name)} <small>${esc(r.desk)}</small></button>`).join('')}</div>` : ''}
  ${m.length ? `<h3>Appears in ${m.length}${m.length === 14 ? '+' : ''} records</h3><div class="related-records">${m.map(f => `<button data-file="${f.id}"><span class="related-id">${f.id}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_', ' '))}</small></button>`).join('')}</div>` : ''}
  ${acts.length ? `<h3>Recent archive activity</h3><div class="mini-log">${acts.map(e => `<div><small>${zAt(e.at)}</small> ${esc(e.a)} <button class="rec-link" data-file="${e.o}">${e.o}</button></div>`).join('')}</div>` : ''}`;
+  if (tab === 'record') body = dossierRecord(p);
+  if (tab === 'notes') {
+    const f = progress.pflags[p.id];
+    body = `<h3>Your notes</h3><textarea class="dos-notes" data-pnote="${p.id}" placeholder="Only you can read these. They are saved as you type.">${esc(progress.pnotes[p.id] || '')}</textarea>
+ <h3>Report a concern</h3>${
+   f
+     ? `<p class="dos-flag">Reported to the Security Office ${esc(f.at)}: <b>${esc(f.why)}</b>.${f.reply ? ` <span class="muted">Quill: “${esc(f.reply)}”</span>` : ' <span class="muted">Awaiting the Office.</span>'}</p>`
+     : `<p class="muted small">Behaviour that worries you goes to the Security Office, not to the person. A report is logged under your name; an unfounded one counts against your judgement.</p><div class="toolbar">${DOS_CONCERNS.map(c => `<button data-pflag="${p.id}" data-why="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+ }`;
+  }
+  return head + tabs + body;
+}
+const DOS_CONCERNS = [
+  'Was where they should not be',
+  'Contradicts the record',
+  'Asked about a compartment',
+  'Contact outside the directory'
+];
+// what you have gathered on them yourself: door swipes, calls, statements, staff examination
+function dossierRecord(p) {
+  const sw =
+      typeof doorRows === 'function'
+        ? doorRows()
+            .filter(r => r.who === p.id)
+            .slice(0, 6)
+        : [],
+    dname = id => (typeof doors !== 'undefined' && doors.find(d => d.id === id)?.name) || id,
+    calls = progress.calls.filter(c => c.who === p.id).slice(0, 6),
+    st = typeof confront !== 'undefined' ? (confront[p.id] || []).filter(x => progress.statements.includes(x.id)) : [],
+    ex = (typeof staffExams !== 'undefined' && staffExams[p.id]) || null,
+    got = (progress.staffEx || {})[p.id] || [];
+  const sec = (t, html, empty) => `<h3>${t}</h3>${html || `<p class="muted small">${empty}</p>`}`;
+  return [
+    sec(
+      'Badge swipes today',
+      sw.length &&
+        `<div class="mini-log">${sw.map(r => `<div><small>${esc(r.ahead ? zAt(r.t) + ' (ahead)' : zAt(r.t))}</small> ${esc(r.door)} ${esc(dname(r.door))} <b class="${r.res === 'DENIED' ? 'red' : ''}">${esc(r.res)}</b>${progress.doorFlags.includes(r.anom) ? ' <i class="sec-chip req">FLAGGED</i>' : ''}</div>`).join('')}</div>`,
+      'No swipes on the log today.'
+    ),
+    sec(
+      'Calls with you',
+      calls.length &&
+        `<div class="mini-log">${calls.map(c => `<div><small>${esc(c.at)}</small> ${c.dir === 'out' ? 'You called' : 'Called you'} · ${esc(c.st)}${c.dur ? ' · ' + c.dur + ' s' : ''}</div>`).join('')}</div>`,
+      'You have not spoken on the secure phone.'
+    ),
+    sec(
+      'Statements',
+      st.length &&
+        st
+          .map(x => `<blockquote class="dos-quote"><small>${esc(x.label)}</small>${esc(x.them.join(' '))}</blockquote>`)
+          .join(''),
+      typeof confront !== 'undefined' && confront[p.id]
+        ? 'Put evidence to them on a call to take a statement.'
+        : 'No statements on file.'
+    ),
+    ex
+      ? sec(
+          'Staff examination',
+          got.filter(Boolean).length &&
+            `<p>${got.filter(Boolean).length} of ${ex.length} answers marked in the Polygraph Suite.</p>`,
+          'Not examined yet: Polygraph Suite → Staff.'
+        )
+      : ''
+  ].join('');
 }
 function orgTree(id, depth = 0) {
   const p = person(id);
@@ -200,6 +286,13 @@ document.addEventListener(
       openPerson(b.dataset.person);
       return;
     }
+    if (b.dataset.dostab) {
+      dosTab = b.dataset.dostab;
+      refreshApp('people');
+      return;
+    }
+    if (b.dataset.dialp) return dial(b.dataset.dialp);
+    if (b.dataset.pflag) return reportConcern(b.dataset.pflag, b.dataset.why);
     if (b.dataset.pview) {
       peopleView = b.dataset.pview;
       refreshApp('people');
@@ -217,3 +310,34 @@ setInterval(() => {
   const w = windows.get('accesslog');
   if (!document.hidden && w && auditFilter !== 'me' && w.querySelector('.body').scrollTop < 10) refreshApp('accesslog');
 }, 30000);
+
+// A concern goes to the Security Office; Quill answers after a while, by what the record shows.
+function reportConcern(id, why) {
+  const p = person(id);
+  progress.pflags[id] = { at: zNow(), why };
+  logAccess('REPORT', 'Concern: ' + p.name, { src: 'SECURITY OFFICE', flag: why });
+  save();
+  refreshApp('people');
+  setTimeout(() => {
+    const founded =
+      id === 'op478' ||
+      (id === 'voss' && progress.doorFlags.includes('a-voss')) ||
+      (id === 'rusk' && why === 'Asked about a compartment') ||
+      (id === 'petrov' && why === 'Contradicts the record');
+    progress.pflags[id].reply = founded
+      ? id === 'op478'
+        ? 'You are not the first to report that slot. You are the first to get an answer: it is under review.'
+        : 'Noted, and it matches what else we hold. Thank you.'
+      : 'Noted. I found nothing to support it. Be sure before you report a colleague.';
+    if (!founded) progress.pflags[id].unfounded = true;
+    save();
+    pushAlert('SECURITY OFFICE', `Your report on ${p.name}: ${progress.pflags[id].reply}`);
+    refreshApp('people');
+  }, 20000);
+}
+document.addEventListener('input', e => {
+  const t = e.target.closest('[data-pnote]');
+  if (!t) return;
+  progress.pnotes[t.dataset.pnote] = t.value;
+  save();
+});

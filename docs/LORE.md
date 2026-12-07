@@ -174,6 +174,8 @@ After each step: `clock` names the clock source, the desktop glitches now and th
 | Niko Fenn | Incident Review Officer | PR-119 | Is tracking one controller serial across 2010, 2023 and 2031. |
 | Nadiya Kess | Field Medical Officer | PR-107 | "Tired people do not agree on the same eleven minutes." |
 | Cmdr. R. Hale | Station LANTERN chief, 1984–1991 | PR-121 | Kept the channel 03 tapes. Left the power cell running. |
+| Timea Horváth | Watchfloor Analyst | — | The next desk over. Three years at K-17. Writes to the player after induction and gives stage-by-stage hints by phone. |
+| Filip Dvořák | Document Control Clerk | — | Collects sealed burn bags and witnesses their destruction. Answers calls about paper out. |
 
 ## Record ID prefixes
 

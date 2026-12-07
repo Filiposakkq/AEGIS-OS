@@ -917,7 +917,9 @@ const guideHow = {
     'Staff dossiers and the org chart. Who is read in to what decides who you may talk to.',
     [
       'Search or browse the directory.',
-      'Open a dossier: desk, clearance, read-ins, extension.',
+      'Open a dossier: desk, clearance, read-ins, extension, and whether they are on shift. ☎ Call rings them.',
+      'What you have: their badge swipes today, your calls with them, statements they gave you, and their staff examination.',
+      'Notes: write your own notes on them, or report a concern to the Security Office. An unfounded report counts against you.',
       'Org chart shows who reports to whom.'
     ],
     'Need-to-know: check here before you answer anyone.'

@@ -12018,3 +12018,55 @@ body.mobile .g-how {
   grid-template-columns: 1fr;
   gap: 10px;
 }
+
+/* personnel file: photo badge, tabs, notes */
+.badge.photo .badge-face {
+  padding: 0;
+  overflow: hidden;
+}
+.badge.photo .badge-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.35) contrast(1.05);
+}
+.dos-tabs {
+  margin: 14px 0 4px;
+}
+.dos-note {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.dos-notes {
+  width: 100%;
+  min-height: 140px;
+  box-sizing: border-box;
+  padding: 10px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #0f0f0e;
+  color: inherit;
+  border: 1px solid #3a3835;
+  border-radius: 4px;
+  resize: vertical;
+}
+.dos-quote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid #6d6a64;
+  background: #161514;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.dos-quote small {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.dos-flag {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
