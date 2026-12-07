@@ -29,5 +29,6 @@ const snd=(()=>{
   return t+.3}
  function ambient(on){try{if(on&&!amb){const c=ac(),g=gain(c,.0001);g.gain.linearRampToValueAtTime(.04,c.currentTime+2);const o1=c.createOscillator(),o2=c.createOscillator(),n=noise(c,4),f=c.createBiquadFilter(),ng=c.createGain();o1.frequency.value=55;o2.frequency.value=110.4;o2.type='triangle';f.type='lowpass';f.frequency.value=900;ng.gain.value=.25;n.loop=true;n.connect(f);f.connect(ng);ng.connect(g);o1.connect(g);o2.connect(g);o1.start();o2.start();n.start();amb={g,stop:()=>{g.gain.linearRampToValueAtTime(.0001,c.currentTime+.6);setTimeout(()=>{o1.stop();o2.stop();n.stop()},700)}}}
   else if(!on&&amb){amb.stop();amb=null}}catch(e){}}
- return {play,voice,morse,ambient,MORSE};
+ function beep(dur=.08){try{tone(620,ac().currentTime+.02,dur,.08)}catch(e){}}
+return {play,voice,morse,ambient,beep,MORSE};
 })();

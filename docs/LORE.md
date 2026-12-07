@@ -208,6 +208,14 @@ After each step: `clock` names the clock source, the desktop glitches now and th
 
 Some sheets have an audio attachment (radar sweep, hydrophone, sonar, laser charge, static, or a spoken voice line). Sounds are synthesised in `js/sound.js`.
 
+## Side investigations (js/data/extras.js)
+
+These reward close reading but never change the core answer.
+
+- **Image Compare findings:** Track 07's "duplicate" is a separate exposure (different clouds) that ingest still stamps 660 s early; GATEWAY's shape banks like a flat wing (NIGHTJAR); the Hangar 2 warm patch is fixed heated storage (INC-025); fresh tyre tracks on the west service road (INC-015); a lone night lamp by Hangar 2 (SAT-025); the SL4 panel in row C (FO-046); NGS LANTERN on the hull (OC-118).
+- **Evidence Board answers:** GATEWAY is our own aircraft (UA-013, EQ-101, IMG-004; message from T. Rhee, desk IMINT); Sample 13B came from IRON VEIL (FO-042, RT-015, IMG-004; D. Ilyan, SCI); the old terminal is in room 4-11 (AU-069, AR-052, EQ-401; P. Rusk, NET); channel 03 never went quiet (AR-065, EQ-203, SG-223; M. Solenne, ACOUSTIC).
+- **Case ranks and memos:** Arendt's review memos about the reference session, one per rank. The last (REFERENCE) needs all four sealed records.
+
 ## Hooks for later
 
 These are open threads that a future update could use. None of them should resolve the crack.
