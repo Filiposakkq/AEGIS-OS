@@ -470,17 +470,17 @@ function openFile(id) {
     k => () =>
       ++k
   )(0);
-  const contents = `<div class="toolbar doc-tools"><button data-action="decrypt"${locked.length ? ` data-locked="${esc(locked.join(', '))}"` : ''}>${locked.length ? '🔒 Annex withheld' : 'Decrypt annex'}</button><button data-print="${esc(f.id)}" title="Print on ${printRules.printer}">Print</button>${progress.pins.some(p => p.id === f.id) ? '<button disabled>Pinned ✓</button>' : `<button data-xa="pin" data-id="${esc(f.id)}">Pin to board</button>`}<span class="muted">${esc(type.toUpperCase())} / ${esc(f.id)}</span></div>
- <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''}">${banner}
+  const contents = `<div class="toolbar doc-tools"><button data-action="decrypt"${locked.length ? ` data-locked="${esc(locked.join(', '))}"` : ''}>${locked.length ? '🔒 Annex withheld' : 'Decrypt annex'}</button><button data-print="${esc(f.id)}" title="Print on ${printRules.printer}">Print</button><button data-uv="${esc(f.id)}" title="Look at the paper under ultraviolet light">UV lamp</button>${progress.pins.some(p => p.id === f.id) ? '<button disabled>Pinned ✓</button>' : `<button data-xa="pin" data-id="${esc(f.id)}">Pin to board</button>`}<span class="muted">${esc(type.toUpperCase())} / ${esc(f.id)}</span></div>
+ <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''} ${eraOf(f)}">${banner}
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>${esc(office.toUpperCase())} · SITE K-17</small></div></div><div class="doc-ref"><b>${esc(f.id)}</b><small>${esc(f.file)}</small></div></div>
  <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>
  <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
- <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : f.body)}</div>${specs}
+ <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(f.body) : f.body)}</div>${specs}
  <h3>${n()}. Evidence index</h3><p>${ps}${linkIds(f.evidence)}</p>
  <h3>${n()}. Analyst assessment</h3><p>${pp}${linkIds(f.assessment)}</p>
  ${f.lore ? `<h3>${n()}. Analyst marginalia</h3><p>${pp}${linkIds(f.lore)}</p>` : ''}${relatedHtml}
- <h3>Restricted source extract</h3>${locked.length ? `<p class="withheld">WITHHELD / ${esc(locked.join(', '))} / READ-IN REQUIRED ${locked.map(c => `<button class="rec-link" data-getread="${esc(c)}" data-rec="${esc(f.id)}">Get read into ${esc(c)} ›</button>`).join(' ')}</p>` : ''}<span class="blackout" style="width:75%"></span><br><span class="blackout" style="width:53%"></span><br><span class="blackout" style="width:62%"></span><div class="annex hidden"><b>SEALED ANNEX / LOCAL DECRYPTION</b><p>${pp}${linkIds(f.annex || '')}</p></div>
+ <h3>Restricted source extract</h3>${locked.length ? `<p class="withheld">WITHHELD / ${esc(locked.join(', '))} / READ-IN REQUIRED ${locked.map(c => `<button class="rec-link" data-getread="${esc(c)}" data-rec="${esc(f.id)}">Get read into ${esc(c)} ›</button>`).join(' ')}</p>` : ''}${[75, 53, 62].map((w, i) => `<span class="blackout" style="width:${w}%"><i>${esc((uvMarks[f.id] || [])[i] || '')}</i></span>`).join('<br>')}<div class="annex hidden"><b>SEALED ANNEX / LOCAL DECRYPTION</b><p>${pp}${linkIds(f.annex || '')}</p></div>
  <div class="cls-auth">Classified by: H. Arendt, Independent Review<br>Derived from: AEGIS Security Classification Guide 4<br>Declassify on: ${declass}</div>${banner}</article>
  <details class="rec-context"${isPhone() ? '' : ' open'}><summary>About this record</summary>${contextHtml(f, m)}</details></div></div>`;
   const fw = makeWindow('file:' + f.id, f.file, 'folder', contents, {

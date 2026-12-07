@@ -10384,6 +10384,143 @@ body.duress .window[data-id^='file:'] .body :is(p, li, td, .doc > div[class=''],
   white-space: pre-wrap;
 }
 
+/* ===== Paper: typewritten and faxed records, UV lamp, printer tracking dots ===== */
+/* typewritten, before 2000: cream bond, ribbon ink, punch holes, a staple, a coffee ring */
+.rec-wrap .doc.era-type {
+  position: relative;
+  background:
+    radial-gradient(circle at 86% 88%, transparent 46px, #8a5a2a22 47px, #8a5a2a33 50px, transparent 53px),
+    repeating-linear-gradient(0deg, #0000 0 3px, #7a6a4a08 3px 4px), #e9e1cc;
+  color: #2b2620;
+  font-family: 'Courier New', Courier, monospace;
+  padding-left: 46px;
+}
+.doc.era-type :is(p, div, td, th, h1, h3) {
+  font-family: 'Courier New', Courier, monospace;
+  text-shadow: 0 0 0.6px #2b2620aa;
+}
+.doc.era-type::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 22%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1a1918;
+  box-shadow: 0 280px 0 #1a1918;
+}
+.doc.era-type::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 10px;
+  width: 26px;
+  height: 4px;
+  border: 1px solid #8d8f93;
+  background: #c3c5c9;
+  transform: rotate(-38deg);
+}
+/* photocopied fax, 2000 to 2019: grey toner, speckle, a fax header line */
+.rec-wrap .doc.era-scan {
+  background:
+    radial-gradient(#0000001a 0.6px, #0000 1px) 0 0 / 7px 9px,
+    radial-gradient(#00000012 0.6px, #0000 1px) 3px 4px / 11px 13px,
+    #d6d6d1;
+  filter: contrast(1.08) grayscale(0.4);
+}
+.doc.era-scan::before {
+  content: 'RCVD SECURE FAX · K-17 DOC CONTROL · PAGE 01/01';
+  display: block;
+  margin: -12px 0 8px;
+  font:
+    9px Consolas,
+    monospace;
+  letter-spacing: 0.1em;
+  color: #555;
+}
+/* UV lamp: a violet pool of light that follows the pointer; impressions show under the blackout bars */
+.rec-wrap .doc.uv {
+  background-image: radial-gradient(circle 120px at var(--x, -300px) var(--y, -300px), #8a3cff2e, transparent 72%);
+  background-color: #c9c4d6;
+}
+.doc .blackout {
+  position: relative;
+  overflow: hidden;
+}
+.doc .blackout i {
+  --x: -999px;
+  --y: -999px;
+  position: absolute;
+  inset: 0;
+  padding-left: 6px;
+  font: 600 9.5px/11px var(--mono, monospace);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: transparent;
+}
+.doc.uv .blackout i {
+  color: #d3a8ff;
+  text-shadow: 0 0 6px #9a4dff;
+  -webkit-mask-image: radial-gradient(circle 80px at var(--x) var(--y), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle 80px at var(--x) var(--y), #000 55%, transparent 100%);
+}
+[data-uv].on {
+  color: #d3a8ff;
+  border-color: #8a3cff;
+}
+/* tracking dots: faint yellow on the page, dark under blue light */
+.paper .mic {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  fill: #e8d84a;
+  opacity: 0.35;
+}
+.paper.blue {
+  background: #1b2b55;
+  color: #b9c6ea;
+  min-height: 200px;
+}
+.paper.blue b,
+.paper.blue small {
+  color: #b9c6ea;
+}
+.paper.blue .mic {
+  position: static;
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 8px 0 4px;
+  fill: #f4e84a;
+  opacity: 1;
+  background:
+    repeating-linear-gradient(90deg, #ffffff14 0 1px, #0000 1px 16px),
+    repeating-linear-gradient(0deg, #ffffff14 0 1px, #0000 1px 16px);
+}
+.mic-key {
+  display: block;
+  font: 9.5px/1.4 var(--mono, monospace);
+  font-style: normal;
+}
+.ghost-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ghost-form input {
+  flex: 1;
+  min-width: 0;
+}
+.ghost-form small {
+  flex-basis: 100%;
+  color: #ffb36b;
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;

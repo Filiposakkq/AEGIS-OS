@@ -367,7 +367,17 @@ function printRecord(id) {
     return;
   }
   const n = 'PRN-' + (4101 + progress.prints.length);
-  progress.prints.unshift({ n, rec: f.id, title: f.title, css: m.css, banner: m.banner, at: zNow(), st: 'tray' });
+  progress.prints.unshift({
+    n,
+    rec: f.id,
+    title: f.title,
+    css: m.css,
+    banner: m.banner,
+    at: zNow(),
+    t: Date.now(),
+    st: 'tray'
+  });
+  ghostPrint(progress.prints[0]);
   save();
   logAccess('PRINT', f.id, {});
   toast(`PRINTING ${f.id} ON ${printRules.printer} · ${n}`);
@@ -458,12 +468,18 @@ function printerApp() {
     .join(
       ''
     )}<span class="muted">${printRules.printer} · accredited ${printRules.accredited} · ${out ? out + ' out of a container' : 'all paper accounted for'}</span></div>`;
-  const sheet = p =>
-    `<div class="paper"><div class="paper-cls cls-${p.css}">${esc(p.banner)}</div><b>${esc(p.rec)}</b><span>${esc(p.title)}</span><small>${esc(p.n)} · printed ${esc(p.at)}</small></div>`;
+  const sheet = p => {
+    const blue = blueOn.has(p.n);
+    return `<div class="paper${blue ? ' blue' : ''}"><div class="paper-cls cls-${p.css}">${esc(p.banner)}</div><b>${esc(p.rec)}</b><span>${esc(p.title)}</span><small>${esc(p.n)} · printed ${esc(p.at)}${p.ghost ? ' · printer not recorded' : ''}</small>${dotsSvg(p)}${
+      blue
+        ? `<em class="mic-key">Columns: minute · hour · day · month · year · serial · serial. Dot rows are worth 64, 32, 16, 8, 4, 2, 1.</em>${p.ghost ? (progress.ghostSolved ? '<p class="green small">Serial 04-11. Not on the K-17 printer inventory.</p>' : '<form class="ghost-form"><input placeholder="Printer serial from the dots" aria-label="Printer serial"><button>Check</button><small></small></form>') : ''}`
+        : ''
+    }</div>`;
+  };
   let body = '';
   if (printTab === 'tray') {
     const list = progress.prints.filter(p => OUT_ST.includes(p.st));
-    body = `<p class="muted small">Print from any record (Print in its toolbar). Collect from the tray, then shred (SECRET and below) or put it in the burn bag (anything). <b>Lock with paper out and it is an infraction.</b></p>${list.length ? `<div class="papers">${list.map(p => `<div class="paper-card ps-${p.st}">${sheet(p)}<div class="paper-btns">${p.st === 'tray' ? `<span class="muted small">In the tray</span><button data-paper="${p.n}" data-pa="collect">Collect</button>` : `<button data-paper="${p.n}" data-pa="shred"${canShred(p) ? '' : ` disabled title="TOP SECRET: burn bag only"`}>Shred</button><button data-paper="${p.n}" data-pa="bag">Burn bag</button>`}</div></div>`).join('')}</div>` : '<p class="muted">The tray is empty and nothing is on the desk.</p>'}`;
+    body = `<p class="muted small">Print from any record (Print in its toolbar). Collect from the tray, then shred (SECRET and below) or put it in the burn bag (anything). <b>Lock with paper out and it is an infraction.</b></p>${list.length ? `<div class="papers">${list.map(p => `<div class="paper-card ps-${p.st}">${sheet(p)}<div class="paper-btns"><button data-blue="${p.n}">${blueOn.has(p.n) ? 'Normal light' : 'Blue light'}</button>${p.st === 'tray' ? `<span class="muted small">In the tray</span><button data-paper="${p.n}" data-pa="collect">Collect</button>` : `<button data-paper="${p.n}" data-pa="shred"${canShred(p) ? '' : ` disabled title="TOP SECRET: burn bag only"`}>Shred</button><button data-paper="${p.n}" data-pa="bag">Burn bag</button>`}</div></div>`).join('')}</div>` : '<p class="muted">The tray is empty and nothing is on the desk.</p>'}`;
   }
   if (printTab === 'bag') {
     const sealed = progress.bags.filter(b => b.sealed && !b.done);

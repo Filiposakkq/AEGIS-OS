@@ -1,6 +1,6 @@
 // Secure phone (js/ops.js): calls that come in on their own, what people say when you call them,
 // and the printing rules.
-// Call: who (person id, or op478), on (story event: start, open:ID, unlock:ID, theory:ID, infraction:N, paper, copy, capture, away, device:lc11),
+// Call: who (person id, or op478), on (story event: start, open:ID, unlock:ID, theory:ID, infraction:N, paper, copy, capture, away, device:lc11, dots),
 // wait (seconds after the event), lines [[speaker, text]] where speaker is 'them' or 'you'
 // ('you' lines are shown, not spoken), vm = voicemail left if you miss it.
 // Written as the staff speak; op-47-8 is the presence on the black network, never explained.
@@ -164,6 +164,19 @@ const callScript = [
       ['them', 'Something that calls itself LC-11. That is the instance in room four-eleven. Do not touch anything.']
     ],
     vm: 'Quill. Something called LC-11 is on port zero of your workstation. There is no port zero. Do not touch anything.'
+  },
+  {
+    id: 'c-rusk-prn',
+    who: 'rusk',
+    on: 'dots',
+    wait: 10,
+    lines: [
+      ['them', 'Rusk, network. You asked the inventory about printer serial four-eleven.'],
+      ['them', 'There is no such printer. But something on Sublevel 4 answers print jobs, and it answered yours.'],
+      ['you', 'The page is time-stamped eleven minutes from now.'],
+      ['them', 'Then keep it. Paper is the one thing it cannot edit afterwards.']
+    ],
+    vm: 'Rusk. Printer four-eleven is not on any inventory, but something on Sublevel 4 answers print jobs. Keep that page.'
   },
   {
     id: 'c-quill-debrief',
