@@ -1,136 +1,437 @@
 // OS layer: animations and small behaviours that make the workstation feel alive.
 // Loaded after js/extras.js and before js/app.js; app.js helpers are only used when called.
 
-const calmMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||(typeof settings!=='undefined'&&settings.motion==='calm');
+const calmMotion = () =>
+  matchMedia('(prefers-reduced-motion:reduce)').matches ||
+  (typeof settings !== 'undefined' && settings.motion === 'calm');
 
 // Type text into an element a few characters at a time (AEGIS-9 answers)
-function typeOut(el,text){
- if(!el)return;clearInterval(el._typer);
- if(calmMotion()){el.textContent=text;return}
- let i=0;el.textContent='';el.classList.add('typing');
- el._typer=setInterval(()=>{i=Math.min(text.length,i+4);el.textContent=text.slice(0,i);el.scrollTop=el.scrollHeight;if(i>=text.length){clearInterval(el._typer);el.classList.remove('typing')}},16);
+function typeOut(el, text) {
+  if (!el) return;
+  clearInterval(el._typer);
+  if (calmMotion()) {
+    el.textContent = text;
+    return;
+  }
+  let i = 0;
+  el.textContent = '';
+  el.classList.add('typing');
+  el._typer = setInterval(() => {
+    i = Math.min(text.length, i + 4);
+    el.textContent = text.slice(0, i);
+    el.scrollTop = el.scrollHeight;
+    if (i >= text.length) {
+      clearInterval(el._typer);
+      el.classList.remove('typing');
+    }
+  }, 16);
 }
 
 // Desktop entrance after unlocking
-document.addEventListener('click',e=>{
- if(!e.target.closest('#unlockScreen,[data-key]'))return;
- setTimeout(()=>{if($('#lockscreen').style.display!=='none')return;document.body.classList.remove('entering');void document.body.offsetWidth;document.body.classList.add('entering');setTimeout(()=>document.body.classList.remove('entering'),1400)},200);
+document.addEventListener('click', e => {
+  if (!e.target.closest('#unlockScreen,[data-key]')) return;
+  setTimeout(() => {
+    if ($('#lockscreen').style.display !== 'none') return;
+    document.body.classList.remove('entering');
+    void document.body.offsetWidth;
+    document.body.classList.add('entering');
+    setTimeout(() => document.body.classList.remove('entering'), 1400);
+  }, 200);
 });
 
 // ---------- Settings (saved separately from story progress) ----------
-const SET_KEY='aegis-os-settings-v1';
-const settings=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){}return Object.assign({wall:'aegis',accent:'signal',motion:'full',text:100,live:'on'},s)})();
+const SET_KEY = 'aegis-os-settings-v1';
+const settings = (() => {
+  let s = {};
+  try {
+    s = JSON.parse(localStorage.getItem(SET_KEY)) || {};
+  } catch (e) {}
+  return Object.assign({ wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on' }, s);
+})();
 // the photo wallpapers were retired: anything but plain dark becomes the AEGIS wallpaper
-if(settings.wall!=='dark')settings.wall='aegis';
-const wallpapers={aegis:['AEGIS Directorate','img/wallpaper-graphite.jpg','img/wallpaper-graphite-sm.jpg'],dark:['Plain dark','','']};
-const accents={signal:['Signal orange','#ff6a1a'],amber:['Amber','#e2b56a'],phosphor:['Phosphor','#6ee69a'],alert:['Alert red','#ef7a7a']};if(!accents[settings.accent])settings.accent='signal';
-function applySettings(){
- const w=wallpapers[settings.wall]||wallpapers.aegis,wall=document.querySelector('.wall');
- if(wall){const src=(matchMedia('(max-width:700px)').matches&&w[2])||w[1];wall.style.backgroundImage=src?`url('${src}')`:'none';wall.classList.toggle('aegis',!!w[1])}
- document.documentElement.style.setProperty('--acc',(accents[settings.accent]||accents.signal)[1]);
- document.body.classList.toggle('calm',settings.motion==='calm');document.body.classList.toggle('no-reticle',settings.reticle==='off');
- document.documentElement.style.setProperty('--textzoom',settings.text/100);
+if (settings.wall !== 'dark') settings.wall = 'aegis';
+const wallpapers = {
+  aegis: ['AEGIS Directorate', 'img/wallpaper-graphite.jpg', 'img/wallpaper-graphite-sm.jpg'],
+  dark: ['Plain dark', '', '']
+};
+const accents = {
+  signal: ['Signal orange', '#ff6a1a'],
+  amber: ['Amber', '#e2b56a'],
+  phosphor: ['Phosphor', '#6ee69a'],
+  alert: ['Alert red', '#ef7a7a']
+};
+if (!accents[settings.accent]) settings.accent = 'signal';
+function applySettings() {
+  const w = wallpapers[settings.wall] || wallpapers.aegis,
+    wall = document.querySelector('.wall');
+  if (wall) {
+    const src = (matchMedia('(max-width:700px)').matches && w[2]) || w[1];
+    wall.style.backgroundImage = src ? `url('${src}')` : 'none';
+    wall.classList.toggle('aegis', !!w[1]);
+  }
+  document.documentElement.style.setProperty('--acc', (accents[settings.accent] || accents.signal)[1]);
+  document.body.classList.toggle('calm', settings.motion === 'calm');
+  document.body.classList.toggle('no-reticle', settings.reticle === 'off');
+  document.documentElement.style.setProperty('--textzoom', settings.text / 100);
 }
-function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(e){}applySettings();refreshApp('settings')}
-addEventListener('DOMContentLoaded',applySettings);
-const progressCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(progress))));
-function importCode(code){
- try{const p=JSON.parse(decodeURIComponent(escape(atob(String(code).trim()))));if(!p||!Array.isArray(p.open))throw 0;localStorage.setItem(SAVE_KEY,JSON.stringify(p));toast('PROGRESS LOADED / RESTARTING');setTimeout(()=>location.reload(),700)}
- catch(e){toast('That code is not a valid progress code.')}
+function saveSettings() {
+  try {
+    localStorage.setItem(SET_KEY, JSON.stringify(settings));
+  } catch (e) {}
+  applySettings();
+  refreshApp('settings');
 }
-const shortcuts=[['/','Search records and apps'],['Alt + Q','Close the active window'],['Alt + M','Minimise the active window'],['Alt + ← / →','Snap the window to the left or right half'],['Alt + ↑','Maximise or restore the window'],['Alt + `','Switch to the next window'],['Alt + T','Open the Secure Terminal'],['Drag a title bar to a screen edge','Snap to that half (top edge maximises)']];
-function settingsApp(){
- const opt=(key,list)=>Object.entries(list).map(([k,v])=>`<button data-set="${key}" data-val="${k}" class="${settings[key]==k?'on':''}">${esc(Array.isArray(v)?v[0]:v)}</button>`).join('');
- return `<div class="pad">${header('WORKSTATION / PREFERENCES','Settings')}
- <h3>Wallpaper</h3><div class="toolbar set-row wall-pick">${Object.entries(wallpapers).map(([k,[n,src]])=>`<button data-set="wall" data-val="${k}" class="${settings.wall===k?'on':''}"><span style="background-image:${src?`url('${wallpapers[k][2]}')`:'none'}"></span>${esc(n)}</button>`).join('')}</div>
- <h3>Accent colour</h3><div class="toolbar set-row">${Object.entries(accents).map(([k,[n,c]])=>`<button data-set="accent" data-val="${k}" class="${settings.accent===k?'on':''}"><i class="swatch" style="background:${c}"></i>${n}</button>`).join('')}</div>
- <h3>Motion</h3><div class="toolbar set-row">${opt('motion',{full:'Full animation',calm:'Reduced motion'})}</div>
- <h3>Live operations</h3><div class="toolbar set-row">${opt('live',{on:'On',quiet:'Quiet (no pop-ups)',off:'Paused'})}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
- <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text',{100:'100%',112:'112%',125:'125%'})}</div>
- <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn?'on':''}">${audioOn?'Ambient sound on':'Ambient sound off'}</button></div>
+addEventListener('DOMContentLoaded', applySettings);
+const progressCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(progress))));
+function importCode(code) {
+  try {
+    const p = JSON.parse(decodeURIComponent(escape(atob(String(code).trim()))));
+    if (!p || !Array.isArray(p.open)) throw 0;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+    toast('PROGRESS LOADED / RESTARTING');
+    setTimeout(() => location.reload(), 700);
+  } catch (e) {
+    toast('That code is not a valid progress code.');
+  }
+}
+const shortcuts = [
+  ['/', 'Search records and apps'],
+  ['Alt + Q', 'Close the active window'],
+  ['Alt + M', 'Minimise the active window'],
+  ['Alt + ← / →', 'Snap the window to the left or right half'],
+  ['Alt + ↑', 'Maximise or restore the window'],
+  ['Alt + `', 'Switch to the next window'],
+  ['Alt + T', 'Open the Secure Terminal'],
+  ['Drag a title bar to a screen edge', 'Snap to that half (top edge maximises)']
+];
+function settingsApp() {
+  const opt = (key, list) =>
+    Object.entries(list)
+      .map(
+        ([k, v]) =>
+          `<button data-set="${key}" data-val="${k}" class="${settings[key] == k ? 'on' : ''}">${esc(Array.isArray(v) ? v[0] : v)}</button>`
+      )
+      .join('');
+  return `<div class="pad">${header('WORKSTATION / PREFERENCES', 'Settings')}
+ <h3>Wallpaper</h3><div class="toolbar set-row wall-pick">${Object.entries(wallpapers)
+   .map(
+     ([k, [n, src]]) =>
+       `<button data-set="wall" data-val="${k}" class="${settings.wall === k ? 'on' : ''}"><span style="background-image:${src ? `url('${wallpapers[k][2]}')` : 'none'}"></span>${esc(n)}</button>`
+   )
+   .join('')}</div>
+ <h3>Accent colour</h3><div class="toolbar set-row">${Object.entries(accents)
+   .map(
+     ([k, [n, c]]) =>
+       `<button data-set="accent" data-val="${k}" class="${settings.accent === k ? 'on' : ''}"><i class="swatch" style="background:${c}"></i>${n}</button>`
+   )
+   .join('')}</div>
+ <h3>Motion</h3><div class="toolbar set-row">${opt('motion', { full: 'Full animation', calm: 'Reduced motion' })}</div>
+ <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
+ <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
+ <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn ? 'on' : ''}">${audioOn ? 'Ambient sound on' : 'Ambient sound off'}</button></div>
  <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off.</p>
  <textarea class="address prog-code" rows="3" readonly>${progressCode()}</textarea><div class="toolbar set-row"><button data-xa="code-copy">Copy code</button></div>
  <form class="code-in"><input class="address" placeholder="Paste a progress code" aria-label="Progress code"><button class="action">Load code</button></form>
- <h3>Keyboard shortcuts (desktop)</h3><table class="spec-table">${shortcuts.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
- <h3>Reset</h3><p class="muted">Erase all saved progress (sealed records, messages, board, findings) and start over.</p><button class="action danger" data-xa="reset">${document.body.dataset.resetArm?'Tap again to erase everything':'Reset progress'}</button></div>`;
+ <h3>Keyboard shortcuts (desktop)</h3><table class="spec-table">${shortcuts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+ <h3>Reset</h3><p class="muted">Erase all saved progress (sealed records, messages, board, findings) and start over.</p><button class="action danger" data-xa="reset">${document.body.dataset.resetArm ? 'Tap again to erase everything' : 'Reset progress'}</button></div>`;
 }
 
 // ---------- Notification centre ----------
-const NOTE_KEY='aegis-os-notes-v1';
-let notes=(()=>{try{return JSON.parse(localStorage.getItem(NOTE_KEY))||[]}catch(e){return []}})(),unseenNotes=0;
-function logNote(title,msg){notes.unshift({t:title,m:msg,at:time()});notes=notes.slice(0,60);unseenNotes++;try{localStorage.setItem(NOTE_KEY,JSON.stringify(notes))}catch(e){}badge();refreshApp('notifications')}
-function badge(){const b=$('#bell');if(b){b.dataset.n=unseenNotes>9?'9+':unseenNotes||'';b.classList.toggle('ring',unseenNotes>0)}}
-function notesApp(){unseenNotes=0;setTimeout(badge);
- return `<div class="pad">${header('WORKSTATION / ALERT HISTORY','Notifications')}${notes.length?`<div class="toolbar"><button data-xa="notes-clear">Clear all</button></div><div class="note-list">${notes.map(n=>`<div class="note-item"><b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}</small></div>`).join('')}</div>`:'<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`}
+const NOTE_KEY = 'aegis-os-notes-v1';
+let notes = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(NOTE_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  })(),
+  unseenNotes = 0;
+function logNote(title, msg) {
+  notes.unshift({ t: title, m: msg, at: time() });
+  notes = notes.slice(0, 60);
+  unseenNotes++;
+  try {
+    localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+  } catch (e) {}
+  badge();
+  refreshApp('notifications');
+}
+function badge() {
+  const b = $('#bell');
+  if (b) {
+    b.dataset.n = unseenNotes > 9 ? '9+' : unseenNotes || '';
+    b.classList.toggle('ring', unseenNotes > 0);
+  }
+}
+function notesApp() {
+  unseenNotes = 0;
+  setTimeout(badge);
+  return `<div class="pad">${header('WORKSTATION / ALERT HISTORY', 'Notifications')}${notes.length ? `<div class="toolbar"><button data-xa="notes-clear">Clear all</button></div><div class="note-list">${notes.map(n => `<div class="note-item"><b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}</small></div>`).join('')}</div>` : '<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`;
+}
 
 // ---------- Search results ----------
-let lastSearch='';
-function searchApp(){
- if(!lastSearch.trim())return `<div class="pad">${header('SEARCH / LOCAL INDEX','Search')}<form class="search-again"><input class="address" placeholder="Search records and apps" aria-label="Search"><button class="action">Search</button></form><h3>Try</h3><div class="toolbar">${['Track 13','NIGHTGLASS','channel 03','K-17','IRON VEIL','JANUS'].map(t=>`<button data-q="${t}">${t}</button>`).join('')}</div><p class="muted">Searches record IDs, titles, subjects and folders, plus app names. Press / anywhere to jump to the taskbar search.</p></div>`;
- const q=lastSearch.toLowerCase(),words=q.split(/\s+/).filter(Boolean);
- const hit=s=>words.every(w=>s.includes(w));
- const recs=[...data,...openSealed()].filter(f=>hit((f.id+' '+f.title+' '+f.file+' '+f.subject+' '+f.folder).toLowerCase())).slice(0,60);
- const appsHit=Object.entries(apps).filter(([k,[n]])=>hit((k+' '+n).toLowerCase())&&k!=='internal');
- return `<div class="pad">${header('SEARCH / LOCAL INDEX',`Results for “${esc(lastSearch)}”`)}<form class="search-again"><input class="address" value="${esc(lastSearch)}" aria-label="Search again"><button class="action">Search</button></form>
- ${appsHit.length?`<h3>Apps</h3><div class="toolbar">${appsHit.map(([k,[n,i]])=>`<button data-open="${k}">${img(i)} ${esc(n)}</button>`).join('')}</div>`:''}
- <h3>Records (${recs.length}${recs.length===60?'+':''})</h3>${recs.length?`<div class="related-records">${recs.map(f=>`<button data-file="${esc(f.id)}"><span class="related-id">${esc(f.id)}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_',' '))}</small></button>`).join('')}</div>`:'<p class="muted">No records match.</p>'}</div>`;
+let lastSearch = '';
+function searchApp() {
+  if (!lastSearch.trim())
+    return `<div class="pad">${header('SEARCH / LOCAL INDEX', 'Search')}<form class="search-again"><input class="address" placeholder="Search records and apps" aria-label="Search"><button class="action">Search</button></form><h3>Try</h3><div class="toolbar">${['Track 13', 'NIGHTGLASS', 'channel 03', 'K-17', 'IRON VEIL', 'JANUS'].map(t => `<button data-q="${t}">${t}</button>`).join('')}</div><p class="muted">Searches record IDs, titles, subjects and folders, plus app names. Press / anywhere to jump to the taskbar search.</p></div>`;
+  const q = lastSearch.toLowerCase(),
+    words = q.split(/\s+/).filter(Boolean);
+  const hit = s => words.every(w => s.includes(w));
+  const recs = [...data, ...openSealed()]
+    .filter(f => hit((f.id + ' ' + f.title + ' ' + f.file + ' ' + f.subject + ' ' + f.folder).toLowerCase()))
+    .slice(0, 60);
+  const appsHit = Object.entries(apps).filter(([k, [n]]) => hit((k + ' ' + n).toLowerCase()) && k !== 'internal');
+  return `<div class="pad">${header('SEARCH / LOCAL INDEX', `Results for “${esc(lastSearch)}”`)}<form class="search-again"><input class="address" value="${esc(lastSearch)}" aria-label="Search again"><button class="action">Search</button></form>
+ ${appsHit.length ? `<h3>Apps</h3><div class="toolbar">${appsHit.map(([k, [n, i]]) => `<button data-open="${k}">${img(i)} ${esc(n)}</button>`).join('')}</div>` : ''}
+ <h3>Records (${recs.length}${recs.length === 60 ? '+' : ''})</h3>${recs.length ? `<div class="related-records">${recs.map(f => `<button data-file="${esc(f.id)}"><span class="related-id">${esc(f.id)}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_', ' '))}</small></button>`).join('')}</div>` : '<p class="muted">No records match.</p>'}</div>`;
 }
-function runSearch(q){q=String(q||'').trim();if(!q)return;lastSearch=q;hideMenus();const w=windows.get('search');if(w){refreshApp('search');focus(w)}else openApp('search')}
+function runSearch(q) {
+  q = String(q || '').trim();
+  if (!q) return;
+  lastSearch = q;
+  hideMenus();
+  const w = windows.get('search');
+  if (w) {
+    refreshApp('search');
+    focus(w);
+  } else openApp('search');
+}
 
 // ---------- Terminal: history and Tab completion ----------
-const termHist=[];let histAt=0;
-document.addEventListener('submit',e=>{const w=e.target.closest('.window');if(!w||w.dataset.id!=='terminal')return;const v=e.target.querySelector('input').value.trim();if(v&&termHist[termHist.length-1]!==v)termHist.push(v);histAt=termHist.length},true);
-document.addEventListener('keydown',e=>{
- const inp=e.target;if(!(inp.tagName==='INPUT'&&inp.closest('.window[data-id="terminal"]')))return;
- if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();histAt=Math.max(0,Math.min(termHist.length,histAt+(e.key==='ArrowUp'?-1:1)));inp.value=termHist[histAt]||''}
- if(e.key==='Tab'){e.preventDefault();const parts=inp.value.split(' '),last=parts.pop().toLowerCase();
-  const pool=parts.length?[...data.map(f=>f.id),...sealed.map(s=>s.id)]:['help','status','ls','open','audit','unlock','isolate','whoami','date','clock','listen','progress','pin','reset','clear','exit'];
-  const m=pool.filter(x=>x.toLowerCase().startsWith(last));
-  if(m.length===1)inp.value=[...parts,m[0]].join(' ')+' ';else if(m.length>1){const pre=m.reduce((a,b)=>{let i=0;while(i<a.length&&a[i].toLowerCase()===b[i]?.toLowerCase())i++;return a.slice(0,i)});inp.value=[...parts,pre].join(' ');const pre2=inp.closest('.window').querySelector('pre');pre2.textContent+=m.slice(0,30).join('  ')+(m.length>30?'  …':'')+'\n';pre2.scrollTop=pre2.scrollHeight}}
+const termHist = [];
+let histAt = 0;
+document.addEventListener(
+  'submit',
+  e => {
+    const w = e.target.closest('.window');
+    if (!w || w.dataset.id !== 'terminal') return;
+    const v = e.target.querySelector('input').value.trim();
+    if (v && termHist[termHist.length - 1] !== v) termHist.push(v);
+    histAt = termHist.length;
+  },
+  true
+);
+document.addEventListener('keydown', e => {
+  const inp = e.target;
+  if (!(inp.tagName === 'INPUT' && inp.closest('.window[data-id="terminal"]'))) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    histAt = Math.max(0, Math.min(termHist.length, histAt + (e.key === 'ArrowUp' ? -1 : 1)));
+    inp.value = termHist[histAt] || '';
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const parts = inp.value.split(' '),
+      last = parts.pop().toLowerCase();
+    const pool = parts.length
+      ? [...data.map(f => f.id), ...sealed.map(s => s.id)]
+      : [
+          'help',
+          'status',
+          'ls',
+          'open',
+          'audit',
+          'unlock',
+          'isolate',
+          'whoami',
+          'date',
+          'clock',
+          'listen',
+          'progress',
+          'pin',
+          'reset',
+          'clear',
+          'exit'
+        ];
+    const m = pool.filter(x => x.toLowerCase().startsWith(last));
+    if (m.length === 1) inp.value = [...parts, m[0]].join(' ') + ' ';
+    else if (m.length > 1) {
+      const pre = m.reduce((a, b) => {
+        let i = 0;
+        while (i < a.length && a[i].toLowerCase() === b[i]?.toLowerCase()) i++;
+        return a.slice(0, i);
+      });
+      inp.value = [...parts, pre].join(' ');
+      const pre2 = inp.closest('.window').querySelector('pre');
+      pre2.textContent += m.slice(0, 30).join('  ') + (m.length > 30 ? '  …' : '') + '\n';
+      pre2.scrollTop = pre2.scrollHeight;
+    }
+  }
 });
 
 // ---------- Window snapping and keyboard shortcuts (desktop) ----------
-let snapDrag=null;
-function snap(w,side){if(!w||isPhone())return;w.classList.remove('max');const dw=desk.clientWidth,dh=desk.clientHeight;
- if(side==='max'){w.classList.toggle('max');return}
- Object.assign(w.style,{top:'0px',height:dh+'px',width:Math.floor(dw/2)+'px',left:(side==='left'?0:Math.ceil(dw/2))+'px'});w.classList.add('snapped');setTimeout(()=>w.classList.remove('snapped'),300)}
-document.addEventListener('pointerdown',e=>{const h=e.target.closest('.titlebar');if(!h||e.target.closest('button')||isPhone())return;snapDrag=h.closest('.window')});
-document.addEventListener('pointermove',e=>{if(!snapDrag)return;const r=desk.getBoundingClientRect(),hint=$('#snapHint');const side=e.clientX<=r.left+6?'left':e.clientX>=r.right-6?'right':e.clientY<=r.top+4?'max':'';
- if(hint){hint.className=side?'snap-'+side:'';}snapDrag.dataset.snap=side});
-document.addEventListener('pointerup',()=>{const w=snapDrag;snapDrag=null;const hint=$('#snapHint');if(hint)hint.className='';if(w&&w.dataset.snap){snap(w,w.dataset.snap);delete w.dataset.snap}});
-document.addEventListener('keydown',e=>{
- const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
- if(e.key==='/'&&!typing&&$('#lockscreen').style.display==='none'){e.preventDefault();const s=isPhone()?null:$('#search');if(s)s.focus();else{$('#startmenu').style.display='block';$('#startSearch').focus()}return}
- if(!e.altKey)return;const w=active&&windows.get(active);
- const k=e.key;
- if(k==='q'||k==='Q'){if(w){e.preventDefault();closeWindow(w)}}
- else if(k==='m'||k==='M'){if(w){e.preventDefault();w.classList.add('min');active=null;renderTasks()}}
- else if(k==='ArrowLeft'||k==='ArrowRight'){if(w){e.preventDefault();snap(w,k==='ArrowLeft'?'left':'right')}}
- else if(k==='ArrowUp'){if(w){e.preventDefault();snap(w,'max')}}
- else if(k==='`'){e.preventDefault();const list=[...windows.values()];if(!list.length)return;const i=list.indexOf(w);focus(list[(i+1)%list.length])}
- else if(k==='t'||k==='T'){e.preventDefault();openApp('terminal')}
+let snapDrag = null;
+function snap(w, side) {
+  if (!w || isPhone()) return;
+  w.classList.remove('max');
+  const dw = desk.clientWidth,
+    dh = desk.clientHeight;
+  if (side === 'max') {
+    w.classList.toggle('max');
+    return;
+  }
+  Object.assign(w.style, {
+    top: '0px',
+    height: dh + 'px',
+    width: Math.floor(dw / 2) + 'px',
+    left: (side === 'left' ? 0 : Math.ceil(dw / 2)) + 'px'
+  });
+  w.classList.add('snapped');
+  setTimeout(() => w.classList.remove('snapped'), 300);
+}
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.titlebar');
+  if (!h || e.target.closest('button') || isPhone()) return;
+  snapDrag = h.closest('.window');
+});
+document.addEventListener('pointermove', e => {
+  if (!snapDrag) return;
+  const r = desk.getBoundingClientRect(),
+    hint = $('#snapHint');
+  const side =
+    e.clientX <= r.left + 6 ? 'left' : e.clientX >= r.right - 6 ? 'right' : e.clientY <= r.top + 4 ? 'max' : '';
+  if (hint) {
+    hint.className = side ? 'snap-' + side : '';
+  }
+  snapDrag.dataset.snap = side;
+});
+document.addEventListener('pointerup', () => {
+  const w = snapDrag;
+  snapDrag = null;
+  const hint = $('#snapHint');
+  if (hint) hint.className = '';
+  if (w && w.dataset.snap) {
+    snap(w, w.dataset.snap);
+    delete w.dataset.snap;
+  }
+});
+document.addEventListener('keydown', e => {
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (e.key === '/' && !typing && $('#lockscreen').style.display === 'none') {
+    e.preventDefault();
+    const s = isPhone() ? null : $('#search');
+    if (s) s.focus();
+    else {
+      $('#startmenu').style.display = 'block';
+      $('#startSearch').focus();
+    }
+    return;
+  }
+  if (!e.altKey) return;
+  const w = active && windows.get(active);
+  const k = e.key;
+  if (k === 'q' || k === 'Q') {
+    if (w) {
+      e.preventDefault();
+      closeWindow(w);
+    }
+  } else if (k === 'm' || k === 'M') {
+    if (w) {
+      e.preventDefault();
+      w.classList.add('min');
+      active = null;
+      renderTasks();
+    }
+  } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    if (w) {
+      e.preventDefault();
+      snap(w, k === 'ArrowLeft' ? 'left' : 'right');
+    }
+  } else if (k === 'ArrowUp') {
+    if (w) {
+      e.preventDefault();
+      snap(w, 'max');
+    }
+  } else if (k === '`') {
+    e.preventDefault();
+    const list = [...windows.values()];
+    if (!list.length) return;
+    const i = list.indexOf(w);
+    focus(list[(i + 1) % list.length]);
+  } else if (k === 't' || k === 'T') {
+    e.preventDefault();
+    openApp('terminal');
+  }
 });
 
 // ---------- Clicks and forms for the apps above ----------
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.set){const v=b.dataset.val;settings[b.dataset.set]=b.dataset.set==='text'?+v:v;saveSettings();return}
- if(b.dataset.q){runSearch(b.dataset.q);return}
- switch(b.dataset.xa){
-  case'reticle':settings.reticle=settings.reticle==='off'?'on':'off';saveSettings();break;
-  case'snd':$('#sound').click();setTimeout(()=>refreshApp('settings'),30);break;
-  case'code-copy':{const t=b.closest('.pad').querySelector('.prog-code');t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('PROGRESS CODE COPIED')).catch(()=>{document.execCommand?.('copy');toast('Code selected: copy it with your keyboard or menu.')});break}
-  case'reset':if(document.body.dataset.resetArm){resetProgress()}else{document.body.dataset.resetArm='1';refreshApp('settings');setTimeout(()=>{delete document.body.dataset.resetArm;refreshApp('settings')},4000)}break;
-  case'notes-clear':notes=[];try{localStorage.removeItem(NOTE_KEY)}catch(e){}refreshApp('notifications');break;
- }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.set) {
+    const v = b.dataset.val;
+    settings[b.dataset.set] = b.dataset.set === 'text' ? +v : v;
+    saveSettings();
+    return;
+  }
+  if (b.dataset.q) {
+    runSearch(b.dataset.q);
+    return;
+  }
+  switch (b.dataset.xa) {
+    case 'reticle':
+      settings.reticle = settings.reticle === 'off' ? 'on' : 'off';
+      saveSettings();
+      break;
+    case 'snd':
+      $('#sound').click();
+      setTimeout(() => refreshApp('settings'), 30);
+      break;
+    case 'code-copy': {
+      const t = b.closest('.pad').querySelector('.prog-code');
+      t.select();
+      (navigator.clipboard?.writeText(t.value) || Promise.reject())
+        .then(() => toast('PROGRESS CODE COPIED'))
+        .catch(() => {
+          document.execCommand?.('copy');
+          toast('Code selected: copy it with your keyboard or menu.');
+        });
+      break;
+    }
+    case 'reset':
+      if (document.body.dataset.resetArm) {
+        resetProgress();
+      } else {
+        document.body.dataset.resetArm = '1';
+        refreshApp('settings');
+        setTimeout(() => {
+          delete document.body.dataset.resetArm;
+          refreshApp('settings');
+        }, 4000);
+      }
+      break;
+    case 'notes-clear':
+      notes = [];
+      try {
+        localStorage.removeItem(NOTE_KEY);
+      } catch (e) {}
+      refreshApp('notifications');
+      break;
+  }
 });
-document.addEventListener('submit',e=>{
- const f=e.target;
- if(f.classList.contains('code-in')){e.preventDefault();e.stopImmediatePropagation();importCode(f.querySelector('input').value)}
- if(f.classList.contains('search-again')){e.preventDefault();e.stopImmediatePropagation();runSearch(f.querySelector('input').value)}
-},true);
-addEventListener('load',()=>{
- // every alert is kept in the notification centre
- const show=pushAlert;pushAlert=function(t,m,quiet){if(!quiet)logNote(t,m);return show(t,m)};
- badge();
+document.addEventListener(
+  'submit',
+  e => {
+    const f = e.target;
+    if (f.classList.contains('code-in')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      importCode(f.querySelector('input').value);
+    }
+    if (f.classList.contains('search-again')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      runSearch(f.querySelector('input').value);
+    }
+  },
+  true
+);
+addEventListener('load', () => {
+  // every alert is kept in the notification centre
+  const show = pushAlert;
+  pushAlert = function (t, m, quiet) {
+    if (!quiet) logNote(t, m);
+    return show(t, m);
+  };
+  badge();
 });
