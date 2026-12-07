@@ -6,9 +6,11 @@
 Object.assign(progress, { calls: [], vm: [], callsDone: [], prints: [], bags: [], infractions: [] }, { ...progress });
 const OUT_ST = ['tray', 'desk'];
 const openBag = () => progress.bags.find(b => !b.sealed);
+// paper in an open safe (js/kit.js) is as good as out
+const isOut = p => OUT_ST.includes(p.st) || (p.st === 'safe' && progress.safe?.open);
 function printsOut() {
   const bag = openBag();
-  return progress.prints.filter(p => OUT_ST.includes(p.st) || (p.st === 'bag' && bag && p.bag === bag.id)).length;
+  return progress.prints.filter(p => isOut(p) || (p.st === 'bag' && bag && p.bag === bag.id)).length;
 }
 const zNow = () => new Date().toISOString().slice(11, 16) + 'Z';
 const ext = id =>
@@ -77,10 +79,26 @@ function logCall(st, dur) {
   save();
   if (typeof logAccess === 'function' && st !== 'missed') logAccess('CALL', 'STE ' + ext(call.who), {});
 }
-function answer() {
+function answer(how) {
   if (!call) return;
   stopRing();
-  call.st = 'secure';
+  // no crypto key in the STE (js/kit.js): insert it, or talk on a line that is not secure
+  if (!steKey && how !== 'clear') {
+    call.st = 'nokey';
+    return drawCall();
+  }
+  if (how === 'clear') {
+    call.clear = true;
+    progress.infractions.unshift({ at: zNow(), what: 'Classified call on a line that was not secure' });
+    logAccess('INFRACTION', 'STE ' + ext(call.who), { src: 'SECURITY OFFICE', flag: 'Call not secure' });
+    storyEvent('infraction:' + progress.infractions.length);
+  }
+  call.st = how === 'clear' ? 'talk' : 'secure';
+  if (how === 'clear') {
+    call.ts = Date.now();
+    drawCall();
+    return nextLine();
+  }
   drawCall();
   setTimeout(() => {
     if (!call) return;
@@ -233,16 +251,17 @@ function drawCall() {
     ring: 'INCOMING SECURE CALL',
     dial: 'CALLING…',
     secure: 'GOING SECURE',
-    talk: 'SECURE · TS//SCI',
+    nokey: 'NO CRYPTO KEY · LINE NOT SECURE',
+    talk: call.clear ? 'NOT SECURE · CLEAR LINE' : 'SECURE · TS//SCI',
     end: 'CALL ENDED'
   }[call.st];
   const t = call.ts ? Math.round((Date.now() - call.ts) / 1000) : 0;
   el.className = 'callui st-' + call.st + (ghost ? ' ghost' : '');
-  el.innerHTML = `<div class="cu-top"><span>STE · K17-WS-0614</span><b class="cu-sec">${call.st === 'talk' ? '🔒 SECURE' : call.st === 'secure' ? 'KEYING…' : 'CLEAR'}</b></div>
+  el.innerHTML = `<div class="cu-top"><span>STE · K17-WS-0614</span><b class="cu-sec">${call.st === 'talk' && !call.clear ? '🔒 SECURE' : call.st === 'secure' ? 'KEYING…' : 'CLEAR'}</b></div>
  <div class="cu-who"><span class="cu-face">${esc(init)}</span><div><b>${esc(name)}</b><small>${esc(sp ? 'Directorate line' : p.role || '')}</small><small class="mono">EXT ${esc(sp ? call.who.slice(3) : ext(call.who))}${p.desk && !ghost ? ' · ' + esc(p.desk) : ''}</small></div></div>
  <div class="cu-state"><span>${stTxt}</span>${call.st === 'talk' ? `<span class="mono cu-t" data-t0="${call.ts}">${mmss(t)}</span>` : ''}${call.st === 'secure' ? '<i class="cu-bar"><i></i></i>' : ''}</div>
  ${call.shown.length ? `<div class="cu-log">${call.shown.map(([w, x]) => `<p class="${w}"><b>${w === 'you' ? 'YOU' : esc(ghost ? '47-8' : name.split(' ').pop().toUpperCase())}</b> ${esc(x)}</p>`).join('')}</div>` : ''}
- <div class="cu-btns">${call.st === 'ring' ? '<button class="cu-no" data-callact="decline">Decline</button><button class="cu-yes" data-callact="answer">Answer</button>' : call.st === 'end' ? '' : `<button class="cu-mute${call.muted ? ' on' : ''}" data-callact="mute">${call.muted ? 'Voice off' : 'Voice on'}</button><button class="cu-no" data-callact="end">End call</button>`}</div>`;
+ <div class="cu-btns">${call.st === 'nokey' ? '<button class="cu-no" data-callact="clear">Talk unsecured</button><button class="cu-yes" data-callact="key">🔑 Insert key</button>' : call.st === 'ring' ? '<button class="cu-no" data-callact="decline">Decline</button><button class="cu-yes" data-callact="answer">Answer</button>' : call.st === 'end' ? '' : `<button class="cu-mute${call.muted ? ' on' : ''}" data-callact="mute">${call.muted ? 'Voice off' : 'Voice on'}</button><button class="cu-no" data-callact="end">End call</button>`}</div>`;
   const log = el.querySelector('.cu-log');
   if (log) log.scrollTop = log.scrollHeight;
 }
@@ -259,6 +278,10 @@ document.addEventListener(
     if (b.dataset.callact) {
       const a = b.dataset.callact;
       if (a === 'answer') answer();
+      else if (a === 'key') {
+        steKey = true;
+        answer();
+      } else if (a === 'clear') answer('clear');
       else if (a === 'decline') decline();
       else if (a === 'end') hangUp();
       else if (a === 'mute') {
@@ -314,7 +337,9 @@ function phoneApp() {
     ['vm', 'Voicemail' + (unheard ? ` (${unheard})` : '')]
   ]
     .map(([k, n]) => `<button data-ptab="${k}" class="${phoneTab === k ? 'on' : ''}">${n}</button>`)
-    .join('')}<span class="muted">STE · secure to TS//SCI · ext ${ext('me')}</span></div>`;
+    .join(
+      ''
+    )}<button data-stekey class="${steKey ? 'on' : ''}">🔑 Crypto key: ${steKey ? 'in' : 'out'}</button><span class="muted">STE · secure to TS//SCI · ext ${ext('me')}</span></div>`;
   let body = '';
   if (phoneTab === 'recent')
     body = progress.calls.length
@@ -395,7 +420,11 @@ const canShred = p => printRules.shredMax.includes(p.css);
 function paperAct(n, a) {
   const p = progress.prints.find(x => x.n === n);
   if (!p) return;
-  if (a === 'collect') p.st = 'desk';
+  if (a === 'collect' || a === 'out') p.st = 'desk';
+  if (a === 'safe') {
+    if (!progress.safe.open) return toast(`OPEN ${SAFE.id} FIRST (SAFE TAB).`);
+    p.st = 'safe';
+  }
   if (a === 'shred') {
     if (!canShred(p)) {
       toast('THE SHREDDER IS APPROVED TO SECRET. USE THE BURN BAG.');
@@ -462,6 +491,7 @@ function printerApp() {
   const tabs = `<div class="toolbar apptabs">${[
     ['tray', 'Tray & desk' + (out ? ` (${progress.prints.filter(p => OUT_ST.includes(p.st)).length})` : '')],
     ['bag', 'Burn bag' + (inBag.length ? ` (${inBag.length})` : '')],
+    ['safe', 'Safe' + (progress.safe.open ? ' (open)' : '')],
     ['ledger', 'Ledger']
   ]
     .map(([k, n]) => `<button data-prtab="${k}" class="${printTab === k ? 'on' : ''}">${n}</button>`)
@@ -479,16 +509,17 @@ function printerApp() {
   let body = '';
   if (printTab === 'tray') {
     const list = progress.prints.filter(p => OUT_ST.includes(p.st));
-    body = `<p class="muted small">Print from any record (Print in its toolbar). Collect from the tray, then shred (SECRET and below) or put it in the burn bag (anything). <b>Lock with paper out and it is an infraction.</b></p>${list.length ? `<div class="papers">${list.map(p => `<div class="paper-card ps-${p.st}">${sheet(p)}<div class="paper-btns"><button data-blue="${p.n}">${blueOn.has(p.n) ? 'Normal light' : 'Blue light'}</button>${p.st === 'tray' ? `<span class="muted small">In the tray</span><button data-paper="${p.n}" data-pa="collect">Collect</button>` : `<button data-paper="${p.n}" data-pa="shred"${canShred(p) ? '' : ` disabled title="TOP SECRET: burn bag only"`}>Shred</button><button data-paper="${p.n}" data-pa="bag">Burn bag</button>`}</div></div>`).join('')}</div>` : '<p class="muted">The tray is empty and nothing is on the desk.</p>'}`;
+    body = `<p class="muted small">Print from any record (Print in its toolbar). Collect from the tray, then shred (SECRET and below) or put it in the burn bag (anything). <b>Lock with paper out and it is an infraction.</b></p>${list.length ? `<div class="papers">${list.map(p => `<div class="paper-card ps-${p.st}">${sheet(p)}<div class="paper-btns"><button data-blue="${p.n}">${blueOn.has(p.n) ? 'Normal light' : 'Blue light'}</button>${p.st === 'tray' ? `<span class="muted small">In the tray</span><button data-paper="${p.n}" data-pa="collect">Collect</button>` : `<button data-paper="${p.n}" data-pa="shred"${canShred(p) ? '' : ` disabled title="TOP SECRET: burn bag only"`}>Shred</button><button data-paper="${p.n}" data-pa="bag">Burn bag</button><button data-paper="${p.n}" data-pa="safe">Safe</button>`}</div></div>`).join('')}</div>` : '<p class="muted">The tray is empty and nothing is on the desk.</p>'}`;
   }
   if (printTab === 'bag') {
     const sealed = progress.bags.filter(b => b.sealed && !b.done);
     body = `<div class="bagbox"><div class="bag-open"><b>${bag ? esc(bag.id) : 'No bag open'}</b><small>${inBag.length} item${inBag.length === 1 ? '' : 's'} · unsealed</small>${inBag.map(p => `<div class="bag-item"><i class="cls-${p.css}"></i>${esc(p.n)} · ${esc(p.rec)}</div>`).join('')}${inBag.length ? '<button class="action" data-seal="1">Seal bag for the burn run</button>' : ''}</div>
   ${sealed.map(b => `<div class="bag-sealed"><b>${esc(b.id)} · SEALED ${esc(b.at)}</b><small>Burn run in <span class="mono" data-burnat="${b.burnAt}">${mmss((b.burnAt - Date.now()) / 1000)}</span></small></div>`).join('')}</div><p class="muted small">A sealed bag is collected for the next burn run and destroyed. An open bag counts as paper out when you lock.</p>`;
   }
+  if (printTab === 'safe') body = safeHtml();
   if (printTab === 'ledger')
     body = progress.prints.length
-      ? `<div class="archive-list"><table><thead><tr><th>Printout</th><th>Record</th><th>Marking</th><th>Printed</th><th>Status</th></tr></thead><tbody>${progress.prints.map(p => `<tr><td class="mono">${esc(p.n)}</td><td><button class="archive-id" data-file="${esc(p.rec)}">${esc(p.rec)}</button></td><td><i class="cls-tag cls-${p.css}">${esc(p.banner.split('//')[0])}</i></td><td>${esc(p.at)}</td><td>${{ tray: 'In tray', desk: 'On desk', bag: 'Burn bag ' + (p.bag || ''), shred: 'Shredded ' + (p.done || ''), burned: 'Burned ' + (p.done || '') }[p.st]}</td></tr>`).join('')}</tbody></table></div><h3>Infractions</h3>${progress.infractions.length ? progress.infractions.map(x => `<div class="infr"><b>${esc(x.at)}</b> ${esc(x.what)}</div>`).join('') : '<p class="muted">None on file.</p>'}`
+      ? `<div class="archive-list"><table><thead><tr><th>Printout</th><th>Record</th><th>Marking</th><th>Printed</th><th>Status</th></tr></thead><tbody>${progress.prints.map(p => `<tr><td class="mono">${esc(p.n)}</td><td><button class="archive-id" data-file="${esc(p.rec)}">${esc(p.rec)}</button></td><td><i class="cls-tag cls-${p.css}">${esc(p.banner.split('//')[0])}</i></td><td>${esc(p.at)}</td><td>${{ tray: 'In tray', desk: 'On desk', bag: 'Burn bag ' + (p.bag || ''), shred: 'Shredded ' + (p.done || ''), burned: 'Burned ' + (p.done || ''), safe: 'In ' + SAFE.id }[p.st]}</td></tr>`).join('')}</tbody></table></div><h3>Infractions</h3>${progress.infractions.length ? progress.infractions.map(x => `<div class="infr"><b>${esc(x.at)}</b> ${esc(x.what)}</div>`).join('') : '<p class="muted">None on file.</p>'}`
       : '<p class="muted">Nothing printed this session.</p>';
   return `<div class="pad">${header('SECURITY / DOCUMENT CONTROL', 'Print & Burn')}${tabs}${body}</div>`;
 }
@@ -521,12 +552,12 @@ document.addEventListener(
 let infrPending = null;
 function checkPaper() {
   const bag = openBag(),
-    out = progress.prints.filter(p => OUT_ST.includes(p.st)),
+    out = progress.prints.filter(isOut),
     bagged = bag ? progress.prints.filter(p => p.st === 'bag' && p.bag === bag.id) : [];
   if (!out.length && !bagged.length) return;
   const what = [
     out.length
-      ? `${out.length} printout${out.length > 1 ? 's' : ''} (${out.map(p => p.n).join(', ')}) left ${out.some(p => p.st === 'tray') ? 'in the tray or on the desk' : 'on the desk'}`
+      ? `${out.length} printout${out.length > 1 ? 's' : ''} (${out.map(p => p.n).join(', ')}) left ${out.some(p => p.st === 'safe') ? `in open container ${SAFE.id}` : out.some(p => p.st === 'tray') ? 'in the tray or on the desk' : 'on the desk'}`
       : '',
     bagged.length ? `burn bag ${bag.id} left unsealed` : ''
   ]

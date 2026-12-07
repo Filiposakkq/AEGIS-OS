@@ -264,6 +264,7 @@ function clearanceCard() {
    ['Reinvestigation', 'Due 2034-11'],
    ['Access level', '5 (whole local archive)'],
    ['Caveat', 'NOFORN'],
+   ['Container', `${SAFE.id} · combination ${SAFE.combo.join('-')}`],
    ['Infractions', (progress.infractions || []).length ? `${progress.infractions.length} on file` : 'None']
  ])}</div></div>
  <div class="sec-card-reads">${reads.map(c => `<span class="readin on">✓ ${c}</span>`).join('')}</div></div>`;

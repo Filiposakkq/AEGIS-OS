@@ -10521,6 +10521,150 @@ body.duress .window[data-id^='file:'] .body :is(p, li, td, .doc > div[class=''],
   color: #ffb36b;
 }
 
+/* ===== Kit: shred strips, safe dial, microfiche reader, STE key ===== */
+.shreds {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  padding: 14px 8px;
+  background: #151413;
+  overflow-x: auto;
+}
+.shreds.done {
+  gap: 0;
+}
+.shred {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: #e9e1cc;
+  color: #2b2620;
+  box-shadow: 0 2px 4px #0009;
+  transform: rotate(var(--r, 0deg));
+  cursor: pointer;
+}
+.shred:nth-child(odd) {
+  --r: 0.6deg;
+}
+.shred:nth-child(3n) {
+  --r: -0.8deg;
+}
+.shreds.done .shred {
+  --r: 0deg;
+  box-shadow: none;
+}
+.shred.on {
+  outline: 2px solid #ff6d1f;
+  transform: translateY(-6px);
+}
+.shred pre {
+  margin: 0;
+  font:
+    12px/1.5 'Courier New',
+    monospace;
+  white-space: pre;
+}
+.dial-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+}
+.dial {
+  width: min(260px, 70vw);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.dial-rim {
+  fill: #1c1c1e;
+  stroke: #8d8f93;
+  stroke-width: 3;
+}
+.dial-face line {
+  stroke: #c9cbd0;
+  stroke-width: 1;
+}
+.dial-face text {
+  fill: #e6e7ea;
+  font: 700 11px var(--mono, monospace);
+  text-anchor: middle;
+}
+.dial-knob {
+  fill: #2a2b2e;
+  stroke: #5a5c60;
+  stroke-width: 2;
+}
+.dial-index {
+  fill: #ff6d1f;
+}
+.dial-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+}
+.dial-side small {
+  color: #8a8680;
+  font: 9px var(--mono, monospace);
+  letter-spacing: 0.1em;
+}
+.dial-read {
+  font-size: 34px;
+  color: #ffb36b;
+}
+.fiche-vp {
+  position: relative;
+  height: min(360px, 52vh);
+  overflow: hidden;
+  background: #0b0f0b;
+  border: 1px solid #2e3a2f;
+  touch-action: none;
+  cursor: grab;
+}
+.fiche-sheet {
+  display: grid;
+  grid-template-columns: repeat(6, 230px);
+  grid-auto-rows: 160px;
+  width: 1380px;
+  will-change: transform, filter;
+}
+.fiche-fr {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px;
+  padding: 12px;
+  border: 1px solid #3c5a40;
+  background: #142016;
+  color: #b6e6bd;
+  font: 13px/1.3 var(--mono, monospace);
+}
+.fiche-fr b {
+  color: #e6ffe9;
+}
+.fiche-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1px solid #ff6d1f;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.fiche-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+[data-stekey].on {
+  color: #8fd19e;
+}
+
 /* ===== Graphite theme: shape, focus and states ===== */
 :root {
   --g0: #0b0a0a;

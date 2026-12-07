@@ -278,3 +278,9 @@ These are open threads that a future update could use. None of them should resol
 - **Eras:** records dated before 2000 are typewritten carbon copies (with a struck-over typo); 2000–2019 are photocopied faxes; later ones are digital.
 - **UV impressions** (`uvMarks`) under the blackout bars of PR-121 (NGS LANTERN, the power cell), INC-034 (the withdrawn statements), AR-053 (box 19, 4.218 kHz, op-47-8 cancelled the migration), AU-069 (k17-sl4-11 answers ping) and 0x00. They back up the sealed chain; they never replace it.
 - **Tracking dots:** every printout carries minute, hour, 28, 1, 31 and the serial 17-02 (K17-PRN-02). From stage 2 the first print brings a second page, stamped 660 s ahead, with serial **04-11**: room 4-11 has no printer on any inventory. Decoding it brings a call from Rusk: paper is the one thing JANUS cannot edit afterwards (compare Orlov's ledger, Petrov's carbons).
+
+## Kit (js/kit.js, js/data/kit.js)
+- **Shred bag:** page 3 of Hale's 1991 exit interview, strip-cut, from box 19. He left the power cell running because "it is not finished talking", to whoever listens next, eleven minutes before they act; it "knew we would leave before we did". Do not erase reel 03-112. Rebuilding it brings Orlov.
+- **Security container:** K17-GSA-0614, combination 28-41-66, shown on the clearance card. Drilling it open is an infraction.
+- **Microfiche:** the AR-053 index card. Frame 19, where box 19 should be, reads NA-0411: not migrated, seal broken, re-filed in room 4-11, filed 660 s in the future.
+- **STE key:** the crypto ignition key for the secure phone. It leaves with you when you lock. Taking a call in the clear is an infraction; op-47-8 calls go secure without it.

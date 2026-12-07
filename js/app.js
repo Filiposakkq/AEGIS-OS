@@ -33,6 +33,10 @@ const pic = k => A[k] || (/^[\w-]+$/.test(k || '') ? 'img/' + k + '.jpg' : '');
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const iconArt = {
+  shreds:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M6 4h20v6H6z" fill="#ece5d3" stroke="#68635e"/><path d="M7 10v18M11 10v15M15 10v17M19 10v14M23 10v16" stroke="#ece5d3" stroke-width="2.4"/><path d="M4 9h24" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
+  fiche:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="18" rx="1.5" fill="#1d2a1e" stroke="#8fd19e"/><path d="M6 10h5M6 13h5M14 10h5M14 13h5M22 10h4M6 18h5M14 18h5M22 18h4" stroke="#8fd19e"/><circle cx="22" cy="20" r="5" fill="none" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   sl4: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="2" fill="#120a08" stroke="#e66565" stroke-width="1.3"/><path d="M7 11l4 3-4 3" fill="none" stroke="#ff6d1f" stroke-width="1.6"/><path d="M13 19h7" stroke="#ff6d1f" stroke-width="1.6"/><text x="17" y="14" font-size="6" font-family="monospace" fill="#e66565">4-11</text><path d="M10 29h12" stroke="#68635e" stroke-width="1.6"/></svg>',
   redact:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M7 3h14l5 5v21H7z" fill="#ece5d3" stroke="#68635e"/><rect x="10" y="9" width="12" height="2.6" fill="#151414"/><path d="M10 14.5h5" stroke="#a19d97" stroke-width="1.2"/><rect x="16" y="13.3" width="7" height="2.6" fill="#151414"/><path d="M10 19.5h12" stroke="#a19d97" stroke-width="1.2"/><rect x="10" y="23" width="9" height="2.6" fill="#151414"/><path d="M22 20l4-4 2 2-4 4z" fill="#ff6d1f"/></svg>',
@@ -175,7 +179,9 @@ const apps = {
   polygraph: ['Polygraph Suite', 'poly'],
   closure: ['Case Closure', 'seal'],
   sl4: ['k17-sl4-11', 'sl4'],
-  redact: ['Redaction Desk', 'redact']
+  redact: ['Redaction Desk', 'redact'],
+  shreds: ['Shred Bag 1991', 'shreds'],
+  fiche: ['Microfiche Reader', 'fiche']
 };
 
 // Short labels for the phone home screen
@@ -216,12 +222,14 @@ const shortName = {
   polygraph: 'Polygraph',
   closure: 'Closure',
   sl4: '4-11',
-  redact: 'Redact'
+  redact: 'Redact',
+  shreds: 'Shreds',
+  fiche: 'Fiche'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
 const appGroups = [
-  ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'tech', 'rumors']],
+  ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
   ['OPERATIONS', ['watch', 'mission', 'feed', 'satellite', 'map', 'doors', 'network', 'comms', 'phone']],
   [
     'CASEWORK',
@@ -235,6 +243,7 @@ const appGroups = [
       'accesslog',
       'printer',
       'redact',
+      'shreds',
       'polygraph',
       'closure'
     ]
@@ -595,6 +604,10 @@ function content(id) {
       return sl4App();
     case 'redact':
       return redactApp();
+    case 'shreds':
+      return shredsApp();
+    case 'fiche':
+      return ficheApp();
     case 'guide':
       return guideApp();
     case 'settings':
@@ -721,6 +734,8 @@ function openApp(id) {
   if (id === 'closure') opts = { width: 820, height: 700 };
   if (id === 'sl4') opts = { width: 640, height: 400 };
   if (id === 'redact') opts = { width: 820, height: 620 };
+  if (id === 'shreds') opts = { width: 760, height: 560 };
+  if (id === 'fiche') opts = { width: 900, height: 640 };
   let w = makeWindow(id, title, icon, content(id), opts);
   if (id === 'archive') wireArchive(w);
   if (id === 'terminal') w.querySelector('input').focus();

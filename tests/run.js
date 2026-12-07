@@ -12,7 +12,7 @@ const plan = [
   ...['story', 'extras', 'os', 'sim', 'ppl', 'login', 'sec'].map(n => [n, [D, P]]),
   ...['con', 'wall', 'ops'].map(n => [n, [D]]),
   ['phone', [[]]],
-  ...['intel', 'desk', 'apps', 'session', 'paper', 'clearance'].map(n => [n, [D, P]])
+  ...['intel', 'desk', 'apps', 'session', 'paper', 'clearance', 'kit'].map(n => [n, [D, P]])
 ];
 // JSON results report some checks as false when false is the good answer
 const OK_FALSE = new Set(['overflow', 'ovf', 'side', 'notYet', 'altQ']); // notYet: not read in before signing; altQ: window gone after Alt+Q
