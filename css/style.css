@@ -1065,3 +1065,83 @@ body.mobile .lockscreen .token{border-radius:18px}
 .sw-img{flex:none;height:42%;background:#000 center/cover;border-bottom:1px solid #ffffff14}
 .sw-text{flex:1;overflow:hidden;padding:10px 12px;font:12px/1.45 var(--ui);color:#9fb3ba;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .sw-text b{display:block;margin-bottom:6px;font:700 16px/1.2 var(--ui);color:#eef4f5}
+
+/* ===== Console frame (desktop): toolbar row, section sidebar, status line, record tabs (js/console.js) ===== */
+.w-tools,.w-side,.w-status,.w-tabs{display:none}
+body:not(.mobile) .window.console{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+body:not(.mobile) .window.console>.titlebar{grid-row:1}
+body:not(.mobile) .window.console>.w-tools{grid-row:2}
+body:not(.mobile) .window.console>.body{grid-row:3;grid-column:1/-1}
+body:not(.mobile) .window.console>.w-status{grid-row:4}
+body:not(.mobile) .window.console>.winfoot{grid-row:5}
+body:not(.mobile) .window.console>*{grid-column:1/-1;min-width:0}
+body:not(.mobile) .window.console.has-side{grid-template-columns:184px minmax(0,1fr)}
+body:not(.mobile) .window.console.has-side>.w-side{grid-row:3;grid-column:1}
+body:not(.mobile) .window.console.has-side>.body{grid-column:2}
+body:not(.mobile) .window.console.has-side.narrow{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+body:not(.mobile) .window.console.has-side.narrow>.w-side{grid-column:1;grid-row:3}
+body:not(.mobile) .window.console.has-side.narrow>.body{grid-column:1;grid-row:4}
+body:not(.mobile) .window.console.has-side.narrow>.w-status{grid-row:5}
+body:not(.mobile) .window.console.has-side.narrow>.winfoot{grid-row:6}
+body:not(.mobile) .window.console .body .statusbar{display:none}
+
+/* toolbar row */
+body:not(.mobile) .w-tools{display:flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;background:#08131a;border-bottom:1px solid #1c2d36;font:9.5px var(--mono);letter-spacing:.1em;color:#5f7c88;white-space:nowrap;overflow:hidden}
+.wt-crumb{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.wt-crumb b{color:#c9dbe1;font-weight:700}
+.wt-crumb i{font-style:normal;color:#38515c}
+.wt-sec{color:var(--acc,#84c7d4)}
+.wt-sp{flex:1}
+body:not(.mobile) .w-tools button{height:22px;padding:0 9px;border:1px solid #23404c;border-radius:2px;background:#0c1c24;color:#9cc4cf;font:9.5px var(--mono);letter-spacing:.08em}
+body:not(.mobile) .w-tools button:hover{background:#163240;color:#e0eef2}
+
+/* section sidebar */
+body:not(.mobile) .w-side{display:flex;flex-direction:column;min-height:0;background:#060f14;border-right:1px solid #1c2d36;overflow:hidden}
+.ws-head{display:flex;align-items:center;gap:9px;padding:12px 12px 10px;border-bottom:1px solid #15252d}
+.ws-head img{width:24px;height:24px;flex:none}
+.ws-head b{display:block;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#dbe8ec;line-height:1.3}
+.ws-head small{display:block;font:8.5px var(--mono);letter-spacing:.2em;color:#4f6c78;margin-top:2px}
+.ws-list{flex:1;min-height:0;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:#22343d transparent}
+.ws-list .ws-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px 8px 14px;border:0;border-left:2px solid transparent;border-radius:0;background:none;text-align:left;font:11.5px/1.3 inherit;color:#9db2bb;white-space:normal}
+.ws-list .ws-sec small{font:9px var(--mono);color:#4f6c78}
+.ws-list .ws-sec:hover{background:#0f2029;color:#e2edf0}
+.ws-list .ws-sec.on{border-left-color:var(--acc,#84c7d4);background:linear-gradient(90deg,#123040,#0b1a22);color:#f0f7f9}
+.ws-list .ws-sec.on small{color:var(--acc,#84c7d4)}
+.ws-list .ws-jump{font-size:11px;padding:6px 12px 6px 14px}
+.ws-foot{border-top:1px solid #15252d;padding:6px}
+.ws-foot button{width:100%;padding:6px 8px;text-align:left;font:9.5px var(--mono);letter-spacing:.1em;color:#5f7c88}
+.ws-foot button:hover{color:#cfe2e8;background:#0f2029}
+body:not(.mobile) .window.narrow .w-side{flex-direction:row;border-right:0;border-bottom:1px solid #1c2d36}
+body:not(.mobile) .window.narrow .ws-head,body:not(.mobile) .window.narrow .ws-foot{display:none}
+body:not(.mobile) .window.narrow .ws-list{display:flex;overflow-x:auto;overflow-y:hidden;padding:0}
+body:not(.mobile) .window.narrow .ws-list .ws-sec{width:auto;flex:none;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;padding:7px 11px}
+body:not(.mobile) .window.narrow .ws-list .ws-sec.on{border-bottom-color:var(--acc,#84c7d4)}
+
+/* status line */
+body:not(.mobile) .w-status{display:flex;align-items:center;gap:8px;height:21px;padding:0 9px;border-top:1px solid #1c2d36;background:#08121a;font:9.5px var(--mono);letter-spacing:.05em;color:#7893a0;white-space:nowrap;overflow:hidden}
+.ws-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#57c878;box-shadow:0 0 6px #57c87888}
+.ws-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ws-right{flex:none;color:#4f6c78}
+
+/* record tabs */
+body:not(.mobile) .w-tabs{display:flex;align-items:stretch;height:31px;flex:none;background:#050c11;border-bottom:1px solid #1c2d36}
+.wtab-list{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.wtab-list::-webkit-scrollbar{display:none}
+.wtab{position:relative;flex:0 1 210px;min-width:96px;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;border-right:1px solid #15252d;color:#6f8a95;font-size:11px;text-align:left}
+.wtab b{flex:none;font:700 10px var(--mono);letter-spacing:.06em;color:#8fb0bb}
+.wtab span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wtab .wt-c{flex:none;width:7px;height:7px;border-radius:1px}
+.wtab em{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:2px;font-style:normal;font-size:13px;color:#4f6c78;visibility:hidden}
+.wtab:hover{background:#0b171e;color:#c5d6dc}
+.wtab:hover em,.wtab.on em{visibility:visible}
+.wtab em:hover{background:#a92d38;color:#fff}
+.wtab.on{background:#0d171d;color:#e6f0f3}
+.wtab.on:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc,#84c7d4)}
+.wtab.on:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#0d171d}
+.wtab.on b{color:#fff}
+.wtab-n{align-self:center;padding:0 8px;font:9px var(--mono);letter-spacing:.14em;color:#3f5a65;white-space:nowrap}
+.wtab-pop{flex:none;padding:0 11px;border-left:1px solid #15252d;font:9.5px var(--mono);letter-spacing:.08em;color:#6f8a95;white-space:nowrap}
+.wtab-pop:hover{background:#0f2029;color:#e2edf0}
+.window.tab-off{display:none!important}
+body.mobile .w-tools,body.mobile .w-side,body.mobile .w-status,body.mobile .w-tabs{display:none!important}
+body:not(.mobile) .window.console.has-side #archiveFolder{display:none}
