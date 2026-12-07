@@ -8,6 +8,10 @@ const guideForeword =
 // What to do first. [title, text]
 const guideStart = [
   [
+    'Your first shift',
+    'New operators start with induction: eight steps with D. Quill of the Security Office, from your non-disclosure agreement to locking your workstation. Each step issues the apps it needs. It is in the Induction app (System) if you want to read it again.'
+  ],
+  [
     'Who you are',
     'You are operator A-7742-06, signed in at terminal K17-WS-0614 on Site K-17. Your clearance is TOP SECRET with SCI access, Level 5. The Independent Review has set this session up as a "reference session": a clean account with no history on K-17, used to check the archive.'
   ],
@@ -29,7 +33,7 @@ const guideStart = [
   ],
   [
     'When you are stuck',
-    'Mission Control gives hints. The Secure Terminal has commands for searching and auditing (type help). The Case File keeps your findings and your clearance.'
+    'Tasking (the next section) lists what to do next, from your own record. AEGIS-9 gives three hints for each sealed record: ask it "What next?". Every app has ? Help, which opens its page in this handbook.'
   ],
   [
     'Lock and sign-in',
@@ -694,3 +698,316 @@ guideApps.push([
   'Hypothesis Matrix: analysis of competing hypotheses. Mark the evidence against four explanations of channel 03 and send the matrix to the Review.'
 ]);
 guideTerminal.splice(5, 0, ['approve [name]', 'Name the second approver for a sealed record (two-person integrity).']);
+
+// ---------- Per-app pages (Apps section, and each window's ? Help) ----------
+// id: [why it exists at K-17, how to use it (steps), where it leads]
+const guideHow = {
+  induct: [
+    'Every operator posted to K-17 spends a first shift with the Security Officer before they are trusted alone.',
+    [
+      'Do the highlighted step; the others wait their turn.',
+      'Each step names the app to open and what to press.',
+      'Skip it if you know the station; replay it any time.'
+    ],
+    'Issues your apps one by one. Ends with a message from Quill.'
+  ],
+  brief: [
+    "The watchfloor's day starts here: what the Director was told at 06:00, and what the stations have sent since.",
+    [
+      'Daily Brief: read the items in order; blue record IDs open the record.',
+      'Cables: open each cable marked NEW. They arrive while you work.',
+      'Triage: read the cable at the top and press the desk that owns it.'
+    ],
+    'Cables point at records. The odd cable in Triage is not from any station.'
+  ],
+  mission: [
+    "Operations' tasking board for the NIGHTGLASS correlation.",
+    [
+      'Read the current operation.',
+      'Run the correlation sequence and read its log.',
+      'Open the imagery archive from here.'
+    ],
+    'Reconnaissance Imagery, and the 660-second discrepancy.'
+  ],
+  archive: [
+    'Every record K-17 holds, in one index. If it is not in the registry, officially it does not exist.',
+    [
+      'Search by title, ID, subject or file name.',
+      'Filter by directory, classification and status.',
+      'Open a record by its ID. Records open as tabs in one reader.'
+    ],
+    'Every investigation starts with a record. Cross-references at the foot of each one lead on.'
+  ],
+  explorer: [
+    'The same archive, as the file server sees it: folder by folder on the S: drive.',
+    [
+      'Pick a folder on the left.',
+      'Double-click (or tap) a file to open it.',
+      'Internal — Eyes Only lists the sealed records.'
+    ],
+    'The sealed records, and the Encrypted Data Vault.'
+  ],
+  vault: [
+    'Four records were sealed by the Directorate. The Review wants them back. Each is chained to the one before.',
+    [
+      'Find the passphrase for the next record in the records already open to you.',
+      'In the Secure Terminal type: unlock <id> <passphrase>.',
+      'A second person must approve: type approve.'
+    ],
+    'Each restored record moves the story on and opens new records, reels and read-ins.'
+  ],
+  watch: [
+    'The live picture of the network: satellite passes, link traffic, the staff channel and the readiness condition.',
+    [
+      'Watch the passes and traffic; they run on real time.',
+      'Acknowledge an alarm, or open the app it points to.',
+      'Settings → Live operations quiets or pauses it.'
+    ],
+    'The chatter changes as you restore records. Channel 03 comes online.'
+  ],
+  feed: [
+    'The site cameras. Analysts check them for what changed since the last look.',
+    [
+      'Pick a camera from the toolbar or the wall.',
+      'Turn on the reticle to measure.',
+      'Compare a still against an older one in Image Compare.'
+    ],
+    'Image Compare and the evidence board.'
+  ],
+  imagery: [
+    'Reconnaissance photographs, each with the analyst’s reading.',
+    [
+      'Open a photo to read the analysis.',
+      'Open the linked record from the photo.',
+      'Pin what matters to the Evidence Board.'
+    ],
+    'Image Compare, and the records each photo cites.'
+  ],
+  signals: [
+    'SIGINT intercepts, including the legacy hydrophone on channel 03.',
+    [
+      'Capture a signal sample.',
+      'Listen to channel 03; the lamp flashes on structured content.',
+      'Use the Morse pad to decode what you hear.'
+    ],
+    'The NIGHTGLASS reports, the LANTERN reels and the 660-second spacing.'
+  ],
+  satellite: [
+    'The orbital tasking queue: who gets which satellite on which pass.',
+    ['Read the queue and its conflicts.', 'Open the monitor for a pass.'],
+    'Pass conflicts also arrive as cables for Triage.'
+  ],
+  map: [
+    'The ops wall: every site, satellite ground track and network link, live.',
+    [
+      'Pick a site to see what the archive holds for it.',
+      'Open its imagery or records from the list.',
+      'Alarms flash at their site.'
+    ],
+    'Records and photos for each place.'
+  ],
+  tech: [
+    'The technical programmes and the equipment they run, from the 1980s on.',
+    ['Pick a category.', 'Open an item to read its specification and history.', 'Some items carry audio: play it.'],
+    'Equipment records cite incidents, and incidents cite people.'
+  ],
+  network: [
+    'The black network: which nodes exist and who talks to whom.',
+    ['Read the node list.', 'Run its checks.'],
+    'k17-sl4-11 is on it, on a path nobody installed.'
+  ],
+  comms: [
+    'Authenticated messages from the desks, and some that are not authenticated.',
+    [
+      'Open a message to read it.',
+      'Open its attachment.',
+      'Unauthenticated messages come from outside the directory: report the contact.'
+    ],
+    'Messages arrive as the story moves. Reports go to the Security Office.'
+  ],
+  ai: [
+    'AEGIS-9, the local analyst model. It has read everything you have, and keeps its own clock.',
+    [
+      'Pick an analysis routine.',
+      'Ask it a question in plain words.',
+      'Stuck? Ask "What next?": three hints, each clearer than the last.'
+    ],
+    'The hints for the sealed records.'
+  ],
+  phone: [
+    'The secure telephone (STE). Staff call you; you call them. Classified talk only on a secure line.',
+    [
+      'Answer a ringing call. It goes secure with the crypto key in.',
+      'Call anyone back from Contacts, or dial an extension.',
+      'Once someone has spoken, put evidence to them; their statement goes to the Case File.'
+    ],
+    'Statements, voicemail, and calls nobody placed.'
+  ],
+  printer: [
+    'Paper control. Every page you print is counted until it is destroyed or locked away.',
+    [
+      'Print from a record’s toolbar.',
+      'Collect the page from the tray.',
+      'Shred it (SECRET and below), burn-bag it (anything), or put it in the safe and lock the safe.'
+    ],
+    'Blue light shows the tracking dots on every page. One page in this tray was not printed here.'
+  ],
+  doors: [
+    'Every badge swipe at K-17 today, on the floor plan.',
+    [
+      'Tap a door to filter its swipes.',
+      'Switch to Off-pattern: swipes by people whose day does not pass that door.',
+      'Flag a swipe that should not be possible.'
+    ],
+    'Flagged swipes open a lower floor and become evidence.'
+  ],
+  sync: [
+    'Every clock on the black network drifts. Logs that do not line up are useless as evidence.',
+    ['Find peers out of tolerance (red).', 'Slew each one back.', 'Note any peer that refuses.'],
+    'One peer will not be slewed, and it is exactly 660 s ahead.'
+  ],
+  tapes: [
+    "Cmdr. Hale's LANTERN reels from the North Annex, recorded on channel 03.",
+    [
+      'Pick a reel; scrub to a point.',
+      'Change speed, play backwards, filter the 4.218 kHz carrier (Notch removes it, Band keeps only it).',
+      'Clear passages go into your tape notes.'
+    ],
+    'A message under the carrier, recorded backwards.'
+  ],
+  casefile: [
+    'Your own file: what you have found, your clearance and read-ins, and memos from the Review.',
+    ['Check your findings and statements.', 'Read the Review’s memos.', 'Install AEGIS as an app from here.'],
+    'Everything you prove ends up here.'
+  ],
+  security: [
+    'The Security Office: your clearance, your compartments, and what the Office knows about you.',
+    [
+      'Read-ins: take a briefing to be read in; read out to make room.',
+      'Requests: ask for a compartment, citing records.',
+      'Reports and Escorts: report contacts, sign visitors in.',
+      'Clearance: your card, safe combination, reinvestigation and CI file.'
+    ],
+    'Read-ins open records. Infractions suspend you.'
+  ],
+  board: [
+    'The investigation wall: the Review wants your reasoning, not only your conclusions.',
+    [
+      'Pin records, people, places, photos and notes.',
+      'Tie two cards with string and label it.',
+      'Answer the open questions by tying the right records.'
+    ],
+    'Leads lists records the wall points at; the timeline puts cards in order.'
+  ],
+  ach: [
+    'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',
+    [
+      'Each row is evidence; each column an explanation.',
+      'Mark C (consistent), I (inconsistent) or N (neither).',
+      'Send it when enough rows are filled. The explanation with the fewest I survives.'
+    ],
+    'Rows appear as you find the evidence they need.'
+  ],
+  compare: [
+    'Change detection: two images side by side, to find what moved.',
+    ['Pick a pair.', 'Look for the difference and mark it.'],
+    'Findings count toward your Case File.'
+  ],
+  people: [
+    'Staff dossiers and the org chart. Who is read in to what decides who you may talk to.',
+    [
+      'Search or browse the directory.',
+      'Open a dossier: desk, clearance, read-ins, extension.',
+      'Org chart shows who reports to whom.'
+    ],
+    'Need-to-know: check here before you answer anyone.'
+  ],
+  accesslog: [
+    'The audit trail: who opened what, when, from which terminal. Yours included.',
+    ['Filter by person or record.', 'Open a personnel record from a row.', 'Look for opens nobody could have made.'],
+    'Some entries are stamped before they happened.'
+  ],
+  redact: [
+    'The Review asked for records it may publish. Sources and methods stay secret; facts do not.',
+    [
+      'Pick a release.',
+      'Black out sources, methods and names.',
+      'Release it. Leaking classified text is an infraction; hiding a fact hides evidence.'
+    ],
+    'Clean releases count in Case Closure.'
+  ],
+  shreds: [
+    'Orlov found one strip-cut page in box 19 of the 1991 archive.',
+    ['Tap a strip, then another, to swap them.', 'Keep going until the lines read.'],
+    'What the page says, and who shredded it.'
+  ],
+  fiche: [
+    'The North Annex index card from AR-053, on microfiche.',
+    ['Drag the card under the lens.', 'Turn the focus knob until it is sharp.', 'Note any frame that is out of order.'],
+    'A frame filed where it should not be.'
+  ],
+  typelab: [
+    'Questioned documents: every typewriter leaves defects, and defects date a page.',
+    [
+      'Read each machine’s two defects.',
+      'Read a page dated before 2000 and look for the same defects.',
+      'Match the page to its machine.'
+    ],
+    'One 1991 page was typed on a machine delivered in 2010.'
+  ],
+  polygraph: [
+    'Your periodic examination, and Staff: you read other people’s.',
+    [
+      'Start, then answer each question Yes or No in time.',
+      'A truthful yes is an admission, not a failure; a lie or silence is a response.',
+      'Staff: mark each answer true or false against the records.'
+    ],
+    'The result changes your clearance and what you may request.'
+  ],
+  closure: [
+    'Your final memo to the Independent Review.',
+    ['Answer each conclusion.', 'Cite the record that proves it.', 'File. You can revise and refile.'],
+    'Scored on whether you are right, whether you proved it, and how you behaved.'
+  ],
+  sl4: [
+    'The old JANUS terminal in room 4-11, still powered.',
+    ['Prove the room first.', 'In the Secure Terminal: ssh k17-sl4-11.'],
+    'It answers 660 seconds ahead.'
+  ],
+  terminal: [
+    'The command line. Faster than the apps, and the only way into some things.',
+    [
+      'Type help for the list.',
+      'unlock <id> <passphrase> restores a sealed record; approve finds a second person.',
+      'Tab completes; ↑ recalls.'
+    ],
+    'Sealed records, audits and k17-sl4-11.'
+  ],
+  rumors: [
+    'What staff and the public say about K-17, tracked by the PSYOP desk.',
+    ['Open a rumour to read its assessment.', 'Check it against the records.'],
+    'Some rumours are closer than the official record.'
+  ],
+  hardware: ['This workstation, as engineering sees it.', ['Read the specification.'], 'Nothing classified.'],
+  server: ['The K-17 compute hall and its cooling.', ['Run the coolant diagnostic.'], 'Rack row C runs warm.'],
+  taskman: [
+    'Processes running on this workstation.',
+    ['Refresh the list.', 'Run the alert test.'],
+    'Some processes are not yours.'
+  ],
+  recycle: ['Deleted files, sanitised. Mostly.', ['Inspect the metadata.'], 'Residue of what was deleted.'],
+  settings: [
+    'Your workstation’s preferences.',
+    [
+      'Interface size and text size if text is too small.',
+      'Call voices: spoken or captions only.',
+      'Move your progress: copy a code here, paste it on another device.'
+    ],
+    'Reset is here too (press twice).'
+  ],
+  guide: [
+    'This handbook.',
+    ['Pick a section, or search everything.', '? Help in any window opens its page here.'],
+    'Tasking lists what to do next.'
+  ]
+};

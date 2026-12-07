@@ -176,7 +176,7 @@ document.addEventListener(
       e.stopPropagation();
       const w = a.closest('.window'),
         k = appKey(w.dataset.id);
-      if (a.dataset.wact === 'help') return openGuide('apps');
+      if (a.dataset.wact === 'help') return openGuide('app:' + k);
       if (a.dataset.wact === 'refresh') {
         const b = w.querySelector('.body'),
           y = b.scrollTop;
