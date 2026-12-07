@@ -81,6 +81,42 @@ const { chromium } = require('playwright');
   ok(await p.evaluate(() => call?.who === 'quill' && !callScript.some(c => c.on === 'infraction:1')), 'Quill calls');
   ok(bootLines >= 3, 'boot log');
   ok(await p.evaluate(() => !!document.querySelector('.window[data-id="file:AU-069"] > .wm')), 'record watermark');
+  // duress: PIN backwards unlocks, blacks out records, Quill calls; unanswered means a remote lock
+  await p.evaluate(() => {
+    if (call) decline();
+    sessionStorage.setItem('aegis-pin', hash('pin1234'));
+    document.querySelector('#lockTop').click();
+  });
+  await p.waitForTimeout(2500); // let the declined call close (real timer)
+  await p.clock.install();
+  await p.evaluate(() => {
+    if (isPhone()) for (const k of '4321') document.querySelector(`[data-key="${k}"]`).click();
+    else {
+      document.querySelector('#loginPass').value = '4321';
+      document.querySelector('#unlockScreen').click();
+    }
+  });
+  await p.clock.runFor(1000);
+  const dz = await p.evaluate(() => !isLocked() && document.body.classList.contains('duress'));
+  await p.clock.runFor(41000);
+  const rang = await p.evaluate(() => call?.who === 'quill' && call.c.id.startsWith('c-duress'));
+  await p.clock.runFor(28000);
+  ok(
+    dz &&
+      rang &&
+      (await p.evaluate(
+        () => isLocked() && !document.body.classList.contains('duress') && progress.access[0].a === 'DURESS'
+      )),
+    'duress code'
+  );
+  await p.evaluate(() => {
+    if (isPhone()) for (const k of '1234') document.querySelector(`[data-key="${k}"]`).click();
+    else {
+      document.querySelector('#loginPass').value = 'x';
+      document.querySelector('#unlockScreen').click();
+    }
+  });
+  await p.clock.runFor(1000);
   // device control
   await p.evaluate(() => deviceEvent());
   ok(await p.evaluate(() => progress.access[0].a === 'DEVICE'), 'blocked device logged');
