@@ -44,7 +44,7 @@ function checkReadIns(quiet){for(const c of readInRules()){if(BASE_READINS.inclu
  if(!quiet){const how=c==='IRON VEIL'?'No one read you in. You worked it out.':`You are now read into ${c}. Its sealed annexes open for you.`;toast('READ-IN: '+c);if(typeof logNote==='function')logNote('CLEARANCE / READ-IN',`${c}. ${how}`)}}}
 function recordsEvent(){setTimeout(()=>checkReadIns(false),50)}
 function clearanceHtml(){const all=['SI','TK','NIGHTGLASS','BLUEBOOK','GATEWAY','JANUS','IRON VEIL'];
- return `<h3>Clearance</h3><table class="spec-table"><tr><th>Operator</th><td>A-7742-06 / Level 5</td></tr><tr><th>Clearance</th><td>TOP SECRET // SCI</td></tr><tr><th>Caveat</th><td>NOFORN</td></tr></table>
+ return `<h3>Clearance</h3>${spec([['Operator','A-7742-06 / Level 5'],['Clearance','TOP SECRET // SCI'],['Caveat','NOFORN']])}
  <div class="readins">${all.map(c=>{const on=isReadIn(c);return `<span class="readin${on?' on':''}">${on?'✓':'✕'} ${c}${c==='IRON VEIL'&&on?' <small>(inferred)</small>':''}</span>`}).join('')}</div>
  <p class="muted small">Sealed annexes in a compartment you are not read into stay withheld. GATEWAY opens at Analyst rank, JANUS after the root audit. IRON VEIL is never offered.</p>`}
 
@@ -84,3 +84,7 @@ function photoHtml(f,k,i){const src=pic(k);if(!src)return '';const u=photoHome(k
  if(!u||u.n<3||u.home===f.id||u.keep.has(f.id)||f.id.startsWith('EQ'))return `<img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} evidence image ${i+1}" title="Open image">`;
  const h=hash(f.id+k),x=15+h%70,y=20+(h>>8)%60,s=(1.7+((h>>16)%9)/10).toFixed(2);
  return `<figure class="chip" title="Open full image"><img src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i+1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`}
+
+// Short coloured marking for lists (Archive Registry, File Explorer).
+function clsTag(f){const m=marking(f);return `<span class="cls-tag cls-${m.css}" title="${esc(m.banner)}">${esc(m.portion.slice(1,-1).replace('//NF',''))}</span>`}
+const statusTag=s=>`<b class="st st-${esc(String(s||'OPEN').toLowerCase().split(/\W/)[0])}">${esc(s||'OPEN')}</b>`;

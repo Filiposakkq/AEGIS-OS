@@ -54,7 +54,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | Path | What it is |
 |---|---|
 | `index.html` | Page skeleton: top bar, desktop, taskbar, start menu, lock screen. Loads the scripts below in order. |
-| `css/style.css` | All styles. The phone layout is the `body.mobile` block at the end. |
+| `css/style.css` | All styles. The "Dense ops console" block near the end sets the overall look (desktop chrome is `body:not(.mobile)`); phone layout rules start with `body.mobile`. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
 | `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |

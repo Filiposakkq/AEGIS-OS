@@ -558,3 +558,79 @@ body.mobile .rec-context summary{display:block}
 .cls-banner{margin:0 0 12px!important}.doc .cls-banner:last-child{margin:14px 0 0!important}
 .chip{height:170px;border:1px solid #97a1a6;background:#0a1116}.doc-gallery .chip img{height:100%;border:0}
 .rec-wrap .doc{margin:0;max-width:none}
+
+/* =====================================================================
+   Dense ops console: the UI rework. Tighter chrome, smaller sharp type,
+   monospace data, thin lines. Chrome rules are desktop only (body:not(.mobile));
+   content rules apply on the phone too.
+   ===================================================================== */
+:root{--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace;--ln:#1f3039;--ln2:#2c434e;--bg1:#091116;--bg2:#0c161c;--bg3:#101d24;--txt2:#93a9b2}
+/* windows */
+body:not(.mobile) .window{border:1px solid #2f434c;border-radius:2px;background:var(--bg1);box-shadow:0 10px 28px #000c}
+body:not(.mobile) .window.active{border-color:#48646f;box-shadow:0 14px 36px #000d,0 0 0 1px #84c7d41f}
+body:not(.mobile) .titlebar{height:27px;background:#0e181e;border-bottom:1px solid var(--ln);padding-left:8px}
+body:not(.mobile) .window.active .titlebar{background:linear-gradient(#14232b,#0e181e);box-shadow:inset 0 2px 0 var(--acc,#84c7d4)}
+body:not(.mobile) .titlebar .title{font:600 11.5px var(--ui);letter-spacing:.01em;color:#c9d8de}
+body:not(.mobile) .titlebar .title img{width:15px;height:15px}
+body:not(.mobile) .controls button{width:30px;font-size:13px}
+body:not(.mobile) .controls button[data-control="close"]:hover{background:#9b2f2f;color:#fff}
+/* content density */
+.window .pad{padding:10px 12px}
+.pad>.label{margin:0 0 2px;font:10px var(--mono);letter-spacing:.12em}
+.pad h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
+.pad h3{margin:12px 0 6px;font-size:11px;font-family:var(--mono);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8fb6c2;border-bottom:1px solid var(--ln);padding-bottom:3px}
+.pad p{line-height:1.5}
+.muted{color:var(--txt2)}
+.toolbar{padding:5px 6px;gap:5px;background:var(--bg3);border-bottom:1px solid var(--ln)}
+.toolbar button,.action{padding:4px 9px;font:600 11px var(--ui);border-radius:2px;background:#13262f;border-color:#2f4b57}
+.toolbar button:hover,.action:hover{background:#1b3440;border-color:#4b7383}
+.toolbar button.on{background:#1f3f4c;border-color:var(--acc,#84c7d4);color:#e8f6fa}
+input,select{font-size:12px}
+.spec{grid-template-columns:150px 1fr;gap:10px;padding:5px 4px;font:11.5px var(--mono);border-bottom-color:var(--ln)}
+.table td,.table th{padding:4px 7px}
+.metric{margin:5px 0}
+/* archive registry */
+.archive-stats{gap:6px;margin:6px 0}
+.archive-stat{padding:5px 9px;display:flex;align-items:baseline;gap:8px;background:var(--bg2);border-color:var(--ln)}
+.archive-stat b{font:600 15px var(--mono)}.archive-stat small{font:10px var(--mono);letter-spacing:.08em;color:var(--txt2)}
+.archive-filters{gap:6px;margin:6px 0}
+.archive-filters input,.archive-filters select{height:28px;padding:3px 8px}
+.archive-count{margin:4px 0}
+.archive-list{border-color:var(--ln)}
+.archive-list table{font:11.5px var(--mono)}
+.archive-list th{padding:5px 8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--ln2)}
+.archive-list td{padding:4px 8px;border-top-color:#16242b}
+.archive-list small{display:inline;margin:0 0 0 8px;color:#5f7781}
+.archive-list .archive-title{font-weight:600}
+.archive-list tr.seen .archive-title{color:#9fb1b7;font-weight:500}
+/* file explorer */
+.explorer .split{grid-template-columns:170px 1fr}
+.explorer .table td{padding:3px 8px;border-bottom:1px solid #15232a}
+.explorer .table th{padding:5px 8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.thumb-mini{width:44px;height:26px}
+.file-sub{display:block;color:#62808a;font-size:10.5px}
+/* classification tags and status */
+.cls-tag{display:inline-block;min-width:34px;padding:0 5px;border-radius:2px;font:700 9.5px/16px var(--mono);text-align:center;letter-spacing:.03em;white-space:nowrap}
+.st{font:700 10.5px var(--mono);letter-spacing:.04em}
+.window .st-active,.window .st-nominal{color:#62c983}.window .st-closed,.window .st-archived{color:#7f949c}
+.window .st-review,.window .st-hold,.window .st-monitoring{color:#e2b56a}.window .st-open{color:#84c7d4}.window .st-unverified,.window .st-denied{color:#d98282}
+.doc .st-active,.doc .st-nominal{color:#2d6b3c}.doc .st-review,.doc .st-hold,.doc .st-open,.doc .st-monitoring{color:#8a5f0f}
+/* inbox */
+.msg{padding:6px 8px;border-bottom-color:var(--ln)}
+.msg small{font:10.5px var(--mono)}.msg strong{display:block;margin:1px 0;font-size:12.5px}.msg span{font-size:11px}
+/* desktop */
+body:not(.mobile) .icons{grid-template-columns:repeat(3,82px);grid-auto-rows:70px;gap:4px 5px;left:10px;top:10px}
+body:not(.mobile) .shortcut{font-size:10.5px;line-height:12px;padding:6px 2px 4px;border-radius:3px}
+body:not(.mobile) .shortcut img{width:32px;height:30px}
+body:not(.mobile) .widgets{width:25%;min-width:270px;max-width:380px;gap:6px}
+body:not(.mobile) .panel{padding:6px 9px;border-radius:2px;border-color:var(--ln)}
+body:not(.mobile) .panel h2{font:600 10px var(--mono);letter-spacing:.12em;margin-bottom:4px;padding-bottom:4px}
+body:not(.mobile) .sys{padding:3px 0;font-size:10.5px}
+body:not(.mobile) .taskbar{background:#081016ee;border-top-color:#26363e}
+header.top .meta{font-family:var(--mono);font-size:10.5px}
+.archive-list td,.archive-list th{white-space:nowrap}.archive-list td:nth-child(2){white-space:normal}
+.explorer .table td.preview>img:not(.thumb-mini){width:20px;height:18px}
+body.mobile .archive-list small{display:block;margin:2px 0 0;overflow-wrap:anywhere}
+body.mobile #archiveRows td:nth-child(2){white-space:normal}
+body.mobile #archiveRows td:nth-child(6){display:none}
+body.mobile #archiveRows td:nth-child(4){display:block;grid-row:2;grid-column:3;text-align:right}
