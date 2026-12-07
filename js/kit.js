@@ -222,8 +222,9 @@ document.addEventListener('pointermove', e => {
     g.a = a;
     if (Math.abs(d) > 0.2) turnDial(-d);
   } else if (fiche.drag) {
-    fiche.x = Math.max(-6 * FW + 120, Math.min(160, fiche.x + e.clientX - fiche.drag.x));
-    fiche.y = Math.max(-4 * FH + 120, Math.min(140, fiche.y + e.clientY - fiche.drag.y));
+    const z = fiche.drag.el.currentCSSZoom || 1;
+    fiche.x = Math.max(-6 * FW + 120, Math.min(160, fiche.x + (e.clientX - fiche.drag.x) / z));
+    fiche.y = Math.max(-4 * FH + 120, Math.min(140, fiche.y + (e.clientY - fiche.drag.y) / z));
     fiche.drag.x = e.clientX;
     fiche.drag.y = e.clientY;
     ficheDraw();

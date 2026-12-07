@@ -141,14 +141,56 @@ const snd = (() => {
       return 0;
     }
   }
+  // English voices only, natural ones first: the browser's default voice follows its own language,
+  // so a Czech or German browser would read English lines with a Czech or German voice.
+  let voices = [];
+  const loadVoices = () =>
+    (voices = speechSynthesis
+      .getVoices()
+      .filter(v => /^en([-_]|$)/i.test(v.lang))
+      .map(v => [
+        v,
+        (/natural|neural|online|premium|enhanced/i.test(v.name) ? 4 : 0) +
+          (/google/i.test(v.name) ? 2 : 0) +
+          (/^en[-_](gb|us)/i.test(v.lang) ? 1 : 0)
+      ])
+      .sort((a, b) => b[1] - a[1])
+      .map(x => x[0]));
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  }
+  const FEM =
+      /female|ava|emma|jenny|aria|sonia|libby|zira|hazel|susan|samantha|karen|moira|tessa|serena|michelle|kate|fiona|victoria|allison|clara|natasha|sara|ana\b/i,
+    MASC =
+      /\bmale|andrew|brian|guy|ryan|thomas|christopher|eric|david|mark|george|daniel|alex\b|arthur|james|oliver|william|liam|fred|aaron|roger|rishi/i;
+  const isF = v => FEM.test(v.name),
+    isM = v => MASC.test(v.name.replace(/female/i, ''));
+  // the same caller always gets the same voice: one of the four best of their gender
+  function pickVoice(key, g) {
+    const pool = voices.filter(v => (g === 'f' ? isF(v) : g === 'm' ? isM(v) && !isF(v) : true)),
+      top = (pool.length ? pool : voices).slice(0, 4);
+    return top.length ? top[[...String(key)].reduce((a, c) => a + c.charCodeAt(0), 0) % top.length] : null;
+  }
+  // no English voice installed: captions only, rather than English read by a Czech or German voice
+  const voiceOn = () =>
+    'speechSynthesis' in window &&
+    !(typeof settings !== 'undefined' && settings.voice === 'off') &&
+    (voices.length || loadVoices().length) > 0;
+  function utter(text, key, g, rate = 0.96, pitch = 1) {
+    const u = new SpeechSynthesisUtterance(text),
+      v = pickVoice(key, g);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'en-GB';
+    u.rate = rate;
+    u.pitch = pitch;
+    u.volume = 0.95;
+    return u;
+  }
   function voice(text) {
-    if (!('speechSynthesis' in window)) return false;
+    if (!voiceOn()) return false;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.82;
-    u.pitch = 0.55;
-    u.volume = 0.9;
-    speechSynthesis.speak(u);
+    speechSynthesis.speak(utter(text, 'hale', 'm', 0.88, 0.85));
     try {
       hiss(ac().currentTime, Math.min(8, text.length * 0.08), 0.02, 2500);
     } catch (e) {}
@@ -285,5 +327,5 @@ const snd = (() => {
       tone(620, ac().currentTime + 0.02, dur, 0.08);
     } catch (e) {}
   }
-  return { play, voice, morse, ambient, beep, MORSE };
+  return { play, voice, utter, voiceOn, morse, ambient, beep, MORSE };
 })();

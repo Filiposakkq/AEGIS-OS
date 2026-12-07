@@ -59,7 +59,7 @@ The Director's **Daily Brief** for 28 January 2031, with source records for each
 - **Phone apps:** large titles that shrink into the nav bar as you scroll, the window's classification strip under the nav bar, filter chips, card lists, and a bottom tab bar in apps with tabs (Brief, People, Access Log, Security Office). Records, messages and photos open as sheets: drag the handle down to close.
 - **Phone gestures:** swipe in from the left edge to go back; swipe up on the home bar for the app switcher (swipe a card up to close it); pull down on the status bar for quick settings and notifications.
 - **Phone lock:** scan your access card (NFC-style), enter the PIN, then the token code. Later unlocks offer **Face unlock** or the PIN, and the lock screen shows your latest notifications.
-- **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, text size in windows, sound, and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
+- **Settings** (app rail, Start menu or quick settings): wallpaper (AEGIS or plain dark), accent colour, reduced motion, **interface size** (Auto grows everything on large monitors, up to 150% at 2400 px wide), text size in windows, sound, **call voices** (spoken, or captions only), and **Move your progress**: copy a progress code on one device and paste it on another. Reset is here too (tap twice).
 - **Notifications** (🔔 in the taskbar): every alert, message and rank promotion, with an unread badge.
 - **Search:** type in the taskbar search and press Enter. An exact record ID opens the record; anything else lists matching records and apps.
 - **Secure Terminal:** ↑/↓ for command history, Tab to complete commands and record IDs.
@@ -91,7 +91,7 @@ Stuck? Ask AEGIS-9 **What next?**. Full answers, all typed in the **Secure Termi
 | `css/style.css` | All styles. The "Shell v3" block at the end sets the current layout (banners, command bar, app rail, status board, window footers, Handbook, phone tiles); desktop rules are `body:not(.mobile)`, phone rules start with `body.mobile`. |
 | `js/app.js` | Core behaviour: windows, apps, explorer, terminal, AEGIS-9, feeds, boot screen. The image paths are in the `A` table at the top. |
 | `js/story.js` | Story layer: saved progress, unlocking sealed records, messages that arrive as you play, glitch atmosphere, the Technical Programs and Global Ops Map apps, channel 03. |
-| `js/os.js` | OS layer: Settings, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
+| `js/os.js` | OS layer: Settings and interface scale, notification centre, search results, terminal history and Tab completion, progress codes, window snapping, keyboard shortcuts, AEGIS-9 typing effect. |
 | `js/sim.js` | Live operations: satellite passes, network traffic, staff chatter, events and alarms; the Watchfloor app, widget and ticker. |
 | `js/records.js` | Record markings and compartments, clearance and read-ins, the About this record panel, record-ID links and detail crops. |
 | `js/people.js` | Personnel Directory (dossiers, badges, org chart) and the Access Log. |

@@ -379,7 +379,7 @@ const guideApps = [
   ['server', 'The K-17 compute hall.'],
   ['taskman', 'Running processes.'],
   ['recycle', 'Deleted files, sanitised.'],
-  ['settings', 'Wallpaper, colours, live operations, text size, progress codes.']
+  ['settings', 'Wallpaper, colours, live operations, interface size, text size, call voices, progress codes.']
 ];
 
 // Terminal commands. [command, text]
