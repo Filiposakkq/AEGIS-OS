@@ -376,12 +376,60 @@ function ping(freq = 660, dur = 0.045, vol = 0.012) {
   g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
   o.stop(audioCtx.currentTime + dur);
 }
+// where an alert takes you when tapped: an app id, or a record id; worked out from its title and text
+const ALERT_GO = [
+  [/NEW MESSAGE|SECURE COMMS|\[REVIEW\]|\[OPS\]/, 'comms'],
+  [/^CABLE/, 'brief'],
+  [/SECURITY|READ-IN|CLEARANCE|SPOT CHECK|DEVICE CONTROL/, 'security'],
+  [/SITE CONTROL|SITE POWER|DOOR/, 'site'],
+  [/AIR WATCH/, 'radar'],
+  [/OUTSTATIONS/, 'out'],
+  [/SITE COMMAND/, 'cmd'],
+  [/SURVEY CONTROL/, 'kes'],
+  [/COASTAL MET|^ALARM/, 'watch'],
+  [/CASE RANK/, 'casefile'],
+  [/FOR YOUR DESK|DUTY GRADE/, 'mission'],
+  [/CASE CLOSURE/, 'closure'],
+  [/PRINTER/, 'printer'],
+  [/POLYGRAPH/, 'polygraph'],
+  [/TYPE LAB/, 'typelab'],
+  [/EVIDENCE BOARD/, 'board'],
+  [/LANTERN/, 'tapes'],
+  [/ARCHIVE CUSTODY/, 'archive'],
+  [/SECURE PHONE|SECURE LINE/, 'phone'],
+  [/TRAINING|INDUCTION/, 'induct']
+];
+function alertGo(title, msg) {
+  if (/APP ISSUED|NEW ON YOUR DESKTOP/.test(title)) {
+    const hit = Object.entries(apps).find(([, [n]]) => msg.startsWith(n));
+    if (hit) return hit[0];
+  }
+  const mentor = typeof QUALS !== 'undefined' && Object.values(QUALS).find(d => title.startsWith(d.mentorName.split(',')[0]));
+  if (mentor) return mentor.app;
+  const g = ALERT_GO.find(([re]) => re.test(title));
+  if (g) return g[1];
+  const id = (msg.match(/(?<![\w-])([A-Z]{2,3}-\d{3}|0x0[0-3])(?![\w-])/) || [])[1];
+  return id && findFile(id) ? 'file:' + id : '';
+}
+function alertOpen(go) {
+  if (!go) return;
+  if (go.startsWith('file:')) openFile(go.slice(5));
+  else openApp(go);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  alertOpen(b.dataset.go);
+  b.classList.contains('mini-alert') && b.remove();
+});
 function pushAlert(title, msg) {
   const f = $('#alertfeed');
   if (!f) return;
-  const n = document.createElement('div');
-  n.className = 'mini-alert';
-  n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}</small>`;
+  const n = document.createElement('div'),
+    go = alertGo(title, msg);
+  n.className = 'mini-alert' + (go ? ' go' : '');
+  if (go) Object.assign(n.dataset, { go }), (n.title = 'Open');
+  n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}${go ? ' · tap to open' : ''}</small>`;
   f.append(n);
   setTimeout(() => n.remove(), 5200);
   ping(740, 0.05, 0.015);

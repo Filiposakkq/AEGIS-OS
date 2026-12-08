@@ -15096,3 +15096,21 @@ body.calm.storm #desktop::after {
   margin: 0;
   font-size: 12.5px;
 }
+/* alerts and notifications open what they are about (alertGo in js/app.js) */
+.mini-alert.go {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.mini-alert.go:hover {
+  border-color: var(--acc, #ff6d1f);
+}
+button.note-item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.note-item:hover {
+  border-color: var(--acc, #ff6d1f);
+}

@@ -177,7 +177,7 @@ let notes = (() => {
   })(),
   unseenNotes = 0;
 function logNote(title, msg) {
-  notes.unshift({ t: title, m: msg, at: time() });
+  notes.unshift({ t: title, m: msg, at: time(), go: alertGo(title, msg) });
   notes = notes.slice(0, 60);
   unseenNotes++;
   try {
@@ -196,7 +196,7 @@ function badge() {
 function notesApp() {
   unseenNotes = 0;
   setTimeout(badge);
-  return `<div class="pad">${header('WORKSTATION / ALERT HISTORY', 'Notifications')}${notes.length ? `<div class="toolbar"><button data-xa="notes-clear">Clear all</button></div><div class="note-list">${notes.map(n => `<div class="note-item"><b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}</small></div>`).join('')}</div>` : '<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`;
+  return `<div class="pad">${header('WORKSTATION / ALERT HISTORY', 'Notifications')}${notes.length ? `<div class="toolbar"><button data-xa="notes-clear">Clear all</button></div><div class="note-list">${notes.map(n => (n.go ? `<button class="note-item go" data-go="${esc(n.go)}">` : '<div class="note-item">') + `<b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}${n.go ? ' · open ›' : ''}</small>` + (n.go ? '</button>' : '</div>')).join('')}</div>` : '<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`;
 }
 
 // ---------- Search results ----------

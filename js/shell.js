@@ -84,8 +84,10 @@ function railMeta() {
     m.watch = ['COND ' + c, c <= 2 ? 'hot' : c === 3 ? 'warn' : 'dim'];
   }
   if (typeof progress !== 'undefined' && progress.access) {
+    // flagged entries you have not looked at yet: opening the Access Log counts as looking
     const f = progress.access.filter(e => e.flag).length;
-    if (f) m.accesslog = ['⚠ ' + f, 'warn'];
+    if (typeof windows !== 'undefined' && windows.has('accesslog')) progress.accessSeen = f;
+    if (f > (progress.accessSeen || 0)) m.accesslog = ['⚠ ' + (f - (progress.accessSeen || 0)), 'warn'];
   }
   if (typeof eligibility === 'function') {
     const rd = ALL_COMPS.filter(c => eligibility(c)[0] === 'brief').length,
