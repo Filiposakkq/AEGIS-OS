@@ -306,7 +306,15 @@ These are open threads that a future update could use. None of them should resol
 - What flies in a hot R-4808 is the IRON VEIL test vehicle. The player is not read in; the notice says to leave it alone. Intercepting it is an infraction and a call from Kade.
 - Lost light aircraft (squawk 7000) turn away when called on guard; if one crosses the hot range, Quill writes up a compromise. Drones heading for the runway must be intercepted; one that overflies it is an infraction.
 - From sealed stage 1, a **ghost track** can appear: its first-seen time is 660 s ahead of the radar clock, because the radar clock follows the archive clock, which follows JANUS. Reporting it brings op-47-8 on the phone, and eleven minutes later the real aircraft flies the same line.
-- Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 2–4 are planned.
+- Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST, built: Site Control), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 3–4 are planned.
+
+## Site Control, tier 2 (js/site.js, js/data/site.js)
+
+- From case rank SENIOR ANALYST the workstation holds the K-17 site desk, issued by Varga. Alarms (held doors, tailgating, hot inlets, dead cameras, mains dips, scheduled fire-door tests) each have one right action; one left four minutes is missed, and a missed perimeter alarm is an infraction (Quill calls). Locking an escape route (D-01, D-02, D-06) is an infraction too.
+- Once Sublevel 4 is known: "Room 4-11 opened by op-47-8" alarms (right answer: report). If you lock D-10, or cut Sublevel 4 airflow below 40%, op-47-8 undoes it 45 s later and calls: "The lock asks the clock whether it is time. The clock asks me."
+- CAM-09 and CAM-10 run 660 s ahead, because they take their time from the archive clock. Resync holds for eleven seconds. Flagging the skew brings Rusk's call.
+- The site meter reads 41 kW more than the listed feeders; from stage 2 the unlisted feeder below Hall C is shown. The daily generator test shows that load never drops (own supply); Varga calls it "archive cooling" and asks to be told first next time.
+- The time service: site master SR-11 caesium, archive clock +660 s (LC-11 from stage 1). Changing the archive clock's source is a tier 4 action.
 
 ## Present your case (Evidence Board → Case)
 

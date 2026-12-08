@@ -12357,6 +12357,10 @@ body.mobile .g-how {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.rd-acts button {
+  border: 1px solid var(--line, #3a4048);
+  min-height: 38px;
+}
 .rd-acts .danger {
   border-color: #8a3b30;
   color: #f0a090;
@@ -12417,4 +12421,72 @@ body.mobile .rd-top > div {
   background-position: center 30%;
   color: transparent;
   max-height: none;
+}
+label.file-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+/* Site Control (tier 2): alarms, doors and cameras, power and air, time */
+.st-pane {
+  overflow: auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.st-pane h3 {
+  margin: 14px 0 6px;
+}
+.st-alarm {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #5a3b2a;
+  border-left: 3px solid #ff6f22;
+  background: #1c1a19;
+}
+.st-alarm p {
+  margin: 4px 0 8px;
+}
+.st-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-acts button,
+.st-table button {
+  border: 1px solid var(--line, #3a4048);
+  padding: 5px 10px;
+  min-height: 32px;
+}
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.st-table th,
+.st-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #1f1e1d;
+  text-align: left;
+}
+.st-table tr.locked td {
+  color: #f0a090;
+}
+.st-pane .bad,
+.st-done .bad {
+  color: #e8705a;
+}
+.st-done .ok {
+  color: #6fcf8a;
+}
+.st-tag {
+  color: #d7c18a;
+}
+.st-notes li {
+  margin-bottom: 4px;
+}
+body.mobile .st-table th,
+body.mobile .st-table td {
+  padding: 5px 4px;
+}
+.st-table th {
+  white-space: nowrap;
 }

@@ -242,7 +242,7 @@ document.addEventListener(
   },
   true
 );
-setInterval(() => {
+every(() => {
   if (authStep !== 'token') return;
   const c = document.getElementById('tokenCode'),
     bar = document.getElementById('tokenBar');

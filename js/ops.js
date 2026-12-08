@@ -337,7 +337,7 @@ function drawCall() {
   const log = el.querySelector('.cu-log');
   if (log) log.scrollTop = log.scrollHeight;
 }
-setInterval(() => {
+every(() => {
   const t = document.querySelector('#callUI .cu-t');
   if (t && call && call.ts) t.textContent = mmss((Date.now() - call.ts) / 1000);
 }, 1000);
@@ -556,7 +556,7 @@ function burnTick() {
     w?.querySelectorAll('[data-burnat]').forEach(x => (x.textContent = mmss((+x.dataset.burnat - Date.now()) / 1000)));
   }
 }
-setInterval(burnTick, 1000);
+every(burnTick, 1000);
 function printerApp() {
   const out = printsOut(),
     bag = openBag(),
@@ -781,7 +781,7 @@ document.addEventListener(
 );
 // once a second: move the satellites, refresh the side panel and the clock; redraw when an alarm starts or ends
 let owAlarm = null;
-setInterval(() => {
+every(() => {
   const w = windows.get('map');
   if (!w || mapMode !== 'wall' || w.classList.contains('min') || document.hidden) return;
   const al = sim.alarm ? sim.alarm.id : null;

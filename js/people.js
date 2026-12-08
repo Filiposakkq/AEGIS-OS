@@ -309,7 +309,7 @@ document.addEventListener(
   },
   true
 );
-setInterval(() => {
+every(() => {
   const w = windows.get('accesslog');
   if (!document.hidden && w && auditFilter !== 'me' && w.querySelector('.body').scrollTop < 10) refreshApp('accesslog');
 }, 30000);

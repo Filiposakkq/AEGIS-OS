@@ -150,6 +150,18 @@ const { chromium } = require('playwright');
   });
   await p.waitForTimeout(2500);
   out.afterReset = await p.evaluate(() => stage());
+  // every record id mentioned in the data points to a real record
+  out.badRefs = await p.evaluate(() => {
+    const known = new Set([...data, ...sealed].map(r => r.id));
+    const refs = [
+      ...[...data, ...sealed].flatMap(r => (r.related || []).map(x => [r.id, x])),
+      ...Object.entries(crossLinks).flatMap(([k, v]) => [[k, k], ...v.map(x => [k, x])]),
+      ...[...briefItems, ...cables].flatMap(b => (b.recs || []).map(x => [b.id || b.head, x])),
+      ...boardCases.flatMap(c => c.keys.filter(k => !k.includes(':')).map(x => [c.id, x]))
+    ];
+    return refs.filter(([, x]) => !known.has(x)).map(([a, x]) => a + '→' + x);
+  });
+  if (out.badRefs.length) console.log('FAIL broken record links: ' + out.badRefs.join(', '));
   out.errs = errs;
   console.log(JSON.stringify(out, null, 1));
   await b.close();

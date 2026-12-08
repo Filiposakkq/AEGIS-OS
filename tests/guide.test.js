@@ -63,6 +63,43 @@ const { chromium } = require('playwright');
     ),
     'search reaches app pages'
   );
+  // stuck: active but no progress for six minutes suggests the next task, once
+  ok(
+    await p.evaluate(() => {
+      const t0 = Date.now();
+      stuckTick(t0);
+      lastInput = t0 + STUCK_MS;
+      const quiet = stuckTick(t0 + 60000),
+        x = stuckTick(t0 + STUCK_MS + 1000),
+        again = stuckTick(t0 + STUCK_MS + 2000);
+      return (
+        !quiet && x && !x.done && !again && /Not sure what next/.test(document.querySelector('#toast').textContent)
+      );
+    }),
+    'stuck hint names the next task'
+  );
+  // room tone follows the app in front
+  ok(
+    await p.evaluate(async () => {
+      snd.ambient(true);
+      openApp('radar');
+      await new Promise(r => setTimeout(r, 1300));
+      const r = snd.roomNow();
+      snd.ambient(false);
+      return r === 'radar';
+    }),
+    'room tone follows the app'
+  );
+  // a backup file loads like a code
+  await p.evaluate(() => openApp('settings'));
+  await p.waitForTimeout(300);
+  await p.setInputFiles('.code-file', {
+    name: 'b.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(await p.evaluate(() => progressCode()))
+  });
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /PROGRESS LOADED/.test(document.querySelector('#toast').textContent)), 'backup file loads');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

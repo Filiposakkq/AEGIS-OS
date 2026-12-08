@@ -143,8 +143,8 @@ function settingsApp() {
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
  <h3>Call voices</h3><div class="toolbar set-row">${opt('voice', { on: 'Spoken', off: 'Captions only' })}</div><p class="muted small">Every call has a recorded voice. Lines without one use your browser's English voices.</p>
  <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn ? 'on' : ''}">${audioOn ? 'Ambient sound on' : 'Ambient sound off'}</button></div>
- <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off.</p>
- <textarea class="address prog-code" rows="3" readonly>${progressCode()}</textarea><div class="toolbar set-row"><button data-xa="code-copy">Copy code</button></div>
+ <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off, or keep a backup file.</p>
+ <textarea class="address prog-code" rows="3" readonly>${progressCode()}</textarea><div class="toolbar set-row"><button data-xa="code-copy">Copy code</button><button data-xa="code-file">Save backup file</button><label class="action file-btn">Load backup file<input type="file" class="code-file" accept=".txt,text/plain" hidden></label></div>
  <form class="code-in"><input class="address" placeholder="Paste a progress code" aria-label="Progress code"><button class="action">Load code</button></form>
  <h3>Keyboard shortcuts (desktop)</h3><table class="spec-table">${shortcuts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
  <h3>Reset</h3><p class="muted">Erase all saved progress (sealed records, messages, board, findings) and start over.</p><button class="action danger" data-xa="reset">${document.body.dataset.resetArm ? 'Tap again to erase everything' : 'Reset progress'}</button></div>`;
@@ -214,6 +214,10 @@ function runSearch(q) {
 // ---------- Terminal: history and Tab completion ----------
 const termHist = [];
 let histAt = 0;
+document.addEventListener('change', e => {
+  const f = e.target.matches?.('.code-file') && e.target.files[0];
+  if (f) f.text().then(importCode);
+});
 document.addEventListener(
   'submit',
   e => {
@@ -391,6 +395,15 @@ document.addEventListener('click', e => {
       $('#sound').click();
       setTimeout(() => refreshApp('settings'), 30);
       break;
+    case 'code-file': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([progressCode()], { type: 'text/plain' }));
+      a.download = `aegis-progress-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('BACKUP FILE SAVED');
+      break;
+    }
     case 'code-copy': {
       const t = b.closest('.pad').querySelector('.prog-code');
       t.select();
@@ -466,7 +479,7 @@ const isLocked = () => $('#lockscreen').style.display !== 'none';
     { capture: true, passive: true }
   )
 );
-setInterval(() => {
+every(() => {
   if (isLocked()) return void (idleAt = Date.now());
   const left = IDLE_LOCK - Math.floor((Date.now() - idleAt) / 1000);
   if (left > IDLE_WARN) return;

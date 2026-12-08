@@ -1,7 +1,7 @@
 // Range Control (app: radar): a live air picture over Outpost VANTA-3 and the coast. Tracks move while you do
 // other work. Pick one, read its squawk, height, speed and zone against the flight plans and notices, radio it if
 // you need to, identify it and choose what to do. Wrong calls have consequences (calls, infractions).
-// Issued at case rank ANALYST; the later facility tiers are listed but not installed. Data: js/data/radar.js.
+// Issued at case rank ANALYST; tier 2 is Site Control (js/site.js), the later tiers are listed but not installed. Data: js/data/radar.js.
 
 Object.assign(progress, { radar: { on: false, ok: 0, bad: 0, log: [] } }, { ...progress });
 let rdTracks = [],
@@ -308,7 +308,7 @@ function rdLiveHtml() {
 function rdDetail() {
   const t = rdTracks.find(x => x.id === rdSel && !x.gone);
   if (!t)
-    return `<div class="rd-detail none"><b>Pick a track</b><p class="muted small">Click a track on the scope. Check its squawk, height, speed and zone against <b>Plans & notices</b>, radio it on guard if you need to, then identify it and decide.</p></div>`;
+    return `<div class="rd-detail none"><b>Pick a track</b><p class="muted small">Tap or click a track on the scope. Check its squawk, height, speed and zone against <b>Plans & notices</b>, radio it on guard if you need to, then identify it and decide.</p></div>`;
   const k = RADAR_KINDS[t.kind];
   return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : ''}</div><h3>${esc(t.cs || 'NO IDENTITY')}</h3><div class="rd-live">${rdLiveHtml()}</div>
  ${rdSay[t.id] ? `<p class="rd-say">“${esc(rdSay[t.id])}”</p>` : ''}
@@ -356,7 +356,8 @@ function rdTiers() {
   return `<div class="rd-tiers"><p class="muted small">Facility controls are issued to this workstation by case rank.</p>${RADAR_TIERS.map(
     ([n, name, what, r]) => {
       const has = progress.rank >= r;
-      return `<div class="rd-tier${n === '1' && has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${n === '1' ? (has ? 'Issued. You are on it.' : 'Issued at ' + ranks[r].name) : has ? 'Your rank allows it. Not installed on this workstation yet.' : 'Needs case rank ' + ranks[r].name}</small></div>`;
+      const app = { 1: 'radar', 2: 'site' }[n];
+      return `<div class="rd-tier${app && has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${app ? (has ? `Issued: <button class="rec-link" data-open="${app}">${apps[app][0]} →</button>` : 'Issued at ' + ranks[r].name) : has ? 'Your rank allows it. Not installed on this workstation yet.' : 'Needs case rank ' + ranks[r].name}</small></div>`;
     }
   ).join('')}</div>`;
 }
@@ -400,7 +401,11 @@ document.addEventListener('click', e => {
   const k = e.target.closest('[data-rtk]');
   if (k) {
     rdSel = k.dataset.rtk;
-    return refreshApp('radar');
+    refreshApp('radar');
+    // on a phone the details sit below the scope
+    if (isPhone())
+      windows.get('radar')?.querySelector('.rd-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
   }
   const tb = e.target.closest('[data-rtab]');
   if (tb) {

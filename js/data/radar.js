@@ -1,6 +1,6 @@
 // Data for js/radar.js: Range Control, the air picture over Outpost VANTA-3 and the coast.
 // The scope is a 100 × 100 box with VANTA-3 in the middle; one unit is 1.33 nautical miles.
-// Tier 1 of the facility controls; the later tiers are listed in RADAR_TIERS and are not built yet.
+// Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), the later tiers are listed in RADAR_TIERS and not built yet.
 
 const RADAR_RANK = 1; // ANALYST
 const RADAR_NM = 1.33;

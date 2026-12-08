@@ -105,12 +105,16 @@ const { chromium } = require('playwright');
     await p.evaluate(() => /four eleven/.test(document.querySelector('.td-side').textContent)),
     'hidden message in notes'
   );
-  await p.evaluate(() => {
-    const v = document.querySelector('.td-scrub');
-    v.value = 200;
-    v.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  ok(await p.evaluate(() => Math.abs(tape.pos - 200) < 2), 'scrub moves tape');
+  // checked in the same tick: the tape is still playing and would move on under load
+  ok(
+    await p.evaluate(() => {
+      const v = document.querySelector('.td-scrub');
+      v.value = 200;
+      v.dispatchEvent(new Event('input', { bubbles: true }));
+      return Math.abs(tape.pos - 200) < 2;
+    }),
+    'scrub moves tape'
+  );
   // polygraph
   await p.evaluate(() => {
     tape.play = false;

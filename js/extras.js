@@ -37,7 +37,8 @@ const score = () =>
   progress.finds.length * 8 +
   progress.theories.length * 12 +
   casesWon() * 10 +
-  Math.min(40, (progress.radar?.ok || 0) * 2);
+  Math.min(40, (progress.radar?.ok || 0) * 2) +
+  Math.min(40, (progress.site?.ok || 0) * 2);
 function rankNow() {
   const s = score();
   let r = 0;
@@ -119,7 +120,7 @@ function compareApp() {
  <div class="winbox cmp-result">${found ? `<div class="label green">FINDING LOGGED</div><p>${esc(p.find)}</p><button class="action" data-file="${p.file}">Open ${p.file}</button>` : '<p class="muted">No finding logged for this pair yet.</p>'}</div>
  <p class="muted">Findings logged: ${progress.finds.length} / ${comparePairs.length}</p></div>`;
 }
-setInterval(
+every(
   () =>
     document.querySelectorAll('.cmp-stage.mode-blink').forEach(s => {
       s.classList.toggle('show-b');

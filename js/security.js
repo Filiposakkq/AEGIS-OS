@@ -602,7 +602,7 @@ function readoutHtml() {
 
 // ---------- ticks, clicks and forms ----------
 let escortWas = false;
-setInterval(() => {
+every(() => {
   let ch = false;
   for (const x of progress.contacts)
     if (x.st === 'due' && Date.now() > x.at + CONTACT_MINUTES * 60000) {

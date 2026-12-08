@@ -11,6 +11,7 @@ const CONSOLE_SKIP = /^(file|msg|photo):|^(terminal|ai|rumors|notifications|sear
 const REFRESHABLE = new Set([
   'doors',
   'radar',
+  'site',
   'closure',
   'brief',
   'people',

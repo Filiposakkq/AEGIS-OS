@@ -316,7 +316,7 @@ function tapeStep() {
     if (sb.textContent !== t) sb.textContent = t;
   }
 }
-setInterval(tapeStep, 100);
+every(tapeStep, 100);
 function tapeCmd(k) {
   const r = curReel();
   if (k === 'play') {
@@ -486,7 +486,7 @@ function polyTick() {
     if (poly.left <= 0) polyAnswer(null);
   }
 }
-setInterval(polyTick, 150);
+every(polyTick, 150);
 function polygraphApp() {
   const last = progress.poly;
   let body;
