@@ -100,6 +100,26 @@ const { chromium } = require('playwright');
     }),
     'apps are hidden until issued, and issued with the rank'
   );
+  // ranks need more than points, and a promotion shows the card without blocking the desk
+  ok(
+    await p.evaluate(() => {
+      const need = rankNeed(3)
+        .map(([t]) => t)
+        .join();
+      promote('rank', 2);
+      const card = document.querySelector('#promo .pr-name')?.textContent,
+        passes = getComputedStyle(document.querySelector('#promo')).pointerEvents === 'none';
+      document.querySelector('[data-promo="ok"]').click();
+      return (
+        /sealed record/.test(need) &&
+        /theory/.test(need) &&
+        card === ranks[2].name &&
+        passes &&
+        !document.querySelector('#promo')
+      );
+    }),
+    'rank needs sealed records and theories; the promotion card shows and closes'
+  );
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

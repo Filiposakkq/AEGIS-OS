@@ -1,5 +1,5 @@
 // AEGIS OS sound: everything is synthesised with Web Audio (no audio files).
-// snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge.
+// snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge, promote.
 // snd.voice(text) uses the browser's speech voice. snd.morse(text, lamp) keys Morse, calls lamp(true/false) and vibrates on phones.
 // snd.ambient(on) starts or stops the background hum + static used by the taskbar sound button.
 // One audio element plays every voice clip. Phones only let an element play during a tap, so this one is
@@ -149,6 +149,13 @@ const snd = (() => {
       o.stop(t + 2.6);
       hiss(t + 2.5, 0.3, 0.1, 4000);
       return 3;
+    },
+    // a rising chord, then the stamp
+    promote(t) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.11, 0.7, 0.045, 'triangle'));
+      hiss(t + 0.62, 0.14, 0.25, 160, 1.4);
+      tone(70, t + 0.62, 0.25, 0.12);
+      return 1.3;
     }
   };
   function play(type) {

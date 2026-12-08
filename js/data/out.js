@@ -1,7 +1,7 @@
 // Data for js/out.js: Outstations, tier 3 of the facility controls. Two remote sites run from this desk:
 // the VANTA-3 airfield (runway, lights, arrester cables, hangar doors, snow, vehicles) and the North Relay links
 // (four links between K-17 and the relay, and the traffic you route over them). Issued at case rank
-// INVESTIGATOR, after qualifying (js/quals.js). The airfield diagram is a 160 × 90 box.
+// INVESTIGATOR with Site Control qualified, after qualifying (js/quals.js). The airfield diagram is a 160 × 90 box.
 
 const OUT_RANK = 3; // INVESTIGATOR
 const OUT_MISS_MS = 180000; // a task left this long is missed

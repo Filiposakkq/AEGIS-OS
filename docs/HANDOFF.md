@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #57 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #59 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -78,6 +78,12 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Clearance gates:** Tape Deck needs NIGHTGLASS; Signal Intercept's channel 03 needs NIGHTGLASS (the 0x03 hint says so); Survey Control needs **KESTREL**, a new compartment in `compDefs` offered only to a Duty Commander read into NIGHTGLASS (`eligibility`, `decide` in `js/security.js`).
 - **Survey Control** (`js/kes.js`, data `js/data/kes.js`, `QUALS.kes`, mentor Sato). Side view, Weather tab with the forecast, situations with one right action. Test: `tests/kes.test.js`.
 - Fixed: desk tabs moved into the console side nav did nothing for Site Control, Outstations and Site Command (handlers checked the app's own container; now the window).
+
+## Ranks and dependencies (PR #59)
+
+- **Rank requirements:** `ranks` in `js/data/extras.js` can need `sealed` (records restored) and `theories` (board theories proven) besides points: SENIOR ANALYST needs 1 sealed, INVESTIGATOR 2 sealed and 1 theory (records alone are 225 points, enough to skip the story). `rankNeed(i)`, `rankNeedTxt(i)`, `rankNow()` in `js/extras.js`; `progress.rank` never drops, so old saves keep their rank.
+- **Promotion moment:** `promote('rank'|'duty', i)` in `js/ladder.js` shows a card (insignia, stamp, memo, the apps it issues) that never blocks the desk: only its buttons take taps; it closes after 9 s, on Continue or Escape, and queues. Sound clip `promote` in `js/sound.js`. Called from `checkRank()` and a passed check ride.
+- **Dependency fixes:** Time Sync is core (clock duty and the ticker send Trainees there); Case Closure is also issued once 4 sealed records are restored (`story` in `APP_ISSUE`); the Handbook app list shows what each locked app needs; desk texts name the desk you must qualify on first.
 
 ## Next (pick one)
 

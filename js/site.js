@@ -2,7 +2,7 @@
 // staff walk between rooms and badge through doors, doors open, close and lock, alarms flash where they
 // happen. Tap a door to lock or release it, a camera to check its clock. The power page is a one-line
 // diagram with breakers you can open; the generator test runs along its lines. Some of it answers back.
-// Issued at case rank SENIOR ANALYST, after qualifying (js/quals.js). Data: js/data/site.js.
+// Issued at case rank SENIOR ANALYST with Air Watch qualified, after qualifying (js/quals.js). Data: js/data/site.js.
 
 Object.assign(
   progress,

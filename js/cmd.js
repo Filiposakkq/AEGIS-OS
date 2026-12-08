@@ -2,7 +2,7 @@
 // Situations arrive (smoke, a threat call, a copied badge, a test, IRON VEIL, Sublevel 4, the clock jump); for each
 // you choose one action. Lockdown and the clock cut need today's authenticator from the code card (two-person
 // integrity); evacuation never waits. The site tab shows zones, people and the muster point; the clocks tab shows
-// where the archive time service takes its time from. Issued at case rank REFERENCE, after qualifying (js/quals.js).
+// where the archive time service takes its time from. Issued at REFERENCE with Outstations qualified, after qualifying (js/quals.js).
 // Data: js/data/cmd.js.
 
 Object.assign(

@@ -3,7 +3,7 @@
 // the runway, Hangar 2 opening); each lists what must be true, ticked live as you set the controls, and you
 // confirm when it is. North Relay: four links to the relay and the traffic on them. When a link fails you move
 // its traffic to another link with room, and never put secret traffic on HF. Some traffic is on no link at all.
-// Issued at case rank INVESTIGATOR, after qualifying (js/quals.js). Data: js/data/out.js.
+// Issued at case rank INVESTIGATOR with Site Control qualified, after qualifying (js/quals.js). Data: js/data/out.js.
 
 Object.assign(
   progress,
