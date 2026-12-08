@@ -74,6 +74,36 @@ const SITE_AIR = [
   ['Archive vault', 18, 35],
   ['Sublevel 4', 24, 60]
 ];
+// The live plan, in % of the plan box (the same layout as the Badge & Door Log): [name, x, y, w, h, door]
+const SITE_ROOMS = {
+  1: [
+    ['LOBBY', 2, 62, 18, 34, 'D-01'],
+    ['WATCHFLOOR', 20, 6, 24, 40, 'D-02'],
+    ['SECURITY OFFICE', 20, 62, 22, 30, 'D-03'],
+    ['ARCHIVE', 46, 6, 20, 40, 'D-04'],
+    ['INTAKE BAY', 44, 66, 18, 26, 'D-06'],
+    ['HALL C', 64, 38, 30, 42, 'D-05'],
+    ['NORTH ANNEX', 78, 2, 20, 22, 'D-07']
+  ],
+  4: [
+    ['STAIRWELL', 10, 20, 18, 40, 'D-09'],
+    ['SERVICE CORRIDOR', 28, 38, 36, 14, ''],
+    ['ROOM 4-11', 62, 20, 26, 48, 'D-10']
+  ]
+};
+// People who walk the plan: [person, rooms they go between]. Nobody walks Sublevel 4.
+const SITE_STAFF = [
+  ['voss', ['WATCHFLOOR', 'LOBBY']],
+  ['petrov', ['WATCHFLOOR', 'LOBBY']],
+  ['timea', ['WATCHFLOOR', 'LOBBY']],
+  ['orlov', ['ARCHIVE', 'NORTH ANNEX', 'LOBBY']],
+  ['rusk', ['HALL C', 'LOBBY']],
+  ['quill', ['SECURITY OFFICE', 'LOBBY']],
+  ['ward', ['INTAKE BAY', 'LOBBY']],
+  ['fenn', ['HALL C', 'LOBBY']]
+];
+// Power one-line diagram: feeders you can switch, and the ones you must not
+const SITE_VITAL = ['Hall C (compute)', 'Watchfloor'];
 const SITE_GEN_MS = 20000; // a generator test runs twenty seconds
 const SITE_OVERRIDE_MS = 45000; // how long your lock on 4-11, or your cut to its air, lasts
 const SITE_TIERS_NOTE =
@@ -133,6 +163,17 @@ callScript.push(
     vm: 'Rusk. About CAM-10. Its clock is not ours. Call me.'
   },
   {
+    id: 'c-site-cut',
+    who: 'varga',
+    on: 'site:cut',
+    wait: 5,
+    lines: [
+      ['them', 'Varga. Somebody just opened a breaker on a vital feeder. From your desk.'],
+      ['them', 'Close it. Now. Then write me one paragraph on why, and make it a good one.']
+    ],
+    vm: 'Varga. You switched off a vital feeder. Close it and call me.'
+  },
+  {
     id: 'c-site-gentest',
     who: 'varga',
     on: 'site:gentest',
@@ -154,6 +195,6 @@ storyMessages.push({
     'DIRECTOR',
     'Site Control is yours',
     'SYS-017',
-    'From tonight your workstation also holds the K-17 site desk: doors, cameras, power, air and the time service. Answer the alarms, keep the escape routes open and run the weekly generator test. Tier 4 actions stay with my office. — E. Varga, Systems Director'
+    'You passed the check ride. From tonight your workstation also holds the K-17 site desk: doors, cameras, power, air and the time service. Answer the alarms, keep the escape routes open and run the daily generator test. Tier 4 actions stay with my office. — E. Varga, Systems Director'
   ]
 });

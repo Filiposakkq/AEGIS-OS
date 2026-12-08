@@ -300,7 +300,9 @@ These are open threads that a future update could use. None of them should resol
 - **Need to know:** op-47-8 sometimes calls the need-to-know line asking how long you were in room 4-11 ("we counted eleven minutes").
 
 
-## Range Control and the facility tiers (js/radar.js, js/data/radar.js)
+## Air Watch and the facility tiers (js/radar.js, js/data/radar.js)
+
+- Formerly Range Control. The alert pair (ALERT 1) flies from VANTA-3; you steer it, it catches within 2.4 NM, it comes home on low fuel. A **spoofed** track is a drone copying a live airliner's callsign and squawk; on guard it claims flight level 370 while the radar shows 600 ft and 85 knots.
 
 - From case rank ANALYST, K-17 watches the sky over **Outpost VANTA-3** for Site Chief Kade. The scope shows airway **J-19** (airliners), the **SABLE** training area (military trainers), the **Coastal Met** balloon station, coastal clutter, and the **R-4808** range south of Hangar 2, hot six minutes in every twelve.
 - What flies in a hot R-4808 is the IRON VEIL test vehicle. The player is not read in; the notice says to leave it alone. Intercepting it is an infraction and a call from Kade.
@@ -308,7 +310,14 @@ These are open threads that a future update could use. None of them should resol
 - From sealed stage 1, a **ghost track** can appear: its first-seen time is 660 s ahead of the radar clock, because the radar clock follows the archive clock, which follows JANUS. Reporting it brings op-47-8 on the phone, and eleven minutes later the real aircraft flies the same line.
 - Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST, built: Site Control), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 3–4 are planned.
 
+## Qualification (js/quals.js, js/data/quals.js)
+
+- Rank only allows a facility desk. Security (Quill) runs the duty read-in; the check ride is flown under Kade (Air Watch) or Varga (Site Control). Nothing done in the simulator or on the ride counts or costs: the mentor catches mistakes. A failed ride can be retried after ten minutes. Saves that held a desk before qualification existed keep it.
+
 ## Site Control, tier 2 (js/site.js, js/data/site.js)
+
+- The plan shows staff walking their usual rooms (Voss, Petrov, Timea on the watchfloor; Orlov the archive; Quill security; Rusk, Ward, Fenn). A door you lock refuses their badge and they turn back. Sublevel 4 (stairwell, service corridor, room 4-11) appears on the plan once known, marked "Not on the current drawings".
+- Opening the Hall C or watchfloor feeder is an infraction and a call from Varga.
 
 - From case rank SENIOR ANALYST the workstation holds the K-17 site desk, issued by Varga. Alarms (held doors, tailgating, hot inlets, dead cameras, mains dips, scheduled fire-door tests) each have one right action; one left four minutes is missed, and a missed perimeter alarm is an infraction (Quill calls). Locking an escape route (D-01, D-02, D-06) is an infraction too.
 - Once Sublevel 4 is known: "Room 4-11 opened by op-47-8" alarms (right answer: report). If you lock D-10, or cut Sublevel 4 airflow below 40%, op-47-8 undoes it 45 s later and calls: "The lock asks the clock whether it is time. The clock asks me."

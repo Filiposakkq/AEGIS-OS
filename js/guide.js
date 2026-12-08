@@ -283,7 +283,16 @@ function taskList() {
       T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
-    n(() => rdIssued() && !progress.radar.on) && T('Range Control is yours', 'Take the watch over VANTA-3.', 'radar'),
+    ...['air', 'site'].map(
+      k =>
+        n(() => qualMode(k) === 'gate') &&
+        T(
+          `Qualify for ${QUALS[k].name}: step ${qualStep(k)} of 3`,
+          'Your rank allows it. Finish the qualification.',
+          QUALS[k].app
+        )
+    ),
+    n(() => rdIssued() && !progress.radar.on) && T('Air Watch is yours', 'Take the watch over VANTA-3.', 'radar'),
     n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site desk.', 'site'),
     n(() => siteIssued() && siteOpen().length) > 0 &&
       T(`${siteOpen().length} site alarm${siteOpen().length === 1 ? '' : 's'}`, 'Answer them in Site Control.', 'site'),

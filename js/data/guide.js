@@ -380,11 +380,11 @@ const guideApps = [
   ],
   [
     'radar',
-    'Range Control: the live air picture over Outpost VANTA-3 and the coast, issued at case rank ANALYST. Identify each track from its squawk, height, speed and zone against the flight plans and notices; radio lost pilots, intercept what heads for the runway, close the range when something uncleared is about to enter a hot R-4808, and leave the range traffic alone.'
+    'Air Watch: the live air picture over Outpost VANTA-3 and the coast. Reach case rank ANALYST, then qualify: simulator, duty read-in, check ride. Identify each track against the flight plans; call pilots on guard and pick what you say; scramble the alert pair and steer it by tapping the scope; close the range when something uncleared is about to enter a hot R-4808. Flight strips sort tracks into New, Watching and Done (drag them or use the arrows). Some transponders lie.'
   ],
   [
     'site',
-    'Site Control: the K-17 site desk, issued at case rank SENIOR ANALYST. Answer alarms with the right action; lock and release doors (never the escape routes); check camera clocks; run the daily generator test; set airflow; read the time service.'
+    'Site Control: the K-17 site desk. Reach case rank SENIOR ANALYST, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
   ],
   ['compare', 'Put two images side by side.'],
   ['people', 'Staff dossiers and the org chart.'],
@@ -904,33 +904,34 @@ const guideHow = {
       'Pin records, people, places, photos and notes.',
       'Tie two cards with string and label it.',
       'Answer the open questions by tying the right records.',
-      'Pin evidence too: a door swipe (Badge & Door Log), a call or statement (a dossier’s What you have tab), a radar track (Range Control).',
+      'Pin evidence too: a door swipe (Badge & Door Log), a call or statement (a dossier’s What you have tab), a radar track (Air Watch).',
       'Case tab: choose an answer, cite up to four cards that prove it, and present it to H. Arendt. Right answer with the right cards is accepted and raises your rank; a wrong answer is on your record.'
     ],
     'Leads lists records the wall points at; the timeline puts cards in order.'
   ],
   radar: [
-    'VANTA-3 cannot watch its own sky, so K-17 does. Most traffic is harmless; the job is knowing which is not. Issued at case rank ANALYST.',
+    'VANTA-3 cannot watch its own sky, so K-17 does. Most traffic is harmless; the job is knowing which is not. Case rank ANALYST, then qualification: simulator, duty read-in with Security, check ride under Kade.',
     [
       'Opening it takes the watch: tracks appear and move whether the window is open or not. Hand over the watch to stop.',
+      'Flight strips: every new track gets a strip in New. Move it to Watching or Done with the arrows, or drag it.',
       'Pick a track. Read its squawk, height, speed, heading and zone, and compare them with Plans & notices.',
-      'No flight plan and squawk 7000? Radio it on guard first. Lost pilots turn away when called.',
-      'Identify it, then: Log (harmless), Scramble intercept (heading for the runway and not answering), Close the range (something uncleared about to enter a hot R-4808), or Report (what should not be possible).',
-      'Anything inside a hot R-4808 with a notice on it is not yours to intercept.',
-      'Controls lists the facility tiers your rank will issue.'
+      'No flight plan and squawk 7000? Call it on guard and pick what you say. Lost pilots turn away when called.',
+      'A transponder can lie: an airliner callsign at 600 ft and 85 knots is not an airliner.',
+      'Scramble intercept launches the alert pair. Tap the scope to steer it; it catches the target when close, and comes home on low fuel.',
+      'Close the range when something uncleared is about to enter a hot R-4808. Report what should not be possible. Leave the range traffic alone.'
     ],
     'Wrong calls bring calls from Kade or Quill, and some are infractions. Right calls count towards your case rank.'
   ],
   site: [
-    'Tier 2 of the facility controls: the K-17 site desk. Issued at case rank SENIOR ANALYST.',
+    'Tier 2 of the facility controls: the K-17 site desk. Case rank SENIOR ANALYST, then qualification: simulator, duty read-in with Security, check ride under Varga.',
     [
-      'Opening it takes the desk. Alarms arrive whether the window is open or not; each offers the same five actions and one is right.',
+      'Opening it takes the desk. Alarms arrive whether the window is open or not and flash on the plan where they happen; each offers the same five actions and one is right.',
       'Held-open door: close and secure. Two through on one swipe: report to Security. Hot inlet: raise airflow. Dead camera: send a technician. Scheduled tests and UPS-carried dips: log.',
-      'Doors & cameras: lock or release any door, but never an escape route (D-01, D-02, D-06). Each camera shows its clock against site time.',
-      'Power & air: run the generator test once a day and compare the feeders with the site meter. Set airflow per zone.',
+      'Plan: the dots are people badging through doors. Tap a door to lock or release it; a locked door turns people back. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
+      'Power & air: a one-line diagram from grid and generator to each feeder. Tap a breaker to open it, but never Hall C or the watchfloor. Run the generator test once a day and compare the feeders with the site meter.',
       'Time & log: where each clock takes its time from, and everything this desk did.'
     ],
-    'An alarm left for four minutes counts as missed; a missed perimeter alarm, or a locked escape route, is an infraction. Right calls count towards your case rank.'
+    'An alarm left for four minutes counts as missed; a missed perimeter alarm, a locked escape route or a cut vital feeder is an infraction. Right calls count towards your case rank.'
   ],
   ach: [
     'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',
