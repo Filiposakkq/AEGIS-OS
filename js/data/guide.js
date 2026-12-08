@@ -384,15 +384,15 @@ const guideApps = [
   ],
   [
     'site',
-    'Site Control: the K-17 site desk. Reach case rank SENIOR ANALYST, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
+    'Site Control: the K-17 site desk. Reach case rank SENIOR ANALYST and qualify on Air Watch first, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
   ],
   [
     'out',
-    'Outstations: tier 3, the VANTA-3 airfield and the North Relay links. Reach case rank INVESTIGATOR, then qualify. Airfield: set the runway, lights, arrester cables and Hangar 1, send the plough, call vehicles off; each task ticks live as you get it right. North Relay: route traffic over four links, move it when one fails, never put secret traffic on HF.'
+    'Outstations: tier 3, the VANTA-3 airfield and the North Relay links. Reach case rank INVESTIGATOR and qualify on Site Control first, then qualify. Airfield: set the runway, lights, arrester cables and Hangar 1, send the plough, call vehicles off; each task ticks live as you get it right. North Relay: route traffic over four links, move it when one fails, never put secret traffic on HF.'
   ],
   [
     'cmd',
-    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank REFERENCE, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
+    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank REFERENCE and qualify on Outstations first, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
   ],
   [
     'kes',
@@ -941,7 +941,7 @@ const guideHow = {
     'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank.'
   ],
   site: [
-    'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST, after a qualification with Varga.',
+    'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST once you are qualified on Air Watch, after a qualification with Varga.',
     [
       'Opening it takes the desk. Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
       'Held-open door: close and secure. Two people on one swipe: report to Security. Hot air inlet: raise airflow. Dead camera: send a technician. Scheduled tests and short power dips: log them.',
@@ -951,7 +951,7 @@ const guideHow = {
     'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction.'
   ],
   out: [
-    'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR, after a qualification with Kade.',
+    'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR once you are qualified on Site Control, after a qualification with Kade.',
     [
       'Opening it takes the desk. Tasks arrive for the airfield and the relay; each tab shows how many wait.',
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
@@ -962,7 +962,7 @@ const guideHow = {
     'A task left three minutes is missed.'
   ],
   cmd: [
-    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE, after a qualification with Petrov.',
+    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE once you are qualified on Outstations, after a qualification with Petrov.',
     [
       'Opening it takes the desk. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',

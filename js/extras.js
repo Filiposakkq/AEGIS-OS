@@ -41,11 +41,30 @@ const score = () =>
 // the same rule in words, for the Case File and Mission Control
 const SCORE_RULE =
   '1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted, and 2 per right call on a facility desk (up to 40 per desk).';
+// what rank i needs: [text, met] for each requirement
+function rankNeed(i) {
+  const k = ranks[i],
+    s = score(),
+    t = (progress.theories || []).length;
+  return [
+    [`${k.at} points${s < k.at ? ` (you have ${s})` : ''}`, s >= k.at],
+    k.sealed && [
+      k.sealed === sealed.length
+        ? 'all sealed records restored'
+        : `${k.sealed} sealed record${k.sealed > 1 ? 's' : ''} restored`,
+      stage() >= k.sealed
+    ],
+    k.theories && [`${k.theories} board theory proven`, t >= k.theories]
+  ].filter(Boolean);
+}
+const rankNeedTxt = i =>
+  rankNeed(i)
+    .map(([t, m]) => (m ? '✓ ' : '') + t)
+    .join(' · ');
 function rankNow() {
-  const s = score();
   let r = 0;
   ranks.forEach((k, i) => {
-    if (s >= k.at && (!k.sealed || stage() >= k.sealed)) r = i;
+    if (rankNeed(i).every(([, m]) => m)) r = i;
   });
   return r;
 }
@@ -55,7 +74,7 @@ function checkRank() {
     progress.rank = r;
     save();
     pushAlert('CASE RANK', `Promoted to ${ranks[r].name}. A review memo is in your Case File.`);
-    toast('CASE RANK: ' + ranks[r].name);
+    promote('rank', r);
   }
   refreshApp('casefile');
 }
@@ -82,7 +101,7 @@ function caseApp() {
   const row = (k, n, of, app) =>
     `<tr><th>${k}</th><td>${bar(n, of)}</td><td>${n} / ${of}</td><td>${app ? `<button class="action" data-open="${app}">Open</button>` : ''}</td></tr>`;
   return `<div class="pad">${header('REVIEW / REFERENCE SESSION A-7742-06', 'Case File')}
- <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next ? `Next: ${next.name} at ${next.at} points${next.sealed ? ' and all sealed records restored' : ''}` : 'Highest rank reached'}<br>Score ${s}</div></div>
+ <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next ? `Next: ${next.name}: ${rankNeedTxt(r + 1)}` : 'Highest rank reached'}<br>Score ${s}</div></div>
  <table class="case-table">${row('Records read', progress.seen.filter(isRecord).length, total, 'archive')}${row('Sealed records restored', stage(), sealed.length, 'internal')}${row('Image findings', progress.finds.length, comparePairs.length, 'compare')}${row('Board theories', progress.theories.length, theories.length, 'board')}${row('Cases accepted', casesWon(), boardCases.length, 'board')}</table>
  ${caseSoFar()}
  <p class="muted">Points: ${SCORE_RULE}</p>

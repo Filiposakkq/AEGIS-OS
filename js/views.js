@@ -175,14 +175,14 @@ function imageryApp() {
 }
 
 function missionApp() {
-  const r = rankNow(),
+  const r = progress.rank,
     nx = ranks[r + 1];
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
  <div class="winbox"><div class="label">THE JOB</div><p>You are a new analyst at Site K-17. Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
  <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
  <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>, the main ladder: it issues new apps and opens the facility desks. Qualifying on a desk raises your <b>duty grade</b>, and read-ins at the Security Office open compartments. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
- <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>${nx ? 'NEXT RANK AT' : 'SCORE'}</small><b>${nx ? nx.at + ' pts' : score()}</b></div></div>
- <p class="muted small">Score ${score()}: ${SCORE_RULE}</p>
+ <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
+ ${nx ? `<p class="small"><b>Next: ${esc(nx.name)}.</b> ${esc(rankNeedTxt(r + 1))}</p>` : ''}<p class="muted small">${SCORE_RULE}</p>
  <div class="g-sec">${guideTasking()}</div>
  <h3>Your ladders</h3><p class="muted small">Where you stand, what comes next, and the apps each step issues. Greyed apps are not issued yet.</p>${laddersHtml()}</div>`;
 }

@@ -89,6 +89,7 @@ function qualScore(k, ok, what = '') {
       storyEvent(`qual:${k}:${pass ? 'pass' : 'fail'}`);
       if (pass) {
         q.done = true;
+        promote('duty', dutyGrade());
         storyEvent(
           { air: 'radar:issued', site: 'site:issued', out: 'out:issued', cmd: 'cmd:issued', kes: 'kes:issued' }[k]
         );

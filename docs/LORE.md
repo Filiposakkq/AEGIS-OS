@@ -312,7 +312,7 @@ These are open threads that a future update could use. None of them should resol
 
 ## Outstations, tier 3 (js/out.js, js/data/out.js)
 
-- From case rank INVESTIGATOR (and a check ride under Kade, who ran the North Relay 2022–2026) K-17 runs the VANTA-3 airfield and the North Relay links at night. Hangar 2 is IRON VEIL: it opens at night with no flight plan; reporting it is right, closing it from the desk is an infraction and a call from Kade.
+- From case rank INVESTIGATOR, once qualified on Site Control (and a check ride under Kade, who ran the North Relay 2022–2026) K-17 runs the VANTA-3 airfield and the North Relay links at night. Hangar 2 is IRON VEIL: it opens at night with no flight plan; reporting it is right, closing it from the desk is an infraction and a call from Kade.
 - From stage 1 a fifth link, **L-0**, appears on the relay: not in the link plan, carrying the archive time sync eleven minutes early. Cutting it brings op-47-8 ("The line was only a courtesy") and it is back 45 s later.
 
 ## Qualification (js/quals.js, js/data/quals.js)
@@ -326,7 +326,7 @@ These are open threads that a future update could use. None of them should resol
 - Opening the Hall C or watchfloor feeder is an infraction and a call from Varga.
 - From stage 2, now and then someone with **no badge** walks Sublevel 4: stairwell, D-09, the service corridor, D-10, room 4-11 and back. Doors open for them with no swipe, locked or not. CAM-10 shows them eleven minutes ahead. Reporting it brings Quill (footprints going in, none coming out) and a message from op-47-8: "I was early."
 
-- From case rank SENIOR ANALYST the workstation holds the K-17 site desk, issued by Varga. Alarms (held doors, tailgating, hot inlets, dead cameras, mains dips, scheduled fire-door tests) each have one right action; one left four minutes is missed, and a missed perimeter alarm is an infraction (Quill calls). Locking an escape route (D-01, D-02, D-06) is an infraction too.
+- From case rank SENIOR ANALYST, once qualified on Air Watch, the workstation holds the K-17 site desk, issued by Varga. Alarms (held doors, tailgating, hot inlets, dead cameras, mains dips, scheduled fire-door tests) each have one right action; one left four minutes is missed, and a missed perimeter alarm is an infraction (Quill calls). Locking an escape route (D-01, D-02, D-06) is an infraction too.
 - Once Sublevel 4 is known: "Room 4-11 opened by op-47-8" alarms (right answer: report). If you lock D-10, or cut Sublevel 4 airflow below 40%, op-47-8 undoes it 45 s later and calls: "The lock asks the clock whether it is time. The clock asks me."
 - CAM-09 and CAM-10 run 660 s ahead, because they take their time from the archive clock. Resync holds for eleven seconds. Flagging the skew brings Rusk's call.
 - The site meter reads 41 kW more than the listed feeders; from stage 2 the unlisted feeder below Hall C is shown. The daily generator test shows that load never drops (own supply); Varga calls it "archive cooling" and asks to be told first next time.

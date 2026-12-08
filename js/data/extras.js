@@ -181,12 +181,13 @@ const hints = [
   ],
   [
     '0x03 is sealed under a word that channel 03 is sending right now.',
-    'Open Signal Intercept and listen to channel 03: short and long pulses. Sound off? Watch the lamp.',
+    'Get read into NIGHTGLASS at the Security Office, then open Signal Intercept and listen to channel 03: short and long pulses. Sound off? Watch the lamp.',
     'It is Morse code, one five-letter word sent twice. Tap the pulses into the Morse pad under the player to read the letters, then type: unlock 0x03 <word>.'
   ]
 ];
 
-// Case File ranks and the review memos each rank unlocks.
+// Case File ranks and the review memos each rank unlocks. at: points. sealed / theories: also needed, so that
+// a rank means progress in the case, not only records opened (225 records alone are 225 points).
 const ranks = [
   { name: 'TRAINEE', at: 0 },
   {
@@ -197,11 +198,14 @@ const ranks = [
   {
     name: 'SENIOR ANALYST',
     at: 80,
+    sealed: 1,
     memo: 'The session is checking imagery on its own now. Every frame it opens is logged twice: once by the archive, and once eleven minutes earlier. — H.A.'
   },
   {
     name: 'INVESTIGATOR',
     at: 150,
+    sealed: 2,
+    theories: 1,
     memo: 'The operator is building the same board I built last week. Keep it off the watchfloor screens. — H.A.'
   },
   {

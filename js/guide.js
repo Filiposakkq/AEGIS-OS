@@ -212,7 +212,7 @@ function guideSection(k) {
             .map(id => {
               const [why, how, leads] = guideHow[id] || ['', [], ''];
               const q = `${apps[id][0]} ${sum[id] || ''} ${why} ${how.join(' ')} ${leads}`.toLowerCase();
-              return `<div class="g-row g-appcard" id="g-app-${id}" data-q="${esc(q)}"><div class="g-app-h">${img(apps[id][1])}<b>${esc(apps[id][0])}</b><button class="rec-link" data-open="${id}">Open →</button></div>${sum[id] ? `<p class="g-sum">${esc(sum[id])}</p>` : ''}${why ? `<div class="g-how"><div><h4>What it is</h4><p>${esc(why)}</p></div><div><h4>How</h4><ol>${how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div>${leads ? `<div><h4>Leads to</h4><p>${esc(leads)}</p></div>` : ''}</div>` : ''}</div>`;
+              return `<div class="g-row g-appcard" id="g-app-${id}" data-q="${esc(q)}"><div class="g-app-h">${img(apps[id][1])}<b>${esc(apps[id][0])}</b>${appIssued(id) ? `<button class="rec-link" data-open="${id}">Open →</button>` : `<small class="muted">🔒 ${appNeeds(id).join(' · ')}</small>`}</div>${sum[id] ? `<p class="g-sum">${esc(sum[id])}</p>` : ''}${why ? `<div class="g-how"><div><h4>What it is</h4><p>${esc(why)}</p></div><div><h4>How</h4><ol>${how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div>${leads ? `<div><h4>Leads to</h4><p>${esc(leads)}</p></div>` : ''}</div>` : ''}</div>`;
             })
             .join('')}`
       )

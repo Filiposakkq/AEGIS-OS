@@ -6,6 +6,7 @@
 // Apps not listed here are issued from the start (after induction).
 // rank: case rank index. desk: issued once that desk's qualification can start (rank, earlier desk, read-in).
 // comp: needs a read-in. stage: appears with the story (sealed records restored); never explained in advance.
+// story: also issued, whatever the rank, once this many sealed records are restored (the story needs it then).
 const APP_ISSUE = {
   imagery: { rank: 1 },
   compare: { rank: 1 },
@@ -19,7 +20,6 @@ const APP_ISSUE = {
   taskman: { rank: 1 },
   tapes: { comp: 'NIGHTGLASS' },
   radar: { desk: 'air' },
-  sync: { rank: 2 },
   network: { rank: 2 },
   tech: { rank: 2 },
   ach: { rank: 2 },
@@ -30,7 +30,7 @@ const APP_ISSUE = {
   polygraph: { rank: 3 },
   shreds: { rank: 3 },
   rumors: { rank: 3 },
-  closure: { rank: 3 },
+  closure: { rank: 3, story: 4 },
   out: { desk: 'out' },
   cmd: { desk: 'cmd' },
   kes: { desk: 'kes' },
