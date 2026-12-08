@@ -89,7 +89,7 @@ function triageHtml() {
   triAt = Date.now();
   return `<div class="triage"><div class="tri-head"><span>CABLE ${t.done.length + 1} OF ${list.length}</span><span>${right} routed right · best ${t.best}</span></div>
  <pre class="cable">${esc(`ROUTINE\nFM ${c.from}\nTO K-17 COMMCEN\nBT\nSUBJ: ${c.subj}\n1. ${c.text}\nBT`)}</pre>
- <p class="muted">Which desk owns this cable? Read the subject and the first line, then pick the desk whose work it is.</p><div class="tri-desks">${triageDeskInfo.map(([d, what]) => `<button data-triage="${d}">${d}<small>${esc(what)}</small></button>`).join('')}</div></div>`;
+ <p class="muted">Which desk owns this cable? A desk is a team of analysts with one subject. Read the subject and the first line, then pick the desk whose subject it is. Six cables a batch; your best score is kept.</p><div class="tri-desks">${triageDeskInfo.map(([d, what]) => `<button data-triage="${d}">${d}<small>${esc(what)}</small></button>`).join('')}</div></div>`;
 }
 function triageRoute(d) {
   const t = progress.triage;

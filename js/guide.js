@@ -177,14 +177,14 @@ function guideSection(k) {
   if (k === 'apps') {
     const sum = Object.fromEntries(guideApps),
       grouped = appGroups.map(([g, ids]) => [g, ids.filter(id => apps[id])]);
-    return `<p>Every app on this workstation: why the Directorate gave it to you, how to use it, and where it leads. The ? Help button in any window opens its page here.</p>${grouped
+    return `<p>Every app on this workstation: what it is, how to use it, and where it leads. Apps marked background screen have nothing to solve. The ? Help button in any window opens its page here.</p>${grouped
       .map(
         ([g, ids]) =>
           `<h3>${esc(g)}</h3>${ids
             .map(id => {
               const [why, how, leads] = guideHow[id] || ['', [], ''];
               const q = `${apps[id][0]} ${sum[id] || ''} ${why} ${how.join(' ')} ${leads}`.toLowerCase();
-              return `<div class="g-row g-appcard" id="g-app-${id}" data-q="${esc(q)}"><div class="g-app-h">${img(apps[id][1])}<b>${esc(apps[id][0])}</b><button class="rec-link" data-open="${id}">Open →</button></div>${sum[id] ? `<p class="g-sum">${esc(sum[id])}</p>` : ''}${why ? `<div class="g-how"><div><h4>Why</h4><p>${esc(why)}</p></div><div><h4>How</h4><ol>${how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div><div><h4>Leads to</h4><p>${esc(leads)}</p></div></div>` : ''}</div>`;
+              return `<div class="g-row g-appcard" id="g-app-${id}" data-q="${esc(q)}"><div class="g-app-h">${img(apps[id][1])}<b>${esc(apps[id][0])}</b><button class="rec-link" data-open="${id}">Open →</button></div>${sum[id] ? `<p class="g-sum">${esc(sum[id])}</p>` : ''}${why ? `<div class="g-how"><div><h4>What it is</h4><p>${esc(why)}</p></div><div><h4>How</h4><ol>${how.map(h => `<li>${esc(h)}</li>`).join('')}</ol></div>${leads ? `<div><h4>Leads to</h4><p>${esc(leads)}</p></div>` : ''}</div>` : ''}</div>`;
             })
             .join('')}`
       )
@@ -424,3 +424,18 @@ function stuckTick(t = Date.now()) {
   return x;
 }
 every(stuckTick, 15000);
+
+// ---------- First visit to an app: what it is and how to use it, until "Got it" ----------
+const INTRO_SKIP = new Set(['guide', 'induct', 'notifications', 'search', 'settings']);
+function appIntro(id) {
+  const h = guideHow[id];
+  if (!h || INTRO_SKIP.has(id) || (progress.intros || []).includes(id)) return '';
+  return `<div class="app-intro"><div class="label">WHAT THIS IS</div><p>${esc(h[0])}</p><ol>${h[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="ai-btns"><button class="action" data-intro-ok="${id}">Got it</button><button data-guide="app:${id}">More in the Handbook</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-intro-ok]');
+  if (!b) return;
+  (progress.intros ||= []).push(b.dataset.introOk);
+  save();
+  b.closest('.app-intro').remove();
+});

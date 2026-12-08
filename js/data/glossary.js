@@ -156,7 +156,7 @@ const glossary = [
     'A test-aircraft programme run from Hangar 2 at VANTA-3. K-17 staff are not read in.'
   ],
   ['LANTERN', 'NAME', 'LANTERN', 'A call sign. Not in the current station register.'],
-  ['AEGIS-9', 'SYSTEM', 'AEGIS-9', 'The local AI analyst on this workstation. Isolated, offline, scripted.'],
+  ['AEGIS-9', 'SYSTEM', 'AEGIS-9', 'The local AI analyst on this workstation. Offline, with set answers.'],
   ['HOUSEKEEPER-11', 'SYSTEM', 'HOUSEKEEPER-11', 'A scheduler job name that keeps turning up in relay traffic.'],
   ['LC-11', 'SYSTEM', 'LC-11', 'A legacy relay and timing controller profile, retired in 2029.'],
   ['POLAR-6', 'SYSTEM', 'POLAR-6', 'The North Relay receiver that feeds the K-17 ingest chain.'],

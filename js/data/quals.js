@@ -16,7 +16,7 @@ const QUALS = {
     review: {
       all: 'Five for five. I have flown with pilots who could not do that. Notes below, for the file.',
       pass: 'Passed. Not clean, but passed. Read the one you got wrong until you could explain it to a pilot.',
-      fail: 'Not this time. Below is every call, and what I would have done. None of it is hard. All of it is fast.',
+      fail: 'Not this time. Below is every call, and what I would have done. None of it is hard, but all of it has to be quick.',
       next: 'The watch is yours. When the alert pair goes up, it is your voice they hear.'
     },
     sim: 5,

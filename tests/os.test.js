@@ -135,6 +135,14 @@ const { chromium } = require('playwright');
   await p.evaluate(() => openApp('brief'));
   await p.click('[data-id="brief"] [data-control="min"]');
   out.minHides = await p.evaluate(() => getComputedStyle(windows.get('brief')).display === 'none');
+  // first visit shows a 'what this is' card; Got it hides it for good
+  await p.evaluate(() => openApp('vault'));
+  out.introShown = (await p.locator('[data-id="vault"] .app-intro').count()) === 1;
+  await p.click('[data-id="vault"] [data-intro-ok]');
+  await p.evaluate(() => refreshApp('vault'));
+  out.introGone = await p.evaluate(
+    () => progress.intros.includes('vault') && !document.querySelector('[data-id="vault"] .app-intro')
+  );
   out.overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   out.errs = errs;
   console.log(JSON.stringify(out));

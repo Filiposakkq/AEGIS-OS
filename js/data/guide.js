@@ -21,7 +21,7 @@ const guideStart = [
   ],
   [
     'Where to start',
-    "Open the Daily Brief for today's picture, then Mission Control for your objectives. The Archive Registry lists every record. Any blue record ID (like AU-066) opens that record."
+    "Open Mission Control: it explains the job and lists what to do next. The Daily Brief gives today's picture, and the Archive Registry lists every record. Any blue record ID (like AU-066) opens that record."
   ],
   [
     'Reading a record',
@@ -29,7 +29,7 @@ const guideStart = [
   ],
   [
     'Finding your way',
-    'Each app has the same frame: its sections down the left, a toolbar with Refresh and Help along the top, and a status line at the bottom.'
+    'The first time you open an app, a box at the top says what it is and how to use it; press Got it to hide it. On a computer each app has its sections down the left, Refresh and ? Help at the top, and a status line at the bottom.'
   ],
   [
     'When you are stuck',
@@ -302,17 +302,17 @@ const guideApps = [
   ],
   [
     'brief',
-    "Start here each day. The Director's brief and the cable traffic that arrives while you work. Triage: route each routine cable to the desk that owns it, as fast and as right as you can."
+    "The Director's morning summary, the cables (short messages from the stations) that arrive while you work, and Triage: send each routine cable to the desk that owns it."
   ],
-  ['mission', 'Your objectives, progress and hints.'],
+  ['mission', 'Start here: the job, your case rank and what to do next.'],
   ['archive', 'The master index of every record. Filter by directory, classification and status.'],
   ['explorer', 'The same records as files, folder by folder.'],
-  ['vault', 'Where sealed records are restored. Each needs a passphrase found in other records.'],
+  ['vault', 'The four sealed records and how to restore them. Each needs a passphrase found in other records.'],
   ['watch', 'Live operations: satellite passes, link traffic, staff chatter and alarms.'],
-  ['feed', 'Site cameras. Switch feeds and look for what changed.'],
+  ['feed', 'Site camera stills. Switch channels to look around.'],
   ['imagery', "Reconnaissance photographs with an analyst's reading."],
-  ['signals', 'Intercepted signals and their waveforms.'],
-  ['satellite', 'The satellite tasking queue.'],
+  ['signals', 'Intercepted signals, including channel 03, and the Morse pad.'],
+  ['satellite', 'The satellite pass schedule.'],
   [
     'map',
     'The live ops wall: satellites on their ground tracks, traffic on the links, alarms flashing at their site. Sites & records lists what the archive holds for each site.'
@@ -390,13 +390,13 @@ const guideApps = [
     'out',
     'Outstations: tier 3, the VANTA-3 airfield and the North Relay links. Reach case rank INVESTIGATOR, then qualify. Airfield: set the runway, lights, arrester cables and Hangar 1, send the plough, call vehicles off; each task ticks live as you get it right. North Relay: route traffic over four links, move it when one fails, never put secret traffic on HF.'
   ],
-  ['compare', 'Put two images side by side.'],
+  ['compare', 'Find what changed between two photos.'],
   ['people', 'Staff dossiers and the org chart.'],
   ['accesslog', 'The audit trail: who opened what, and from which terminal.'],
-  ['terminal', 'Command line. Type help for the list.'],
-  ['rumors', 'Rumors tracked by the PSYOP desk.'],
+  ['terminal', 'Command line. Sealed records are restored here. Type help for the list.'],
+  ['rumors', 'Public rumours and the official assessments.'],
   ['hardware', "This workstation's hardware."],
-  ['server', 'The K-17 compute hall.'],
+  ['server', 'The K-17 computer hall.'],
   ['taskman', 'Running processes.'],
   ['recycle', 'Deleted files, sanitised.'],
   ['settings', 'Wallpaper, colours, live operations, interface size, text size, call voices, progress codes.']
@@ -715,344 +715,376 @@ guideTerminal.splice(5, 0, ['approve [name]', 'Name the second approver for a se
 // id: [why it exists at K-17, how to use it (steps), where it leads]
 const guideHow = {
   induct: [
-    'Every operator posted to K-17 spends a first shift with the Security Officer before they are trusted alone.',
+    'Your first shift. D. Quill of the Security Office walks you through the basics before you are left alone with the system.',
     [
-      'Do the highlighted step; the others wait their turn.',
-      'Each step names the app to open and what to press.',
-      'Skip it if you know the station; replay it any time.'
+      'Do the highlighted step. The others wait their turn.',
+      'Each step says which app to open and what to press, and unlocks the apps it needs.',
+      'Already know the station? Skip it. You can replay it any time.'
     ],
-    'Issues your apps one by one. Ends with a message from Quill.'
-  ],
-  brief: [
-    "The watchfloor's day starts here: what the Director was told at 06:00, and what the stations have sent since.",
-    [
-      'Daily Brief: read the items in order; blue record IDs open the record.',
-      'Cables: open each cable marked NEW. They arrive while you work.',
-      'Triage: read the cable at the top and press the desk that owns it.'
-    ],
-    'Cables point at records. The odd cable in Triage is not from any station.'
+    'When it ends, Mission Control explains the job.'
   ],
   mission: [
-    "Operations' tasking board for the NIGHTGLASS correlation.",
+    'Your objectives. It explains the job, shows your case rank and lists what to do next, worked out from what you have already done.',
     [
-      'Read the current operation.',
-      'Run the correlation sequence and read its log.',
-      'Open the imagery archive from here.'
+      'Now: the main thing to do next, usually the next sealed record.',
+      'Standing duties: small jobs that keep you out of trouble (unread cables, paper left out, clocks drifting).',
+      'Open investigations: side puzzles. Each one raises your case rank and adds evidence.',
+      'Open → takes you to the app for that line.'
     ],
-    'Reconnaissance Imagery, and the 660-second discrepancy.'
+    'Check back here whenever you do not know what to do.'
+  ],
+  brief: [
+    'Two kinds of reading. The Daily Brief is the summary the Director got at 06:00. Cables are short official messages from the stations on the network (VANTA-3, North Relay, KESTREL and others), written in old telegram style.',
+    [
+      'Daily Brief: read the items in order. Blue record IDs, like SAT-025, open the record they came from.',
+      'Cables: open each one marked NEW. The first word is its precedence (how urgent it is): ROUTINE, PRIORITY, IMMEDIATE or FLASH, from least to most. FM is the sender, SUBJ the subject, BT marks where the text starts and ends.',
+      'Triage: a desk is a team of analysts with one subject (sound in the water, satellites, pictures, radio and so on). Read the cable, then press the desk whose subject it is. Each button says what that desk handles.'
+    ],
+    'Cables point at records. One cable in Triage does not come from any real station.'
   ],
   archive: [
-    'Every record K-17 holds, in one index. If it is not in the registry, officially it does not exist.',
+    'Every record K-17 holds, in one list: reports, logs, intercepts, personnel files. Most of the story is in here.',
     [
-      'Search by title, ID, subject or file name.',
-      'Filter by directory, classification and status.',
-      'Tap a record ID to open it. Each record opens in its own window.'
+      'Search by title, ID or subject, or filter by folder, classification and status.',
+      'Tap a record ID to open it. On a computer, records open as tabs in one reader window.',
+      'Inside a record, blue IDs link to other records. Follow them.'
     ],
-    'Every investigation starts with a record. Cross-references at the foot of each one lead on.'
+    'The passphrases for the sealed records are written in ordinary records. Reading also raises your case rank.'
   ],
   explorer: [
-    'The same archive, as the file server sees it: folder by folder on the S: drive.',
+    'The same records as the Archive Registry, shown as files in folders on the S: drive.',
     [
-      'Pick a folder on the left.',
-      'Double-click (or tap) a file to open it.',
-      'Internal — Eyes Only lists the sealed records.'
+      'Pick a folder.',
+      'Double-click a file (tap on a phone) to open it.',
+      'The Internal folder lists the four sealed records.'
     ],
-    'The sealed records, and the Encrypted Data Vault.'
+    'Use whichever you find easier: this or the Archive Registry.'
   ],
   vault: [
-    'Four records were sealed by the Directorate. The Review wants them back. Each is chained to the one before.',
+    'Where the four sealed records (0x00 to 0x03) are kept. Restoring them is the main goal.',
     [
-      'Find the passphrase for the next record in the records already open to you.',
-      'In the Secure Terminal type: unlock <id> <passphrase>.',
-      'The terminal then lists who can approve. Type approve <name>.'
+      'Each needs a passphrase, written somewhere in records you can already read.',
+      'They open in order: 0x01 only after 0x00, and so on.',
+      'With a passphrase, type unlock <id> <passphrase> in the Secure Terminal. The terminal then lists who can approve; type approve <name>.'
     ],
-    'Each restored record moves the story on and opens new records, reels and read-ins.'
+    'Each restored record moves the story on and opens new records, tapes and read-ins. Stuck? Ask AEGIS-9 "What next?".'
+  ],
+  internal: [
+    'The list of sealed records and whether each is restored.',
+    ['Restored records open from here.', 'Locked ones are restored in the Secure Terminal.'],
+    'Same list as the Encrypted Data Vault.'
   ],
   watch: [
-    'The live picture of the network: satellite passes, link traffic, the staff channel and the readiness condition.',
+    'The watchfloor screen: what is happening on the network right now. Satellites passing over, traffic on the links, staff chatting, and the watch condition (COND 4 is normal, COND 1 is critical).',
     [
-      'Watch the passes and traffic; they run on real time.',
-      'Acknowledge an alarm, or open the app it points to.',
-      'Settings → Live operations quiets or pauses it.'
+      'Mostly you just glance at it. Passes and traffic run on real time.',
+      'When an alarm goes off, acknowledge it or open the app it points to.',
+      'Too noisy? Settings → Live operations → Quiet or Paused.'
     ],
-    'The chatter changes as you restore records. Channel 03 comes online.'
+    'The chatter changes as you restore records.'
   ],
   feed: [
-    'The site cameras. Analysts check them for what changed since the last look.',
+    'Six camera stills from the sites. They are the last good frame from each camera, not live video.',
     [
-      'Pick a camera from the toolbar or the wall.',
-      'Turn on the reticle to measure.',
-      'Compare a still against an older one in Image Compare.'
+      'Tap a channel to put it on the main monitor.',
+      'Reticle hides or shows the crosshair.',
+      'Each camera links to the record that uses it.'
     ],
-    'Image Compare and the evidence board.'
+    'To spot changes between two frames, use Image Compare.'
   ],
   imagery: [
-    'Reconnaissance photographs, each with the analyst’s reading.',
-    [
-      'Open a photo to read the analysis.',
-      'Open the linked record from the photo.',
-      'Pin what matters to the Evidence Board.'
-    ],
-    'Image Compare, and the records each photo cites.'
+    'The photo library: satellite, infrared, underwater and site photos.',
+    ['Tap a photo to see it full size and read its caption.', 'Pin one to the Evidence Board if it matters.'],
+    'Image Compare uses the same photos in pairs.'
   ],
   signals: [
-    'SIGINT intercepts, including the legacy hydrophone on channel 03.',
+    'Intercepted signals. The one that matters is channel 03: a hydrophone (underwater microphone) left on the seabed in 1984 that still sends something every 660 seconds.',
     [
-      'Capture a signal sample.',
-      'Listen to channel 03; the lamp flashes on structured content.',
-      'Use the Morse pad to decode what you hear.'
+      'Listen to channel 03. The lamp flashes when it carries a pattern.',
+      'Use the Morse pad to decode what you hear: tap · for short, − for long, and Chart shows the alphabet.',
+      'Open the linked reports for the background.'
     ],
-    'The NIGHTGLASS reports, the LANTERN reels and the 660-second spacing.'
+    'The LANTERN Tape Deck has the old recordings of the same channel.'
   ],
   satellite: [
-    'The orbital tasking queue: who gets which satellite on which pass.',
-    ['Read the queue and its conflicts.', 'Open the monitor for a pass.'],
-    'Pass conflicts also arrive as cables for Triage.'
+    'Which satellite looks at which site, and when. Background screen: nothing to solve here.',
+    ['Read the pass schedule.', 'Open the monitor for the current pass.'],
+    'AOS means a satellite rises over a site, LOS that it sets.'
   ],
   map: [
-    'The ops wall: every site, satellite ground track and network link, live.',
+    'A world wall of the network: sites, satellites, links and alarms, live.',
     [
-      'Pick a site to see what the archive holds for it.',
-      'Open its imagery or records from the list.',
-      'Alarms flash at their site.'
+      'Live wall: watch satellites and alarms move.',
+      'Sites & records: pick a place to list what the archive holds about it.'
     ],
-    'Records and photos for each place.'
+    'A quick way to find records about one place.'
   ],
   tech: [
-    'The technical programmes and the equipment they run, from the 1980s on.',
-    ['Pick a category.', 'Open an item to read its specification and history.', 'Some items carry audio: play it.'],
-    'Equipment records cite incidents, and incidents cite people.'
+    'Specification sheets for the aircraft, satellites, subs and kit the Directorate uses or tests.',
+    ['Pick a category.', 'Open an item to read what it is and where it has been.', 'Items with ♪ have a sound clip.'],
+    'Some kit here explains things seen in the records.'
   ],
   network: [
-    'The black network: which nodes exist and who talks to whom.',
-    ['Read the node list.', 'Run its checks.'],
-    'k17-sl4-11 is on it, on a path nobody installed.'
+    'The status of the private network K-17 sits on. Background screen, mostly.',
+    ['Read which sites are linked.', 'Enable air-gap cuts this workstation off the network. Restore it the same way.'],
+    'Watch what still gets through when you are air-gapped.'
   ],
   comms: [
-    'Authenticated messages from the desks, and some that are not authenticated.',
+    'Your inbox. Messages from staff arrive here as the story moves.',
     [
-      'Open a message to read it.',
-      'Open its attachment.',
-      'Unauthenticated messages come from outside the directory: report the contact.'
+      'Open a message to read it. Many cite a record: open it.',
+      'A message from op-47-8 is not from anyone in the directory. Report it in Security Office → Reports within 10 minutes.'
     ],
-    'Messages arrive as the story moves. Reports go to the Security Office.'
+    'New messages also show on the status board and in Notifications.'
   ],
   ai: [
-    'AEGIS-9, the local analyst model. It has read everything you have, and keeps its own clock.',
+    'AEGIS-9, the station computer you can ask questions. It only knows the K-17 archive.',
     [
-      'Pick an analysis routine.',
-      'Ask it a question in plain words.',
-      'Stuck? Ask "What next?": three hints, each clearer than the last.'
+      'Tap a routine, or type a question: a record ID, a programme, a person or a piece of kit.',
+      'Stuck? Tap "What next?". Each time you ask, the hint gets clearer (three per sealed record).'
     ],
-    'The hints for the sealed records.'
+    'Its answers change as the story moves.'
   ],
   phone: [
-    'The secure telephone (STE). Staff call you; you call them. Classified talk only on a secure line.',
+    'The secure desk phone. Staff ring you with news, warnings and questions.',
     [
-      'Answer a ringing call. It goes secure with the crypto key in.',
-      'Call anyone back from Contacts, or dial an extension.',
-      'Once someone has spoken, put evidence to them; their statement goes to the Case File.'
+      'When it rings, press Answer. The call is encrypted only if the crypto key is in (the key comes out every time you lock; insert it from the toolbar).',
+      'Missed a call? It leaves a voicemail here.',
+      'Contacts: call anyone back. After someone has spoken to you, you can put evidence to them; their answer goes in your Case File as a statement.'
     ],
-    'Statements, voicemail, and calls nobody placed.'
+    'If someone asks about a compartment, check the Personnel Directory first: only answer people read in to it.'
   ],
   printer: [
-    'Paper control. Every page you print is counted until it is destroyed or locked away.',
+    'Paper control. Every page you print is counted until it is shredded, burned or locked away.',
     [
       'Print from a record’s toolbar.',
-      'Collect the page from the tray.',
-      'Shred it (SECRET and below), burn-bag it (anything), or put it in the safe and lock the safe.'
+      'Collect the page from the tray here.',
+      'Shred it (SECRET and below), put it in the burn bag (anything) and seal the bag, or lock it in the Safe tab.',
+      'Locking the workstation with paper still out is an infraction (a mark against you).'
     ],
-    'Blue light shows the tracking dots on every page. One page in this tray was not printed here.'
+    'Blue light shows the tracking dots every printer adds. One page in this tray was not printed here.'
   ],
   doors: [
-    'Every badge swipe at K-17 today, on the floor plan.',
+    'Every badge swipe at K-17 today, on a floor plan. Each staff member has doors they normally use.',
     [
-      'Tap a door to filter its swipes.',
-      'Switch to Off-pattern: swipes by people whose day does not pass that door.',
-      'Flag a swipe that should not be possible.'
+      'Tap a door to see only its swipes. Tap a swipe to see who, when, and whether they normally use that door.',
+      'Off-pattern shows swipes at doors the person does not normally use. Most are harmless.',
+      'Flag a swipe that should not be possible: one badge at two far-apart doors seconds apart, a badge of someone who left, a door with nobody behind it.'
     ],
-    'Flagged swipes open a lower floor and become evidence.'
+    'Flags become evidence and can open a lower floor.'
   ],
   sync: [
-    'Every clock on the black network drifts. Logs that do not line up are useless as evidence.',
-    ['Find peers out of tolerance (red).', 'Slew each one back.', 'Note any peer that refuses.'],
-    'One peer will not be slewed, and it is exactly 660 s ahead.'
+    'Every clock on the network drifts a little. If they drift too far, the logs from different places stop lining up, and logs are evidence.',
+    [
+      'Red rows are out of tolerance (more than ±250 ms off).',
+      'Press Slew to pull a clock back.',
+      'Note any clock that will not come back.'
+    ],
+    'One clock will not be slewed.'
   ],
   tapes: [
-    "Cmdr. Hale's LANTERN reels from the North Annex, recorded on channel 03.",
+    "Cmdr. Hale's reel-to-reel tapes of channel 03, recorded at the old NIGHTGLASS station from 1989.",
     [
-      'Pick a reel; scrub to a point.',
-      'Change speed, play backwards, filter the 4.218 kHz carrier (Notch removes it, Band keeps only it).',
-      'Clear passages go into your tape notes.'
+      'Pick a reel and press Play. Scrub to move through it.',
+      'Change speed, or play it backwards.',
+      'Filter: Notch removes the steady 4.218 kHz tone so you hear what is under it. Band keeps only the tone, so Morse on it stands out.',
+      'Every passage you hear clearly is written into your tape notes.'
     ],
-    'A message under the carrier, recorded backwards.'
+    'Some reels open later in the story.'
   ],
   casefile: [
-    'Your own file: what you have found, your clearance and read-ins, and memos from the Review.',
-    ['Check your findings and statements.', 'Read the Review’s memos.', 'Install AEGIS as an app from here.'],
+    'Your own file: score, case rank, what you have found, your clearance and the memos the Review sends when you rank up.',
+    ['Check your findings and statements.', 'Read the memos.', 'Install AEGIS OS as an app from here.'],
     'Everything you prove ends up here.'
   ],
   security: [
-    'The Security Office: your clearance, your compartments, and what the Office knows about you.',
+    'The Security Office. Your clearance says how secret a record you may read; a read-in gives you access to one compartment (a named secret programme, like NIGHTGLASS).',
     [
-      'Read-ins: take a briefing to be read in; read out to make room.',
-      'Requests: ask for a compartment, citing records.',
-      'Reports and Escorts: report contacts, sign visitors in.',
-      'Clearance: your card, safe combination, reinvestigation and CI file.'
+      'Read-ins: start a briefing, answer three questions and sign to be read in. You can hold five at once; read out of one to make room.',
+      'Requests: ask for a compartment you are not yet offered, citing records that show you need it.',
+      'Reports: report any contact from op-47-8 within 10 minutes. Escorts: book one to read records kept in room 4-11.',
+      'Clearance: your card (with your safe combination), reinvestigation form and counterintelligence file.'
     ],
-    'Read-ins open records. Infractions suspend you.'
+    'Three infractions suspend your clearance until you pass a debrief here.'
   ],
   board: [
-    'The investigation wall: the Review wants your reasoning, not only your conclusions.',
+    'A wall where you pin evidence and tie it with string, to answer four open questions.',
     [
-      'Pin records, people, places, photos and notes.',
-      'Tie two cards with string and label it.',
-      'Answer the open questions by tying the right records.',
-      'Pin evidence too: a door swipe (Badge & Door Log), a call or statement (a dossier’s What you have tab), a radar track (Air Watch).',
-      'Case tab: choose an answer, cite up to four cards that prove it, and present it to H. Arendt. Right answer with the right cards is accepted and raises your rank; a wrong answer is on your record.'
+      'Pin records (Pin to board in any record), people, places, photos and notes.',
+      'Tap two cards to tie them with string. Tap a tied pair again to cut it.',
+      'Questions lists the four questions. Tie the right two records for each to confirm a theory.',
+      'Evidence can be pinned too: a door swipe, a call or statement, a radar track.',
+      'Case tab: pick an answer, cite up to four cards and present it to H. Arendt. Right answer with the right cards raises your rank; a wrong answer is on your record.'
     ],
-    'Leads lists records the wall points at; the timeline puts cards in order.'
+    'Suggest strings and Leads point you at records worth pinning.'
   ],
   radar: [
-    'VANTA-3 cannot watch its own sky, so K-17 does. Most traffic is harmless; the job is knowing which is not. Case rank ANALYST, then qualification: simulator, duty read-in with Security, check ride under Kade.',
+    'Air traffic watch over the VANTA-3 airfield and the coast. Issued at case rank ANALYST, after a qualification: simulator, a Security briefing and a check ride with Kade.',
     [
-      'Opening it takes the watch: tracks appear and move whether the window is open or not. Hand over the watch to stop.',
-      'Flight strips: every new track gets a strip in New. Move it to Watching or Done with the arrows, or drag it.',
-      'Pick a track. Read its squawk, height, speed, heading and zone, and compare them with Plans & notices.',
-      'No flight plan and squawk 7000? Call it on guard and pick what you say. Lost pilots turn away when called.',
-      'A transponder can lie: an airliner callsign at 600 ft and 85 knots is not an airliner.',
-      'Scramble intercept launches the alert pair. Tap the scope to steer it; it catches the target when close, and comes home on low fuel.',
-      'Close the range when something uncleared is about to enter a hot R-4808. Report what should not be possible. Leave the range traffic alone.'
+      'Opening it takes the watch: planes appear and move even when the window is closed. Hand over the watch to stop.',
+      'Each plane (track) gets a flight strip. Move it from New to Watching or Done.',
+      'Pick a track and compare its squawk (transponder code), height, speed and heading with Plans & notices.',
+      'No flight plan and squawk 7000? Call it on guard (the emergency radio channel) and pick what you say. Lost pilots turn away.',
+      'A transponder can lie: an "airliner" at 600 ft and 85 knots is not an airliner.',
+      'Scramble the alert pair (two fighters) and tap the scope to steer them.',
+      'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.'
     ],
-    'Wrong calls bring calls from Kade or Quill, and some are infractions. Right calls count towards your case rank.'
+    'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank.'
   ],
   site: [
-    'Tier 2 of the facility controls: the K-17 site desk. Case rank SENIOR ANALYST, then qualification: simulator, duty read-in with Security, check ride under Varga.',
+    'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST, after a qualification with Varga.',
     [
-      'Opening it takes the desk. Alarms arrive whether the window is open or not and flash on the plan where they happen; each offers the same five actions and one is right.',
-      'Held-open door: close and secure. Two through on one swipe: report to Security. Hot inlet: raise airflow. Dead camera: send a technician. Scheduled tests and UPS-carried dips: log.',
-      'Plan: the dots are people badging through doors. Tap a door to lock or release it; a locked door turns people back. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
-      'Power & air: a one-line diagram from grid and generator to each feeder. Tap a breaker to open it, but never Hall C or the watchfloor. Run the generator test once a day and compare the feeders with the site meter.',
-      'Time & log: where each clock takes its time from, and everything this desk did.'
+      'Opening it takes the desk. Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
+      'Held-open door: close and secure. Two people on one swipe: report to Security. Hot air inlet: raise airflow. Dead camera: send a technician. Scheduled tests and short power dips: log them.',
+      'Plan: dots are people. Tap a door to lock or release it. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
+      'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day.'
     ],
-    'An alarm left for four minutes counts as missed; a missed perimeter alarm, a locked escape route or a cut vital feeder is an infraction. Right calls count towards your case rank.'
+    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction.'
   ],
   out: [
-    'Tier 3 of the facility controls: the outstations. K-17 runs the VANTA-3 airfield and the North Relay links at night. Case rank INVESTIGATOR, then qualification under Kade.',
+    'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR, after a qualification with Kade.',
     [
-      'Opening it takes the desk. Tasks arrive for the airfield and the relay; each tab shows how many are waiting.',
-      'A task with a checklist: set the controls until every line is ticked, then confirm. Confirming early is a wrong call.',
-      'Airfield: hook landings need the arrester cables up, take-offs need them down. The plough only drives onto a closed runway. Call FUEL 2 off when it wanders onto the runway.',
-      'When the Air Watch alert pair comes home, the airfield gets a landing task.',
-      'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing; no link may run over its capacity; secret traffic never goes over HF.',
-      'Hangar 2 is IRON VEIL: report it, never operate it.'
+      'Opening it takes the desk. Tasks arrive for the airfield and the relay; each tab shows how many wait.',
+      'A task has a checklist: set the controls until every line is ticked, then confirm.',
+      'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
+      'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
+      'Hangar 2 belongs to IRON VEIL: report it, never operate it.'
     ],
-    'A task left three minutes is missed. A jet cleared onto an occupied runway, secret traffic in the clear and touching Hangar 2 are infractions.'
+    'A task left three minutes is missed.'
   ],
-
   ach: [
-    'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',
+    'A method for not trusting the first explanation. Four explanations for channel 03 across the top, the evidence down the side.',
     [
-      'Each row is evidence; each column an explanation.',
-      'Mark C (consistent), I (inconsistent) or N (neither).',
-      'Send it when enough rows are filled. The explanation with the fewest I survives.'
+      'For each cell ask: does this evidence fit this explanation? C fits, I rules it out, N says nothing either way.',
+      'Tap a cell to change its mark.',
+      'When every cell is marked, send it. The explanation with the fewest I marks survives.'
     ],
-    'Rows appear as you find the evidence they need.'
+    'More rows appear as you find the evidence.'
   ],
   compare: [
-    'Change detection: two images side by side, to find what moved.',
-    ['Pick a pair.', 'Look for the difference and mark it.'],
-    'Findings count toward your Case File.'
+    'Two photos of the same place taken at different times. Find what changed.',
+    [
+      'Pick a pair. Read the question above the image.',
+      'Blink flips between the two, Slider wipes across, Difference highlights changes.',
+      'When you see it, tap that spot on the image to log the finding.'
+    ],
+    'Each finding raises your case rank and is evidence for the board.'
   ],
   people: [
-    'Staff dossiers and the org chart. Who is read in to what decides who you may talk to.',
+    'Staff files and the org chart. Who is read in to what decides who you may talk to about it.',
     [
-      'Search or browse the directory.',
-      'Open a dossier: desk, clearance, read-ins, extension, and whether they are on shift. ☎ Call rings them.',
-      'What you have: their badge swipes today, your calls with them, statements they gave you, and their staff examination.',
-      'Notes: write your own notes on them, or report a concern to the Security Office. An unfounded report counts against you.',
+      'Search or browse. Open a file for desk, clearance, read-ins, phone extension and whether they are on shift.',
+      'What you have: their badge swipes, your calls with them, statements and their polygraph.',
+      'Notes: your own notes, or report a concern to Security (an unfounded report counts against you).',
       'Org chart shows who reports to whom.'
     ],
-    'Need-to-know: check here before you answer anyone.'
+    'Check here before you answer anyone about a compartment.'
   ],
   accesslog: [
-    'The audit trail: who opened what, when, from which terminal. Yours included.',
-    ['Filter by person or record.', 'Open a personnel record from a row.', 'Look for opens nobody could have made.'],
+    'The audit trail: every time anyone opened, printed or changed a record, with the time and the terminal. Your own actions are here too.',
+    [
+      'My session shows only your actions. Anomalies shows entries that look wrong.',
+      'Tap a name to open their personnel file.',
+      'Look for entries nobody could have made, or made before they happened.'
+    ],
     'Some entries are stamped before they happened.'
   ],
   redact: [
-    'The Review asked for records it may publish. Sources and methods stay secret; facts do not.',
+    'The Review wants to publish three records. You black out what must stay secret before they go.',
     [
       'Pick a release.',
-      'Black out sources, methods and names.',
-      'Release it. Leaking classified text is an infraction; hiding a fact hides evidence.'
+      'Tap text to black it out: who found it, their names and desks, and the keys, databases, firmware, buoys or receivers it came through.',
+      'Leave what happened, where, when and the conclusion. Then release it.'
     ],
-    'Clean releases count in Case Closure.'
+    'Leaking secret text is an infraction; blacking out a fact hides evidence. Clean releases count in Case Closure.'
   ],
   shreds: [
-    'Orlov found one strip-cut page in box 19 of the 1991 archive.',
-    ['Tap a strip, then another, to swap them.', 'Keep going until the lines read.'],
+    'A strip-shredded page from 1991 that Orlov found in an archive box.',
+    ['Tap a strip, then another, to swap them.', 'Keep going until the lines read across.'],
     'What the page says, and who shredded it.'
   ],
   fiche: [
-    'The North Annex index card from AR-053, on microfiche.',
-    ['Drag the card under the lens.', 'Turn the focus knob until it is sharp.', 'Note any frame that is out of order.'],
+    'Microfiche is tiny photographed pages on a film card. This one is the North Annex index card from AR-053.',
+    [
+      'Drag the card under the lens.',
+      'Turn Focus until the text is sharp. Lamp makes it brighter.',
+      'Read the frames in order and note the one that is out of place.'
+    ],
     'A frame filed where it should not be.'
   ],
   typelab: [
-    'Questioned documents: every typewriter leaves defects, and defects date a page.',
+    'Every typewriter has small faults: a letter that sits high, prints faint, fills in or drops out. The faults identify the machine, so they show which machine really typed a page.',
     [
-      'Read each machine’s two defects.',
-      'Read a page dated before 2000 and look for the same defects.',
-      'Match the page to its machine.'
+      'Read each known machine’s two faults on its sample line.',
+      'Read an old page under the loupe and look for the same faults.',
+      'Name the machine that typed it.'
     ],
     'One 1991 page was typed on a machine delivered in 2010.'
   ],
   polygraph: [
-    'Your periodic examination, and Staff: you read other people’s.',
+    'A lie detector. Your own periodic examination, and a Staff tab where you judge other people’s answers.',
     [
-      'Start, then answer each question Yes or No in time.',
-      'A truthful yes is an admission, not a failure; a lie or silence is a response.',
-      'Staff: mark each answer true or false against the records.'
+      'Your exam: press Begin, then answer each question Yes or No before the bar runs out. Telling the truth is never a fail; a lie or no answer shows up.',
+      'Staff: the instrument shows calm or a spike. You decide if each answer is true by checking the door log and the records. A spike does not mean a lie.'
     ],
-    'The result changes your clearance and what you may request.'
+    'The result changes your clearance card and what you may request.'
   ],
   closure: [
-    'Your final memo to the Independent Review.',
-    ['Answer each conclusion.', 'Cite the record that proves it.', 'File. You can revise and refile.'],
+    'Your final report to the Independent Review: what really happened.',
+    [
+      'Pick an answer for each question.',
+      'Your evidence on file is listed under each one.',
+      'File it. You can revise and file again.'
+    ],
     'Scored on whether you are right, whether you proved it, and how you behaved.'
   ],
   sl4: [
-    'The old JANUS terminal in room 4-11, still powered.',
-    ['Prove the room first.', 'In the Secure Terminal: ssh k17-sl4-11.'],
+    'The old JANUS computer in room 4-11, still running. You can log in once you have proved the room exists.',
+    [
+      'Prove the room: restore 0x01 and 0x02, then tie room 4-11 on the Evidence Board or flag op-47-8 in the door log.',
+      'Then type ssh k17-sl4-11 in the Secure Terminal.'
+    ],
     'It answers 660 seconds ahead.'
   ],
   terminal: [
-    'The command line. Faster than the apps, and the only way into some things.',
+    'A command line. Type commands instead of tapping. It is the only way to restore sealed records.',
     [
-      'Type help for the list.',
-      'unlock <id> <passphrase> restores a sealed record; approve finds a second person.',
-      'Tab completes; ↑ recalls.'
+      'Type help for the list of commands.',
+      'unlock <id> <passphrase> restores a sealed record. approve <name> names the second person who must agree.',
+      'Tab completes a word; ↑ brings back the last command.'
     ],
     'Sealed records, audits and k17-sl4-11.'
   ],
   rumors: [
-    'What staff and the public say about K-17, tracked by the PSYOP desk.',
-    ['Open a rumour to read its assessment.', 'Check it against the records.'],
-    'Some rumours are closer than the official record.'
+    'Public rumours about K-17 and the Directorate, each with a short official assessment. Background reading.',
+    ['Tap a rumour to read its assessment.'],
+    'A few are closer to the truth than the official record.'
   ],
-  hardware: ['This workstation, as engineering sees it.', ['Read the specification.'], 'Nothing classified.'],
-  server: ['The K-17 compute hall and its cooling.', ['Run the coolant diagnostic.'], 'Rack row C runs warm.'],
+  hardware: [
+    'The computer behind this workstation. Background screen: nothing to solve here.',
+    ['Read the specification.'],
+    'Nothing classified.'
+  ],
+  server: [
+    'The K-17 computer hall and its cooling. Background screen.',
+    ['Run the coolant diagnostic.'],
+    'Rack row C runs warm.'
+  ],
   taskman: [
-    'Processes running on this workstation.',
+    'Programs running on this workstation. Background screen: nothing to solve here.',
     ['Refresh the list.', 'Run the alert test.'],
-    'Some processes are not yours.'
+    ''
   ],
-  recycle: ['Deleted files, sanitised. Mostly.', ['Inspect the metadata.'], 'Residue of what was deleted.'],
+  recycle: [
+    'Deleted files, wiped. Mostly.',
+    ['Inspect the metadata that survived.'],
+    'A small clue for the first sealed record.'
+  ],
   settings: [
-    'Your workstation’s preferences.',
+    'Your preferences.',
     [
-      'Interface size and text size if text is too small.',
+      'Interface size and text size if things are too small.',
+      'Live operations: turn the pop-ups down or off.',
       'Call voices: recorded voices, or captions only.',
       'Move your progress: copy a code here, paste it on another device.'
     ],
@@ -1060,7 +1092,7 @@ const guideHow = {
   ],
   guide: [
     'This handbook.',
-    ['Pick a section, or search everything.', '? Help in any window opens its page here.'],
+    ['Pick a section, or search everything.', '? Help in any window opens that app’s page here.'],
     'Tasking lists what to do next.'
   ]
 };

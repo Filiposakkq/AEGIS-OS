@@ -156,7 +156,7 @@ const equipment = [
       ['Status', 'Still transmitting via survey buoy since 2014']
     ],
     evidence: '1986 installation sheet; 2014 splice report.',
-    assessment: 'A Cold War sensor that should have died with the station. It did not.',
+    assessment: 'A Cold War sensor that should have gone silent when the station flooded. It is still sending.',
     annex: "The installation sheet notes the borehole 'opened into a void' at 176 m. Drilling stopped there.",
     related: ['EQ-302', 'INC-021', 'SG-223', 'AN-025']
   },
@@ -236,8 +236,7 @@ const equipment = [
       ['Call sign', '[REDACTED on this copy]']
     ],
     evidence: 'Construction drawings; 1991 abandonment note.',
-    assessment:
-      'Its power cell explains why channel 03 still transmits. Nothing in the drawings explains what channel 03 hears.',
+    assessment: 'The power cell keeps channel 03 transmitting. What it picks up is not in the drawings.',
     annex: 'Station chief: Cmdr. R. Hale (PR-121). The call sign is painted on the hull of module C.',
     related: ['OC-118', 'AR-053', 'EQ-203', 'INC-034', 'PR-121']
   },

@@ -210,8 +210,8 @@ function watchApp() {
   sim.unread = 0;
   return `<div class="pad wf">${header('OPERATIONS / LIVE', 'Watchfloor')}
  <div class="wf-top"><div class="wf-card" data-wf="cond">${condHtml()}</div><div class="wf-card" data-wf="clock">${clockHtml()}</div><div class="wf-card wf-alarm" data-wf="alarm">${alarmHtml()}</div></div>
- <h3>Overhead passes</h3><div class="wf-passes">${passRows()}</div>
- <h3>Network traffic</h3><div class="wf-links">${linkRows()}</div>
+ <h3>Overhead passes</h3><p class="muted small">Satellites crossing over our sites. AOS is when one rises into view, LOS when it sets.</p><div class="wf-passes">${passRows()}</div>
+ <h3>Network traffic</h3><p class="muted small">Data flowing between sites on the private network. Watch for a link that should be idle.</p><div class="wf-links">${linkRows()}</div>
  <div class="wf-cols"><div><h3>Staff channel</h3><div class="wf-list" data-wf="chat">${chatHtml()}</div></div><div><h3>Event log</h3><div class="wf-list" data-wf="log">${logHtml()}</div></div></div>
  <p class="muted small">${settings.live === 'off' ? 'Live operations are paused.' : 'This screen updates on its own.'} Change it in Settings → Live operations.</p></div>`;
 }

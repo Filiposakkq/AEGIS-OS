@@ -48,14 +48,16 @@ function networkApp() {
 }
 
 function vaultApp() {
-  return `<div class="pad">${header('SECURE STORAGE / S:', 'Encrypted Data Vault')}${spec([
-    ['Volume', 'S: / Black Archive'],
-    ['Capacity', '4.8 PB usable (remote cluster)'],
-    ['Encryption', 'AES-256 / ACTIVE'],
-    ['Integrity', 'VERIFIED'],
-    ['Clearance', 'LEVEL 5'],
-    ['Recovery points', '1,482 available']
-  ])}<p><button class="action" data-open="explorer">Mount / browse volume</button></p></div>`;
+  return `<div class="pad">${header('SECURE STORAGE / S:', 'Encrypted Data Vault')}<p class="muted">The four sealed records live here. Each needs a passphrase that is written somewhere in the records you can already read, and each opens only after the one before it. When you have one, type <b>unlock &lt;id&gt; &lt;passphrase&gt;</b> in the Secure Terminal.</p>${sealedList()}<p><button class="action" data-open="terminal">Open secure terminal</button> <button data-open="ai">Stuck? Ask AEGIS-9</button></p>${spec(
+    [
+      ['Volume', 'S: / Black Archive'],
+      ['Capacity', '4.8 PB usable (remote cluster)'],
+      ['Encryption', 'AES-256 / ACTIVE'],
+      ['Integrity', 'VERIFIED'],
+      ['Clearance', 'LEVEL 5'],
+      ['Recovery points', '1,482 available']
+    ]
+  )}<p><button data-open="explorer">Browse the volume</button></p></div>`;
 }
 
 function rumorsApp() {
@@ -119,7 +121,16 @@ function imageryApp() {
 }
 
 function missionApp() {
-  return `<div class="pad">${header('OPERATIONS DIVISION / TASKING BOARD', 'Mission Control')}<div class="mission-map"><img src="${pic('vanta3-sat')}" alt="Remote facility aerial view"><div class="map-grid"></div><div class="radar-sweep"></div><span class="map-mark mark-a">VANTA-3</span><span class="map-mark mark-b">HANGAR 2</span><span class="map-mark mark-c">WEST ROAD</span><div class="map-coords">SECTOR 07 / GRID 31R-PX / COORDINATES WITHHELD</div></div><div class="mission-stats"><div><small>ACTIVE TASKINGS</small><b>04</b></div><div><small>ASSETS IN VIEW</small><b>12</b></div><div><small>PRIORITY</small><b class="amber">ELEVATED</b></div></div><div class="winbox"><div class="label">CURRENT OPERATION / NIGHTGLASS</div><b>Deep-ocean anomaly correlation</b><p class="muted">Cross-reference the seabed still, acoustic trace and 660-second clock discrepancy. Telemetry remains compartmented.</p><div class="mission-progress"><i id="missionProgress"></i></div><div class="mission-log" id="missionLog">14:12:08Z — Archive imagery indexed<br>14:13:44Z — Acoustic trace received<br>14:14:00Z — Correlation pending</div><button class="action" data-action="run-mission">Run correlation sequence</button><button class="action" data-open="imagery">Open imagery archive</button></div><p class="fiction">MISSION CONTROL / OPERATIONS BOARD</p></div>`;
+  const r = rankNow(),
+    nx = ranks[r + 1],
+    earns = { ANALYST: 'Air Watch', 'SENIOR ANALYST': 'Site Control', INVESTIGATOR: 'Outstations' };
+  return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
+ <div class="winbox"><div class="label">THE JOB</div><p>You are a new analyst at Site K-17. Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
+ <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
+ <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>. Each rank issues a new desk. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
+ <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>${nx ? 'NEXT RANK AT' : 'SCORE'}</small><b>${nx ? nx.at + ' pts' : score()}</b></div></div>
+ <p class="muted small">Score ${score()}: 1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted.${nx && earns[nx.name] ? ` ${esc(nx.name)} issues ${earns[nx.name]}.` : ''}</p>
+ <div class="g-sec">${guideTasking()}</div></div>`;
 }
 
 function serverApp() {
@@ -144,11 +155,13 @@ function signalsApp() {
       ['Acquisition gap', '660 seconds'],
       ['Classification', 'UNRESOLVED / UNVERIFIED']
     ]
-  )}<div class="winbox"><div class="label">INTERCEPT ANALYSIS</div><p id="signalStatus" class="muted">Pattern match pending. Natural acoustic activity and equipment interference remain plausible explanations.</p><button class="action" data-action="signal-capture">Capture signal sample</button><button class="action" data-file="AN-019">Open NIGHTGLASS report</button></div><div class="winbox ch03"><div class="label">CHANNEL 03 / NG-CH03 / 4.218 KHZ / LEGACY SEABED FEED</div><p class="muted">Live buoy feed from the 1984 station hydrophone. Plays through your speakers; the lamp flashes with any structured content. On a phone it also vibrates.</p><span class="ch03-lamp" aria-hidden="true"></span><button class="action" data-action="listen-ch03">▶ Listen to channel 03</button><button class="action" data-file="SG-223">Open SG-223</button></div>${morsePad()}</div>`;
+  )}<div class="winbox"><div class="label">INTERCEPT ANALYSIS</div><p id="signalStatus" class="muted">No match yet. It could be the sea, or the hydrophone picking up its own equipment.</p><button class="action" data-action="signal-capture">Capture signal sample</button><button class="action" data-file="AN-019">Open NIGHTGLASS report</button></div><div class="winbox ch03"><div class="label">CHANNEL 03 / NG-CH03 / 4.218 KHZ / LEGACY SEABED FEED</div><p class="muted">Live buoy feed from the 1984 station hydrophone. Plays through your speakers; the lamp flashes with any structured content. On a phone it also vibrates.</p><span class="ch03-lamp" aria-hidden="true"></span><button class="action" data-action="listen-ch03">▶ Listen to channel 03</button><button class="action" data-file="SG-223">Open SG-223</button></div>${morsePad()}</div>`;
 }
 
+const sealedList = () =>
+  `<div class="related-records">${sealed.map(x => (isOpen(x.id) ? `<button data-file="${x.id}"><span class="related-id">${x.id}</span><span>${esc(x.title)}</span><small class="green">RESTORED</small></button>` : `<button data-open="terminal"><span class="related-id">${x.id}</span><span>${!x.after || isOpen(x.after) ? 'SEALED / passphrase required' : 'SEALED / opens after ' + x.after}</span><small class="red">LOCKED</small></button>`)).join('')}</div>`;
 function internalApp() {
-  return `<div class="pad">${header('DIRECTORATE / RESTRICTED', 'Internal — Eyes Only')}<p class="muted">Sealed records are restored in the Secure Terminal with <b>unlock &lt;id&gt; &lt;passphrase&gt;</b>. Each record is chained to the one before it.</p><div class="related-records">${sealed.map(x => (isOpen(x.id) ? `<button data-file="${x.id}"><span class="related-id">${x.id}</span><span>${esc(x.title)}</span><small class="green">RESTORED</small></button>` : `<button data-open="terminal"><span class="related-id">${x.id}</span><span>${!x.after || isOpen(x.after) ? 'SEALED / passphrase required' : 'SEALED / chained to ' + x.after}</span><small class="red">LOCKED</small></button>`)).join('')}</div><button class="action" data-open="terminal">Open secure terminal</button></div>`;
+  return `<div class="pad">${header('DIRECTORATE / RESTRICTED', 'Internal — Eyes Only')}<p class="muted">Sealed records are restored in the Secure Terminal with <b>unlock &lt;id&gt; &lt;passphrase&gt;</b>. Each record is chained to the one before it.</p>${sealedList()}<button class="action" data-open="terminal">Open secure terminal</button></div>`;
 }
 
 function terminalApp() {
