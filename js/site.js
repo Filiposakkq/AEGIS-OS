@@ -23,6 +23,8 @@ let siteAlarms = [],
   siteDenied = {}, // doors that just refused a badge: id -> time
   siteSwipes = [], // the live swipe ticker
   sitePeople = [],
+  siteGhost = null, // Sublevel 4: the walker with no badge
+  siteGhostNext = 0,
   siteSig = '';
 const ST = () => progress.site;
 const siteMode = () => qualMode('site');
@@ -69,7 +71,7 @@ function siteInfraction(what) {
 }
 // a wrong move with consequences on the live desk; in training it is just a wrong call
 function siteFault(what, ev) {
-  if (!siteIssued()) return qualScore('site', false);
+  if (!siteIssued()) return qualScore('site', false, what + '.');
   ST().bad++;
   siteLog(what, false);
   siteInfraction(what);
@@ -89,7 +91,12 @@ function siteResolve(a, act) {
     checkRank();
   } else {
     toast(ok ? `${a.id}: CORRECT` : `${a.id}: WRONG · RIGHT WAS ${a.right.toUpperCase()}`);
-    qualScore('site', ok);
+    const A = x => SITE_ACTS.find(y => y[0] === x) || [x, x, ''];
+    qualScore(
+      'site',
+      ok,
+      `${a.title} (${a.place}): ${A(act)[1]}.${ok ? '' : ` Right: ${A(a.right)[1]}. ${A(a.right)[2]}`}`
+    );
   }
   save();
   siteDraw(true);
@@ -204,7 +211,7 @@ function siteTick(t = Date.now()) {
   for (const a of siteOpen())
     if (t - a.born > SITE_MISS_MS) {
       a.res = { act: 'missed', ok: false };
-      if (!siteIssued()) qualScore('site', false);
+      if (!siteIssued()) qualScore('site', false, `${a.title} (${a.place}): left unanswered for four minutes.`);
       else {
         ST().bad++;
         siteLog(`${a.id} ${a.title}: missed`, false, a.place);
@@ -232,6 +239,7 @@ function siteTick(t = Date.now()) {
     siteNext = t + (siteMode() === 'sim' ? rnd(10, 16) : rnd(35, 70)) * 1000;
   }
   sitePeopleTick(t);
+  siteGhostTick(t);
   siteDraw();
 }
 
@@ -249,30 +257,46 @@ function siteDoorState(id, t = Date.now()) {
 const siteTicker = () =>
   siteSwipes
     .slice(0, 3)
-    .map(s => `<span class="${s.ok ? '' : 'bad'}">${s.at} ${s.door} ${esc(holder(s.who))} ${s.ok ? '✓' : '✗'}</span>`)
+    .map(s =>
+      s.ghost
+        ? `<span class="ghost">${s.at} ${s.door} NO BADGE · OPEN</span>`
+        : `<span class="${s.ok ? '' : 'bad'}">${s.at} ${s.door} ${esc(holder(s.who))} ${s.ok ? '✓' : '✗'}</span>`
+    )
     .join('');
 function sitePlan() {
   const lvl = siteLvl === 4 && sl4Known() ? 4 : 1,
     hot = siteOpen()
       .map(a => siteSpot(a))
       .filter(Boolean);
+  const corr = SITE_CORR.filter(c => c[5] === lvl)
+    .map(
+      ([n, x, y, w, h]) =>
+        `<div class="sp-corr" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${n}</span></div>`
+    )
+    .join('');
   const rooms = SITE_ROOMS[lvl]
     .map(
       ([n, x, y, w, h]) =>
-        `<div class="sp-room${hot.some(s => s.room === n) ? ' alarm' : ''}${n === 'ROOM 4-11' ? ' sl4' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${n}</span></div>`
+        `<div class="sp-room k-${(SITE_ROOM_KIND[n] || ['plain'])[0]}${hot.some(s => s.room === n) ? ' alarm' : ''}${n === 'ROOM 4-11' ? ' sl4' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${n}</span><em data-rm="${n}">${siteRoomInfo(n)}</em></div>`
     )
     .join('');
   const drs = doors
     .filter(d => d.lvl === lvl)
     .map(
       d =>
-        `<button class="sp-door ${siteDoorState(d.id)}${siteSelD === d.id ? ' sel' : ''}${hot.some(s => s.door === d.id) ? ' alarm' : ''}" data-sdoor="${d.id}" style="left:${d.x}%;top:${d.y}%" title="${esc(d.id + ' ' + doorName(d))}"><i></i><span>${d.id}</span></button>`
+        `<button class="sp-door ${siteDoorState(d.id)}${siteSelD === d.id ? ' sel' : ''}${hot.some(s => s.door === d.id) ? ' alarm' : ''}${SITE_EXITS.includes(d.id) ? ' exit' : ''}" data-sdoor="${d.id}" style="left:${d.x}%;top:${d.y}%" title="${esc(d.id + ' ' + doorName(d))}"><i></i><span>${d.id}</span></button>`
     )
     .join('');
+  // each camera looks from beside its door into the room behind it
   const cams = SITE_CAMS.filter(([, , d]) => siteLvlOf(d) === lvl)
     .map(([id, , d]) => {
-      const dr = doors.find(x => x.id === d);
-      return `<button class="sp-cam${siteSelD === id ? ' sel' : ''}${siteCamBad(id) ? ' bad' : ''}" data-scam="${id}" style="left:${dr.x + 4}%;top:${dr.y - 7}%" title="${id}">◉</button>`;
+      const dr = doors.find(x => x.id === d),
+        r = SITE_ROOMS[lvl].find(x => x[5] === d),
+        m = r ? siteMid(r) : { x: dr.x, y: dr.y + 10 },
+        cx = dr.x + 4,
+        cy = dr.y - 7,
+        a = (Math.atan2(m.y - cy, (m.x - cx) * 1.6) * 180) / Math.PI;
+      return `<i class="sp-cone${siteCamBad(id) ? ' bad' : ''}" style="left:${cx}%;top:${cy}%;--a:${a.toFixed(0)}deg"></i><button class="sp-cam${siteSelD === id ? ' sel' : ''}${siteCamBad(id) ? ' bad' : ''}" data-scam="${id}" style="left:${cx}%;top:${cy}%" title="${id}">◉</button>`;
     })
     .join('');
   const ppl =
@@ -283,13 +307,92 @@ function sitePlan() {
               `<i class="sp-person" data-sp="${p.id}" style="left:${p.x}%;top:${p.y}%" title="${esc(holder(p.id))}"></i>`
           )
           .join('')
-      : '';
+      : siteGhost
+        ? `<span class="sp-trail">${siteGhostTrail()}</span><button class="sp-person ghost${siteSelD === 'ghost' ? ' sel' : ''}" data-sp="ghost" data-sghost style="left:${siteGhost.x}%;top:${siteGhost.y}%" title="No badge"></button>`
+        : '';
   const other = lvl === 1 ? 4 : 1,
-    otherAlarm = hot.some(s => (s.door ? siteLvlOf(s.door) : 1) === other);
-  return `<div class="sp-levels toolbar"><button data-slvl="1" class="${lvl === 1 ? 'on' : ''}${otherAlarm && other === 1 ? ' alarm' : ''}">Ground floor</button>${sl4Known() ? `<button data-slvl="4" class="${lvl === 4 ? 'on' : ''}${otherAlarm && other === 4 ? ' alarm' : ''}">Sublevel 4</button>` : ''}</div>
- <div class="sp-plan lvl-${lvl}">${lvl === 4 ? '<span class="sp-nod">Not on the current drawings</span>' : ''}${rooms}${drs}${cams}${ppl}</div>`;
+    otherAlarm = hot.some(s => (s.door ? siteLvlOf(s.door) : 1) === other) || (other === 4 && !!siteGhost);
+  return `<div class="sp-levels toolbar"><button data-slvl="1" class="${lvl === 1 ? 'on' : ''}${otherAlarm && other === 1 ? ' alarm' : ''}">Ground floor</button>${sl4Known() ? `<button data-slvl="4" class="${lvl === 4 ? 'on' : ''}${otherAlarm && other === 4 ? ' alarm' : ''}">Sublevel 4</button>` : ''}<span class="sp-legend"><i class="lg open"></i>open <i class="lg closed"></i>closed <i class="lg locked"></i>locked <i class="lg held"></i>held <b class="lg cam">◉</b>camera <i class="lg dot"></i>staff${lvl === 4 ? ' <i class="lg ghost"></i>no badge' : ''}</span></div>
+ <div class="sp-plan lvl-${lvl}"><span class="sp-north">N<br>↑</span><span class="sp-scale"><i></i>10 m</span>${lvl === 4 ? '<span class="sp-nod">Not on the current drawings</span>' : ''}${corr}${rooms}${cams}${drs}${ppl}</div>`;
+}
+// a room's temperature (if it has an air zone) and how many people are in it
+function siteRoomInfo(n) {
+  const zone = (SITE_ROOM_KIND[n] || [])[1],
+    z = zone && SITE_AIR.find(a => a[0] === zone),
+    c = z ? Math.round((z[1] + (z[2] - siteAirOf(z)) / 8) * 10) / 10 + ' °C' : '',
+    k = sitePeople.filter(p => p.room === n && !p.path.length).length + (siteGhost && n === 'ROOM 4-11' ? 1 : 0);
+  return [c, k ? '👤 ' + k : ''].filter(Boolean).join(' · ');
+}
+const siteGhostTrail = () =>
+  siteGhost.trail
+    .map(([x, y], i) => `<i style="left:${x}%;top:${y}%;opacity:${(0.5 - i * 0.045).toFixed(2)}"></i>`)
+    .join('');
+// ---------- Sublevel 4: someone with no badge ----------
+function siteGhostSpawn(t = Date.now()) {
+  const pts = SITE_GHOST_PATH.map(([n]) => {
+    const d = doors.find(x => x.id === n);
+    if (d) return { x: d.x, y: d.y, door: n };
+    const m = siteMid(siteRoom(n));
+    return { x: m.x + rnd(-4, 4), y: m.y + rnd(-3, 3) };
+  });
+  siteGhost = { ...pts.shift(), path: pts, trail: [], opened: [], wait: 0 };
+  siteGhostNext = t + rnd(...SITE_GHOST_EVERY) * 1000;
+  logAccess('SITE', 'SUBLEVEL 4 MOTION', { src: 'K17-SL4-11', flag: 'No badge read' });
+  if (siteIssued()) pushAlert('SITE CONTROL', 'Movement on Sublevel 4. No badge was read.');
+}
+function siteGhostTick(t) {
+  const g = siteGhost;
+  if (!g) {
+    if (stage() >= 2 && sl4Known() && siteIssued() && t > siteGhostNext) {
+      if (siteGhostNext) siteGhostSpawn(t);
+      else siteGhostNext = t + rnd(...SITE_GHOST_EVERY) * 1000;
+    }
+    return;
+  }
+  g.trail.unshift([g.x, g.y]);
+  g.trail.length = Math.min(g.trail.length, 10);
+  const p = g.path[0];
+  if (!p) {
+    if (siteSelD === 'ghost') siteSelD = null;
+    siteGhost = null;
+    return;
+  }
+  const dx = p.x - g.x,
+    dy = p.y - g.y,
+    dist = Math.hypot(dx, dy);
+  if (dist > 3) {
+    g.x += (dx / dist) * 3;
+    g.y += (dy / dist) * 3;
+    return;
+  }
+  Object.assign(g, { x: p.x, y: p.y });
+  g.path.shift();
+  if (!p.door) return;
+  // no swipe, and the lock does not ask
+  siteOpenUntil[p.door] = t + 3000;
+  g.opened.push(`${zNow().slice(0, 8)} ${p.door}${ST().locks[p.door] ? ' (locked)' : ''}`);
+  siteSwipes.unshift({ at: zNow(), who: 'none', door: p.door, ok: true, ghost: true });
+  siteSwipes.length = Math.min(siteSwipes.length, 12);
+  logAccess('DOOR', `${p.door} OPENED · NO CREDENTIAL`, { src: 'K17-SL4-11', flag: 'No badge' });
+}
+function siteGhostReport() {
+  if (ST().ghostRep) return toast('ALREADY REPORTED. SECURITY HAS IT.');
+  ST().ghostRep = true;
+  ST().ok++;
+  siteLog('Sublevel 4: movement with no badge reported', true, siteGhost?.opened.join(', ') || '');
+  logAccess('SITE', 'SL4 MOVEMENT REPORTED', { src: 'SITE CONTROL', flag: 'No badge' });
+  storyEvent('site:nobadge');
+  toast('REPORTED TO SECURITY');
+  save();
+  checkRank();
 }
 function siteSelHtml() {
+  if (siteSelD === 'ghost' && siteGhost)
+    return `<div class="sp-sel ghost"><div class="label">SUBLEVEL 4 · NO BADGE</div><h3>Someone is walking</h3>${spec([
+      ['Badge', 'none read'],
+      ['Doors opened', siteGhost.opened.join(', ') || 'none yet'],
+      ['On CAM-10 at', zAt(Date.now() + 660000).slice(0, 8) + ' (camera clock)']
+    ])}<div class="toolbar"><button class="action" data-sghostrep>Report to Security</button><button data-scam="CAM-10">Watch on CAM-10</button></div></div>`;
   const d = doors.find(x => x.id === siteSelD);
   if (d) {
     const l = !!ST().locks[d.id],
@@ -304,7 +407,10 @@ function siteSelHtml() {
       [
         ['Watches', c[2]],
         ['Clock against site time', ahead ? '+660.0 s' : '+0.0 s'],
-        ['Takes time from', ['CAM-09', 'CAM-10'].includes(c[0]) ? 'archive clock' : 'site master']
+        ['Takes time from', ['CAM-09', 'CAM-10'].includes(c[0]) ? 'archive clock' : 'site master'],
+        ...(c[0] === 'CAM-10' && siteGhost
+          ? [['In frame', 'A figure. No badge. The frame is stamped eleven minutes from now.']]
+          : [])
       ]
     )}${ahead ? `<div class="toolbar"><button data-sresync>Resync</button>${ST().skew ? '' : '<button data-sskew>Flag clock skew</button>'}</div>` : ''}</div>`;
   }
@@ -329,44 +435,88 @@ function sitePlanTab() {
  <h3>Notices</h3><ul class="st-notes"><li><b>Escape routes:</b> ${SITE_EXITS.join(', ')} stay unlocked at all times.</li><li><b>Fire-door test:</b> D-06 releases on a schedule. Log it; nothing to do.</li><li><b>Mains dips</b> are carried by the UPS. Log them.</li><li><b>Generator:</b> test once a day from Power & air.</li></ul></aside></div>`;
 }
 // ---------- drawing: the power diagram ----------
+// live readings: mains frequency, UPS battery, generator speed, the site meter
+function sitePw(t = Date.now()) {
+  const ph = siteGenPhase(t),
+    s = (t - siteGen) / 1000,
+    listed = SITE_FEEDS.filter(f => !ST().brk[f[0]]).reduce((a, f) => a + f[1], 0);
+  return {
+    freq: (ph === 'ups' ? 0 : 50 + Math.sin(t / 1300) * 0.02).toFixed(2) + ' Hz',
+    bat:
+      (ph === 'ups' ? 100 - s * 0.8 : ph === 'gen' ? 96.8 : ph === 'back' ? 96.8 + (s - 14) * 0.5 : 100).toFixed(1) +
+      '%',
+    rpm:
+      Math.round(
+        ph === 'gen' ? Math.min(1500, (s - 4) * 750) : ph === 'back' ? Math.max(0, 1500 - (s - 14) * 300) : 0
+      ) + ' rpm',
+    meter: Math.round(listed + SITE_UNLISTED[1] + Math.sin(t / 900) * 2) + ' kW',
+    listed
+  };
+}
+const siteAmps = kw => Math.round((kw * 1000) / (400 * 1.732 * 0.92)) + ' A';
 function sitePowerSvg() {
   const ph = siteGenPhase(),
     grid = ph !== 'ups' && ph !== 'gen',
     gen = ph === 'gen',
     ups = ph === 'ups',
-    L = (c, on) => `class="${c} ${on ? 'live' : 'dead'}"`;
+    pw = sitePw(),
+    L = (c, on) => `class="${c} ${on ? 'live' : 'dead'}"`,
+    T = (k, x, y, v, c = 'rd') => `<text class="${c}" data-pw="${k}" x="${x}" y="${y}">${v}</text>`,
+    top = 8,
+    gap = 11,
+    bot = top + (SITE_FEEDS.length - 1) * gap;
   const feeds = SITE_FEEDS.map(([n, kw], i) => {
-    const y = 8 + i * 10,
-      open = !!ST().brk[n];
-    return `<line ${L('w', !open)} x1="64" y1="${y}" x2="70" y2="${y}"/><g class="brk${open ? ' open' : ''}" data-sbrk="${esc(n)}"><rect x="70" y="${y - 3}" width="6" height="6"/><line x1="71" y1="${y}" x2="75" y2="${open ? y - 2.5 : y}"/></g><line ${L('w', !open)} x1="76" y1="${y}" x2="80" y2="${y}"/><rect class="load${open ? ' off' : ''}" x="80" y="${y - 3.5}" width="19" height="7"/><text x="81" y="${y - 0.3}">${esc(n.replace(' (compute)', ''))}</text><text class="kw" x="81" y="${y + 2.6}">${open ? 'OFF' : kw + ' kW'}</text>`;
+    const y = top + i * gap,
+      open = !!ST().brk[n],
+      vital = SITE_VITAL.includes(n),
+      bar = Math.max(1, Math.round((Math.log10(kw) / Math.log10(400)) * 16));
+    return `<line ${L('w', !open)} x1="80" y1="${y}" x2="86" y2="${y}"/>
+ <g class="brk${open ? ' open' : ''}${vital ? ' vital' : ''}" data-sbrk="${esc(n)}"><rect x="86" y="${y - 3.2}" width="7" height="6.4" rx=".6"/><circle cx="87.5" cy="${y}" r=".5"/><line x1="87.5" y1="${y}" x2="91.8" y2="${open ? y - 2.6 : y}"/><circle cx="91.8" cy="${y}" r=".5"/><text class="q" x="86.3" y="${y - 3.8}">Q${i + 1}${vital ? ' ⚠' : ''}</text></g>
+ <line ${L('w', !open)} x1="93" y1="${y}" x2="97" y2="${y}"/>
+ <rect class="load${open ? ' off' : ''}" x="97" y="${y - 4.2}" width="22" height="8.4" rx=".6"/><text x="98" y="${y - 1.2}">${esc(n.replace(' (compute)', ''))}</text>
+ <text class="kw" x="98" y="${y + 1.6}">${open ? 'OFF · 0 A' : kw + ' kW · ' + siteAmps(kw)}</text><rect class="lb${open ? ' off' : ''}" x="98" y="${y + 2.4}" width="${open ? 0 : bar}" height=".8"/>`;
   }).join('');
-  return `<svg class="sp-power" viewBox="0 0 100 62" aria-label="Power one-line diagram">
- <rect class="src" x="2" y="4" width="14" height="8"/><text x="4" y="9">GRID</text>
- <rect class="src${gen ? ' run' : ''}" x="2" y="20" width="14" height="8"/><text x="4" y="25">GEN</text>
- <line ${L('w', grid)} x1="16" y1="8" x2="30" y2="8"/><line ${L('w', gen)} x1="16" y1="24" x2="30" y2="24"/>
- <rect class="src" x="30" y="4" width="8" height="24"/><text x="31" y="17">ATS</text>
- <line ${L('w', !ups)} x1="38" y1="16" x2="46" y2="16"/>
- <rect class="src${ups ? ' run' : ''}" x="46" y="12" width="12" height="8"/><text x="47.5" y="17">UPS</text>
- <line ${L('w', true)} x1="58" y1="16" x2="64" y2="16"/><line ${L('bus', true)} x1="64" y1="5" x2="64" y2="${8 + (SITE_FEEDS.length - 1) * 10 + 3}"/>
+  const unl =
+    stage() >= 2
+      ? `<rect class="src sl4" x="44" y="${bot + 6}" width="16" height="8" rx=".6"/><text x="45" y="${bot + 9.6}">SL4 supply</text><text class="kw" x="45" y="${bot + 12.4}">own source</text><line class="w live sl4" x1="60" y1="${bot + 10}" x2="97" y2="${bot + 10}"/><rect class="load sl4" x="97" y="${bot + 5.8}" width="22" height="8.4" rx=".6"/><text x="98" y="${bot + 8.8}">Unlisted</text><text class="kw" x="98" y="${bot + 11.6}">${SITE_UNLISTED[1]} kW · ${siteAmps(SITE_UNLISTED[1])}</text>`
+      : `<line class="w dead unk" x1="80" y1="${bot}" x2="80" y2="${bot + 10}"/><line class="w dead unk" x1="80" y1="${bot + 10}" x2="97" y2="${bot + 10}"/><text class="unk" x="98" y="${bot + 11}">? ${SITE_UNLISTED[1]} kW on no feeder</text>`;
+  // the ATS blade points at whichever source is feeding the site
+  const blade = grid ? 'M38 22 L44 11' : gen ? 'M38 22 L44 33' : 'M38 22 L44 22';
+  return `<svg class="sp-power" viewBox="0 0 122 ${bot + 18}" aria-label="Power one-line diagram">
+ <circle class="src" cx="7" cy="11" r="4.5"/><text x="4.4" y="12">GRID</text><text class="kw" x="2" y="18.5">11 kV</text>
+ <line ${L('w', grid)} x1="11.5" y1="11" x2="17" y2="11"/><circle class="tx" cx="19.5" cy="11" r="2.6"/><circle class="tx" cx="22.6" cy="11" r="2.6"/><text class="kw" x="15.5" y="16.5">T1 11/0.4</text>
+ <line ${L('w', grid)} x1="25.2" y1="11" x2="44" y2="11"/>
+ <circle class="src${gen ? ' run' : ''}" cx="7" cy="33" r="4.5"/><text x="5.3" y="34.1">G</text>${gen || ph === 'back' ? '<circle class="spin" cx="7" cy="33" r="3.4"/>' : ''}
+ ${T('rpm', 2, 41, pw.rpm, 'kw')}<text class="kw" x="2" y="44">diesel · fuel 82%</text>
+ <line ${L('w', gen)} x1="11.5" y1="33" x2="44" y2="33"/>
+ <rect class="src" x="34" y="6" width="14" height="32" rx=".6"/><text x="35.2" y="9.6">ATS</text><circle class="ct" cx="44" cy="11" r=".7"/><circle class="ct" cx="44" cy="33" r=".7"/><path class="blade" d="${blade}"/><circle class="ct" cx="38" cy="22" r=".7"/>
+ <line ${L('w', !ups)} x1="48" y1="22" x2="54" y2="22"/>
+ <rect class="src${ups ? ' run' : ''}" x="54" y="16" width="14" height="12" rx=".6"/><text x="55.2" y="20">UPS</text><text class="kw" x="55.2" y="23">${ups ? 'ON BATTERY' : 'ONLINE'}</text>
+ <rect class="ubat" x="55.2" y="24.6" width="11.6" height="2"/><rect class="ubatl" data-pwbar x="55.4" y="24.8" width="${(parseFloat(pw.bat) / 100) * 11.2}" height="1.6"/>${T('bat', 55.2, 31, pw.bat, 'kw')}
+ <line ${L('w', true)} x1="68" y1="22" x2="80" y2="22"/>
+ <rect class="meter" x="69" y="13.5" width="10" height="6" rx=".6"/><text class="kw" x="69.6" y="15.9">METER</text>${T('meter', 69.6, 18.6, pw.meter, 'kw')}
+ <line ${L('bus', true)} x1="80" y1="${top - 3}" x2="80" y2="${bot + 3}"/><text class="kw" x="64" y="${top - 2.5}">LV BUS 400 V</text>${T('freq', 64, top, pw.freq, 'kw')}
  ${feeds}
- ${stage() >= 2 ? `<rect class="src sl4" x="46" y="52" width="12" height="8"/><text x="47" y="57">SL4 ?</text><line class="w live sl4" x1="58" y1="56" x2="80" y2="56"/><rect class="load sl4" x="80" y="52.5" width="19" height="7"/><text x="81" y="55.7">Unlisted</text><text class="kw" x="81" y="58.6">${SITE_UNLISTED[1]} kW</text>` : ''}
+ ${unl}
+ <g class="lgd" transform="translate(2 ${bot + 15})"><line class="w live" x1="0" y1="0" x2="5" y2="0"/><text x="6" y=".8">live</text><line class="w dead" x1="14" y1="0" x2="19" y2="0"/><text x="20" y=".8">dead</text><text x="30" y=".8">Q ⚠ vital: never open</text></g>
  </svg>`;
 }
 function sitePowerHtml() {
   const ph = siteGenPhase(),
     src = { ups: 'Mains off: the UPS carries the site', gen: 'On generator', back: 'Mains restored' }[ph] || 'On mains',
-    listed = SITE_FEEDS.filter(f => !ST().brk[f[0]]).reduce((s, f) => s + f[1], 0),
-    meter = listed + SITE_UNLISTED[1],
+    pw = sitePw(),
+    meter = pw.listed + SITE_UNLISTED[1],
     due = ST().gen !== siteToday();
   const air = SITE_AIR.filter(z => z[0] !== 'Sublevel 4' || sl4Known()).map(z => {
     const f = siteAirOf(z),
       c = Math.round((z[1] + (z[2] - f) / 8) * 10) / 10;
-    return `<tr><th>${esc(z[0])}</th><td>${c} °C</td><td>${f}%</td><td><button data-sair="${esc(z[0])}" data-d="-10">−</button> <button data-sair="${esc(z[0])}" data-d="10">+</button></td></tr>`;
+    return `<tr><th>${esc(z[0])}</th><td class="${c > 24 ? 'bad' : ''}">${c} °C</td><td><span class="sp-fan" style="--s:${(4 - f / 30).toFixed(2)}s">✣</span> ${f}%</td><td><button data-sair="${esc(z[0])}" data-d="-10">−</button> <button data-sair="${esc(z[0])}" data-d="10">+</button></td></tr>`;
   });
   return `<div class="st-pane"><h3>Power <small class="muted">${src}</small></h3>${sitePowerSvg()}
- <p class="muted small">Tap a breaker to open or close it. Feeders ${listed} kW · site meter ${meter} kW${stage() < 2 ? ` · <b>${meter - listed} kW not on any feeder</b>` : ''}</p>
+ <p class="muted small">Tap a breaker (Q) to open or close it. Feeders ${pw.listed} kW · site meter ${meter} kW${stage() < 2 ? ` · <b>${meter - pw.listed} kW not on any feeder</b>` : ''}</p>
  <div class="toolbar"><button data-sgen ${ph ? 'disabled' : ''}>${ph ? 'Test running…' : 'Run generator test'}</button><span class="${due ? 'bad' : 'muted'}">${due ? 'Test due today' : 'Tested today'}</span></div>
- <h3>Air</h3><table class="st-table">${air.join('')}</table>${sl4Known() ? '<p class="muted small">Sublevel 4 heat load: 38 kW, the same as a full compute rack. The drawings show an empty void.</p>' : ''}</div>`;
+ ${ph ? `<ol class="sp-steps"><li class="${ph === 'ups' ? 'now' : 'done'}">Mains opened: UPS carries the load</li><li class="${ph === 'gen' ? 'now' : ph === 'back' ? 'done' : ''}">Generator starts, ATS transfers</li><li class="${ph === 'back' ? 'now' : ''}">Mains back, generator cools down</li></ol>` : ''}
+ <h3>Air</h3><table class="st-table"><tr><th>Zone</th><th>Temp</th><th>Airflow</th><th></th></tr>${air.join('')}</table>${sl4Known() ? '<p class="muted small">Sublevel 4 heat load: 38 kW, the same as a full compute rack. The drawings show an empty void.</p>' : ''}</div>`;
 }
 function siteTimeHtml() {
   return `<div class="st-pane"><h3>Time service</h3><table class="st-table">
@@ -414,7 +564,9 @@ function siteDraw(force) {
     Date.now() < siteCamFix,
     ST().log.length,
     siteSelD,
-    siteLvl
+    siteLvl,
+    !!siteGhost,
+    ST().ghostRep
   ].join('|');
   if (force || sig !== siteSig) {
     siteSig = sig;
@@ -433,15 +585,29 @@ function siteDraw(force) {
     el.className = el.className.replace(/\b(open|closed|locked|held|denied)\b/, siteDoorState(el.dataset.sdoor));
   const tk = w.querySelector('.sp-ticker');
   if (tk) tk.innerHTML = siteTicker();
+  const gh = w.querySelector('[data-sghost]'),
+    tr = w.querySelector('.sp-trail');
+  if (gh && siteGhost) {
+    gh.style.left = siteGhost.x + '%';
+    gh.style.top = siteGhost.y + '%';
+    if (tr) tr.innerHTML = siteGhostTrail();
+  }
+  for (const el of w.querySelectorAll('[data-rm]')) el.textContent = siteRoomInfo(el.dataset.rm);
+  const pw = sitePw();
+  for (const el of w.querySelectorAll('[data-pw]')) el.textContent = pw[el.dataset.pw];
+  const bar = w.querySelector('[data-pwbar]');
+  if (bar) bar.setAttribute('width', (parseFloat(pw.bat) / 100) * 11.2);
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
+    '[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
   );
   if (!b || !b.closest('.site')) return;
   const d = b.dataset;
-  if (d.stab) siteTab = d.stab;
+  if ('sghostrep' in d) siteGhostReport();
+  else if ('sghost' in d) siteSelD = siteSelD === 'ghost' ? null : 'ghost';
+  else if (d.stab) siteTab = d.stab;
   else if (d.sdoor || d.scam) {
     const id = d.sdoor || d.scam;
     siteSelD = siteSelD === id ? null : id;

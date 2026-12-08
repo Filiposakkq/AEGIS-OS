@@ -283,7 +283,7 @@ function taskList() {
       T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
-    ...['air', 'site'].map(
+    ...['air', 'site', 'out'].map(
       k =>
         n(() => qualMode(k) === 'gate') &&
         T(
@@ -294,6 +294,13 @@ function taskList() {
     ),
     n(() => rdIssued() && !progress.radar.on) && T('Air Watch is yours', 'Take the watch over VANTA-3.', 'radar'),
     n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site desk.', 'site'),
+    n(() => outIssued() && !progress.out.on) && T('Outstations are yours', 'Take the airfield and relay desk.', 'out'),
+    n(() => outIssued() && progress.out.on && outOpen().length) > 0 &&
+      T(
+        `${outOpen().length} outstation task${outOpen().length === 1 ? '' : 's'}`,
+        'Deal with them in Outstations.',
+        'out'
+      ),
     n(() => siteIssued() && siteOpen().length) > 0 &&
       T(`${siteOpen().length} site alarm${siteOpen().length === 1 ? '' : 's'}`, 'Answer them in Site Control.', 'site'),
     n(() => siteIssued() && progress.site.on && progress.site.gen !== siteToday()) &&

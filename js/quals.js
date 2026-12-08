@@ -31,8 +31,8 @@ const qualStep = k => {
   const q = Q(k);
   return q.done ? 4 : !q.sim ? 1 : !q.read ? 2 : 3;
 };
-// one graded call while training or on the check ride
-function qualScore(k, ok) {
+// one graded call while training or on the check ride; what = one line for the mentor's review
+function qualScore(k, ok, what = '') {
   const d = QUALS[k],
     q = Q(k),
     m = qualMode(k);
@@ -47,16 +47,19 @@ function qualScore(k, ok) {
   } else if (m === 'ride') {
     q.ride.n++;
     if (ok) q.ride.ok++;
+    (q.ride.calls ||= []).push([ok, what]);
     toast(`CHECK RIDE: ${ok ? 'RIGHT' : 'WRONG'} · ${q.ride.n} of ${d.ride}`);
     if (q.ride.n >= d.ride) {
       const pass = q.ride.ok >= d.rideOk;
       logAccess('QUAL', `${d.name} check ride ${pass ? 'PASSED' : 'FAILED'} ${q.ride.ok}/${q.ride.n}`, {
         src: d.mentorName
       });
+      qualReview(k, q.ride);
       q.ride = null;
+      storyEvent(`qual:${k}:${pass ? 'pass' : 'fail'}`);
       if (pass) {
         q.done = true;
-        storyEvent(k === 'air' ? 'radar:issued' : 'site:issued');
+        storyEvent({ air: 'radar:issued', site: 'site:issued', out: 'out:issued' }[k]);
       } else {
         q.rideNext = Date.now() + QUAL_RETRY_MS;
         pushAlert(
@@ -69,6 +72,31 @@ function qualScore(k, ok) {
   }
   save();
 }
+// after every check ride the mentor writes it up: each call, right or wrong and why. It lands in Secure Communications.
+function qualReview(k, r) {
+  const d = QUALS[k],
+    pass = r.ok >= d.rideOk,
+    say = d.review[r.ok === r.n ? 'all' : pass ? 'pass' : 'fail'];
+  const body = [
+    say,
+    '',
+    ...(r.calls || []).map(([ok, w], i) => `${i + 1}. ${ok ? '✓' : '✗'} ${w || (ok ? 'Right call.' : 'Wrong call.')}`),
+    '',
+    pass ? d.review.next : `Retry in ten minutes. ${d.rideOk} of ${d.ride} is the standard.`,
+    '— ' + d.mentorName
+  ].join('\n');
+  (progress.reviews ||= []).unshift({
+    key: 'rv-' + k + '-' + Date.now(),
+    desk: d.desk,
+    subject: `${d.name} check ride: ${pass ? 'passed' : 'not passed'}, ${r.ok} of ${r.n}`,
+    time: zNow().slice(0, 5) + ' Z',
+    body
+  });
+  progress.reviews.length = Math.min(progress.reviews.length, 12);
+  renderMessages();
+  refreshApp('comms');
+  pushAlert('NEW MESSAGE / [' + d.desk + ']', `${d.name} check ride review from ${d.mentorName.split(',')[0]}.`);
+}
 // clear the desk between modes so training traffic never reaches the live watch
 function qualReset(k) {
   if (k === 'air') {
@@ -76,10 +104,16 @@ function qualReset(k) {
     rdSel = null;
     RD().on = qualRuns('air');
     if (RD().on) rdStart();
-  } else {
+  } else if (k === 'site') {
     siteAlarms = [];
     ST().on = qualRuns('site');
     if (ST().on) siteStart();
+  } else {
+    outTasks = [];
+    outVeh = [];
+    outSnow = 0;
+    OT().on = qualRuns('out');
+    if (OT().on) outStart();
   }
   refreshApp(QUALS[k].app);
 }
@@ -136,7 +170,7 @@ document.addEventListener('click', e => {
     toast('READ IN: ' + d.name.toUpperCase());
   } else if (x.qride) {
     if (Date.now() < q.rideNext) return;
-    q.ride = { n: 0, ok: 0 };
+    q.ride = { n: 0, ok: 0, calls: [] };
     pushAlert(d.mentorName.split(',')[0], `I am watching your desk. ${d.ride} calls. Take your time.`);
   }
   save();

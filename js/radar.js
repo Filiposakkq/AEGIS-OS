@@ -12,7 +12,11 @@ let rdTracks = [],
   rdSeq = 0,
   rdNext = 0,
   rdT = Date.now(),
-  rdDrag = null; // a flight strip being dragged
+  rdDrag = null, // a flight strip being dragged
+  rdWx = [
+    { x: 8, y: 30, r: 9 },
+    { x: 70, y: 12, r: 6 }
+  ]; // rain cells drifting in off the sea
 const RD = () => progress.radar;
 const rdMode = () => qualMode('air');
 const rdIssued = () => rdMode() === 'live';
@@ -179,8 +183,10 @@ function rdPairTick(now, dt) {
   if (tg && !tg.gone && !tg.res && rdDist(p, tg) < RADAR_PAIR.catch) {
     p.gone = tg.gone = true;
     rdGrade(tg, 'intercept', 'drone', true, 'Intercepted by the alert pair');
+    outPairHome();
   } else if (!tg || tg.gone || tg.res || now > p.fuel || rdOut(p)) {
     p.gone = true;
+    outPairHome();
     if (tg && !tg.res) {
       delete tg.chase;
       toast('ALERT PAIR RETURNING · TARGET NOT CAUGHT');
@@ -193,6 +199,16 @@ function rdTick() {
   rdT = now;
   if (!RD().on || !qualRuns('air') || isLocked()) return;
   rdPairTick(now, dt);
+  for (const c of rdWx) {
+    c.x += dt * 0.05;
+    if (c.x - c.r > 100) Object.assign(c, { x: -c.r, y: rnd(5, 90) });
+  }
+  for (const t of rdAll()) {
+    if (now - (t.tr || 0) < 2500) continue;
+    t.tr = now;
+    (t.trail ||= []).unshift([t.x, t.y]);
+    t.trail.length = Math.min(t.trail.length, 6);
+  }
   for (const t of rdLive()) {
     rdMove(t, dt);
     if ((t.kind === 'clutter' && now > t.life) || (t.kind === 'veil' && !rdHot()) || rdOut(t)) {
@@ -218,7 +234,7 @@ function rdOutcome(t, how) {
   const note = how === 'breach' ? 'Overflew the VANTA-3 runway' : 'Crossed the active range';
   if (rdMode() !== 'live') {
     toast(`${t.id}: MISSED · ${note.toUpperCase()}`);
-    return qualScore('air', false);
+    return qualScore('air', false, `${t.cs || t.id}: missed. ${note}. ${RADAR_KINDS[t.kind].why}`);
   }
   RD().bad++;
   RD().log.unshift({ at: zNow(), tk: t.id, cs: t.cs, act: 'missed', ok: false, note });
@@ -301,7 +317,8 @@ function rdGrade(t, act, cls, ok, note) {
   if (act === 'close' && ok) t.hdg = (t.hdg + 180) % 360;
   if (rdMode() !== 'live') {
     toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG · IT WAS ${k.name.toUpperCase()}`);
-    qualScore('air', ok);
+    const an = RADAR_ACTS.find(x => x[0] === act)?.[1] || act;
+    qualScore('air', ok, `${t.cs || t.id}: ${an}.${ok ? '' : ` It was: ${k.name.toLowerCase()}. ${k.why}`}`);
     return rdDraw(true);
   }
   RD()[ok ? 'ok' : 'bad']++;
@@ -338,18 +355,23 @@ function rdTrackSvg(t) {
     v = Math.min(7, 1.5 + t.spd / 200),
     x2 = t.x + Math.sin(h) * v,
     y2 = t.y - Math.cos(h) * v;
+  const trail = (t.trail || [])
+    .map(([x, y], i) => `<circle class="tr" cx="${x}" cy="${y}" r="0.45" opacity="${(0.6 - i * 0.09).toFixed(2)}"/>`)
+    .join('');
   if (t.kind === 'pair')
-    return `<g class="rd-tk pair"><path d="M${t.x} ${t.y - 1.8}l1.4 3h-2.8z" transform="rotate(${t.hdg} ${t.x} ${t.y})"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${t.aim ? `<line class="aim" x1="${t.x}" y1="${t.y}" x2="${t.aim.x}" y2="${t.aim.y}"/><circle class="aim" cx="${t.aim.x}" cy="${t.aim.y}" r="1.2"/>` : ''}<text x="${t.x + 2}" y="${t.y + 3.5}">${t.cs}</text></g>`;
+    return `<g class="rd-tk pair">${trail}<path d="M${t.x} ${t.y - 1.8}l1.4 3h-2.8z" transform="rotate(${t.hdg} ${t.x} ${t.y})"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${t.aim ? `<line class="aim" x1="${t.x}" y1="${t.y}" x2="${t.aim.x}" y2="${t.aim.y}"/><circle class="aim" cx="${t.aim.x}" cy="${t.aim.y}" r="1.2"/>` : ''}<text x="${t.x + 2}" y="${t.y + 3.5}">${t.cs}</text></g>`;
   const c = t.res ? (t.res.ok ? 'ok' : 'bad') : t.chase ? 'chase' : t.ahead ? 'ghost' : 'new',
-    sh = RD_CLS_SHAPE[t.res?.cls] || 'ci',
-    lab = (t.cs || t.id) + (t.alt ? ' ' + String(Math.round(t.alt / 100)).padStart(3, '0') : '');
+    sh = RD_CLS_SHAPE[t.res?.cls] || 'ci';
   const g =
     sh === 'sq'
       ? `<rect x="${t.x - 1.1}" y="${t.y - 1.1}" width="2.2" height="2.2"/>`
       : sh === 'dia'
         ? `<path d="M${t.x} ${t.y - 1.5}l1.5 1.5-1.5 1.5-1.5-1.5z"/>`
         : `<circle cx="${t.x}" cy="${t.y}" r="1.1"/>`;
-  return `<g class="rd-tk ${c}${rdSel === t.id ? ' sel' : ''}" data-rtk="${t.id}"><circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<text x="${t.x + 2}" y="${t.y - 1.8}">${esc(lab)}</text></g>`;
+  const B = RADAR_MAP.base,
+    sel = rdSel === t.id,
+    db2 = (t.alt ? String(Math.round(t.alt / 100)).padStart(3, '0') : '---') + ' ' + Math.round(t.spd / 10);
+  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}<g class="rd-tk ${c}${sel ? ' sel' : ''}" data-rtk="${t.id}">${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
 function rdScope() {
@@ -357,8 +379,20 @@ function rdScope() {
     r = M.range,
     m = M.moa,
     [[ax, ay], [bx, by]] = M.airway;
+  const ticks = Array.from({ length: 36 }, (_, i) => {
+    const a = (i * 10 * Math.PI) / 180,
+      r1 = i % 3 ? 47.6 : 46.6;
+    const [sx, sy, ex, ey] = [Math.sin(a) * r1, -Math.cos(a) * r1, Math.sin(a) * 48.6, -Math.cos(a) * 48.6].map(v =>
+      (50 + v).toFixed(2)
+    );
+    return `<line class="tick" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}"/>${i % 3 ? '' : `<text class="brg" x="${(50 + Math.sin(a) * 44.6).toFixed(2)}" y="${(50.8 - Math.cos(a) * 44.6).toFixed(2)}">${i ? String(i * 10).padStart(3, '0') : 'N'}</text>`}`;
+  }).join('');
   return `<svg class="rd-scope${rdPair() ? ' steer' : ''}" viewBox="0 0 100 100" aria-label="Radar scope">
+ <defs><radialGradient id="rd-wxg"><stop offset="0" stop-color="#3b8f5a" stop-opacity=".45"/><stop offset=".6" stop-color="#2a6b44" stop-opacity=".22"/><stop offset="1" stop-color="#2a6b44" stop-opacity="0"/></radialGradient>
+ <pattern id="rd-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8705a" stroke-width=".35" stroke-opacity=".45"/></pattern></defs>
+ <g class="rd-wx">${rdWxSvg()}</g>
  <circle class="ring" cx="50" cy="50" r="15"/><circle class="ring" cx="50" cy="50" r="30"/><circle class="ring" cx="50" cy="50" r="45"/>
+ ${[15, 30, 45].map((r, i) => `<text class="rng" x="${(50 + r * 0.72).toFixed(1)}" y="${(50 + r * 0.72).toFixed(1)}">${(i + 1) * 20}${i === 2 ? ' NM' : ''}</text>`).join('')}${ticks}
  <path class="coast" d="${M.coast}"/><text class="lbl sea" x="3" y="6">SEA</text>
  <line class="airway" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><text class="lbl" x="${ax + 4}" y="${ay - 1.5}">J-19</text>
  <rect class="moa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}"/><text class="lbl" x="${m.x + 1}" y="${m.y + 3}">${m.name}</text>
@@ -368,6 +402,8 @@ function rdScope() {
  <g class="rd-sweep"><line x1="50" y1="50" x2="50" y2="5"/></g>
  <g class="rd-tracks">${rdAll().map(rdTrackSvg).join('')}</g></svg>`;
 }
+const rdWxSvg = () =>
+  rdWx.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y}" r="${c.r}" fill="url(#rd-wxg)"/>`).join('');
 const rdAltTxt = t =>
   t.alt
     ? t.alt >= 18000
@@ -379,7 +415,7 @@ const rdFmt = t => [
   ['Altitude', rdAltTxt(t)],
   ['Speed', t.spd + ' kt'],
   ['Heading', String(Math.round(t.hdg)).padStart(3, '0') + '°'],
-  ['From VANTA-3', rdNm(t) + ' NM'],
+  ['From VANTA-3', `${String(Math.round(rdBearing(RADAR_MAP.base, t))).padStart(3, '0')}° · ${rdNm(t)} NM`],
   ['Zone', rdZone(t)],
   ['Flight plan', t.plan ? 'On file: ' + t.cs : 'None on file'],
   ['First seen', zAt(t.born + (t.ahead ? 660000 : 0)) + (t.ahead ? ' (ahead of the radar clock)' : '')]
@@ -465,8 +501,8 @@ function rdTiers() {
   return `<div class="rd-tiers"><p class="muted small">Facility controls are issued to this workstation by case rank, then by qualification.</p>${RADAR_TIERS.map(
     ([n, name, what, r]) => {
       const has = progress.rank >= r,
-        app = { 1: 'radar', 2: 'site' }[n],
-        q = { 1: 'air', 2: 'site' }[n];
+        app = { 1: 'radar', 2: 'site', 3: 'out' }[n],
+        q = { 1: 'air', 2: 'site', 3: 'out' }[n];
       return `<div class="rd-tier${app && has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${app ? (has ? `${qualMode(q) === 'live' ? 'Issued' : 'Qualify'}: <button class="rec-link" data-open="${app}">${apps[app][0]} →</button>` : 'Issued at ' + ranks[r].name) : has ? 'Your rank allows it. Not installed on this workstation yet.' : 'Needs case rank ' + ranks[r].name}</small></div>`;
     }
   ).join('')}</div>`;
@@ -508,6 +544,7 @@ function rdDraw(full) {
   if (!!st !== !!p) return refreshApp('radar');
   if (st) st.textContent = rdSteerTxt(p);
   w.querySelector('.rd-tracks').innerHTML = rdAll().map(rdTrackSvg).join('');
+  w.querySelector('.rd-wx').innerHTML = rdWxSvg();
   w.querySelector('.rd-scope').classList.toggle('steer', !!p);
   w.querySelector('.rd-scope .range')?.classList.toggle('hot', rdHot());
   if (!rdDrag) w.querySelector('.rd-strips').innerHTML = rdStrips();

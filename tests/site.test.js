@@ -105,6 +105,28 @@ const { chromium } = require('playwright');
     }),
     'cutting Hall C is an infraction, the archive is not'
   );
+  // Sublevel 4: the walker with no badge opens doors without a swipe, even a locked one, and can be reported
+  ok(
+    await p.evaluate(() => {
+      progress.doorFlags.push('a-voss');
+      siteLock('D-09', true);
+      siteGhostSpawn();
+      for (let i = 0; i < 40 && siteGhost?.opened.length < 1; i++) siteGhostTick(Date.now());
+      const opened = siteGhost.opened[0]?.startsWith('') && siteSwipes[0].ghost && siteSwipes[0].door === 'D-09';
+      siteLock('D-09', false);
+      siteLvl = 4;
+      siteSelD = 'ghost';
+      siteDraw(true);
+      const shown =
+        !!windows.get('site').querySelector('.sp-person.ghost') &&
+        !!windows.get('site').querySelector('[data-sghostrep]');
+      const k = progress.site.ok;
+      windows.get('site').querySelector('[data-sghostrep]').click();
+      siteLvl = 1;
+      return opened && shown && progress.site.ghostRep && progress.site.ok === k + 1;
+    }),
+    'Sublevel 4 walker: doors open with no badge, reported'
+  );
   // op-47-8 releases your lock on 4-11
   ok(
     await p.evaluate(() => {
@@ -147,6 +169,10 @@ const { chromium } = require('playwright');
       ok(
         await p.evaluate(() => !!windows.get('site').querySelector('.sp-power [data-sbrk]')),
         'power diagram has breakers'
+      );
+      ok(
+        await p.evaluate(() => /\d+ A/.test(windows.get('site').querySelector('.sp-power').textContent)),
+        'feeders show amps'
       );
       if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-site-power.png' });
     }
