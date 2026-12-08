@@ -623,8 +623,8 @@ function explorer(folder = 'Secure Drive (S:)') {
 }
 const spec = rows => rows.map(([k, v]) => `<div class="spec"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
 const header = (l, t) => `<div class="label">${l}</div><h2>${t}</h2>`;
-// every app's window body: a first-visit 'what is this' card (js/guide.js), then the app itself
-const content = id => (typeof appIntro === 'function' ? appIntro(id) : '') + appBody(id);
+// every app's window body: a first-visit 'what is this' card and a Stuck? hint button (js/guide.js), then the app itself
+const content = id => (typeof appIntro === 'function' ? appIntro(id) + stuckBar(id) : '') + appBody(id);
 function appBody(id) {
   switch (id) {
     case 'security':

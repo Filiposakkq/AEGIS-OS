@@ -1096,3 +1096,63 @@ const guideHow = {
     'Tasking lists what to do next.'
   ]
 };
+
+// "Stuck?" hints in puzzle apps (js/guide.js stuckBar): vague first, then the method, then close to the answer.
+// Evidence Board and Image Compare build theirs from live data instead (hintsFor in js/guide.js).
+const puzzleHints = {
+  doors: [
+    'Most swipes are normal, and a denied swipe just means the reader worked. You are looking for five swipes that cannot have happened.',
+    'For each odd swipe ask: is this person still here, could anyone cross the site that fast, and is the time later than now?',
+    'Look at Voss at 04:41, Rusk at 09:12 (two doors 14 seconds apart) and Hale at 13:58. Later in the case, also room 4-11 and a swipe under your own name.'
+  ],
+  sync: [
+    'Red rows are more than 250 ms off. Select one and press Slew.',
+    'Slew every red clock. A normal clock comes back and stays back.',
+    'The finding is the clock that slips out again after a slew. Note it, then read AU-066 on the 660-second offset.'
+  ],
+  fiche: [
+    'Drag the index card under the lens, then turn Focus until the letters are sharp. Lamp helps on dark frames.',
+    'The frames run in box order. Read them one by one and look for one whose box or date does not fit.',
+    'Look where box 19 should be, and check the date on that frame.'
+  ],
+  shreds: [
+    'Tap one strip, then another, to swap them.',
+    'Look for a word cut in two, like ELEVEN or CHANNEL, and put the two strips that hold it side by side.',
+    'Fix one strip at a time: find the strip whose letters carry on from the last one in place, and swap it next to it.'
+  ],
+  typelab: [
+    'Each known machine has two faults, shown on its sample line.',
+    'Under the loupe, look at single letters: one sits high, one prints faint, one is filled in, one is missing.',
+    'Find the two faults on the old page. Only one machine has that same pair.'
+  ],
+  redact: [
+    'Black out how we know. Keep what we know.',
+    'Black out who found it (names, desks) and what it came through (keys, databases, firmware, buoys, receivers).',
+    'Keep what happened, where, when and the conclusion. If blacking out a phrase would hide the fact itself, keep it.'
+  ],
+  ach: [
+    'Mark every cell: C if the evidence fits the explanation, I if it rules it out, N if it says nothing either way.',
+    'Ask of each cell: if this explanation were true, could this evidence still exist? If not, it is I.',
+    'Do not count C marks. One solid I sinks an explanation; the one with the fewest I marks survives.'
+  ],
+  polygraph: [
+    'Your own exam: answer truthfully. Your answers are checked against your audit trail, and silence counts against you.',
+    'Staff exams: a spike can be nerves and calm can be practice. The instrument does not decide; the records do.',
+    'Check what each person says against the Badge & Door Log and their file. If the records back them, mark it true, spike or not.'
+  ],
+  tapes: [
+    'Play each reel at normal speed first. Passages you hear clearly go into your tape notes.',
+    'The steady tone hides things. Try Notch to strip it out, and try playing reels backwards.',
+    'Band keeps only the tone, so Morse on it stands out. Copy it on the Morse pad in Signal Intercept.'
+  ],
+  signals: [
+    'Listen until the lamp flashes: that is a pattern on the carrier.',
+    'Short flashes are dots, long ones dashes. Tap them on the Morse pad and press next letter after each letter.',
+    'Chart shows the alphabet. The LANTERN Tape Deck has recordings of the same carrier you can slow down.'
+  ],
+  accesslog: [
+    'Anomalies filters the log down to entries that look wrong.',
+    'Look for entries from people not on shift, or from a terminal that does not exist.',
+    'Look for an entry stamped later than the current time.'
+  ]
+};

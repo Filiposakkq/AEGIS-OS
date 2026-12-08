@@ -53,6 +53,13 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - The Vault lists the sealed records (`sealedList()` in `js/views.js`). Brief, Cables and the Watchfloor have one-line explanations.
 - More AI-sounding lines rewritten (records' "leading explanation" assessments, AEGIS-9 answers, sealed annexes). No call lines changed, so no new voice clips.
 
+## Help features (PR #53)
+
+- **First hour:** `firstHour()` in `js/guide.js`, shown at the top of `guideTasking()` until all six steps are done.
+- **Tap-to-define:** `markTerms(w)` in `js/guide.js` runs from `afterRender` (js/phone.js) on both layouts. Terms: `guideAbbr` plus glossary `TERM` entries, minus `TERM_SKIP`. Areas: `TERM_AREAS`. First use per area only.
+- **Stuck? hints:** `stuckBar(id)` is part of `content(id)`. Static hints: `puzzleHints` in `js/data/guide.js`; Board and Compare build theirs in `hintsFor()`. Counts live in `progress.stuck`, keyed per question for Board and Compare. `settings.help` (on / nohints / off) sets `body.no-hints` / `body.no-help`, which hide hints, cards and term underlines with CSS.
+- **Live background screens:** `liveScreens()` in `js/views.js` updates `[data-load]` bars, `[data-jit]` numbers and GPU columns every 1.5 s (skipped in calm mode). Network map `netMap()`, orbit SVG, racks and coolant are CSS/SVG animations.
+
 ## Next (pick one)
 
 1. **Facility tier 4** (major actions: site lockdown, evacuation, cutting JANUS off the clocks). Gate it with a `QUALS` entry in `js/data/quals.js`; copy the shape of `js/out.js`. KESTREL and the SKATE-4 ROV were left out of tier 3 on purpose (the user was unsure).

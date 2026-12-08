@@ -342,15 +342,48 @@ function taskList() {
   ];
   return { now, duties, inv };
 }
+// The first hour: a short path through the core loop, shown until every step is done
+function firstHour() {
+  const T = (t, x, app, done) => ({ t, x, app, done: !!done });
+  return [
+    T(
+      'Read a cable',
+      'Daily Brief & Cables → Cables. Tap one to read it.',
+      'brief',
+      progress.cables?.some(c => c.read)
+    ),
+    T(
+      'Open a record',
+      'Archive: tap any record ID. Underlined words explain themselves when tapped.',
+      'archive',
+      progress.seen.length
+    ),
+    T('Pin a record to the Evidence Board', 'In a record, tap Pin to board.', 'archive', progress.pins?.length),
+    T(
+      'Tie two cards with string',
+      'Evidence Board: tap one card, then another it relates to.',
+      'board',
+      progress.links?.length
+    ),
+    T('Ask AEGIS-9 for a hint', 'Tap What next? in AEGIS-9.', 'ai', Object.keys(progress.hints || {}).length),
+    T(
+      'Restore your first sealed record',
+      'Terminal: unlock <id> <passphrase>. The hint tells you where to look.',
+      'terminal',
+      stage()
+    )
+  ];
+}
 function guideTasking() {
-  const { now, duties, inv } = taskList();
+  const { now, duties, inv } = taskList(),
+    fh = firstHour();
   const row = x =>
     gRow(
       x.t + ' ' + x.x,
       `<span class="g-task-dot">${x.done ? '✓' : '•'}</span><span><b>${esc(x.t)}</b><small>${esc(x.x)}</small></span><span>${apps[x.app] ? `<button class="rec-link" data-open="${x.app}">Open →</button>` : ''}</span>`,
       'g-task' + (x.done ? ' done' : '')
     );
-  return `<p>Your tasking, from your own record. It updates as you work.</p><h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;
+  return `<p>Your tasking, from your own record. It updates as you work.</p>${fh.some(x => !x.done) ? `<h3>Your first hour</h3><div class="g-meter"><p><b>${fh.filter(x => x.done).length} of ${fh.length}</b> done. Each step teaches one part of the job.</p></div>${gTable(fh.map(row))}` : ''}<h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;
 }
 function openGuide(sec) {
   const app = sec && sec.startsWith('app:') && sec.slice(4);
@@ -438,4 +471,138 @@ document.addEventListener('click', e => {
   (progress.intros ||= []).push(b.dataset.introOk);
   save();
   b.closest('.app-intro').remove();
+});
+
+// ---------- Tap-to-define: jargon in records, cables and messages gets a dotted underline ----------
+// Terms come from the Handbook's abbreviations (guideAbbr) and the glossary's TERM entries.
+const TERM_SKIP = new Set(['U', 'C', 'S', 'TS', 'Z', '660', 'Banner', 'Carbon', 'Escort', 'Control system']);
+const termDefs = new Map();
+for (const [k, cat, d] of guideAbbr)
+  if (!/^(You|Records)$/.test(cat))
+    for (const t of k.split(' / ')) if (!TERM_SKIP.has(t) && !t.includes('…')) termDefs.set(t, [k, d]);
+for (const g of glossary)
+  if (g[1] === 'TERM' && !TERM_SKIP.has(g[0]) && !termDefs.has(g[0])) termDefs.set(g[0], [g[2], g[3]]);
+// longest first, so "black network" wins over "network"; acronyms match case, words do not
+const termRe = new RegExp(
+  `(?<![\\w-])(${[...termDefs.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map(reEsc)
+    .join('|')})(?![\\w-])`,
+  'gi'
+);
+const termKey = s =>
+  termDefs.has(s) ? s : [...termDefs.keys()].find(k => k.toLowerCase() === s.toLowerCase() && k !== k.toUpperCase());
+const TERM_AREAS = '.doc h3 ~ div, .doc h3 ~ p, pre.cable, [data-id^="msg:"] .pad > p';
+// wraps the first use of each term in each area; runs after every window draw (afterRender)
+function markTerms(w) {
+  for (const area of w.querySelectorAll(TERM_AREAS)) {
+    if (area.dataset.terms) continue;
+    area.dataset.terms = '1';
+    const seen = new Set(),
+      walk = document.createTreeWalker(area, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (n.parentElement.closest('button, a, .portion, .term, .cls-auth') ? 2 : 1)
+      }),
+      nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      let html = '',
+        last = 0,
+        hit = false;
+      for (const m of n.data.matchAll(termRe)) {
+        const k = termKey(m[1]);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        hit = true;
+        html +=
+          esc(n.data.slice(last, m.index)) +
+          `<span class="term" data-term="${esc(k)}" tabindex="0">${esc(m[1])}</span>`;
+        last = m.index + m[1].length;
+      }
+      if (hit) n.replaceWith(document.createRange().createContextualFragment(html + esc(n.data.slice(last))));
+    }
+  }
+}
+document.addEventListener(
+  'click',
+  e => {
+    const t = e.target.closest('.term');
+    document.querySelector('.term-tip')?.remove();
+    if (!t || document.body.classList.contains('no-help')) return;
+    const [name, def] = termDefs.get(t.dataset.term),
+      r = t.getBoundingClientRect();
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<div class="term-tip" role="tooltip"><b>${esc(name)}</b><p>${esc(def)}</p><button class="rec-link" data-guide="abbr">All terms ›</button></div>`
+    );
+    const tip = document.querySelector('.term-tip');
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left)) + 'px';
+    tip.style.top =
+      (r.bottom + tip.offsetHeight + 8 > innerHeight ? r.top - tip.offsetHeight - 6 : r.bottom + 6) + 'px';
+  },
+  true
+); // capture: the Handbook link's own handler stops the click from bubbling
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList?.contains('term')) e.target.click();
+  if (e.key === 'Escape') document.querySelector('.term-tip')?.remove();
+});
+addEventListener('scroll', () => document.querySelector('.term-tip')?.remove(), true);
+
+// ---------- "Stuck?" in puzzle apps: one more hint per tap, three in all ----------
+const spotWhere = ([x, y, w, h]) => {
+  const cx = x + w / 2,
+    cy = y + h / 2;
+  return `${cy < 40 ? 'upper' : cy > 60 ? 'lower' : 'middle'} ${cx < 40 ? 'left' : cx > 60 ? 'right' : 'centre'}`.replace(
+    'middle centre',
+    'centre'
+  );
+};
+function hintsFor(id) {
+  if (id === 'board') {
+    const t = theories.find(x => !progress.theories.includes(x.id));
+    if (!t) return null;
+    const [[a, b], [c, d]] = t.links;
+    return [
+      'board:' + t.id,
+      [
+        `Open question: "${t.ask}" Pin the records that talk about it, then tie the two that explain each other.`,
+        `Start with ${b}: pin it and find what it connects to (tap the card to see its leads).`,
+        `Tie ${a} to ${b}, and ${c} to ${d}.`
+      ]
+    ];
+  }
+  if (id === 'compare') {
+    const p =
+      comparePairs.find(x => x.id === cmpPair && !progress.finds.includes(x.id)) ||
+      comparePairs.find(x => !progress.finds.includes(x.id));
+    if (!p) return null;
+    return [
+      'compare:' + p.id,
+      [
+        `${p.name}: ${p.ask} Use Blink and watch for anything that jumps.`,
+        'Difference lights up what changed. Ignore noise spread across the whole frame; look for one patch.',
+        `Look in the ${spotWhere(p.spot)} of the image, then tap there.`
+      ]
+    ];
+  }
+  return puzzleHints[id] && [id, puzzleHints[id]];
+}
+function stuckBar(id) {
+  const [key, h] = hintsFor(id) || [];
+  if (!h) return '';
+  const n = (progress.stuck || {})[key] || 0; // board and compare count per question, so a solved one does not give away the next
+  return `<div class="stuck" data-stuck-for="${id}">${h
+    .slice(0, n)
+    .map((x, i) => `<p><b>Hint ${i + 1}</b> ${esc(x)}</p>`)
+    .join(
+      ''
+    )}${n < 3 ? `<button data-stuck="${id}">${n ? 'Another hint' : 'Stuck? Get a hint'} (${n + 1} of 3)</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stuck]');
+  if (!b) return;
+  const id = b.dataset.stuck,
+    key = hintsFor(id)[0];
+  (progress.stuck ||= {})[key] = (progress.stuck[key] || 0) + 1;
+  save();
+  b.closest('.stuck').outerHTML = stuckBar(id);
 });

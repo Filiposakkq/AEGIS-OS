@@ -17,6 +17,10 @@ On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad l
 ### Where to start
 - **Mission Control** is the objectives screen: what the job is, how to win (restore the sealed records with `unlock <id> <passphrase>` in the terminal), your case rank and what the next rank opens, then your current tasking. Induction ends by opening it.
 - **First visit:** every app opens with a short *What this is* card (what it is for and how to use it). **Got it** hides it for good; **More in the Handbook** opens the app's full page. Screens with nothing to solve say they are background screens.
+- **Your first hour:** Mission Control (and the Handbook's Tasking) shows six first steps (read a cable, open a record, pin it, tie two cards, ask AEGIS-9, restore a sealed record) until they are done.
+- **Tap-to-define:** jargon in records, cables and messages (SIGINT, ORCON, FLASH, read-in…) has a dotted underline; tap it for the meaning.
+- **Stuck?** Puzzle apps (Evidence Board, Image Compare, Badge & Door Log, Time Sync, microfiche, shreds, type lab, redaction, hypothesis matrix, polygraph, tapes, Signal Intercept, Access Log) have a hint button: three hints, each clearer than the last. Board and Compare hints follow the question you are on. Settings → Help in apps turns hints (or all in-app help) off.
+- **Background screens** (Agency Net, Satellite Tasking, Infrastructure Monitor, System Information, Task Manager) have nothing to solve but are live: packets on a network map, an orbit track, blinking racks and coolant flow, moving load bars. Reduced motion stops them.
 - **The Vault** lists the sealed records and which are restored, with buttons to the terminal and to AEGIS-9's hints.
 
 ### Side investigations
