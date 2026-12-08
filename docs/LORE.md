@@ -330,7 +330,7 @@ These are open threads that a future update could use. None of them should resol
 - Once Sublevel 4 is known: "Room 4-11 opened by op-47-8" alarms (right answer: report). If you lock D-10, or cut Sublevel 4 airflow below 40%, op-47-8 undoes it 45 s later and calls: "The lock asks the clock whether it is time. The clock asks me."
 - CAM-09 and CAM-10 run 660 s ahead, because they take their time from the archive clock. Resync holds for eleven seconds. Flagging the skew brings Rusk's call.
 - The site meter reads 41 kW more than the listed feeders; from stage 2 the unlisted feeder below Hall C is shown. The daily generator test shows that load never drops (own supply); Varga calls it "archive cooling" and asks to be told first next time.
-- The time service: site master SR-11 caesium, archive clock +660 s (LC-11 from stage 1). Changing the archive clock's source is a tier 4 action.
+- The time service: site master SR-11 optical clock (strontium, EQ-402), archive clock +660 s (LC-11 from stage 1). Changing the archive clock's source is a tier 4 action: Site Command's clock cut.
 
 ## Present your case (Evidence Board → Case)
 

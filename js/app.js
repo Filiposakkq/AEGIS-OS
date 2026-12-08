@@ -36,6 +36,7 @@ const iconArt = {
   induct:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="25" rx="1.5" fill="#1b1a18" stroke="#c9c2b6"/><path d="M10 10h12M10 14h12M10 18h8" stroke="#8f887e"/><path d="M10 24l2.5 2.5L18 21" fill="none" stroke="#57c878" stroke-width="1.8"/><rect x="12" y="2" width="8" height="4" rx="1" fill="#ff6d1f"/></svg>',
   ach: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="1.5" fill="#141a22" stroke="#8aa4c8"/><path d="M3 11h26M12 5v22M18 5v22M24 5v22" stroke="#8aa4c8" stroke-width=".8"/><path d="M13.5 15l3 3M16.5 15l-3 3" stroke="#ef5a5f" stroke-width="1.5"/><path d="M19.5 22l1.5 1.5 2.5-3" fill="none" stroke="#57c878" stroke-width="1.5"/><path d="M25 15h3" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
+  cmd: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="17" rx="2" fill="#101820" stroke="#ff6d1f" stroke-width="1.6"/><path d="M10 9V7a6 6 0 0112 0v2" fill="none" stroke="#f2f2f1" stroke-width="1.6"/><circle cx="16" cy="16" r="2.4" fill="#ff6d1f"/><path d="M16 18v4" stroke="#ff6d1f" stroke-width="1.8" stroke-linecap="round"/></svg>',
   sync: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#101820" stroke="#6ea0ff" stroke-width="1.6"/><path d="M16 8v8l6 4" fill="none" stroke="#f2f2f1" stroke-width="1.8" stroke-linecap="round"/><path d="M27 9l1-5M27 9l-5-1" stroke="#ff6d1f" stroke-width="1.6" stroke-linecap="round"/></svg>',
   typelab:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#2a2724" stroke="#a9a5a0"/><path d="M8 4h16v10H8z" fill="#ece5d3" stroke="#68635e"/><path d="M11 8h10M11 11h7" stroke="#68635e"/><path d="M8 18h2M12 18h2M16 18h2M20 18h2M10 22h12" stroke="#ece5d3" stroke-width="1.6"/><circle cx="25" cy="7" r="4" fill="none" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
@@ -194,7 +195,8 @@ const apps = {
   induct: ['Induction', 'induct'],
   radar: ['Air Watch', 'radar'],
   site: ['Site Control', 'rack'],
-  out: ['Outstations', 'sat']
+  out: ['Outstations', 'sat'],
+  cmd: ['Site Command', 'cmd']
 };
 
 // Short labels for the phone home screen
@@ -244,7 +246,8 @@ const shortName = {
   induct: 'Induction',
   radar: 'Air',
   site: 'Site',
-  out: 'Outst.'
+  out: 'Outst.',
+  cmd: 'Command'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
@@ -261,6 +264,7 @@ const appGroups = [
       'radar',
       'site',
       'out',
+      'cmd',
       'doors',
       'sync',
       'network',
@@ -639,6 +643,8 @@ function appBody(id) {
       return radarApp();
     case 'site':
       return siteApp();
+    case 'cmd':
+      return cmdApp();
     case 'out':
       return outApp();
     case 'tapes':
@@ -754,6 +760,10 @@ function openApp(id) {
   if (id === 'explorer') return explorer();
   if (id.startsWith('explorer:')) return explorer(id.slice(9));
   if (!apps[id]) return;
+  if (!progress.apps.includes(id)) {
+    progress.apps.push(id); // unopened apps carry a dot in the rail and on the home screen (railMeta)
+    save();
+  }
   let [title, icon] = apps[id];
   let opts = {};
   if (id === 'rumors') opts = { width: 500, height: 485, x: Math.floor(desk.clientWidth * 0.55), y: 53 };
@@ -786,7 +796,7 @@ function openApp(id) {
   if (id === 'doors') opts = { width: 1120, height: 700 };
   if (id === 'radar') opts = { width: 1180, height: 760 };
   if (id === 'site') opts = { width: 980, height: 720 };
-  if (id === 'out') opts = { width: 1100, height: 740 };
+  if (id === 'out' || id === 'cmd') opts = { width: 1100, height: 740 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
   if (id === 'closure') opts = { width: 820, height: 700 };

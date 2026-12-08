@@ -14,7 +14,7 @@ const achHyps = [
 const achEvidence = [
   {
     id: 'e-burst',
-    t: 'Carrier bursts every 660 s, recorded since 1984',
+    t: 'Carrier bursts every 660 s, recorded since 1989',
     rec: 'SG-206',
     key: 'CIIC',
     found: () => true

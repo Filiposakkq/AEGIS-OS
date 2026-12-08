@@ -94,9 +94,10 @@ function railMeta() {
   }
   if (typeof readInRules === 'function') m.casefile = [readInRules().length + ' RI', 'dim'];
   if (typeof windows !== 'undefined')
-    document
-      .querySelectorAll('.icons .shortcut')
-      .forEach(b => b.classList.toggle('running', windows.has(b.dataset.shortcut)));
+    document.querySelectorAll('.icons .shortcut').forEach(b => {
+      b.classList.toggle('running', windows.has(b.dataset.shortcut));
+      b.classList.toggle('unseen', !progress.apps.includes(b.dataset.shortcut));
+    });
   document.querySelectorAll('.rail-meta').forEach(el => {
     const v = m[el.dataset.meta];
     const t = v ? v[0] : '';

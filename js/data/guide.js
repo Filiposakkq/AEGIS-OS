@@ -29,7 +29,7 @@ const guideStart = [
   ],
   [
     'Finding your way',
-    'The first time you open an app, a box at the top says what it is and how to use it; press Got it to hide it. On a computer each app has its sections down the left, Refresh and ? Help at the top, and a status line at the bottom.'
+    'The first time you open an app, a box at the top says what it is and how to use it; press Got it to hide it. A dot next to an app name means you have not opened it yet. On a computer each app has its sections down the left, Refresh and ? Help at the top, and a status line at the bottom.'
   ],
   [
     'When you are stuck',
@@ -389,6 +389,10 @@ const guideApps = [
   [
     'out',
     'Outstations: tier 3, the VANTA-3 airfield and the North Relay links. Reach case rank INVESTIGATOR, then qualify. Airfield: set the runway, lights, arrester cables and Hangar 1, send the plough, call vehicles off; each task ticks live as you get it right. North Relay: route traffic over four links, move it when one fails, never put secret traffic on HF.'
+  ],
+  [
+    'cmd',
+    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank REFERENCE, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
   ],
   ['compare', 'Find what changed between two photos.'],
   ['people', 'Staff dossiers and the org chart.'],
@@ -952,6 +956,17 @@ const guideHow = {
     ],
     'A task left three minutes is missed.'
   ],
+  cmd: [
+    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE, after a qualification with Petrov.',
+    [
+      'Opening it takes the desk. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
+      'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',
+      'Lockdown and the clock cut (🔑) need a second person: read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
+      'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
+      'The Clocks tab shows where the archive time service takes its time from. All clear puts the site back to normal.'
+    ],
+    'A situation left three minutes is missed.'
+  ],
   ach: [
     'A method for not trusting the first explanation. Four explanations for channel 03 across the top, the evidence down the side.',
     [
@@ -1106,9 +1121,9 @@ const puzzleHints = {
     'Look at Voss at 04:41, Rusk at 09:12 (two doors 14 seconds apart) and Hale at 13:58. Later in the case, also room 4-11 and a swipe under your own name.'
   ],
   sync: [
-    'Red rows are more than 250 ms off. Select one and press Slew.',
-    'Slew every red clock. A normal clock comes back and stays back.',
-    'The finding is the clock that slips out again after a slew. Note it, then read AU-066 on the 660-second offset.'
+    'Red rows are more than 250 ms off. Press Slew to pull one back to the reference.',
+    'Every registered clock comes back when you slew it. Look at the bottom row: a peer nobody registered.',
+    'Slew 10.17.4.11. It refuses, because it is exactly 660 s ahead, and that refusal is the finding.'
   ],
   fiche: [
     'Drag the index card under the lens, then turn Focus until the letters are sharp. Lamp helps on dark frames.',
@@ -1143,7 +1158,7 @@ const puzzleHints = {
   tapes: [
     'Play each reel at normal speed first. Passages you hear clearly go into your tape notes.',
     'The steady tone hides things. Try Notch to strip it out, and try playing reels backwards.',
-    'Band keeps only the tone, so Morse on it stands out. Copy it on the Morse pad in Signal Intercept.'
+    'Band keeps only the tone, so Morse on it shows up in your notes. One message sits under the tone and was recorded backwards: Notch on, then play it in reverse.'
   ],
   signals: [
     'Listen until the lamp flashes: that is a pattern on the carrier.',
@@ -1152,7 +1167,7 @@ const puzzleHints = {
   ],
   accesslog: [
     'Anomalies filters the log down to entries that look wrong.',
-    'Look for entries from people not on shift, or from a terminal that does not exist.',
-    'Look for an entry stamped later than the current time.'
+    'Look for entries from an account that was retired, or from a terminal nobody can find.',
+    'Look for op-47-8, and for any entry stamped later than the current time. Both show up once the first sealed record is open.'
   ]
 };

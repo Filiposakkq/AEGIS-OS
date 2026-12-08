@@ -78,26 +78,14 @@ function flagDoor(k) {
   refreshApp('doors');
   refreshApp('closure');
 }
+// the plan is the same architect's drawing Site Control uses (SITE_PLAN, js/siteplan.js), without the live
+// people and alarms: each door carries a marker with its swipe count; tap one to filter the log
 function planHtml(rows) {
   const lvl = doorLvl === 4 && sl4Known() ? 4 : 1,
+    P = SITE_PLAN[lvl],
+    [ox, oy, ow, oh] = P.outline,
     cnt = {};
   rows.forEach(r => (cnt[r.door] = (cnt[r.door] || 0) + 1));
-  const rooms =
-    lvl === 1
-      ? [
-          ['LOBBY', 2, 62, 18, 34],
-          ['WATCHFLOOR', 20, 6, 24, 40],
-          ['SECURITY OFFICE', 20, 62, 22, 30],
-          ['ARCHIVE', 46, 6, 20, 40],
-          ['INTAKE BAY', 44, 66, 18, 26],
-          ['HALL C', 64, 38, 30, 42],
-          ['NORTH ANNEX', 78, 2, 20, 22, 'old']
-        ]
-      : [
-          ['STAIRWELL', 10, 20, 18, 40],
-          ['SERVICE CORRIDOR', 28, 38, 36, 14, 'old'],
-          ['ROOM 4-11', 62, 20, 26, 48, 'hot']
-        ];
   const flagged = new Set(
     progress.doorFlags.flatMap(a =>
       doorEvents
@@ -106,15 +94,30 @@ function planHtml(rows) {
         .concat(a === 'a-478' ? ['D-10'] : [])
     )
   );
-  return `<div class="dl-plan lvl-${lvl}">${lvl === 1 ? '<i class="dl-corr"></i>' : '<i class="dl-corr sl4"></i><span class="dl-nod">Not on the current drawings · see AR-052</span>'}
- ${rooms.map(([n, x, y, w, h, c]) => `<div class="dl-room${c ? ' ' + c : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${n}</span></div>`).join('')}
- ${doors
-   .filter(d => d.lvl === lvl)
-   .map(
-     d =>
-       `<button class="dl-door${doorSel === d.id ? ' on' : ''}${flagged.has(d.id) ? ' flag' : ''}${d.lvl === 4 || d.id === 'D-08' ? ' sl4' : ''}" data-door="${d.id}" style="left:${d.x}%;top:${d.y}%" title="${esc(d.id + ' ' + doorName(d))}"><i></i><span>${d.id}<b>${cnt[d.id] || 0}</b></span></button>`
-   )
-   .join('')}</div>`;
+  const corr = P.corr
+      .map(([, x, y, w, h]) => `<rect class="corr" x="${x}" y="${y}" width="${w}" height="${h}"/>`)
+      .join(''),
+    rooms = P.rooms
+      .map(
+        ([n, num, x, y, w, h, k]) =>
+          `<g class="rm${n === 'ROOM 4-11' ? ' sl4' : ''}">${siteFurn(k, x, y, w, h)}<rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="rn" x="${x + 2}" y="${y + 3.8}">${n}</text><text class="rnum" x="${x + 2}" y="${y + 6.6}">${num}</text></g>`
+      )
+      .join(''),
+    opens = P.opens.map(([a, b, c, d]) => `<line class="opening" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join(''),
+    marks = doors
+      .filter(d => d.lvl === lvl)
+      .map(d => {
+        const [, x, y] = siteDoorDef(d.id),
+          c = cnt[d.id] || 0;
+        return `<g class="dl-mk${doorSel === d.id ? ' on' : ''}${flagged.has(d.id) ? ' flag' : ''}${d.lvl === 4 || d.id === 'D-08' ? ' sl4' : ''}" data-door="${d.id}"><title>${esc(d.id + ' ' + doorName(d))}</title><circle class="hit" cx="${x}" cy="${y}" r="5"/><circle class="ring" cx="${x}" cy="${y}" r="2.6"/><text class="n" x="${x}" y="${y + 0.9}">${c}</text><text class="id" x="${x}" y="${y - 3.6}">${d.id}</text></g>`;
+      })
+      .join('');
+  return `<div class="zp-wrap dl-bpw"><svg class="sp-bp dl-bp lvl-${lvl}" ${zpAttrs('dl' + lvl, ox - 6, oy - 10, ow + 12, oh + 16)} aria-label="Door plan of ${lvl === 4 ? 'Sublevel 4' : 'the ground floor'}">
+ <defs><pattern id="dl-grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" class="grid"/></pattern></defs>
+ <rect x="-50" y="-50" width="260" height="200" fill="url(#dl-grid)"/>
+ ${lvl === 4 ? `<rect class="void" x="${ox - 4}" y="${oy - 4}" width="${ow + 8}" height="${oh + 8}"/><text class="ol red" x="${ox + ow}" y="${oy - 5.5}">NOT ON THE CURRENT DRAWINGS · SEE AR-052</text>` : ''}
+ ${corr}${rooms}<rect class="outline" x="${ox}" y="${oy}" width="${ow}" height="${oh}"/>${opens}${marks}
+ </svg>${zpCtl('dl' + lvl)}</div>`;
 }
 function doorSide(rows) {
   const r = rows.find(x => x.k === doorRow);

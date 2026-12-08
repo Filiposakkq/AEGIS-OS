@@ -1,6 +1,6 @@
 // Data for js/radar.js: Air Watch, the air picture over Outpost VANTA-3 and the coast.
 // The scope is a 100 × 100 box with VANTA-3 in the middle; one unit is 1.33 nautical miles.
-// Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), tier 3 Outstations (js/out.js); tier 4 is listed in RADAR_TIERS and not built yet.
+// Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), tier 3 Outstations (js/out.js), tier 4 Site Command (js/cmd.js).
 
 const RADAR_RANK = 1; // ANALYST
 const RADAR_NM = 1.33;
@@ -135,14 +135,14 @@ const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4 };
 const RADAR_HOT_MS = 360000;
 const RADAR_TIERS = [
   ['1', 'Airspace', 'Air Watch over VANTA-3 and the coast.', 1],
-  ['2', 'K-17 site', 'Doors and lockdown, cameras, power and generator, Sublevel 4 air, the time service.', 2],
+  ['2', 'K-17 site', 'Doors and locks, cameras, power and generator, Sublevel 4 air, the time service.', 2],
   [
     '3',
     'Outstations',
     'The VANTA-3 airfield (runway, lights, arrester cables, hangar doors) and the North Relay links.',
     3
   ],
-  ['4', 'Major actions', 'Site-wide lockdown, evacuation, cutting JANUS off the clocks.', 4]
+  ['4', 'Site Command', 'The major actions: site-wide lockdown, evacuation, cutting JANUS off the clocks.', 4]
 ];
 
 // Consequences, by phone: once each. Kade runs VANTA-3; Quill handles what is a security matter.

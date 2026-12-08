@@ -167,7 +167,7 @@ const SITE_VITAL = ['Hall C (compute)', 'Watchfloor'];
 const SITE_GEN_MS = 20000; // a generator test runs twenty seconds
 const SITE_OVERRIDE_MS = 45000; // how long your lock on 4-11, or your cut to its air, lasts
 const SITE_TIERS_NOTE =
-  'Tier 4 (Major actions) is needed to change what the archive clock takes its time from, lock the whole site down or evacuate it.';
+  'Changing what the archive clock takes its time from, a site-wide lockdown and an evacuation are tier 4 actions: Site Command, at case rank REFERENCE.';
 
 callScript.push(
   {

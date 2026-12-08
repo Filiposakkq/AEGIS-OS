@@ -139,6 +139,55 @@ const QUALS = {
         ok: 0
       }
     ]
+  },
+  cmd: {
+    app: 'cmd',
+    name: 'Site Command',
+    rank: CMD_RANK,
+    mentor: 'petrov',
+    mentorName: 'A. Petrov, Night Watch Supervisor',
+    desk: 'NIGHT WATCH',
+    officer: 'Security Office (Quill)',
+    sim: 5,
+    ride: 5,
+    rideOk: 4,
+    review: {
+      all: 'Five for five. I have stood this desk for nine years and I would sign every one of those.',
+      pass: 'Passed. One of these below would have cost us on a real night. Read it twice.',
+      fail: 'Not yet. These are the calls you make once, in the dark. Every one is below, with what I would have done.',
+      next: 'The major actions are yours. People first, then the building, then the secrets.'
+    },
+    brief: [
+      'Site Command holds the three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks.',
+      'Situations arrive on this desk. For each you choose one action. Some need no action at all, and some are not ours: those go to Security.',
+      'A lockdown and the clock cut need a second person. You read the authenticator off today’s code card, and the Night Watch Supervisor countersigns. An evacuation never waits for anyone.'
+    ],
+    rules: [
+      'People first: evacuate for fire or a device, and a fire always lifts a lockdown.',
+      'Lock down for an intruder inside the site. Escape routes are never locked.',
+      'Print the clock log before you cut the clocks.'
+    ],
+    q: [
+      {
+        q: 'Smoke in Hall C. Before you evacuate you…',
+        a: ['Read the authenticator off the code card', 'Do nothing first: evacuate now', 'Lock down Hall C'],
+        ok: 1
+      },
+      {
+        q: 'The site is locked down when a fire alarm goes off in the lobby. You…',
+        a: [
+          'Keep the lockdown: the intruder is still inside',
+          'Evacuate, which lifts the lockdown',
+          'Report it to Security'
+        ],
+        ok: 1
+      },
+      {
+        q: 'The archive clock jumps 660 s and the change came from room 4-11. First you…',
+        a: ['Cut JANUS off the clocks', 'Print the clock log', 'Reconcile the clocks'],
+        ok: 1
+      }
+    ]
   }
 };
 
@@ -214,5 +263,27 @@ callScript.push(
       ['them', 'On a real night that would have been a jet in the barrier. Read the notes. Ten minutes.']
     ],
     vm: 'Kade. Not yet. Read the notes.'
+  },
+  {
+    id: 'c-qual-cmd-pass',
+    who: 'petrov',
+    on: 'qual:cmd:pass',
+    wait: 6,
+    lines: [
+      ['them', 'Petrov. You passed. The major actions are yours from tonight.'],
+      ['them', 'My review is in your messages. Read it before your first real one.']
+    ],
+    vm: 'Petrov. You passed. Read my review.'
+  },
+  {
+    id: 'c-qual-cmd-fail',
+    who: 'petrov',
+    on: 'qual:cmd:fail',
+    wait: 6,
+    lines: [
+      ['them', 'Petrov. Not yet.'],
+      ['them', 'On a real night one of those would have hurt somebody. The review has every call. Ten minutes.']
+    ],
+    vm: 'Petrov. Not yet. Read the review.'
   }
 );

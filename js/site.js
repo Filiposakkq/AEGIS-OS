@@ -201,6 +201,26 @@ const siteTicker = () =>
         : `<span class="${s.ok ? '' : 'bad'}">${s.at} ${s.door} ${esc(holder(s.who))} ${s.ok ? '✓' : '✗'}</span>`
     )
     .join('');
+// a close-up of the selected door: the reader and its light, the bolt, the leaf and the exit button
+function siteDoorCloseup(id) {
+  const st = siteDoorState(id),
+    rd = siteReader[id],
+    led = rd && rd.t > Date.now() ? (rd.ok ? 'ok' : 'den') : st === 'denied' ? 'den' : '',
+    open = st === 'open' || st === 'held',
+    lock = st === 'locked',
+    last = siteSwipes.find(s => s.door === id);
+  return `<svg class="dc" viewBox="0 0 120 68" role="img" aria-label="Door ${id} close-up">
+ <rect class="frame" x="34" y="6" width="34" height="54"/>
+ <path class="leaf${open ? ' open' : ''}" d="${open ? 'M36 8 L52 12 L52 56 L36 58 Z' : 'M36 8 H66 V58 H36 Z'}"/>
+ ${open ? '' : '<circle class="hdl" cx="62" cy="34" r="1.4"/>'}
+ <rect class="bolt${lock ? ' on' : ''}" x="${lock ? 64 : 60}" y="31" width="${lock ? 8 : 4}" height="5"/>
+ <rect class="rdr" x="76" y="22" width="12" height="18" rx="1.5"/><circle class="led ${led}" cx="82" cy="27" r="2"/><path class="nfc" d="M79 33 h6 M79 35.5 h6"/>
+ <rect class="rex" x="16" y="28" width="9" height="9" rx="1"/><text x="20.5" y="34.6">EXIT</text>
+ <text class="lb" x="76" y="47">Reader</text><text class="lb dim" x="76" y="52">${last ? `${last.at.slice(0, 5)} ${last.ghost ? 'no badge' : last.ok ? 'granted' : 'refused'}` : 'no swipes yet'}</text>
+ <text class="lb" x="36" y="64">${lock ? 'Bolt thrown: locked' : open ? (st === 'held' ? 'Held open' : 'Open') : 'Closed, bolt withdrawn'}</text>
+ <text class="lb" x="6" y="47">Exit button</text><text class="lb dim" x="6" y="52">${SITE_EXITS.includes(id) ? 'escape route' : 'leaving is free'}</text>
+ </svg>`;
+}
 function siteSelHtml() {
   if (siteSelD === 'ghost' && siteGhost)
     return `<div class="sp-sel ghost"><div class="label">SUBLEVEL 4 · NO BADGE</div><h3>Someone is walking</h3>${spec([
@@ -212,7 +232,7 @@ function siteSelHtml() {
   if (d) {
     const l = !!ST().locks[d.id],
       sw = siteSwipes.filter(s => s.door === d.id).slice(0, 4);
-    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(holder(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
+    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${siteDoorCloseup(d.id)}${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(holder(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
   }
   const c = SITE_CAMS.find(x => x[0] === siteSelD);
   if (c) {
@@ -251,11 +271,11 @@ function sitePlanTab() {
 }
 function siteTimeHtml() {
   return `<div class="st-pane"><h3>Time service</h3><table class="st-table">
- <tr><th>Site master</th><td>SR-11 caesium</td><td>±0.000 s</td></tr>
+ <tr><th>Site master</th><td>SR-11 optical clock</td><td>±0.000 s</td></tr>
  <tr><th>GPS reference</th><td>roof antenna</td><td>+0.000 004 s</td></tr>
  <tr><th>Archive clock</th><td>${stage() >= 1 ? 'LC-11 (k17-sl4-11)' : 'source not listed'}</td><td class="bad">+660.000 s</td></tr></table>
  <p class="muted small">Takes its time from the archive clock: record stamps, Air Watch's radar clock${sl4Known() ? ', CAM-09 and CAM-10' : ''}.</p>
- <div class="toolbar"><button data-sdisc>Discipline the archive clock from SR-11</button></div><p class="muted small">${SITE_TIERS_NOTE}</p>
+ <div class="toolbar"><button data-sdisc>Discipline the archive clock from the site master</button></div><p class="muted small">${SITE_TIERS_NOTE}</p>
  <h3>Desk log</h3><div class="rd-log">${
    ST().log.length
      ? ST()

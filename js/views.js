@@ -177,13 +177,18 @@ function imageryApp() {
 function missionApp() {
   const r = rankNow(),
     nx = ranks[r + 1],
-    earns = { ANALYST: 'Air Watch', 'SENIOR ANALYST': 'Site Control', INVESTIGATOR: 'Outstations' };
+    earns = {
+      ANALYST: 'Air Watch',
+      'SENIOR ANALYST': 'Site Control',
+      INVESTIGATOR: 'Outstations',
+      REFERENCE: 'Site Command'
+    };
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
  <div class="winbox"><div class="label">THE JOB</div><p>You are a new analyst at Site K-17. Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
  <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
  <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>. Each rank issues a new desk. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
  <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>${nx ? 'NEXT RANK AT' : 'SCORE'}</small><b>${nx ? nx.at + ' pts' : score()}</b></div></div>
- <p class="muted small">Score ${score()}: 1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted.${nx && earns[nx.name] ? ` ${esc(nx.name)} issues ${earns[nx.name]}.` : ''}</p>
+ <p class="muted small">Score ${score()}: ${SCORE_RULE}${nx && earns[nx.name] ? ` ${esc(nx.name)} issues ${earns[nx.name]}.` : ''}</p>
  <div class="g-sec">${guideTasking()}</div></div>`;
 }
 

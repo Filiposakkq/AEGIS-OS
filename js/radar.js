@@ -508,8 +508,8 @@ function rdTiers() {
   return `<div class="rd-tiers"><p class="muted small">Facility controls are issued to this workstation by case rank, then by qualification.</p>${RADAR_TIERS.map(
     ([n, name, what, r]) => {
       const has = progress.rank >= r,
-        app = { 1: 'radar', 2: 'site', 3: 'out' }[n],
-        q = { 1: 'air', 2: 'site', 3: 'out' }[n];
+        app = { 1: 'radar', 2: 'site', 3: 'out', 4: 'cmd' }[n],
+        q = { 1: 'air', 2: 'site', 3: 'out', 4: 'cmd' }[n];
       return `<div class="rd-tier${app && has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${app ? (has ? `${qualMode(q) === 'live' ? 'Issued' : 'Qualify'}: <button class="rec-link" data-open="${app}">${apps[app][0]} →</button>` : 'Issued at ' + ranks[r].name) : has ? 'Your rank allows it. Not installed on this workstation yet.' : 'Needs case rank ' + ranks[r].name}</small></div>`;
     }
   ).join('')}</div>`;

@@ -14197,3 +14197,253 @@ body.no-help .term {
   text-decoration: none;
   cursor: inherit;
 }
+
+/* apps never opened carry a dot (js/shell.js railMeta) */
+.shortcut.unseen > span::after,
+.shortcut.unseen > small.short::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--acc, #ff6d1f);
+}
+.be-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.be-picks button {
+  padding: 5px 9px;
+  border: 1px solid #b9a37a;
+  border-radius: 4px;
+  background: #2a2218cc;
+  color: #f1e3c6;
+  font: 600 12px var(--mono, monospace);
+  cursor: pointer;
+}
+.be-picks small {
+  font: 400 11px var(--ui);
+  opacity: 0.8;
+}
+
+/* Site Command, tier 4 (js/cmd.js) */
+.cm-site,
+.cm-clk {
+  width: 100%;
+  max-height: 440px;
+  font-family: var(--mono);
+  background: #0b0f12;
+  border: 1px solid #22313a;
+}
+.cm-site .lb,
+.cm-clk .lb {
+  font-size: 2.6px;
+  fill: #c9d4db;
+}
+.cm-clk .lb {
+  font-size: 3px;
+}
+.cm-site .lb.dim,
+.cm-clk .lb.dim {
+  fill: #6f8592;
+}
+.cm-site .lb.ok,
+.cm-clk .lb.ok {
+  fill: #5fd39a;
+}
+.cm-clk .lb.red {
+  fill: #e8705a;
+}
+.cm-site .fence {
+  fill: none;
+  stroke: #33424c;
+  stroke-width: 0.4;
+  stroke-dasharray: 1.4 1;
+}
+.cz rect {
+  fill: #121a20;
+  stroke: #3a4d5a;
+  stroke-width: 0.4;
+}
+.cz.locked rect {
+  stroke: #e8705a;
+  stroke-width: 0.8;
+}
+.cz.empty rect {
+  fill: #0d1215;
+}
+.cz .lk {
+  font-size: 2.4px;
+  fill: #e8705a;
+  font-weight: 700;
+}
+.cz .ev {
+  fill: none;
+  stroke: #5fd39a;
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.2;
+  animation: cm-flow 1.2s linear infinite;
+}
+@keyframes cm-flow {
+  to {
+    stroke-dashoffset: -5.6;
+  }
+}
+.cm-site .esc {
+  stroke: #5fd39a;
+  stroke-width: 1.2;
+}
+.cm-site .must {
+  fill: #101a14;
+  stroke: #2e5a40;
+  stroke-width: 0.4;
+}
+.cm-site .must.on {
+  stroke: #5fd39a;
+  stroke-width: 0.8;
+}
+.cm-clk .nd {
+  fill: #121a20;
+  stroke: #3a4d5a;
+  stroke-width: 0.4;
+}
+.cm-clk .nd.bad {
+  stroke: #e8705a;
+}
+.cm-clk .tl {
+  fill: none;
+  stroke-width: 0.8;
+  stroke: #33424c;
+}
+.cm-clk .tl.on {
+  stroke: #5fd39a;
+  stroke-dasharray: 2 1.4;
+  animation: cm-flow 1.4s linear infinite;
+}
+.cm-clk .tl.red.on {
+  stroke: #e8705a;
+}
+.cm-clk .tl.idle,
+.cm-clk .tl.off {
+  stroke-dasharray: 1 1;
+}
+.cm-clk .x {
+  font-size: 5px;
+  fill: #e8705a;
+}
+.cm-card td {
+  font: 600 15px var(--mono);
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+.cm-acts {
+  flex-wrap: wrap;
+}
+
+/* Badge & Door Log plan: Site Control's blueprint with swipe-count markers (js/intel.js planHtml) */
+.dl-bp {
+  width: 100%;
+  max-height: 420px;
+}
+.dl-mk {
+  cursor: pointer;
+}
+.dl-mk .hit {
+  fill: transparent;
+}
+.dl-mk .ring {
+  fill: #0e2233;
+  stroke: #5fd39a;
+  stroke-width: 0.5;
+}
+.dl-mk .n {
+  font: 700 2.4px var(--mono);
+  fill: #e6f1f8;
+  text-anchor: middle;
+}
+.dl-mk .id {
+  font: 600 2.2px var(--mono);
+  fill: #9fc3dc;
+  text-anchor: middle;
+}
+.dl-mk.sl4 .ring {
+  stroke: #e2b56a;
+}
+.dl-mk.flag .ring {
+  stroke: #e8705a;
+  fill: #3a1914;
+}
+.dl-mk.on .ring {
+  stroke: var(--acc, #ff6d1f);
+  stroke-width: 0.9;
+}
+
+/* Site Control: close-up of the selected door (js/site.js siteDoorCloseup) */
+.sp-sel .dc {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 6px 0 8px;
+  background: #0b0f12;
+  border: 1px solid #22313a;
+  border-radius: 4px;
+  font-family: var(--mono);
+}
+.dc .frame {
+  fill: #11171c;
+  stroke: #6f8592;
+  stroke-width: 1.2;
+}
+.dc .leaf {
+  fill: #1d2a33;
+  stroke: #9fb4c3;
+  stroke-width: 0.8;
+  transition: d 0.4s;
+}
+.dc .leaf.open {
+  fill: #1a2026;
+}
+.dc .hdl {
+  fill: #c9d4db;
+}
+.dc .bolt {
+  fill: #6f8592;
+}
+.dc .bolt.on {
+  fill: #e8705a;
+}
+.dc .rdr,
+.dc .rex {
+  fill: #151d23;
+  stroke: #6f8592;
+  stroke-width: 0.6;
+}
+.dc .led {
+  fill: #33424c;
+}
+.dc .led.ok {
+  fill: #5fd39a;
+}
+.dc .led.den {
+  fill: #e8705a;
+}
+.dc .nfc {
+  stroke: #6f8592;
+  stroke-width: 0.5;
+}
+.dc text {
+  font-size: 3.4px;
+  fill: #c9d4db;
+}
+.dc .rex + text {
+  font-size: 2.4px;
+  text-anchor: middle;
+}
+.dc .lb.dim {
+  fill: #6f8592;
+}

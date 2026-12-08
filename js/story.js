@@ -10,7 +10,8 @@ const progress = (() => {
   try {
     p = JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
   } catch (e) {}
-  return Object.assign({ open: [], read: [], got: [], started: 0 }, p);
+  // apps: ids opened at least once; older saves start from the apps whose intro card was dismissed
+  return Object.assign({ open: [], read: [], got: [], started: 0, apps: [...(p.intros || [])] }, p);
 })();
 function save() {
   try {

@@ -37,8 +37,10 @@ const score = () =>
   progress.finds.length * 8 +
   progress.theories.length * 12 +
   casesWon() * 10 +
-  Math.min(40, (progress.radar?.ok || 0) * 2) +
-  Math.min(40, (progress.site?.ok || 0) * 2);
+  ['radar', 'site', 'out', 'cmd'].reduce((s, k) => s + Math.min(40, (progress[k]?.ok || 0) * 2), 0);
+// the same rule in words, for the Case File and Mission Control
+const SCORE_RULE =
+  '1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted, and 2 per right call on a facility desk (up to 40 per desk).';
 function rankNow() {
   const s = score();
   let r = 0;
@@ -83,7 +85,7 @@ function caseApp() {
  <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next ? `Next: ${next.name} at ${next.at} points${next.sealed ? ' and all sealed records restored' : ''}` : 'Highest rank reached'}<br>Score ${s}</div></div>
  <table class="case-table">${row('Records read', progress.seen.filter(isRecord).length, total, 'archive')}${row('Sealed records restored', stage(), sealed.length, 'internal')}${row('Image findings', progress.finds.length, comparePairs.length, 'compare')}${row('Board theories', progress.theories.length, theories.length, 'board')}${row('Cases accepted', casesWon(), boardCases.length, 'board')}</table>
  ${caseSoFar()}
- <p class="muted">Points: 1 per record read, 15 per sealed record, 8 per image finding, 12 per confirmed theory.</p>
+ <p class="muted">Points: ${SCORE_RULE}</p>
  ${typeof clearanceHtml === 'function' ? clearanceHtml() : ''}
  <h3>Review memos</h3>${ranks
    .slice(1)

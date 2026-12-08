@@ -59,7 +59,7 @@ function qualScore(k, ok, what = '') {
       storyEvent(`qual:${k}:${pass ? 'pass' : 'fail'}`);
       if (pass) {
         q.done = true;
-        storyEvent({ air: 'radar:issued', site: 'site:issued', out: 'out:issued' }[k]);
+        storyEvent({ air: 'radar:issued', site: 'site:issued', out: 'out:issued', cmd: 'cmd:issued' }[k]);
       } else {
         q.rideNext = Date.now() + QUAL_RETRY_MS;
         pushAlert(
@@ -108,6 +108,11 @@ function qualReset(k) {
     siteAlarms = [];
     ST().on = qualRuns('site');
     if (ST().on) siteStart();
+  } else if (k === 'cmd') {
+    cmdTasks = [];
+    cmdTrainCut = false;
+    Object.assign(CM(), { lock: false, evac: false, on: qualRuns('cmd') });
+    if (CM().on) cmdStart();
   } else {
     outTasks = [];
     outVeh = [];
