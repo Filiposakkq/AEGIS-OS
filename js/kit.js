@@ -114,7 +114,7 @@ function safeAct(a) {
   save();
   refreshApp('printer');
 }
-setInterval(() => {
+every(() => {
   const s = progress.safe;
   if (s.drillAt && Date.now() >= s.drillAt) {
     s.drillAt = 0;

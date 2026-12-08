@@ -382,6 +382,10 @@ const guideApps = [
     'radar',
     'Range Control: the live air picture over Outpost VANTA-3 and the coast, issued at case rank ANALYST. Identify each track from its squawk, height, speed and zone against the flight plans and notices; radio lost pilots, intercept what heads for the runway, close the range when something uncleared is about to enter a hot R-4808, and leave the range traffic alone.'
   ],
+  [
+    'site',
+    'Site Control: the K-17 site desk, issued at case rank SENIOR ANALYST. Answer alarms with the right action; lock and release doors (never the escape routes); check camera clocks; run the daily generator test; set airflow; read the time service.'
+  ],
   ['compare', 'Put two images side by side.'],
   ['people', 'Staff dossiers and the org chart.'],
   ['accesslog', 'The audit trail: who opened what, and from which terminal.'],
@@ -916,6 +920,17 @@ const guideHow = {
       'Controls lists the facility tiers your rank will issue.'
     ],
     'Wrong calls bring calls from Kade or Quill, and some are infractions. Right calls count towards your case rank.'
+  ],
+  site: [
+    'Tier 2 of the facility controls: the K-17 site desk. Issued at case rank SENIOR ANALYST.',
+    [
+      'Opening it takes the desk. Alarms arrive whether the window is open or not; each offers the same five actions and one is right.',
+      'Held-open door: close and secure. Two through on one swipe: report to Security. Hot inlet: raise airflow. Dead camera: send a technician. Scheduled tests and UPS-carried dips: log.',
+      'Doors & cameras: lock or release any door, but never an escape route (D-01, D-02, D-06). Each camera shows its clock against site time.',
+      'Power & air: run the generator test once a day and compare the feeders with the site meter. Set airflow per zone.',
+      'Time & log: where each clock takes its time from, and everything this desk did.'
+    ],
+    'An alarm left for four minutes counts as missed; a missed perimeter alarm, or a locked escape route, is an infraction. Right calls count towards your case rank.'
   ],
   ach: [
     'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',

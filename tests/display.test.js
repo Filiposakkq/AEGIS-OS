@@ -46,7 +46,12 @@ const { chromium } = require('playwright');
   ]);
   ok(sc[0] === 1.5 && sc[1], 'auto interface scale ' + sc[0]);
   await p.evaluate(() => openApp('archive'));
-  await p.waitForTimeout(1200); // the window's open animation moves it; measure once it has settled
+  // the window's open animation moves it; measure once it has finished (a fixed wait failed under load)
+  await p.waitForFunction(() => {
+    const w = document.querySelector('.window[data-id="archive"]');
+    return w && !w.getAnimations().some(a => a.playState === 'running');
+  });
+  await p.waitForTimeout(100);
   const head = '.window[data-id="archive"] .titlebar, .window[data-id="archive"] header';
   const at = async () =>
     p.evaluate(h => {
@@ -59,7 +64,10 @@ const { chromium } = require('playwright');
   await p.mouse.move(a[0] + 150, a[1] + 90, { steps: 5 });
   await p.mouse.up();
   const c = await at();
-  ok(Math.abs(c[0] - a[0] - 150) < 3 && Math.abs(c[1] - a[1] - 90) < 3, 'window follows the pointer when scaled ' + [c[0] - a[0], c[1] - a[1]].map(Math.round));
+  ok(
+    Math.abs(c[0] - a[0] - 150) < 3 && Math.abs(c[1] - a[1] - 90) < 3,
+    'window follows the pointer when scaled ' + [c[0] - a[0], c[1] - a[1]].map(Math.round)
+  );
   // voices: English only, one per caller, by gender
   ok(
     await p.evaluate(

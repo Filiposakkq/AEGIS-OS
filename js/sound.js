@@ -5,6 +5,8 @@
 // One audio element plays every voice clip. Phones only let an element play during a tap, so this one is
 // unlocked on the first tap (with a tenth of a second of silence) and reused; a new Audio() per line would be
 // refused once the tap is over, and the call would skip ahead.
+// Timers in the code scripts start once every script has loaded: their callbacks use globals from js/app.js, which loads last.
+const every = (f, ms) => addEventListener('DOMContentLoaded', () => setInterval(f, ms));
 const vox = new Audio();
 const VOX_SILENCE =
   'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAfgAkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb29vb29vb29v/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDoAAAAAAAAAH4QRrVIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
@@ -332,7 +334,11 @@ const snd = (() => {
         n.start();
         amb = {
           g,
+          f,
+          ng,
+          room: 'floor',
           stop: () => {
+            clearInterval(amb.blip);
             g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.6);
             setTimeout(() => {
               o1.stop();
@@ -347,10 +353,33 @@ const snd = (() => {
       }
     } catch (e) {}
   }
+  // Room tone under the hum, by the app in front: [lowpass Hz, noise level]
+  const ROOMS = { floor: [900, 0.25], servers: [2600, 0.55], tape: [5200, 0.12], radar: [600, 0.18] };
+  function room(k) {
+    if (!amb || amb.room === k || !ROOMS[k]) return;
+    const c = ac(),
+      t = c.currentTime;
+    amb.room = k;
+    amb.f.frequency.linearRampToValueAtTime(ROOMS[k][0], t + 1.5);
+    amb.ng.gain.linearRampToValueAtTime(ROOMS[k][1], t + 1.5);
+    clearInterval(amb.blip);
+    // the scope's sweep passes north every four seconds
+    if (k === 'radar') amb.blip = setInterval(() => tone(1350, ac().currentTime, 0.09, 0.012), 4000);
+  }
   function beep(dur = 0.08) {
     try {
       tone(620, ac().currentTime + 0.02, dur, 0.08);
     } catch (e) {}
   }
-  return { play, voice, utter, voiceOn, morse, ambient, beep, MORSE };
+  return { play, voice, utter, voiceOn, morse, ambient, room, beep, MORSE, roomNow: () => amb?.room };
 })();
+const APP_ROOM = {
+  radar: 'radar',
+  server: 'servers',
+  hardware: 'servers',
+  taskman: 'servers',
+  sl4: 'servers',
+  site: 'servers',
+  tapes: 'tape'
+};
+every(() => snd.room(APP_ROOM[active] || 'floor'), 1000);

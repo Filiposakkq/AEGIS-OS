@@ -1,12 +1,13 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #42 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #44 (all work merged into `main`; nothing open).
 
 ## State
 
 - Static game, no build step: open `index.html` (works from `file://`). Story and world: `docs/LORE.md`.
-- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Range Control** (tier 1 of the facility controls), handbook.
-- Tests: `node tests/run.js` (Playwright, Chromium). `display` and `intel` can flake under load; rerun them alone (`node tests/display.test.js`).
+- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Range Control** and **Site Control** (tiers 1 and 2 of the facility controls), save backup files, a hint when you are stuck, room tone per app, handbook.
+- Tests: `node tests/run.js` (Playwright, Chromium). `story` also checks every record link points to a real record.
+- Timers in `js/*.js` start with `every(fn, ms)` (in `js/sound.js`), not a top-level `setInterval`: a timer that fires before `js/app.js` has loaded crashes on its globals.
 - Live copy: the claude.ai artifact (multi-file). Publish only the changed served files (not `tests/`, `docs/`, `tools/`, `README.md`).
 
 ## Images
@@ -29,7 +30,7 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 
 ## Next (pick one)
 
-1. **Range Control tier 2:** K-17 site controls: doors and lockdown, cameras, power and generator, Sublevel 4 air, the time service (`RADAR_TIERS` in `js/data/radar.js`). Then tier 3 (other sites) and tier 4 (major actions).
-2. **Morning briefing read aloud**, and ambient sound.
+1. **Facility tier 3:** other sites: VANTA-3 runway and hangar doors, North Relay links, KESTREL and the SKATE-4 ROV (`RADAR_TIERS` in `js/data/radar.js`; tier 2 is `js/site.js`, copy its shape). Then tier 4 (major actions: site lockdown, evacuation, the archive clock's source).
+2. **Morning briefing read aloud.**
 3. The ideas in `docs/IDEAS.md`: the 15:00Z ending, the log that knows what you will do.
 4. Czech translation.

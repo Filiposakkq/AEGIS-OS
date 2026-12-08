@@ -50,7 +50,7 @@ function spotEnd() {
   save();
   refreshApp('security');
 }
-setInterval(() => {
+every(() => {
   if (spot) Date.now() >= spot.end ? spotEnd() : spotDraw();
 }, 1000);
 (function nextSpot() {
@@ -154,7 +154,7 @@ function slew(h) {
   save();
   refreshApp('sync');
 }
-setInterval(() => {
+every(() => {
   if (windows.get('sync')) refreshApp('sync');
   if (!simLoud() || isLocked()) return;
   for (const p of syncPeers)
@@ -279,7 +279,7 @@ for (const [id, line] of Object.entries(afterHours)) {
   callBack[id] = s => (nightShift() ? [line] : day(s));
 }
 let nightDoorAt = Date.now();
-setInterval(() => {
+every(() => {
   if (!nightShift() || !simOn() || isLocked() || Date.now() - nightDoorAt < NIGHT_DOOR * 60000) return;
   nightDoorAt = Date.now();
   pushAlert('DOOR D-10', 'Room 4-11 opened. No badge presented. It closed again 4 s later.');

@@ -245,7 +245,7 @@ function ntkAct(how) {
   }
   save();
 }
-setInterval(() => {
+every(() => {
   if (ntkNow) Date.now() >= ntkNow.end ? ((ntkNow = null), ntkDraw(), toast('THE CALLER HUNG UP')) : ntkDraw();
 }, 1000);
 (function nextNtk() {
@@ -304,7 +304,7 @@ function tpiApprove(name) {
 }
 
 // ================= upkeep =================
-setInterval(() => {
+every(() => {
   if (nightShift() && !progress.nightSeen) {
     progress.nightSeen = true;
     save();

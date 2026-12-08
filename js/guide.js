@@ -238,7 +238,7 @@ function guideFilter(w, q) {
   body.querySelector('.g-empty').hidden = !q || any;
 }
 // What to do next, from your own progress: [title, detail, app, done]
-function guideTasking() {
+function taskList() {
   const T = (t, x, app, done) => ({ t, x, app, done });
   const n = (f, d = 0) => {
     try {
@@ -284,6 +284,11 @@ function guideTasking() {
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
     n(() => rdIssued() && !progress.radar.on) && T('Range Control is yours', 'Take the watch over VANTA-3.', 'radar'),
+    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site desk.', 'site'),
+    n(() => siteIssued() && siteOpen().length) > 0 &&
+      T(`${siteOpen().length} site alarm${siteOpen().length === 1 ? '' : 's'}`, 'Answer them in Site Control.', 'site'),
+    n(() => siteIssued() && progress.site.on && progress.site.gen !== siteToday()) &&
+      T('Generator test due', 'Run it in Site Control → Power & air.', 'site'),
     n(() => rdLive().filter(t => !t.res && ['drone', 'stray'].includes(t.kind)).length) > 0 &&
       T('Unidentified traffic', 'A track with no flight plan is on the scope.', 'radar')
   ].filter(Boolean);
@@ -319,6 +324,10 @@ function guideTasking() {
     T('Microfiche Reader', 'Find the frame that is out of order.', 'fiche', !!progress.ficheFound),
     T('Case Closure', 'File your memo to the Review.', 'closure', !!progress.closure)
   ];
+  return { now, duties, inv };
+}
+function guideTasking() {
+  const { now, duties, inv } = taskList();
   const row = x =>
     gRow(
       x.t + ' ' + x.x,
@@ -377,3 +386,25 @@ document.addEventListener('keydown', e => {
     openGuide();
   }
 });
+
+// Stuck: active, but the score has not moved for STUCK_MS. Suggest the next task, at most once per stretch.
+const STUCK_MS = 6 * 60000;
+let stuckAt = Date.now(),
+  stuckScore = -1,
+  lastInput = 0;
+addEventListener('pointerdown', () => (lastInput = Date.now()), true);
+addEventListener('keydown', () => (lastInput = Date.now()), true);
+function nextTask() {
+  const { now, duties, inv } = taskList();
+  return [...duties, ...now.filter(Boolean), ...inv].find(x => x && !x.done);
+}
+function stuckTick(t = Date.now()) {
+  const sc = score();
+  if (sc !== stuckScore || isLocked() || document.hidden) return ((stuckScore = sc), (stuckAt = t));
+  if (t - stuckAt < STUCK_MS || t - lastInput > 60000) return;
+  stuckAt = t;
+  const x = nextTask();
+  if (x) toast(`Not sure what next? ${x.t}: ${x.x}`);
+  return x;
+}
+every(stuckTick, 15000);
