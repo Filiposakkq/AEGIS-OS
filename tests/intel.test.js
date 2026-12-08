@@ -32,14 +32,14 @@ const { chromium } = require('playwright');
     await p.evaluate(s => {
       const e = document.querySelector(s);
       if (!e) throw new Error('missing ' + s);
-      e.click();
+      e.dispatchEvent(new MouseEvent('click', { bubbles: true })); // SVG door markers have no .click()
     }, s);
     await p.waitForTimeout(150);
   };
   // doors
   await p.evaluate(() => openApp('doors'));
   await p.waitForTimeout(300);
-  ok((await p.locator('.dl-door').count()) >= 8, 'door plan drawn');
+  ok((await p.locator('.dl-mk').count()) >= 8, 'door plan drawn');
   ok((await p.locator('[data-dlvl="4"][disabled]').count()) === 1, 'SL4 hidden at stage 0');
   await click('[data-door="D-02"]');
   ok(
@@ -57,7 +57,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(150);
   await click('[data-dflag]');
   ok(await p.evaluate(() => progress.doorFlags.includes('a-voss')), 'Voss anomaly flagged');
-  ok(await p.evaluate(() => doorLvl === 4 && !!document.querySelector('.dl-plan.lvl-4')), 'SL4 layer appears');
+  ok(await p.evaluate(() => doorLvl === 4 && !!document.querySelector('.dl-bp.lvl-4')), 'SL4 layer appears');
   await p.evaluate(() => {
     doorView = 'all';
     doorSel = '';

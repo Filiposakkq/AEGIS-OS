@@ -9706,114 +9706,6 @@ body.mobile .ow-side {
   gap: 10px;
   min-height: 0;
 }
-.dl-plan {
-  position: relative;
-  flex: none;
-  aspect-ratio: 16/7;
-  max-height: 300px;
-  background: #0d0c0c;
-  border: 1px solid #2c2a28;
-  background-image:
-    linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-  background-size: 5% 10%;
-}
-.dl-plan.lvl-4 {
-  background-color: #120c0a;
-  border-color: #5a2f1d;
-}
-.dl-corr {
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  top: 49%;
-  height: 11%;
-  background: #1b1a19;
-  border: 1px dashed #3a3734;
-}
-.dl-corr.sl4 {
-  left: 10%;
-  right: 12%;
-  top: 40%;
-  height: 12%;
-  background: #1d1310;
-  border-color: #6b3a22;
-}
-.dl-room {
-  position: absolute;
-  border: 1px solid #4a4643;
-  background: #171615;
-  box-sizing: border-box;
-}
-.dl-room span {
-  position: absolute;
-  left: 5px;
-  top: 4px;
-  font: 600 9px var(--mono, monospace);
-  letter-spacing: 0.1em;
-  color: #8f8984;
-}
-.dl-room.old {
-  border-style: dashed;
-  background: #141312;
-}
-.dl-room.hot {
-  border-color: #ff6a1a;
-  background: #2a160d;
-  box-shadow: inset 0 0 24px #ff6a1a33;
-}
-.dl-room.hot span {
-  color: #ffb38a;
-}
-.dl-nod {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font: 10px var(--mono, monospace);
-  color: #c77a52;
-}
-.dl-door {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  z-index: 2;
-}
-.dl-door i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #57c878;
-  border: 2px solid #0d0c0c;
-  box-shadow: 0 0 0 1px #57c878;
-}
-.dl-door.sl4 i {
-  background: #e0a040;
-  box-shadow: 0 0 0 1px #e0a040;
-}
-.dl-door.flag i {
-  background: #ff6a1a;
-  box-shadow:
-    0 0 0 1px #ff6a1a,
-    0 0 10px #ff6a1a;
-  animation: dlpulse 1.6s infinite;
-}
-.dl-door.on i {
-  box-shadow: 0 0 0 2px #fff;
-}
-.dl-door span {
-  font: 10px var(--mono, monospace);
-  color: #d6d2cd;
-  background: #0d0c0cd0;
-  padding: 1px 4px;
-  white-space: nowrap;
-}
-.dl-door span b {
-  margin-left: 4px;
-  color: #8f8984;
-  font-weight: 400;
-}
 @keyframes dlpulse {
   50% {
     box-shadow:
@@ -10373,13 +10265,6 @@ body.mobile .td-grid {
 body.mobile .dl-side,
 .window.narrow .dl-side {
   order: -1; /* help and the picked swipe above the plan, not under 90 rows */
-}
-body.mobile .dl-plan {
-  aspect-ratio: 4/3;
-  max-height: none;
-}
-body.mobile .dl-door span {
-  font-size: 9px;
 }
 body.mobile .td-reels {
   grid-template-columns: 1fr 1fr;
