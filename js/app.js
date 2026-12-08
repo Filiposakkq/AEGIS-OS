@@ -432,6 +432,7 @@ function pushAlert(title, msg) {
   if (go) (Object.assign(n.dataset, { go }), (n.title = 'Open'));
   n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}${go ? ' · tap to open' : ''}</small>`;
   f.append(n);
+  while (f.children.length > 2) f.firstElementChild.remove();
   setTimeout(() => n.remove(), 5200);
   ping(740, 0.05, 0.015);
 }

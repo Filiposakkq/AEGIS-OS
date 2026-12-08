@@ -15114,3 +15114,51 @@ button.note-item {
 button.note-item:hover {
   border-color: var(--acc, #ff6d1f);
 }
+
+/* the one next step (js/guide.js nextChip) */
+#nextChip {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 62px;
+  z-index: 9000;
+  max-width: min(420px, 60vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #1b1a19ee;
+  border: 1px solid #ff6d1f99;
+  color: #e8e6e3;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#nextChip small {
+  color: #ff6d1f;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+#nextChip[hidden] {
+  display: none;
+}
+body.mobile #nextChip {
+  top: auto;
+  bottom: 104px;
+  max-width: 86vw;
+}
+.fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary h3 {
+  display: inline;
+}
+.fold > summary::before {
+  content: '▸ ';
+  color: var(--muted, #888);
+}
+.fold[open] > summary::before {
+  content: '▾ ';
+}

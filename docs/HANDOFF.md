@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #62 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #63 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -100,6 +100,14 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **K nodes:** K-17 north (archive, watchfloor), K-12 analysis centre south, K-09 relay; in Mission Control, the Handbook, Arendt's first message and the glossary.
 - **The Board** (spy layer): see LORE.md. `spy-*` messages in `js/data/story.js`; `spyBox`, `SPY_CHOICES`, `spyApply`, `rumorList` and Petrov's exports (`spyExporting`, in `staffEntries`) in `js/world.js`/`js/people.js`. `progress.spy` = expose | poison | confront.
 - **Desk items:** `shape: 'item'` in `MEDALS` draws `art` paths; `note` replaces `how` once earned. Keepsakes (reel, Hale's photo), mentor gifts at trust ≥ 4 (Kade, Varga, Sato; Petrov's thermos after confront), secret items (envelope, second badge, Polaroid, key to 4-11). The Outstations medal id is now `flash`.
+
+## Batch 8: story gaps, the choice, plain records, a calmer screen (PR #63)
+
+- **Story gaps closed:** Petrov's forecasts run eleven minutes ahead (not hours); the audit is one day; the Board wrote your K-12 file so Arendt would pick you; the burn came from Petrov's terminal; Arendt never learns. `spy-reveal`/`spy-burn` rewritten in `js/data/story.js`.
+- **The choice ripples** (`spyRipple` in `js/world.js`): expose detains Petrov (desk DETAINED, out of the site plan, Voss on her night shift, calls refused, Security Office row on the career record); poison makes her forecasts fail and she rings to ask why; confront makes her an ally (+3 trust, new lines, her thermos). Endings `spy-board-*`, `spy-arendt-*`, `spy-petrov-poison` fire on `spy:end:<choice>` once all four sealed records are open; `storyStart` re-arms them after a reload. `WHO_SECRET` shows in Mission Control after the reveal.
+- **Records:** all 206 bodies in `js/data/archive.js` rewritten in plain, fuller language (spoiler gating unchanged). Not rewritten: equipment sheets (`js/data/equipment.js`) and the sealed records.
+- **Calmer screen:** a NEXT chip shows the first open task (`nextChip` in `js/guide.js`; tap for Mission Control; hidden on a phone while an app is open); at most two toasts at once (`pushAlert`); Mission Control's desk and ladders fold (`.fold`).
+- Three new Petrov lines voiced (313 clips).
 
 ## Next (pick one)
 

@@ -192,8 +192,8 @@ function missionApp() {
  <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
  ${nx ? `<p class="small"><b>Next: ${esc(nx.name)}.</b> ${esc(rankNeedTxt(r + 1))}</p>` : ''}<p class="muted small">${SCORE_RULE}</p>
  <div class="g-sec">${guideTasking()}</div>
- <h3>Your desk</h3><p class="muted small">Medals, coins and pins you have earned. Outlines are still to earn: tap one to see how. <button class="rec-link" data-career>Print your career record ›</button></p>${medalsHtml()}
- <h3>Your ladders</h3><p class="muted small">Where you stand, what comes next, and the apps each step issues. Greyed apps are not issued yet.</p>${laddersHtml()}</div>`;
+ <details class="fold"><summary><h3>Your desk</h3></summary><p class="muted small">Medals, coins and pins you have earned. Outlines are still to earn: tap one to see how. <button class="rec-link" data-career>Print your career record ›</button></p>${medalsHtml()}</details>
+ <details class="fold"><summary><h3>Your ladders</h3></summary><p class="muted small">Where you stand, what comes next, and the apps each step issues. Greyed apps are not issued yet.</p>${laddersHtml()}</details></div>`;
 }
 
 function serverApp() {

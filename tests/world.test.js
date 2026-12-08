@@ -110,6 +110,19 @@ const { chromium } = require('playwright');
   );
   ok(
     await p.evaluate(() => {
+      for (let i = 0; i < 5; i++) pushAlert('T' + i, 'x');
+      nextChip();
+      const c = document.getElementById('nextChip');
+      return (
+        document.querySelector('.fold:not([open])') !== null &&
+        c.textContent.includes('NEXT') &&
+        document.querySelectorAll('#alertfeed .mini-alert').length <= 2
+      );
+    }),
+    'calmer screen: one NEXT chip, two alerts at most, desk and ladders folded'
+  );
+  ok(
+    await p.evaluate(() => {
       openFile('SG-207');
       const f = document.querySelector('[data-id="file:SG-207"]');
       return (

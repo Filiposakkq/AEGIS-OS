@@ -663,3 +663,25 @@ document.addEventListener('click', e => {
   save();
   b.closest('.stuck').outerHTML = stuckBar(id);
 });
+
+// ---------- one next step, always on screen: the first open "Now" task; tap for Mission Control ----------
+function nextChip() {
+  let c = document.getElementById('nextChip');
+  if (!c) {
+    c = Object.assign(document.createElement('button'), {
+      id: 'nextChip',
+      title: 'Your next step. Tap for Mission Control.'
+    });
+    c.dataset.open = 'mission';
+    document.body.append(c);
+  }
+  const t = taskList()
+    .now.filter(Boolean)
+    .find(x => !x.done);
+  // on a phone an open app fills the screen: the chip would sit on its buttons
+  const appUp =
+    document.body.classList.contains('mobile') && [...windows.values()].some(w => !w.classList.contains('min'));
+  c.hidden = !t || appUp || !appIssued('mission');
+  if (t) c.innerHTML = `<small>NEXT</small> ${esc(t.t)}`;
+}
+every(nextChip, 1500);
