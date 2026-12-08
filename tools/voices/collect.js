@@ -38,7 +38,10 @@ const root = path.resolve(__dirname, '..', '..');
             printsOut = () => po;
             progress.infractions = Array(inf).fill({ what: '' });
             condition = () => [cd, ''];
-            for (const [id, f] of Object.entries(callBack)) f(s).forEach(t => add(id, t));
+            for (const sp of [undefined, 'poison', 'confront']) {
+              progress.spy = sp;
+              for (const [id, f] of Object.entries(callBack)) f(s).forEach(t => add(id, t));
+            }
           }
     for (const [id, t] of Object.entries(afterHours)) add(id, t);
     for (const [n, f] of Object.entries(dialSpecial))

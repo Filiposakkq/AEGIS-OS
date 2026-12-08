@@ -124,7 +124,7 @@ const storyMessages = [
       'UNREGISTERED',
       'We know what you are',
       null,
-      'You are not from K-12. Nobody at K-12 has heard of you. Ask Arendt who pays your Northern allowance. People have a right to hear what channel 03 says. Stay out of the way. — a friend of channel 03'
+      'You are not from K-12. I rang the K-12 night desk: nobody there has heard of you, and your file was written last month. So who pays your Northern allowance? People have a right to hear what channel 03 says. Stay out of the way. — a friend of channel 03'
     ]
   },
   {
@@ -135,7 +135,7 @@ const storyMessages = [
       'WATCHFLOOR',
       'Your cover is gone',
       null,
-      'Your cover is burned, so I will say it plainly. I work for the Board too, and I am your backup. I have been since your first day. The Board is the group above the Directorate. It is not on any list. It sent you because someone is copying channel 03 forecasts off K-17 and posting them on open forums, hours before they come true. Foreign services read those forums. The exports run at night from a Hall C terminal. It is Petrov. Nobody pays her: she believes the world has a right to hear channel 03. Look at her EXPORT lines in the Access Log and the forum posts in the Rumour database, then choose what we do in Mission Control. Your call. Arendt does not know about us. Keep it that way. — Timea'
+      'Your cover is burned, so I will say it plainly. You are not a K-12 analyst. You are a Board officer, and I am your backup at K-17; I have been here three years for the Board. The Board sits above the Directorate and is on no list. It exists for one thing: so that what K-17 hears is never sold, posted or turned into a weapon, by anyone, the Directorate included. It wrote your K-12 file and put it where Arendt would pick it, because a reference session gets to read everything. Here is why you are here. Since January someone has been copying channel 03 forecasts off K-17 and posting them on open forums, eleven minutes before they come true. Foreign services read those forums. It is Petrov. The exports run at night from a Hall C terminal, and the message that burned you came from her terminal too. Nobody pays her: she believes the world has a right to hear channel 03. Look at her EXPORT lines in the Access Log and the forum posts in the Rumour database, then choose what we do in Mission Control. Your call. Arendt does not know about us. Keep it that way. — Timea'
     ]
   },
   {
@@ -171,26 +171,82 @@ const storyMessages = [
       'You could have handed me to Quill. You did not. I have stopped. The drive went in the burn bag tonight. I still think people deserve to know what channel 03 says, but not like this, and not to whoever reads those forums. The thermos on your desk is mine. Night shifts are long. — A. Petrov'
     ]
   },
+  // endings: fired by js/world.js once all four sealed records are open AND you have chosen
   {
-    id: 'spy-board',
-    on: 'unlock:0x03',
-    wait: 70,
+    id: 'spy-board-expose',
+    on: 'spy:end:expose',
+    wait: 20,
     msg: [
       'THE BOARD',
       'Posting extended',
       null,
-      'Agent. Your work at K-17 is noted. Your posting is extended. Channel 03 is still transmitting, and someone has to listen to it who will not sell or post what it says. That is you now. Timea stays with you. — The Board'
+      'Agent. Petrov is in custody, and the Directorate now knows that channel 03 leaked. It will guard the channel harder, and it will want to use it. That is the cost of your choice, and it was a fair one. Your posting is extended: someone has to listen to channel 03 who will not sell or post what it says. Timea stays with you. — The Board'
     ]
   },
   {
-    id: 'spy-arendt',
-    on: 'unlock:0x03',
-    wait: 150,
+    id: 'spy-board-poison',
+    on: 'spy:end:poison',
+    wait: 20,
+    msg: [
+      'THE BOARD',
+      'Posting extended',
+      null,
+      'Agent. The forums have decided the Night Forecast was a hoax. Nobody will believe a real forecast now, which keeps everyone safe from them. Petrov does not know, and she is still at her desk. You will have to watch her, and live with that. Your posting is extended: someone has to listen to channel 03 who will not sell or post what it says. Timea stays with you. — The Board'
+    ]
+  },
+  {
+    id: 'spy-board-confront',
+    on: 'spy:end:confront',
+    wait: 20,
+    msg: [
+      'THE BOARD',
+      'Posting extended',
+      null,
+      'Agent. Petrov has stopped, and nobody else knows. That means we are trusting one believer to stay quiet. Timea thinks you chose well. We hope she is right. Your posting is extended: someone has to listen to channel 03 who will not sell or post what it says. Petrov is on your side of it now. — The Board'
+    ]
+  },
+  {
+    id: 'spy-arendt-expose',
+    on: 'spy:end:expose',
+    wait: 120,
     msg: [
       'REVIEW',
       'Your file',
       null,
-      'A small thing. Your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+      'A small thing. Security detained our night supervisor this morning, and nobody told the Review why. And your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+    ]
+  },
+  {
+    id: 'spy-arendt-poison',
+    on: 'spy:end:poison',
+    wait: 120,
+    msg: [
+      'REVIEW',
+      'Your file',
+      null,
+      'A small thing. The night supervisor asked me today whether anyone has been inside her terminal. An odd question. And your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+    ]
+  },
+  {
+    id: 'spy-arendt-confront',
+    on: 'spy:end:confront',
+    wait: 120,
+    msg: [
+      'REVIEW',
+      'Your file',
+      null,
+      'A small thing. Petrov stopped me in the corridor to thank the Review. I have never spoken to her. And your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+    ]
+  },
+  {
+    id: 'spy-petrov-poison',
+    on: 'spy:end:poison',
+    wait: 240,
+    msg: [
+      'NIGHT WATCH',
+      'They stopped coming true',
+      null,
+      'My forecasts stopped coming true. Every one, since the night you were burned. Either channel 03 has started lying, or someone is in my terminal. I would rather it was someone. — A. Petrov'
     ]
   }
 ];

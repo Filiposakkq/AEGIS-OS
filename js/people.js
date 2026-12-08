@@ -93,6 +93,7 @@ function staffEntries(hours = 3) {
     const who = ids[(h >>> 6) % ids.length],
       pre = auditHabits[who],
       pool = data.filter(f => pre.some(p => f.id.startsWith(p + '-')));
+    if (who === 'petrov' && petrovGone()) continue;
     if (!pool.length) continue;
     const f = pool[(h >>> 10) % pool.length],
       a = (h >>> 3) % 11 === 0 ? 'PRINT' : (h >>> 3) % 7 === 0 ? 'QUERY' : 'OPEN';
@@ -180,7 +181,7 @@ function dossier(p) {
    ['Reports to', boss ? boss.name : p.id === 'arendt' ? 'Inspector General (off-site)' : '—'],
    ...(onShift === null ? [] : [['Now', onShift ? 'On shift' : 'Off shift']])
  ])}
- <div class="toolbar">${p.pr && findFile(p.pr) ? `<button data-file="${p.pr}">Personnel record ${p.pr}</button>` : ''}${boss ? `<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>` : ''}${p.self ? '' : `<button data-wpin="person:${p.id}">${progress.pins.some(x => x.id === 'person:' + p.id) ? 'On the board ✓' : 'Pin to board'}</button>`}${!p.self && typeof dial === 'function' && p.desk !== 'RETIRED' ? `<button data-dialp="${p.id}">☎ Call</button>` : ''}</div></div></div>`;
+ <div class="toolbar">${p.pr && findFile(p.pr) ? `<button data-file="${p.pr}">Personnel record ${p.pr}</button>` : ''}${boss ? `<button data-person="${boss.id}">↑ ${esc(boss.name)}</button>` : ''}${p.self ? '' : `<button data-wpin="person:${p.id}">${progress.pins.some(x => x.id === 'person:' + p.id) ? 'On the board ✓' : 'Pin to board'}</button>`}${!p.self && typeof dial === 'function' && !['RETIRED', 'DETAINED'].includes(p.desk) ? `<button data-dialp="${p.id}">☎ Call</button>` : ''}</div></div></div>`;
   const tabs = p.self
     ? ''
     : `<div class="toolbar apptabs dos-tabs">${[

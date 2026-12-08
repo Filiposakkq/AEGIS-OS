@@ -228,6 +228,8 @@ document.addEventListener('click', e => {
   if (!b || progress.spy || !spyOut()) return;
   progress.spy = b.dataset.spy;
   spyApply();
+  spyRipple();
+  if (progress.spy === 'confront') (progress.trust ||= {}).petrov = Math.min(5, trustOf('petrov') + 3);
   logAccess('BOARD', 'Petrov: ' + progress.spy, { src: 'A-7742-06' });
   save();
   storyEvent('spy:' + progress.spy);
@@ -239,13 +241,13 @@ const spyExporting = () => stage() >= 2 && progress.spy !== 'expose' && progress
 const SPY_RUMORS = [
   [
     '“The Night Forecast” posts',
-    'Forecasts of real events, posted hours before they happen. Source unknown. Under review.',
-    'Forecasts of real events, posted hours before they happen. Since the third week of the audit every one has been wrong; the forums have moved on.'
+    'Anonymous posts that describe ordinary events (a substation trip, a ferry’s radar going dark, a cable fault) eleven minutes before they happen. Every one so far has come true. Source unknown. Under review.',
+    'Anonymous posts that describe ordinary events eleven minutes before they happen. Since 28 January every one has been wrong, and the forums now treat the whole thing as a hoax.'
   ],
   [
     'K-17 “eleven minutes” leak',
     'Posts claim a northern Directorate node hears the future eleven minutes early. Under review.',
-    'Posts claim a northern Directorate node hears the future eleven minutes early. Treated on the forums as a hoax since the forecasts stopped coming true.'
+    'Posts claim a northern Directorate node hears the future eleven minutes early. Dismissed on the forums since the Night Forecast stopped coming true.'
   ]
 ];
 const rumorList = () =>
@@ -259,3 +261,36 @@ const rumorList = () =>
             : [t, progress.spy ? 'STOPPED' : 'UNVERIFIED', a, null]
         )
       ];
+
+// ---------- what your choice changes ----------
+// expose: Petrov detained (no calls, no shifts, gone from the plan and the night crew), Quill mentors Site Command.
+// poison: she keeps working, her posts turn false. confront: she stops, trusts you, her thermos is on your desk.
+const petrovGone = () => progress.spy === 'expose';
+function spyRipple() {
+  const p = person('petrov');
+  if (p && petrovGone()) Object.assign(p, { desk: 'DETAINED', role: 'Night Watch Supervisor (suspended)' });
+  if (petrovGone()) {
+    const i = SITE_STAFF.findIndex(x => x[0] === 'petrov');
+    if (i >= 0) SITE_STAFF.splice(i, 1);
+    const j = NIGHT_CREW.indexOf('petrov');
+    if (j >= 0) NIGHT_CREW[j] = 'voss';
+  }
+}
+spyRipple();
+// the endings wait for both: all four sealed records, and your choice
+every(() => {
+  if (stage() >= 4 && progress.spy && !progress.got.includes('spy-board-' + progress.spy))
+    storyEvent('spy:end:' + progress.spy);
+}, 5000);
+// Petrov on the phone after your choice (a detained Petrov has no extension: js/ops.js)
+const petrovCall = callBack.petrov;
+callBack.petrov = s =>
+  progress.spy === 'confront'
+    ? [
+        'Night watch, Petrov.',
+        'The drive is in the burn bag. I meant it.',
+        'If my board shows four-eleven tonight, you will hear it from me first.'
+      ]
+    : progress.spy === 'poison' && s >= 3
+      ? ['Night watch, Petrov.', 'My posts have stopped coming true. Do you think channel 03 can lie?']
+      : petrovCall(s);
