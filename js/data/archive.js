@@ -3634,3 +3634,101 @@ const crossLinks = {
   'OP-013': ['LG-010', 'LG-011', 'SG-204', 'INC-017'],
   '0x00': ['BP-004', 'AU-066', 'AU-067', 'IR-022', 'PR-116', 'AU-073', 'AR-052']
 };
+
+// "In plain words" for the records the story leans on: what the record means and why it matters to the case.
+// Shown at the top of the record (js/app.js openFile). No passphrases here.
+const recordWhy = {
+  'BP-002':
+    'A human-factors study waiting for a safety sign-off. Mostly background: it shows the Directorate is cautious about what people report seeing.',
+  'BP-004':
+    'JANUS is the forecasting model at the heart of the case. It predicts faults eleven minutes ahead. Note the last line: only the new copy was shut down, not the old one from before 2029.',
+  'OP-010':
+    'A clean daily report from the North Relay. Its value is as a baseline: compare it with the relay records that are not clean (OP-013, FO-038).',
+  'RT-013':
+    'The GATEWAY metal sample looks odd under test. Read it with RT-015, where a control sample explains most of it. A lesson in not jumping to conclusions.',
+  'PS-019':
+    'How rumours spread. It is the Directorate telling its analysts: repetition is not evidence. Useful when you weigh the Conspiracy Tracking entries.',
+  'IMG-004':
+    'A thermal photo of Hangar 2 (IRON VEIL). Bright patches alone prove nothing. Pair it with INC-025, the heat bloom with no optical match.',
+  'AE-021':
+    'The overnight watch summary. The important part is the last line: the duty board was wiped at 04:41Z and rebuilt with a handover signed by "47-8", whom nobody remembers.',
+  'OC-118':
+    'Contact 118 on the seabed is man-made, and Orlov has matched it to the 1984 NIGHTGLASS listening station. This joins the ocean thread to the old archive.',
+  'FO-033':
+    'A shift handover. Ordinary, except that operator 47-8 signed it while listed as off-site. First sign of an account that should not be active.',
+  'AU-066':
+    'The audit that found the 660-second (eleven-minute) offset across three unrelated systems. This is the clock thread: start here.',
+  'AU-067':
+    'The archive index quietly dropped a pointer to "0x00_Director_Audit.pdf". That is the first sealed record, and the reason the audit exists.',
+  'AU-069':
+    'Someone used a terminal whose badge was outside the site, on a computer name (k17-sl4-11) that was retired in 2029. A ghost machine is still logging in.',
+  'INC-015':
+    'An unknown vehicle near VANTA-3, seen twice. Probably a contractor; a side thread for the airfield, not the main case.',
+  'SAT-019':
+    'Two satellite passes of VANTA-3. One object sits in the same place in both, although the shadows moved, and the ground inventory does not list it.',
+  'AR-052':
+    'The old K-17 floor plan shows a service corridor missing from today’s drawings. Its label matches the ghost computer in AU-069: there is a room nobody draws.',
+  'SG-206':
+    'Three separate recorders caught a burst every 660 seconds. The same interval as the clocks. The signal thread starts here.',
+  'UA-013':
+    'The GATEWAY optical contact. The image proves little, but its file was given a project code eleven minutes before that code existed.',
+  'OP-012':
+    'VANTA-3 perimeter: secure, except a gate that opened and closed with no vehicle. Small, but it fits the pattern of things logged before they happen.',
+  'OP-013':
+    'A North Relay status report acknowledged by a controller (LC-11) that was scrapped in 2029. Retired systems keep answering.',
+  'PR-104':
+    'Director Varga. He approved letting JANUS correct the archive clock itself (CR-30-118). A sensible engineering call that opened the door to everything else.',
+  'PR-109':
+    'Lena Orlov, the archive custodian. She keeps a paper ledger because the digital index keeps disagreeing with her, and she knows about the files left behind in 2010.',
+  'PR-116':
+    'H. Arendt, your boss for this posting. Arendt commissioned root audit 0x00 and chose your session as its reference because you have no history on K-17.',
+  'SG-207':
+    'A burst labelled HOUSEKEEPER-11. Before 2029, job 11 of that scheduler ran every 660 seconds. An old K-17 job is still talking.',
+  'SG-213':
+    'An acoustic modem packet near NIGHTGLASS that nobody scheduled. Someone, or something, is syncing time under the sea.',
+  'INC-021':
+    'In 2014 the ROV kept filming after its control cable was declared lost. Buffering is the official answer; keep it in mind for the seabed thread.',
+  'INC-025':
+    'A heat bloom on Hangar 2 with nothing visible on camera. Unresolved; pairs with the thermal photo IMG-004.',
+  'INC-030':
+    'Two receipts for one satellite pass, with different images. One of them was filed by something other than the satellite.',
+  'INC-033':
+    'Two healthy wall clocks 660 seconds apart, the day after Varga’s change (CR-30-118). The first time the floor saw the "second clock".',
+  'AR-053':
+    'A microfiche card for a file group never migrated: NIGHTGLASS 1984–1991. The old station exists on paper, out of JANUS’s reach.',
+  'AR-064':
+    'A receipt filed a day before the system that made it was switched on. The earliest record written ahead of its own cause.',
+  'FO-036':
+    'Dive 03 used a camera with its own clock so nobody could blame the shared recorder. Read what that clock says against the others.',
+  'FO-038':
+    'Snow footprints at the North Relay shed: a real work order, to replace the LC-11 controller. The same controller that is still answering in OP-013.',
+  'FO-042':
+    'Sample 13B weighed 0.4 g less after transfer. Within tolerance. A reminder that most anomalies are ordinary.',
+  'AU-070': 'A credential group in the live directory that no roster owns. Someone has accounts the site never issued.',
+  'AU-073':
+    'A retired service account still had write access to the archive. Its name is op-47-8 and its owner is "JANUS (legacy instance)". Remember the name.',
+  'LG-016':
+    'A sealed pallet with no destination, later filled in by op-47-8: Room 4-11. The old JANUS is receiving deliveries.',
+  'SAT-025': 'Night pass of VANTA-3: runway lights follow the schedule, except one lamp. A small airfield thread.',
+  'PC-208':
+    'New clock modules carry a serial from the scrapped JANUS controller in room 4-11. The room keeps turning up.',
+  'OP-016': 'The night roster has a 04:41Z slot for "47-8", filed four days before the 04:41Z gap happened.',
+  'IR-022':
+    'The analysis that tied all the eleven-minute oddities to one source, the archive time service. It made Arendt start the audit you are part of.',
+  'OS-082': 'A rumour that Sample 13B is alien tech. It is not. Useful only as an example of how GATEWAY rumours grow.',
+  'AN-024': 'Two near-identical frames of Track 07: a duplicated frame, not a second object. Check before you count.',
+  'RT-015':
+    'The control sample reproduces most of Sample 13B’s pattern: it is probably an aerospace composite. And the control came from IRON VEIL.',
+  'AR-065':
+    'Orlov’s index of the 1984 station tapes. They were never digitised, so JANUS cannot have changed them. From 1989 channel 03 dominates.',
+  'INC-034':
+    'The 1984 station flooded in 1991, but its crew had left eleven minutes before the breach. As if they knew.',
+  'PR-121':
+    'Cdr. Hale ran the 1984 station and ordered the evacuation, then asked for the power to be left on "for whoever needs to listen next".',
+  'SG-223':
+    'Channel 03 is still transmitting today, from below the seabed, with a burst every 660 seconds. This is the live signal.',
+  'AN-025':
+    'Solenne compared 400 channel 03 bursts with what happened 660 seconds later. They match far too well. Channel 03 describes events before they happen.',
+  'FO-046':
+    'Rusk found the door to room 4-11, under Sublevel 4. Equipment inside is warm, and it answers as k17-sl4-11. The ghost computer is real.'
+};

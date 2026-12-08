@@ -76,6 +76,7 @@ function cmdLog(what, ok) {
   CM().log.length = Math.min(CM().log.length, 40);
 }
 function cmdInfraction(what, ev) {
+  deskStrike('cmd');
   progress.infractions.unshift({ at: zNow(), what });
   logAccess('INFRACTION', 'Site Command', { src: 'SECURITY OFFICE', flag: what });
   storyEvent('infraction:' + progress.infractions.length);

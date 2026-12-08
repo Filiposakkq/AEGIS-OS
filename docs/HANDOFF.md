@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #59 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #61 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -84,6 +84,16 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Rank requirements:** `ranks` in `js/data/extras.js` can need `sealed` (records restored) and `theories` (board theories proven) besides points: SENIOR ANALYST needs 1 sealed, INVESTIGATOR 2 sealed and 1 theory (records alone are 225 points, enough to skip the story). `rankNeed(i)`, `rankNeedTxt(i)`, `rankNow()` in `js/extras.js`; `progress.rank` never drops, so old saves keep their rank.
 - **Promotion moment:** `promote('rank'|'duty', i)` in `js/ladder.js` shows a card (insignia, stamp, memo, the apps it issues) that never blocks the desk: only its buttons take taps; it closes after 9 s, on Continue or Escape, and queues. Sound clip `promote` in `js/sound.js`. Called from `checkRank()` and a passed check ride.
 - **Dependency fixes:** Time Sync is core (clock duty and the ticker send Trainees there); Case Closure is also issued once 4 sealed records are restored (`story` in `APP_ISSUE`); the Handbook app list shows what each locked app needs; desk texts name the desk you must qualify on first.
+
+## Batch 7: navigation, records, the world (PR #61)
+
+- **Voices:** `tools/voices/make.py` now voices one sentence at a time with a 0.42 s pause (0.5 s after ? and !); every clip was regenerated.
+- **Navigation:** app groups in the rail, phone home and start menu fold (tap the heading; `aegis-rail-folds` in localStorage). New group FACILITY DESKS; a group with no issued apps hides its heading. The "What this is" strip is a `<details>`: open on a first visit, one tappable line after Got it.
+- **Who you are:** an analyst from Node K-12 seconded at Arendt's request; reports to Arendt (outside the K-17 chain). In Mission Control (`WHO_YOU_ARE` in `js/data/ladder.js`), Arendt's first message, the Handbook and your dossier.
+- **Records:** `recordWhy` (end of `js/data/archive.js`): an IN PLAIN WORDS box for the 49 records the story leans on. Figure captions under images (`figCaps` in `js/records.js`), and a reason on every cross-reference (`linkWhy`). Fixed: a record's STATUS was unreadable on paper.
+- **Medals:** `MEDALS` in `js/data/ladder.js`, awarded by `medalTick()` in `js/ladder.js` with a promotion card; shelf in Mission Control (outlines for missing ones). Rank chevrons on your badge and the lock screen (`rankPips`, `lockRank`). Career record printout from Print & Burn or Mission Control (`printCareer`); it is SECRET paper like any other.
+- **Strikes and trust** (`js/quals.js`): every desk infraction while qualified is a strike; 3 stand you down (`deskStrike`): the desk goes back to a check ride and the duty grade drops. `progress.trust[mentor]` from −5 to 5 changes the retry wait and the review's tone; shown in the mentor's personnel file.
+- **The world** (`js/world.js`): storm fronts (`stormStart`) ground the alert pair, snow the runway and raise the sea; a strike can cause a blackout (`mainsLoss`): windows off the critical bus go dark one by one until G1 is started and closed onto the board (Site Control → Power & air). Your own badge on any door reader (`mySwipe`, rules in `MY_DOORS`). Field trip to VANTA-3 from Outstations (`fieldTripHtml`): three places tied to INC-015, INC-025 and SAT-025, pinnable as FIELD NOTE evidence. Test: `tests/world.test.js`.
 
 ## Next (pick one)
 

@@ -1,0 +1,196 @@
+// The world between the desks: storms that cross every desk at once, a mains failure you restore from Site
+// Control, your own card on the K-17 door readers, and a field trip to VANTA-3 from Outstations.
+// Loaded after the desks (radar, site, out, kes) and js/ladder.js.
+
+// ---------- weather: one storm front for the whole region ----------
+// Air Watch cannot scramble, the VANTA-3 runway snows over, the sea at Contact 118 builds, and a strike can take
+// the site mains. Fronts start only after a quarter of an hour of play at rank ANALYST or above.
+let wxEnd = 0;
+const stormOn = () => Date.now() < wxEnd;
+function stormStart(ms = 6 * 60000, strike = Math.random() < 0.4) {
+  wxEnd = Date.now() + ms;
+  document.body.classList.add('storm');
+  pushAlert(
+    'COASTAL MET',
+    'A storm front is crossing VANTA-3 and the North Atlantic. Alert pair grounded, runway icing, sea rising.'
+  );
+  if (qualMode('out') === 'live' && !outOpen().some(t => t.kind === 'snow')) outSpawn('snow');
+  if (strike && qualMode('site') === 'live')
+    setTimeout(() => stormOn() && mainsLoss('Lightning strike on the 11 kV line'), 30000);
+}
+every(() => {
+  if (stormOn()) return;
+  if (document.body.classList.contains('storm')) {
+    document.body.classList.remove('storm');
+    pushAlert('COASTAL MET', 'The front has passed. Alert pair released.');
+  }
+  if (progress.rank >= 1 && Date.now() - progress.started > 15 * 60000 && Math.random() < 1 / 90) stormStart();
+}, 20000);
+
+// ---------- blackout: mains lost; UPS-1 holds the critical bus, everything else dies one window at a time ----------
+const MAINS_KEEP = new Set([
+  'site',
+  'radar',
+  'cmd',
+  'watch',
+  'comms',
+  'phone',
+  'terminal',
+  'mission',
+  'guide',
+  'settings',
+  'induct',
+  'notifications'
+]);
+let mainsOff = 0, // when mains were lost
+  g1 = ''; // '' | 'start' (cranking) | 'run' (ready to close QG)
+function mainsLoss(why = 'Mains lost') {
+  if (mainsOff) return;
+  mainsOff = Date.now();
+  g1 = '';
+  document.body.classList.add('mains-off');
+  pushAlert(
+    'SITE POWER',
+    `${why}. UPS-1 carries the critical bus; the rest goes dark. Start G1 from Site Control → Power.`
+  );
+  logAccess('POWER', 'Mains lost', { src: 'SITE MASTER', flag: why });
+  if (audioOn) snd.play('static');
+  refreshApp('site');
+}
+function mainsBack(by) {
+  mainsOff = 0;
+  g1 = '';
+  document.body.classList.remove('mains-off');
+  pushAlert('SITE POWER', by);
+  refreshApp('site');
+}
+const appOf = w => w.dataset.id.split(':')[0].replace(/^file$/, 'archive');
+every(() => {
+  const dark = [...document.querySelectorAll('.window.dark')];
+  if (!mainsOff) {
+    dark[0]?.classList.remove('dark'); // windows come back one at a time too
+    return;
+  }
+  const live = [...windows.values()].find(w => !w.classList.contains('dark') && !MAINS_KEEP.has(appOf(w)));
+  live?.classList.add('dark');
+  // without a qualified Site Control watch, the site electricians get there after two minutes
+  if (qualMode('site') !== 'live' && Date.now() - mainsOff > 120000) mainsBack('The site electricians restored mains.');
+}, 1500);
+// the Site Control power page during a blackout
+function blackoutHtml() {
+  if (!mainsOff) return '';
+  return `<div class="st-alarm bo"><div class="label">MAINS LOST · ${Math.round((Date.now() - mainsOff) / 1000)} s ON UPS-1</div><b>Section B is dark</b><p>UPS-1 holds the watchfloor and Hall C for a few minutes. Start the generator, wait for it to run up, then close QG to put it on the board.</p><div class="st-acts"><button data-g1="start" ${g1 ? 'disabled' : ''}>1. Start G1</button><button data-g1="close" ${g1 === 'run' ? '' : 'disabled'}>2. Close QG: G1 onto the board</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-g1]');
+  if (!b || !mainsOff) return;
+  if (b.dataset.g1 === 'start') {
+    g1 = 'start';
+    toast('G1 CRANKING');
+    setTimeout(() => mainsOff && ((g1 = 'run'), refreshApp('site'), toast('G1 AT SPEED · CLOSE QG')), 6000);
+  } else {
+    progress.mainsFixed = true;
+    mainsBack('G1 is on the board. Section B is back on the generator.');
+  }
+  refreshApp('site');
+});
+
+// ---------- your own card on the K-17 readers (Site Control, selected door) ----------
+// What your badge opens: each door's rule and the reason the reader gives when it refuses.
+const MY_DOORS = {
+  'D-01': () => '',
+  'D-02': () => (progress.rank >= 1 ? '' : 'Watchfloor access starts at case rank ANALYST'),
+  'D-03': () => 'Security Office staff only. Knock.',
+  'D-04': () => (progress.rank >= 3 ? '' : 'Archive vault: case rank INVESTIGATOR'),
+  'D-05': () => (Q('site').done ? '' : 'Hall C: qualified on Site Control'),
+  'D-06': () => 'Intake bay: logistics staff only',
+  'D-07': () => (progress.rank >= 3 ? '' : 'North Annex: case rank INVESTIGATOR'),
+  'D-08': () => 'Service panel: no reader is supposed to be here',
+  'D-09': () => 'SL4 stairwell: no access on any badge',
+  'D-10': () => (stage() >= 3 ? '' : 'Room 4-11: no access on any badge')
+};
+function mySwipe(id) {
+  const why = (MY_DOORS[id] || (() => 'Not on your access list'))();
+  siteReader[id] = { t: Date.now() + 4000, ok: !why };
+  logAccess('BADGE', `${id} ${why ? 'REFUSED' : 'GRANTED'}`, {
+    src: id === 'D-10' && !why ? 'op-47-8' : MY_TERM,
+    flag: id === 'D-10' && !why ? 'Granted to a badge with no access to this door' : why
+  });
+  toast(
+    why
+      ? `${id} REFUSED · ${why}`
+      : id === 'D-10'
+        ? 'D-10 GRANTED · THE READER SAYS YOU WERE EXPECTED'
+        : `${id} GRANTED`
+  );
+  if (audioOn) snd.beep(why ? 0.15 : 0.05);
+  refreshApp('site');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-myswipe]');
+  if (b) mySwipe(b.dataset.myswipe);
+});
+
+// ---------- the field trip: the supply flight to VANTA-3 (Outstations, live desk) ----------
+const TRIP_FLY_MS = 60000;
+const TRIP_SPOTS = [
+  {
+    id: 'road',
+    t: 'West service road',
+    img: 'vanta3-apron',
+    ref: 'INC-015',
+    note: 'Tyre tracks two days old run from the road to the fence behind Hangar 2 and stop. There is no gate there. Someone lifted a fence panel and put it back.'
+  },
+  {
+    id: 'wall',
+    t: 'Hangar 2, west wall',
+    img: 'thermal',
+    ref: 'INC-025',
+    note: 'The wall is warm to the touch at −12 °C. A cable duct leaves it underground, heading north-east, toward the coast. An IRON VEIL guard asks you to leave.'
+  },
+  {
+    id: 'lamp',
+    t: 'The odd taxiway lamp',
+    img: 'vanta3-sat-night',
+    ref: 'SAT-025',
+    note: 'The lamp is not on the lighting circuit. Its cable runs to a grey box stamped K17-HOUSEKEEPER-11. It blinks once every eleven minutes.'
+  }
+];
+const TRIP = () => (progress.trip ||= { st: '', at: 0, seen: [] });
+function fieldTripHtml() {
+  const t = TRIP(),
+    snow = outVal('snow') > 0;
+  if (t.st === 'fly') {
+    const left = Math.max(0, Math.ceil((t.at + TRIP_FLY_MS - Date.now()) / 1000));
+    if (!left) Object.assign(t, { st: 'there' });
+    else
+      return `<div class="pad trip"><h3>On the supply flight</h3><p>Twin Otter, VANTA-3 inbound. ${left} s to landing.</p><div class="trip-bar"><i style="width:${100 - (left / (TRIP_FLY_MS / 1000)) * 100}%"></i></div></div>`;
+  }
+  if (t.st === 'there')
+    return `<div class="pad trip"><h3>VANTA-3, on foot</h3><p class="muted small">You have until the flight back. Look where the records point; pin what you find to the Evidence Board.</p><div class="trip-spots">${TRIP_SPOTS.map(
+      s => {
+        const seen = t.seen.includes(s.id);
+        return `<div class="trip-spot${seen ? ' seen' : ''}"><img src="${pic(s.img)}" alt=""><b>${esc(s.t)}</b>${seen ? `<p>${esc(s.note)}</p><div class="toolbar">${evPinBtn('field', s.t, s.note, '2031-01-28', s.ref)}<button class="rec-link" data-file="${s.ref}">${s.ref}</button></div>` : `<button class="action" data-trip="look:${s.id}">Look here</button>`}</div>`;
+      }
+    ).join('')}</div><div class="toolbar"><button data-trip="home">Fly back to K-17</button></div></div>`;
+  const why = stormOn() ? 'Grounded: storm over VANTA-3.' : snow ? 'The runway has snow on it. Plough it first.' : '';
+  return `<div class="pad trip"><h3>Field trip: VANTA-3</h3><p>Three records point at things on the airfield that no camera explains: a vehicle (INC-015), a warm wall (INC-025) and a lamp (SAT-025). The supply flight has a seat. Go and look.</p><p class="muted small">The flight takes a minute each way. Lock your workstation if you leave paper out.</p>${t.seen.length ? `<p class="small">Already seen: ${t.seen.map(id => esc(TRIP_SPOTS.find(s => s.id === id).t)).join(', ')}.</p>` : ''}<div class="toolbar"><button class="action" data-trip="go" ${why ? 'disabled' : ''}>Take the supply flight</button>${why ? `<span class="bad">${why}</span>` : ''}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-trip]');
+  if (!b) return;
+  const t = TRIP(),
+    [a, id] = b.dataset.trip.split(':');
+  if (a === 'go') Object.assign(t, { st: 'fly', at: Date.now() });
+  if (a === 'look' && !t.seen.includes(id)) {
+    t.seen.push(id);
+    logAccess('FIELD', 'VANTA-3 ' + TRIP_SPOTS.find(s => s.id === id).t, { src: 'VANTA-3' });
+  }
+  if (a === 'home') {
+    t.st = '';
+    toast('BACK AT K-17');
+  }
+  save();
+  refreshApp('out');
+});
+every(() => TRIP().st === 'fly' && windows.has('out') && refreshApp('out'), 5000);

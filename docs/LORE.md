@@ -13,7 +13,7 @@ New records should follow the same rule. Give anything strange an ordinary expla
 ## The setting
 
 - **Current date:** 2031-01-28. The player's session starts at about 14:27 Z.
-- **The player:** Operator **A-7742-06**, Level 5, "unassigned". The player is the *reference session* for root audit 0x00 (see below).
+- **The player:** Operator **A-7742-06**, Level 5, "unassigned": an analyst from Node K-12, seconded to K-17 two days ago at Arendt's request. The player is the *reference session* for root audit 0x00 (see below), chosen for having no history on K-17. The player reports to Arendt (the Independent Review, outside the K-17 chain, reporting to the Inspector General); the site trains, qualifies and secures them (Quill, the desk mentors).
 - **The AEGIS Directorate:** AEGIS stands for **Advanced Early-warning & Global Intelligence Service**. A strategic intelligence, signals and analysis agency that runs a closed "black network" of nodes. (The irony is deliberate: its best early warning is the thing it does not understand.)
 
 ### Places

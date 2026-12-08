@@ -114,6 +114,18 @@ function guideSection(k) {
     [
       'New apps',
       'You start with the core apps. The rest are issued as you rise, with a message when each arrives. Settings → Apps on your workstation can issue every app at once.'
+    ],
+    [
+      'Stood down',
+      `Higher case ranks also need sealed records restored and a board theory proven, not just points. On a desk, every infraction while you are qualified is a strike: at ${STRIKES} you are stood down, your duty grade drops, and you fly a new check ride to get the desk back.`
+    ],
+    [
+      'Your mentors',
+      'Kade, Varga, Petrov and Sato remember how you did. Passed check rides raise their trust, failed rides and desk infractions lower it. A mentor who trusts you halves the wait before a retry; a wary one doubles it. Their personnel files show where you stand.'
+    ],
+    [
+      'Medals and your desk',
+      'Milestones put a medal, coin or pin on your desk in Mission Control. Missing ones show as outlines with how to earn them. Print & Burn prints your career record: rank, grade, read-ins, medals and infractions.'
     ]
   ]
     .map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card'))
@@ -500,19 +512,20 @@ function stuckTick(t = Date.now()) {
 }
 every(stuckTick, 15000);
 
-// ---------- First visit to an app: what it is and how to use it, until "Got it" ----------
+// ---------- What an app is and how to use it: open on the first visit, one tappable line after "Got it" ----------
 const INTRO_SKIP = new Set(['guide', 'induct', 'notifications', 'search', 'settings']);
 function appIntro(id) {
   const h = guideHow[id];
-  if (!h || INTRO_SKIP.has(id) || (progress.intros || []).includes(id)) return '';
-  return `<div class="app-intro"><div class="label">WHAT THIS IS</div><p>${esc(h[0])}</p><ol>${h[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="ai-btns"><button class="action" data-intro-ok="${id}">Got it</button><button data-guide="app:${id}">More in the Handbook</button></div></div>`;
+  if (!h || INTRO_SKIP.has(id)) return '';
+  const seen = (progress.intros || []).includes(id);
+  return `<details class="app-intro"${seen ? '' : ' open'}><summary class="label">ⓘ WHAT THIS IS · HOW TO USE IT</summary><p>${esc(h[0])}</p><ol>${h[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="ai-btns"><button class="action" data-intro-ok="${id}">Got it</button><button data-guide="app:${id}">More in the Handbook</button></div></details>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-intro-ok]');
   if (!b) return;
-  (progress.intros ||= []).push(b.dataset.introOk);
+  if (!(progress.intros ||= []).includes(b.dataset.introOk)) progress.intros.push(b.dataset.introOk);
   save();
-  b.closest('.app-intro').remove();
+  b.closest('.app-intro').open = false;
 });
 
 // ---------- Tap-to-define: jargon in records, cables and messages gets a dotted underline ----------

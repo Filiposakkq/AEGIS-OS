@@ -279,15 +279,15 @@ const people = [
   {
     id: 'me',
     name: 'Operator A-7742-06',
-    role: 'Unassigned operator',
-    desk: 'UNASSIGNED',
+    role: 'Analyst, seconded from Node K-12',
+    desk: 'UNASSIGNED (Review)',
     site: 'K-17',
     clearance: 'TS//SCI',
     reads: [],
     boss: 'arendt',
     pr: '',
     find: 'A-7742-06',
-    note: 'Reference session for root audit 0x00.',
+    note: "Seconded from K-12 two days ago at the Independent Review's request. No history on K-17, which is why the Review chose this session as the reference for root audit 0x00. Reports to H. Arendt; trained and qualified by the site.",
     self: true
   },
   {

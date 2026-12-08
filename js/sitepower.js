@@ -112,7 +112,7 @@ function sitePowerHtml() {
       c = Math.round((z[1] + (z[2] - f) / 8) * 10) / 10;
     return `<tr><th>${esc(z[0])}</th><td class="${c > 24 ? 'bad' : ''}">${c} °C</td><td><span class="sp-fan" style="--s:${(4 - f / 30).toFixed(2)}s">✣</span> ${f}%</td><td><button data-sair="${esc(z[0])}" data-d="-10">−</button> <button data-sair="${esc(z[0])}" data-d="10">+</button></td></tr>`;
   });
-  return `<div class="st-pane"><h3>Power <small class="muted">${src}</small></h3>${sitePowerSvg()}
+  return `<div class="st-pane">${blackoutHtml()}<h3>Power <small class="muted">${mainsOff ? 'MAINS LOST: on UPS-1' : src}</small></h3>${sitePowerSvg()}
  <p class="muted small">Feeders ${pw.listed} kW · site meter ${meter} kW${stage() < 2 ? ` · <b>${meter - pw.listed} kW not on any feeder</b>` : ''}</p>
  <div class="toolbar"><button data-sgen ${ph ? 'disabled' : ''}>${ph ? 'Test running…' : 'Run generator test'}</button><span class="${due ? 'bad' : 'muted'}">${due ? 'Test due today' : 'Tested today'}</span></div>
  ${ph ? `<ol class="sp-steps"><li class="${ph === 'ups' ? 'now' : 'done'}">QA and QB open: UPS-1 carries the critical bus, section B goes dark</li><li class="${ph === 'gen' ? 'now' : ph === 'back' ? 'done' : ''}">G1 starts and QG closes: the generator takes the load</li><li class="${ph === 'back' ? 'now' : ''}">Mains back: QG opens, G1 cools down</li></ol>` : ''}

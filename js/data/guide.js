@@ -13,7 +13,11 @@ const guideStart = [
   ],
   [
     'Who you are',
-    'You are operator A-7742-06, signed in at terminal K17-WS-0614 on Site K-17. Your clearance is TOP SECRET with SCI access, Level 5. The Independent Review has set this session up as a "reference session": a clean account with no history on K-17, used to check the archive.'
+    'You are operator A-7742-06, an analyst from Node K-12, seconded to Site K-17 two days ago and signed in at terminal K17-WS-0614. Your clearance is TOP SECRET with SCI access, Level 5. You have no K-17 desk of your own ("unassigned"): the Independent Review holds your posting.'
+  ],
+  [
+    'Why you, and why Arendt',
+    'H. Arendt runs the Independent Review, which checks K-17 from outside: it reports to the Inspector General, not to Director Varga. Arendt needed a "reference session" for root audit 0x00, an account with no history on K-17, so nothing in the archive could already be about you. That is why an outsider was chosen, and why your tasking, case rank and reports go to Arendt. The site still trains you, qualifies you on its desks and keeps you secure: that is Quill and the desk mentors.'
   ],
   [
     'What you are here to do',
@@ -948,7 +952,7 @@ const guideHow = {
       'Plan: dots are people. Tap a door to lock or release it. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
       'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day.'
     ],
-    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction.'
+    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction. A selected door has "Badge in with your card": the reader says why it refuses you. If the mains fail, Power & air shows how to start G1 and put it on the board.'
   ],
   out: [
     'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR once you are qualified on Site Control, after a qualification with Kade.',
@@ -957,9 +961,10 @@ const guideHow = {
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
       'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
       'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
-      'Hangar 2 belongs to IRON VEIL: report it, never operate it.'
+      'Hangar 2 belongs to IRON VEIL: report it, never operate it.',
+      'Field trip tab: take the supply flight to VANTA-3 (runway clear, no storm) and look at what the records point at.'
     ],
-    'A task left three minutes is missed.'
+    'A task left three minutes is missed. A storm front snows over the runway.'
   ],
   cmd: [
     'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE once you are qualified on Outstations, after a qualification with Petrov.',

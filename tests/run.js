@@ -28,6 +28,7 @@ const plan = [
     'out',
     'cmd',
     'kes',
+    'world',
     'quals',
     'guide'
   ].map(n => [n, [D, P]]),

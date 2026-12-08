@@ -23,7 +23,7 @@ const kesSetRov = v => (kesIssued() ? (KS().rov = v) : (kesTrainRov = v));
 function kesForecast() {
   const f = [Math.floor(rnd(1, 4))];
   while (f.length < 8) f.push(Math.max(1, Math.min(6, f.at(-1) + Math.floor(rnd(-1, 2)))));
-  return f;
+  return stormOn() ? f.map((x, i) => Math.min(6, x + (i < 4 ? 2 : 1))) : f; // the regional storm front (js/world.js)
 }
 const kesWindowOk = fc => fc.slice(0, KES_DIVE_H).every(x => x <= KES_SEA_MAX);
 // the right action and why, for any situation

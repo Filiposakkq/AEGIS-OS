@@ -63,6 +63,7 @@ function siteLog(what, ok, note = '') {
   ST().log.length = Math.min(ST().log.length, 40);
 }
 function siteInfraction(what) {
+  deskStrike('site');
   progress.infractions.unshift({ at: zNow(), what });
   logAccess('INFRACTION', 'Site Control', { src: 'SECURITY OFFICE', flag: what });
   storyEvent('infraction:' + progress.infractions.length);
@@ -232,7 +233,7 @@ function siteSelHtml() {
   if (d) {
     const l = !!ST().locks[d.id],
       sw = siteSwipes.filter(s => s.door === d.id).slice(0, 4);
-    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${siteDoorCloseup(d.id)}${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(holder(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
+    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${siteDoorCloseup(d.id)}${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button><button data-myswipe="${d.id}" title="Try your own badge on this reader">Badge in with your card</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(holder(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
   }
   const c = SITE_CAMS.find(x => x[0] === siteSelD);
   if (c) {

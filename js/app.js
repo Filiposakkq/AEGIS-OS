@@ -256,26 +256,8 @@ const shortName = {
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
 const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
-  [
-    'OPERATIONS',
-    [
-      'watch',
-      'mission',
-      'feed',
-      'satellite',
-      'map',
-      'radar',
-      'site',
-      'out',
-      'cmd',
-      'kes',
-      'doors',
-      'sync',
-      'network',
-      'comms',
-      'phone'
-    ]
-  ],
+  ['OPERATIONS', ['mission', 'watch', 'feed', 'satellite', 'map', 'doors', 'sync', 'network', 'comms', 'phone']],
+  ['FACILITY DESKS', ['radar', 'site', 'out', 'cmd', 'kes']],
   [
     'CASEWORK',
     [
@@ -303,16 +285,32 @@ $('#icons').innerHTML =
     .map(([g, ids], gi) => {
       const vis = ids.filter(x => !PHONE_DOCK.includes(x));
       return (
-        `<div class="rail-h" data-group="${g}">${g}</div>` +
+        `<button class="rail-h" data-group="${g}" aria-expanded="true" title="Fold or unfold ${g.toLowerCase()}">${g}</button>` +
         ids
           .map((id, i) => {
             const [name, icon] = apps[id];
-            return `<button class="shortcut${vis.length % 3 === 1 && id === vis[0] ? ' wide' : ''}" style="--i:${gi * 8 + i}" data-shortcut="${id}" title="${name}">${img(icon)}<span>${name}</span><small class="short">${shortName[id] || name}</small><em class="rail-meta" data-meta="${id}"></em></button>`;
+            return `<button class="shortcut${vis.length % 3 === 1 && id === vis[0] ? ' wide' : ''}" style="--i:${gi * 8 + i}" data-g="${g}" data-shortcut="${id}" title="${name}">${img(icon)}<span>${name}</span><small class="short">${shortName[id] || name}</small><em class="rail-meta" data-meta="${id}"></em></button>`;
           })
           .join('')
       );
     })
     .join('');
+// tap a group heading to fold it away; remembered on this browser
+const railFolds = new Set(JSON.parse(localStorage.getItem('aegis-rail-folds') || '[]'));
+function railFoldStyle() {
+  let st = document.getElementById('railFoldStyle');
+  if (!st) document.head.append((st = Object.assign(document.createElement('style'), { id: 'railFoldStyle' })));
+  st.textContent = [...railFolds].map(g => `.icons [data-g="${g}"]{display:none!important}`).join('');
+  document.querySelectorAll('.rail-h').forEach(h => h.setAttribute('aria-expanded', !railFolds.has(h.dataset.group)));
+}
+railFoldStyle();
+$('#icons').addEventListener('click', e => {
+  const h = e.target.closest('.rail-h');
+  if (!h) return;
+  railFolds[railFolds.has(h.dataset.group) ? 'delete' : 'add'](h.dataset.group);
+  localStorage.setItem('aegis-rail-folds', JSON.stringify([...railFolds]));
+  railFoldStyle();
+});
 $('#startitems').innerHTML = appGroups
   .map(
     ([g, ids]) =>
@@ -488,7 +486,7 @@ function openFile(id) {
   }
   const gallery = f.photos || (f.photo ? [f.photo] : []);
   const imgHtml = gallery.length
-    ? `<div class="doc-gallery">${gallery.map((k, i) => photoHtml(f, k, i)).join('')}</div>`
+    ? `<div class="doc-gallery">${gallery.map((k, i) => photoHtml(f, k, i)).join('')}</div>${figCaps(f, gallery)}`
     : '';
   const linked = (crossLinks[f.id] || f.related || []).filter(r => findFile(r));
   const relatedHtml = linked.length
@@ -496,7 +494,7 @@ function openFile(id) {
         .map(r => {
           const x = findFile(r);
           return x
-            ? `<button data-file="${esc(r)}"><span class="related-id">${esc(r)}</span><span>${esc(x.title)}</span><small>${esc(x.folder.replaceAll('_', ' '))}</small></button>`
+            ? `<button data-file="${esc(r)}"><span class="related-id">${esc(r)}</span><span>${esc(x.title)}</span><small>${esc(x.folder.replaceAll('_', ' '))}</small><em class="rel-why">${esc(linkWhy(f, x))}</em></button>`
             : '';
         })
         .join('')}</div>`
@@ -529,7 +527,7 @@ function openFile(id) {
   const contents = `<div class="toolbar doc-tools"><button data-action="decrypt"${locked.length ? ` data-locked="${esc(locked.join(', '))}"` : ''}>${locked.length ? '🔒 Annex withheld' : 'Decrypt annex'}</button><button data-print="${esc(f.id)}" title="Print on ${printRules.printer}">Print</button><button data-uv="${esc(f.id)}" title="Look at the paper under ultraviolet light">UV lamp</button>${progress.pins.some(p => p.id === f.id) ? '<button disabled>Pinned ✓</button>' : `<button data-xa="pin" data-id="${esc(f.id)}">Pin to board</button>`}<span class="muted">${esc(type.toUpperCase())} / ${esc(f.id)}</span></div>
  <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''} ${eraOf(f)}">${banner}
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>${esc(office.toUpperCase())} · SITE K-17</small></div></div><div class="doc-ref"><b>${esc(f.id)}</b><small>${esc(f.file)}</small></div></div>
- <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>
+ <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${recordWhy[f.id] ? `<div class="doc-why"><b>IN PLAIN WORDS</b> ${linkIds(recordWhy[f.id])}</div>` : ''}
  <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
  <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(f.body) : f.body)}</div>${specs}
