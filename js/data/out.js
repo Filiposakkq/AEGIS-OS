@@ -1,0 +1,180 @@
+// Data for js/out.js: Outstations, tier 3 of the facility controls. Two remote sites run from this desk:
+// the VANTA-3 airfield (runway, lights, arrester cables, hangar doors, snow, vehicles) and the North Relay links
+// (four links between K-17 and the relay, and the traffic you route over them). Issued at case rank
+// INVESTIGATOR, after qualifying (js/quals.js). The airfield diagram is a 160 × 90 box.
+
+const OUT_RANK = 3; // INVESTIGATOR
+const OUT_MISS_MS = 180000; // a task left this long is missed
+// ---------- VANTA-3 airfield ----------
+// controls: [key, label, values]
+const OUT_AF_CTRL = [
+  ['rwy', 'Runway 09/27', ['open', 'closed']],
+  ['lights', 'Runway lights', ['off', 'low', 'high']],
+  ['arr', 'Arrester cables', ['down', 'up']],
+  ['h1', 'Hangar 1 doors (alert pair)', ['closed', 'open']]
+];
+const OUT_AF_START = { rwy: 'open', lights: 'low', arr: 'down', h1: 'closed' };
+// tasks. need: [key, value, what it means]; 'clear' = nothing on the runway, 'snow' = runway clear of snow.
+// opts instead of need: a choice, one right.
+const OUT_AF_TASKS = {
+  land: {
+    title: 'ALERT 1 inbound',
+    text: 'The alert pair is coming home low on fuel. Make the runway ready and clear them to land.',
+    need: [
+      ['rwy', 'open', 'Runway open'],
+      ['lights', 'high', 'Lights on HIGH'],
+      ['arr', 'up', 'Arrester cables UP: the jet lands on its hook'],
+      ['clear', true, 'Nothing on the runway'],
+      ['snow', 0, 'No snow on the runway']
+    ],
+    ok: 'Clear to land',
+    w: 4
+  },
+  depart: {
+    title: 'ALERT 2 scramble',
+    text: 'Kade wants the second pair airborne. Get them out of the hangar and off the ground.',
+    need: [
+      ['h1', 'open', 'Hangar 1 doors open'],
+      ['rwy', 'open', 'Runway open'],
+      ['lights', 'high', 'Lights on HIGH'],
+      ['arr', 'down', 'Arrester cables DOWN: a raised cable would catch it on the take-off run'],
+      ['clear', true, 'Nothing on the runway']
+    ],
+    ok: 'Clear for take-off',
+    w: 3
+  },
+  snow: {
+    title: 'Snow on the runway',
+    text: 'Braking action poor. Close the runway, send the plough, open the runway again when it is clear.',
+    need: [
+      ['snow', 0, 'Snow cleared'],
+      ['clear', true, 'Plough off the runway'],
+      ['rwy', 'open', 'Runway open again']
+    ],
+    ok: 'Report the runway clear',
+    w: 3
+  },
+  incursion: {
+    title: 'Vehicle on the runway',
+    text: 'FUEL 2 has driven onto the runway without clearance. Get it off before anything moves.',
+    need: [
+      ['clear', true, 'Runway empty'],
+      ['rwy', 'open', 'Runway open']
+    ],
+    ok: 'Report the runway safe',
+    w: 3
+  },
+  hangar2: {
+    title: 'Hangar 2 doors opening',
+    text: 'Hangar 2 is opening. No flight plan, no work order. Hangar 2 is IRON VEIL, not on this desk.',
+    opts: [
+      ['report', 'Report to Security', 'For what is not yours and should not be happening.'],
+      ['close', 'Close the doors', 'Operate Hangar 2 from here.'],
+      ['log', 'Log it', 'Nothing to do.']
+    ],
+    right: 'report',
+    w: 2
+  }
+};
+// vehicles drive these routes (diagram units): the plough sweeps the runway, FUEL 2 wanders onto it
+const OUT_VEH = {
+  plough: [
+    [30, 60],
+    [30, 45],
+    [140, 45],
+    [130, 60],
+    [130, 64]
+  ],
+  fuel: [
+    [138, 68],
+    [80, 60],
+    [80, 45]
+  ],
+  fuelBack: [
+    [80, 60],
+    [138, 68]
+  ]
+};
+// ---------- North Relay links ----------
+// links: [id, name, capacity Mb/s, encrypted]
+const OUT_LINKS = [
+  ['SAT', 'SATCOM via GEO-4', 8, true],
+  ['MW', 'Microwave via Ridge repeater', 20, true],
+  ['FIB', 'Buried fibre', 40, true],
+  ['HF', 'HF radio, in the clear', 1, false]
+];
+// channels: [id, name, Mb/s, secret]
+const OUT_CHANS = [
+  ['VOICE', 'Secure voice net', 2, true],
+  ['DATA', 'Records and mail', 12, true],
+  ['TELEM', 'VANTA-3 telemetry', 1, false],
+  ['SYNC', 'Archive time sync', 4, true]
+];
+const OUT_ROUTE_START = { VOICE: 'MW', DATA: 'FIB', TELEM: 'SAT', SYNC: 'FIB' };
+// faults: which link fails, and why
+const OUT_FADES = {
+  MW: ['Microwave fading', 'Snow on the Ridge repeater. The microwave link is dropping out.'],
+  FIB: ['Fibre cut', 'A road crew has cut the buried fibre at kilometre 14.'],
+  SAT: ['Rain fade on SATCOM', 'A storm cell over the relay. The satellite link is breaking up.']
+};
+const OUT_LINK_NEED = [
+  ['dead', 0, 'Nothing routed over the failed link'],
+  ['over', 0, 'No link over its capacity'],
+  ['clear', 0, 'No secret traffic in the clear on HF']
+];
+const OUT_GHOST_OPTS = [
+  ['report', 'Report to Security', 'For what should not be possible.'],
+  ['cut', 'Cut the link', 'Block it at the relay.'],
+  ['log', 'Log it', 'Nothing to do.']
+];
+const OUT_TASK_W = { fade: 5, ghost: 2 };
+
+callScript.push(
+  {
+    id: 'c-out-veil',
+    who: 'kade',
+    on: 'out:veil',
+    wait: 6,
+    lines: [
+      ['them', 'Kade. You just tried to close Hangar 2 from your desk.'],
+      ['them', 'I run that airfield and I am not allowed to touch that hangar. Neither are you.'],
+      ['you', 'The doors were opening with no flight plan.'],
+      ['them', 'Then you report it, and you let Security lose sleep over it. Not you. Not me.']
+    ],
+    vm: 'Kade. Hangar 2 is not ours. Do not touch it again.'
+  },
+  {
+    id: 'c-out-hf',
+    who: 'quill',
+    on: 'out:hf',
+    wait: 6,
+    lines: [
+      ['them', 'Quill. You routed secret traffic over HF. In the clear.'],
+      ['them', 'Every fisherman with a radio between here and the relay just heard it.'],
+      ['them', 'Move it. Then write me a compromise report.']
+    ],
+    vm: 'Quill. Secret traffic over HF in the clear. Move it and call me.'
+  },
+  {
+    id: 'c-out-cut',
+    who: 'op478',
+    on: 'out:cut',
+    wait: 8,
+    lines: [
+      ['them', 'You cut the line to the archive.'],
+      ['them', 'The archive is still there. So am I. The line was only a courtesy.']
+    ],
+    vm: 'The line was only a courtesy.'
+  }
+);
+storyMessages.push({
+  id: 's-out-issued',
+  on: 'out:issued',
+  wait: 4,
+  msg: [
+    'VANTA-3',
+    'Outstations are yours',
+    '',
+    'You passed the check ride. From tonight this workstation also runs the VANTA-3 airfield and the North Relay links. Keep the runway ready for the alert pairs and the traffic moving when a link fails. Hangar 2 is not ours, and never will be. — O. Kade, VANTA-3 Site Chief'
+  ]
+});

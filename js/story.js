@@ -73,6 +73,7 @@ function inbox() {
     .filter(s => progress.got.includes(s.id))
     .sort((a, b) => progress.got.indexOf(b.id) - progress.got.indexOf(a.id));
   return [
+    ...(progress.reviews || []).map(r => ({ ...r, pre: true })),
     ...got.map(s => {
       const m = s.msg;
       return {

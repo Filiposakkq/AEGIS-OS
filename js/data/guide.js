@@ -386,6 +386,10 @@ const guideApps = [
     'site',
     'Site Control: the K-17 site desk. Reach case rank SENIOR ANALYST, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
   ],
+  [
+    'out',
+    'Outstations: tier 3, the VANTA-3 airfield and the North Relay links. Reach case rank INVESTIGATOR, then qualify. Airfield: set the runway, lights, arrester cables and Hangar 1, send the plough, call vehicles off; each task ticks live as you get it right. North Relay: route traffic over four links, move it when one fails, never put secret traffic on HF.'
+  ],
   ['compare', 'Put two images side by side.'],
   ['people', 'Staff dossiers and the org chart.'],
   ['accesslog', 'The audit trail: who opened what, and from which terminal.'],
@@ -933,6 +937,19 @@ const guideHow = {
     ],
     'An alarm left for four minutes counts as missed; a missed perimeter alarm, a locked escape route or a cut vital feeder is an infraction. Right calls count towards your case rank.'
   ],
+  out: [
+    'Tier 3 of the facility controls: the outstations. K-17 runs the VANTA-3 airfield and the North Relay links at night. Case rank INVESTIGATOR, then qualification under Kade.',
+    [
+      'Opening it takes the desk. Tasks arrive for the airfield and the relay; each tab shows how many are waiting.',
+      'A task with a checklist: set the controls until every line is ticked, then confirm. Confirming early is a wrong call.',
+      'Airfield: hook landings need the arrester cables up, take-offs need them down. The plough only drives onto a closed runway. Call FUEL 2 off when it wanders onto the runway.',
+      'When the Air Watch alert pair comes home, the airfield gets a landing task.',
+      'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing; no link may run over its capacity; secret traffic never goes over HF.',
+      'Hangar 2 is IRON VEIL: report it, never operate it.'
+    ],
+    'A task left three minutes is missed. A jet cleared onto an occupied runway, secret traffic in the clear and touching Hangar 2 are infractions.'
+  ],
+
   ach: [
     'Analysis of competing hypotheses: the Review’s method for not believing the first explanation.',
     [

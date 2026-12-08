@@ -25,6 +25,7 @@ const plan = [
     'induct',
     'radar',
     'site',
+    'out',
     'quals',
     'guide'
   ].map(n => [n, [D, P]]),

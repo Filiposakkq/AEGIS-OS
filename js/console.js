@@ -12,6 +12,7 @@ const REFRESHABLE = new Set([
   'doors',
   'radar',
   'site',
+  'out',
   'closure',
   'brief',
   'people',

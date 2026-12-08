@@ -193,7 +193,8 @@ const apps = {
   ach: ['Hypothesis Matrix', 'ach'],
   induct: ['Induction', 'induct'],
   radar: ['Air Watch', 'radar'],
-  site: ['Site Control', 'rack']
+  site: ['Site Control', 'rack'],
+  out: ['Outstations', 'sat']
 };
 
 // Short labels for the phone home screen
@@ -242,7 +243,8 @@ const shortName = {
   ach: 'ACH',
   induct: 'Induction',
   radar: 'Air',
-  site: 'Site'
+  site: 'Site',
+  out: 'Outst.'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
@@ -250,7 +252,21 @@ const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
   [
     'OPERATIONS',
-    ['watch', 'mission', 'feed', 'satellite', 'map', 'radar', 'site', 'doors', 'sync', 'network', 'comms', 'phone']
+    [
+      'watch',
+      'mission',
+      'feed',
+      'satellite',
+      'map',
+      'radar',
+      'site',
+      'out',
+      'doors',
+      'sync',
+      'network',
+      'comms',
+      'phone'
+    ]
   ],
   [
     'CASEWORK',
@@ -621,6 +637,8 @@ function content(id) {
       return radarApp();
     case 'site':
       return siteApp();
+    case 'out':
+      return outApp();
     case 'tapes':
       return tapesApp();
     case 'polygraph':
@@ -766,6 +784,7 @@ function openApp(id) {
   if (id === 'doors') opts = { width: 1120, height: 700 };
   if (id === 'radar') opts = { width: 1180, height: 760 };
   if (id === 'site') opts = { width: 980, height: 720 };
+  if (id === 'out') opts = { width: 1100, height: 740 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
   if (id === 'closure') opts = { width: 820, height: 700 };
@@ -793,7 +812,7 @@ function openMessage(k) {
     'msg:' + k,
     m.subject,
     'net',
-    `<div class="pad">${header('SECURE MESSAGE / ' + (m.desk === 'op-47-8' || m.desk === '03' ? 'UNAUTHENTICATED' : 'AUTHENTICATED'), esc(m.subject))}<p class="muted">[${esc(m.desk)}] / ${esc(m.time)}</p><p class="${m.desk === 'op-47-8' || m.desk === '03' ? 'janus-msg' : ''}">${esc(m.body)}</p>${m.file ? `<button class="action" data-file="${esc(m.file)}">Open attachment</button>` : ''}</div>`,
+    `<div class="pad">${header('SECURE MESSAGE / ' + (m.desk === 'op-47-8' || m.desk === '03' ? 'UNAUTHENTICATED' : 'AUTHENTICATED'), esc(m.subject))}<p class="muted">[${esc(m.desk)}] / ${esc(m.time)}</p><p class="${m.desk === 'op-47-8' || m.desk === '03' ? 'janus-msg' : ''}${m.pre ? ' pre' : ''}">${esc(m.body)}</p>${m.file ? `<button class="action" data-file="${esc(m.file)}">Open attachment</button>` : ''}</div>`,
     { width: 475, height: 280 }
   );
 }

@@ -1,6 +1,6 @@
 // Data for js/radar.js: Air Watch, the air picture over Outpost VANTA-3 and the coast.
 // The scope is a 100 × 100 box with VANTA-3 in the middle; one unit is 1.33 nautical miles.
-// Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), the later tiers are listed in RADAR_TIERS and not built yet.
+// Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), tier 3 Outstations (js/out.js); tier 4 is listed in RADAR_TIERS and not built yet.
 
 const RADAR_RANK = 1; // ANALYST
 const RADAR_NM = 1.33;
@@ -19,15 +19,56 @@ const RADAR_MAP = {
 // The truth of each kind of track: what it is, the right classification and the right actions.
 // acts: log = no action, radio = hail on guard, intercept = scramble the alert pair, close = stop the range, report = to Security
 const RADAR_KINDS = {
-  civil: { name: 'Airliner on J-19', cls: 'airliner', acts: ['log'] },
-  mil: { name: 'Military trainer working SABLE', cls: 'military', acts: ['log'] },
-  balloon: { name: 'Weather balloon from Coastal Met', cls: 'balloon', acts: ['log'] },
-  clutter: { name: 'Anomalous propagation off the coast (clutter)', cls: 'clutter', acts: ['log'] },
-  stray: { name: 'Light aircraft, lost, no flight plan', cls: 'light', acts: ['log'], radio: true },
-  drone: { name: 'Small drone heading for the airfield', cls: 'drone', acts: ['intercept'] },
-  spoof: { name: 'Drone with a copied airliner transponder', cls: 'drone', acts: ['intercept'] },
-  veil: { name: 'R-4808 test vehicle (compartmented)', cls: 'test', acts: ['log'] },
-  ghost: { name: 'A track filed eleven minutes before it flew', cls: 'unknown', acts: ['report'] }
+  civil: { name: 'Airliner on J-19', cls: 'airliner', acts: ['log'], why: 'On the airway with a flight plan: log it.' },
+  mil: {
+    name: 'Military trainer working SABLE',
+    cls: 'military',
+    acts: ['log'],
+    why: 'Working its own training area: log it.'
+  },
+  balloon: {
+    name: 'Weather balloon from Coastal Met',
+    cls: 'balloon',
+    acts: ['log'],
+    why: 'Slow, climbing, from the Met station: log it.'
+  },
+  clutter: {
+    name: 'Anomalous propagation off the coast (clutter)',
+    cls: 'clutter',
+    acts: ['log'],
+    why: 'No squawk, no height, jumping about: clutter. Log it.'
+  },
+  stray: {
+    name: 'Light aircraft, lost, no flight plan',
+    cls: 'light',
+    acts: ['log'],
+    radio: true,
+    why: 'A lost pilot: call it on guard, turn it away, then log it.'
+  },
+  drone: {
+    name: 'Small drone heading for the airfield',
+    cls: 'drone',
+    acts: ['intercept'],
+    why: 'Low, slow, no plan, heading for the runway: scramble the pair.'
+  },
+  spoof: {
+    name: 'Drone with a copied airliner transponder',
+    cls: 'drone',
+    acts: ['intercept'],
+    why: 'An airliner callsign at 600 ft and 85 knots is a lie: scramble the pair.'
+  },
+  veil: {
+    name: 'R-4808 test vehicle (compartmented)',
+    cls: 'test',
+    acts: ['log'],
+    why: 'Inside a hot R-4808: not ours. Log it and leave it alone.'
+  },
+  ghost: {
+    name: 'A track filed eleven minutes before it flew',
+    cls: 'unknown',
+    acts: ['report'],
+    why: 'Seen before it flew: report it to Security.'
+  }
 };
 const RADAR_CLASSES = [
   ['', 'Identify as…'],
@@ -95,7 +136,12 @@ const RADAR_HOT_MS = 360000;
 const RADAR_TIERS = [
   ['1', 'Airspace', 'Air Watch over VANTA-3 and the coast.', 1],
   ['2', 'K-17 site', 'Doors and lockdown, cameras, power and generator, Sublevel 4 air, the time service.', 2],
-  ['3', 'Other sites', 'VANTA-3 runway and hangar doors, North Relay links, KESTREL and the SKATE-4 ROV.', 3],
+  [
+    '3',
+    'Outstations',
+    'The VANTA-3 airfield (runway, lights, arrester cables, hangar doors) and the North Relay links.',
+    3
+  ],
   ['4', 'Major actions', 'Site-wide lockdown, evacuation, cutting JANUS off the clocks.', 4]
 ];
 

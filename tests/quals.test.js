@@ -50,7 +50,10 @@ const { chromium } = require('playwright');
   );
   // 2 read-in: signing needs every answer right
   await p.waitForTimeout(200);
-  ok(await p.evaluate(() => windows.get('site').querySelector('[data-qsign]')?.disabled), 'cannot sign before the quiz');
+  ok(
+    await p.evaluate(() => windows.get('site').querySelector('[data-qsign]')?.disabled),
+    'cannot sign before the quiz'
+  );
   for (const [i, x] of (await p.evaluate(() => QUALS.site.q.map(q => q.ok))).entries())
     await p.click(`.window[data-id="site"] [data-qans="site:${i}:${x}"]`);
   await p.click('.window[data-id="site"] [data-qsign]');
@@ -73,6 +76,19 @@ const { chromium } = require('playwright');
       return qualMode('site') === 'live' && siteIssued() && progress.site.on;
     }),
     'a passed ride issues the desk'
+  );
+  ok(
+    await p.evaluate(() => {
+      const [pass, fail] = progress.reviews;
+      return (
+        progress.reviews.length === 2 &&
+        /passed, 4 of 5/.test(pass.subject) &&
+        /not passed, 3 of 5/.test(fail.subject) &&
+        (fail.body.match(/✗/g) || []).length === 2 &&
+        inbox()[0].key === pass.key
+      );
+    }),
+    'the mentor writes up each ride, call by call, in the inbox'
   );
   ok(
     await p.evaluate(() => {

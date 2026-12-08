@@ -310,14 +310,21 @@ These are open threads that a future update could use. None of them should resol
 - From sealed stage 1, a **ghost track** can appear: its first-seen time is 660 s ahead of the radar clock, because the radar clock follows the archive clock, which follows JANUS. Reporting it brings op-47-8 on the phone, and eleven minutes later the real aircraft flies the same line.
 - Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST, built: Site Control), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 3–4 are planned.
 
+## Outstations, tier 3 (js/out.js, js/data/out.js)
+
+- From case rank INVESTIGATOR (and a check ride under Kade, who ran the North Relay 2022–2026) K-17 runs the VANTA-3 airfield and the North Relay links at night. Hangar 2 is IRON VEIL: it opens at night with no flight plan; reporting it is right, closing it from the desk is an infraction and a call from Kade.
+- From stage 1 a fifth link, **L-0**, appears on the relay: not in the link plan, carrying the archive time sync eleven minutes early. Cutting it brings op-47-8 ("The line was only a courtesy") and it is back 45 s later.
+
 ## Qualification (js/quals.js, js/data/quals.js)
 
+- After each check ride the mentor (Kade for Air Watch and Outstations, Varga for Site Control) sends a review listing every call, right or wrong and why, and phones.
 - Rank only allows a facility desk. Security (Quill) runs the duty read-in; the check ride is flown under Kade (Air Watch) or Varga (Site Control). Nothing done in the simulator or on the ride counts or costs: the mentor catches mistakes. A failed ride can be retried after ten minutes. Saves that held a desk before qualification existed keep it.
 
 ## Site Control, tier 2 (js/site.js, js/data/site.js)
 
 - The plan shows staff walking their usual rooms (Voss, Petrov, Timea on the watchfloor; Orlov the archive; Quill security; Rusk, Ward, Fenn). A door you lock refuses their badge and they turn back. Sublevel 4 (stairwell, service corridor, room 4-11) appears on the plan once known, marked "Not on the current drawings".
 - Opening the Hall C or watchfloor feeder is an infraction and a call from Varga.
+- From stage 2, now and then someone with **no badge** walks Sublevel 4: stairwell, D-09, the service corridor, D-10, room 4-11 and back. Doors open for them with no swipe, locked or not. CAM-10 shows them eleven minutes ahead. Reporting it brings Quill (footprints going in, none coming out) and a message from op-47-8: "I was early."
 
 - From case rank SENIOR ANALYST the workstation holds the K-17 site desk, issued by Varga. Alarms (held doors, tailgating, hot inlets, dead cameras, mains dips, scheduled fire-door tests) each have one right action; one left four minutes is missed, and a missed perimeter alarm is an infraction (Quill calls). Locking an escape route (D-01, D-02, D-06) is an infraction too.
 - Once Sublevel 4 is known: "Room 4-11 opened by op-47-8" alarms (right answer: report). If you lock D-10, or cut Sublevel 4 airflow below 40%, op-47-8 undoes it 45 s later and calls: "The lock asks the clock whether it is time. The clock asks me."

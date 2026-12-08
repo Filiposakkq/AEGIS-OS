@@ -102,6 +102,39 @@ const SITE_STAFF = [
   ['ward', ['INTAKE BAY', 'LOBBY']],
   ['fenn', ['HALL C', 'LOBBY']]
 ];
+// Corridors on the plan: [name, x, y, w, h, level]
+const SITE_CORR = [
+  ['CORRIDOR A', 2, 47, 62, 13, 1],
+  ['LINK', 66, 24, 10, 14, 1],
+  ['DOCK', 62, 82, 34, 14, 1]
+];
+// What is in each room, drawn as a pattern on the plan; the air zone it reads its temperature from
+const SITE_ROOM_KIND = {
+  LOBBY: ['lobby'],
+  WATCHFLOOR: ['desks', 'Watchfloor'],
+  'SECURITY OFFICE': ['office'],
+  ARCHIVE: ['shelves', 'Archive vault'],
+  'INTAKE BAY': ['crates'],
+  'HALL C': ['racks', 'Hall C'],
+  'NORTH ANNEX': ['office'],
+  STAIRWELL: ['stairs'],
+  'SERVICE CORRIDOR': ['plain'],
+  'ROOM 4-11': ['rack1', 'Sublevel 4']
+};
+// Sublevel 4, from stage 2: someone with no badge walks this route now and then. Doors open for them with no swipe.
+const SITE_GHOST_PATH = [
+  ['STAIRWELL'],
+  ['D-09'],
+  ['SERVICE CORRIDOR'],
+  ['D-10'],
+  ['ROOM 4-11'],
+  ['ROOM 4-11'],
+  ['D-10'],
+  ['SERVICE CORRIDOR'],
+  ['D-09'],
+  ['STAIRWELL']
+];
+const SITE_GHOST_EVERY = [180, 360]; // seconds between walks
 // Power one-line diagram: feeders you can switch, and the ones you must not
 const SITE_VITAL = ['Hall C (compute)', 'Watchfloor'];
 const SITE_GEN_MS = 20000; // a generator test runs twenty seconds
@@ -196,5 +229,29 @@ storyMessages.push({
     'Site Control is yours',
     'SYS-017',
     'You passed the check ride. From tonight your workstation also holds the K-17 site desk: doors, cameras, power, air and the time service. Answer the alarms, keep the escape routes open and run the daily generator test. Tier 4 actions stay with my office. — E. Varga, Systems Director'
+  ]
+});
+callScript.push({
+  id: 'c-site-nobadge',
+  who: 'quill',
+  on: 'site:nobadge',
+  wait: 20,
+  lines: [
+    ['them', 'Quill. You reported movement on Sublevel 4. I sent Ward down.'],
+    ['them', 'The stairwell door was locked. The corridor was empty. There was dust on the floor.'],
+    ['you', 'And?'],
+    ['them', 'Footprints. One set, going in. None coming out. Do not report this to anyone else.']
+  ],
+  vm: 'Quill. About Sublevel 4. Call me, and do not report it to anyone else.'
+});
+storyMessages.push({
+  id: 's-site-nobadge',
+  on: 'site:nobadge',
+  wait: 60,
+  msg: [
+    'op-47-8',
+    'You saw me',
+    '',
+    'You saw me on CAM-10. The camera said eleven minutes from now. It was right. I was early. I am usually early.'
   ]
 });
