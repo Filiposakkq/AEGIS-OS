@@ -47,7 +47,7 @@ const settings = (() => {
     s = JSON.parse(localStorage.getItem(SET_KEY)) || {};
   } catch (e) {}
   return Object.assign(
-    { wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on', voice: 'on', scale: 'auto' },
+    { wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on', voice: 'on', scale: 'auto', help: 'on' },
     s
   );
 })();
@@ -75,6 +75,9 @@ function applySettings() {
   document.documentElement.style.setProperty('--acc', (accents[settings.accent] || accents.signal)[1]);
   document.body.classList.toggle('calm', settings.motion === 'calm');
   document.body.classList.toggle('no-reticle', settings.reticle === 'off');
+  // help: on = everything; nohints = no Stuck? buttons; off = no hints, first-visit cards or term underlines
+  document.body.classList.toggle('no-hints', settings.help !== 'on');
+  document.body.classList.toggle('no-help', settings.help === 'off');
   document.documentElement.style.setProperty('--textzoom', settings.text / 100);
   document.documentElement.style.zoom = uiScale();
 }
@@ -138,6 +141,7 @@ function settingsApp() {
    )
    .join('')}</div>
  <h3>Motion</h3><div class="toolbar set-row">${opt('motion', { full: 'Full animation', calm: 'Reduced motion' })}</div>
+ <h3>Help in apps</h3><div class="toolbar set-row">${opt('help', { on: 'All help', nohints: 'No hints', off: 'Off' })}</div><p class="muted small">All help: a Stuck? hint button in puzzle apps, a short card the first time you open an app, and tap-to-define on underlined terms. No hints hides the Stuck? buttons. Off hides all three. The Handbook and AEGIS-9 always help.</p>
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
  <h3>Interface size</h3><div class="toolbar set-row">${opt('scale', { auto: 'Auto (' + Math.round(uiScale() * 100) + '%)', 100: '100%', 115: '115%', 130: '130%', 150: '150%' })}</div><p class="muted small">Everything on a computer screen: menus, panels and windows. Auto grows with large monitors.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>

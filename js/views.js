@@ -19,6 +19,34 @@ function archiveApp() {
   return `<div class="pad"><div class="label">RECORDS MANAGEMENT / MASTER INDEX</div><h2>AEGIS Archive Registry</h2><p class="muted">Every record held at K-17. Pick a folder or search, then tap a record ID to open it. IDs inside a record are links to other records.</p><div class="archive-stats"><div class="archive-stat"><b>${data.length}</b><small>Indexed records</small></div><div class="archive-stat"><b>${folders.length}</b><small>Directories</small></div><div class="archive-stat"><b>${linked}</b><small>Cross-linked files</small></div><div class="archive-stat"><b>${classes.length}</b><small>Handling classes</small></div></div><div class="archive-filters"><input id="archiveQuery" placeholder="Search title, ID, subject, filename..."><select id="archiveFolder"><option value="">All directories</option>${folderOptions}</select><select id="archiveClass"><option value="">All classifications</option>${classOptions}</select><select id="archiveStatus"><option value="">All statuses</option>${statusOptions}</select></div><div id="archiveCount" class="archive-count">Showing ${data.length} of ${data.length} records</div><div class="archive-list"><table><thead><tr><th>Record ID</th><th>Document</th><th>Directory</th><th>Class</th><th>Status</th><th>Date</th><th>Refs</th></tr></thead><tbody id="archiveRows">${rows}</tbody></table></div><div class="statusbar">MASTER INDEX / LOCAL ARCHIVE / ${data.length} RECORDS / DOUBLE-CLICK OR SELECT ID TO OPEN</div></div>`;
 }
 
+// Background screens move: liveScreens() below nudges every [data-load] bar and [data-jit] number in open windows.
+const meters = () =>
+  ['CPU', 'GPU', 'RAM', 'Storage']
+    .map(
+      (n, i) =>
+        `<div class="metric" data-load="${i}"><small><span>${n}</span><span>${loads[i]}%</span></small><div class="bar"><i style="width:${loads[i]}%"></i></div></div>`
+    )
+    .join('');
+// a number that wobbles around base: <b data-jit="base,spread,decimals">
+const jit = (base, spread, dec = 0, unit = '') =>
+  `<b data-jit="${base},${spread},${dec}" data-unit="${unit}">${base.toFixed(dec)}${unit}</b>`;
+function liveScreens() {
+  if (document.hidden || document.body.classList.contains('calm')) return;
+  document.querySelectorAll('[data-load]').forEach(m => {
+    const v = loads[m.dataset.load];
+    m.querySelector('small span:last-child').textContent = v + '%';
+    m.querySelector('i').style.width = v + '%';
+  });
+  document.querySelectorAll('[data-jit]').forEach(el => {
+    const [b, sp, d] = el.dataset.jit.split(',').map(Number);
+    el.textContent = (b + (Math.random() * 2 - 1) * sp).toFixed(d) + el.dataset.unit;
+  });
+  document
+    .querySelectorAll('.gpu-cols i')
+    .forEach(i => (i.style.height = Math.round(8 + Math.random() * 30 + loads[1] * 2) + '%'));
+}
+every(liveScreens, 1500);
+
 function hardwareApp() {
   return `<div class="pad">${header('ENGINEERING / NODE K-17', 'AEGIS K-17 — SYSTEM INFORMATION')}<p class="muted">The compute cluster behind this terminal. Specs come from procurement lot PC-202; the load figures update live.</p>${spec(
     [
@@ -33,7 +61,30 @@ function hardwareApp() {
       ['Security', 'Hardware attestation / AES-256 storage'],
       ['Local analyst', 'AEGIS-9 / scripted offline interface']
     ]
-  )}<h3>Resource utilization</h3>${['CPU', 'GPU', 'RAM', 'Storage'].map((n, i) => `<div class="metric"><small><span>${n}</span><span>${loads[i]}%</span></small><div class="bar"><i style="width:${loads[i]}%"></i></div></div>`).join('')}</div>`;
+  )}<h3>Resource utilization</h3>${meters()}<h3>Accelerators</h3><div class="gpu-cols">${[...Array(8)].map((_, i) => `<div><i style="height:${20 + i * 3}%"></i><small>B200-${i}</small></div>`).join('')}</div><div class="mission-stats"><div><small>INLET</small>${jit(18.2, 0.2, 1, '°C')}</div><div><small>OUTLET</small>${jit(23.6, 0.4, 1, '°C')}</div><div><small>RACK POWER</small>${jit(61, 3, 0, ' kW')}</div></div></div>`;
+}
+
+// The black network as a live map: packets run along each link unless the air-gap is on
+function netMap() {
+  const nodes = {
+    'K-17': [200, 80],
+    'K-12': [60, 30],
+    'VANTA-3': [340, 30],
+    'N. RELAY': [340, 140],
+    'K-09': [60, 140]
+  };
+  const link = (a, b, cls = '') =>
+    `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" class="nm-line ${cls}"/><line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" class="nm-pkt ${cls}"/>`;
+  return `<svg class="netmap${isolated ? ' iso' : ''}" viewBox="0 0 400 170" role="img" aria-label="Black network map">${link('K-17', 'K-12')}${link('K-17', 'VANTA-3')}${link('K-17', 'N. RELAY', 'slow')}${link('K-17', 'K-09', 'down')}${Object.entries(
+    nodes
+  )
+    .map(
+      ([n, [x, y]]) =>
+        `<g class="nm-node${n === 'K-17' ? ' me' : n === 'K-09' ? ' down' : ''}"><circle cx="${x}" cy="${y}" r="${n === 'K-17' ? 9 : 6}"/><text x="${x}" y="${y + (y > 100 ? 22 : -14)}">${n}</text></g>`
+    )
+    .join(
+      ''
+    )}</svg><p class="muted small">Moving dots are traffic. K-09 is down for maintenance; the air-gap stops everything.</p>`;
 }
 
 function networkApp() {
@@ -44,7 +95,7 @@ function networkApp() {
     ['Node K-09', 'MAINTENANCE'],
     ['External routing', 'DISABLED'],
     ['Encryption', 'AES-256 / ACTIVE']
-  ])}${simLinkBlock()}<p id="networkstate" class="muted">${isolated ? 'Local isolation enabled. External fabric links are down.' : 'Black fabric online. External routing remains disabled.'}</p><button class="action" data-action="isolate">${isolated ? 'Restore fabric link' : 'Enable air-gap'}</button><p class="fiction">Black-network link isolated from external routing.</p></div>`;
+  ])}${netMap()}${simLinkBlock()}<p id="networkstate" class="muted">${isolated ? 'Local isolation enabled. External fabric links are down.' : 'Black fabric online. External routing remains disabled.'}</p><button class="action" data-action="isolate">${isolated ? 'Restore fabric link' : 'Enable air-gap'}</button><p class="fiction">Black-network link isolated from external routing.</p></div>`;
 }
 
 function vaultApp() {
@@ -76,7 +127,7 @@ function feedApp() {
 }
 
 function satelliteApp() {
-  return `<div class="pad">${header('ORBITAL OPERATIONS / TASKING QUEUE', 'Satellite Tasking')}<p class="live-panel-note">Overhead satellite pass of the VANTA-3 runway and west apron.</p><div class="sensor livefeed"><img src="${pic('vanta3-sat')}" alt="satellite image of a remote desert facility"><div class="overlay"><span class="recpulse">ORBITAL GRID / TRACKED</span><span>${time()}</span></div><div class="cross"></div><div class="feed-label">SECTOR 07 / HIGH ALTITUDE PASS</div></div>${spec(
+  return `<div class="pad">${header('ORBITAL OPERATIONS / TASKING QUEUE', 'Satellite Tasking')}<p class="live-panel-note">Overhead satellite pass of the VANTA-3 runway and west apron.</p><div class="sensor livefeed sat-scan"><img src="${pic('vanta3-sat')}" alt="satellite image of a remote desert facility"><i class="sweep" aria-hidden="true"></i><div class="overlay"><span class="recpulse">ORBITAL GRID / TRACKED</span><span>${time()}</span></div><div class="cross"></div><div class="feed-label">SECTOR 07 / HIGH ALTITUDE PASS</div></div>${spec(
     [
       ['Asset', 'AEGIS-SAT 03'],
       ['Current task', 'High-altitude imaging pass'],
@@ -86,7 +137,7 @@ function satelliteApp() {
       ],
       ['Authorization', 'LOCAL ROUTING ONLY']
     ]
-  )}${simPassBlock()}<button class="action" data-open="feed">Open monitor</button></div>`;
+  )}<h3>Ground track</h3><svg class="orbit" viewBox="0 0 400 120" role="img" aria-label="AEGIS-SAT 03 ground track"><path id="orbitPath" d="M0,90 C60,90 80,20 140,20 S220,100 280,100 S360,30 400,30"/><circle class="site" cx="212" cy="62" r="4"/><text x="220" y="58">VANTA-3</text><circle class="sat" r="5"${document.body.classList.contains('calm') ? ' cx="212" cy="62"' : ''}>${document.body.classList.contains('calm') ? '' : '<animateMotion dur="24s" repeatCount="indefinite"><mpath href="#orbitPath"/></animateMotion>'}</circle></svg>${simPassBlock()}<button class="action" data-open="feed">Open monitor</button></div>`;
 }
 
 function commsApp() {
@@ -99,16 +150,19 @@ function commsApp() {
 }
 
 function taskmanApp() {
-  return `<div class="pad">${header('SYSTEM / PROCESS CONTROL', 'Task Manager')}<p class="muted">Active session processes and live workstation load.</p>${['CPU', 'GPU', 'RAM', 'Storage'].map((n, i) => `<div class="metric"><small><span>${n}</span><span>${loads[i]}%</span></small><div class="bar"><i style="width:${loads[i]}%"></i></div></div>`).join('')}<div class="taskman-actions"><button class="action" data-action="refresh-desktop">Refresh processes</button><button class="action" data-action="pulse-alert">Run alert test</button></div><div class="taskman-grid"><div class="head">Process</div><div class="head">Status</div><div class="head">Memory</div>${[
-    ['aegis-shell', 'ACTIVE', '412 MB'],
-    ['archive-indexer', 'IDLE', '188 MB'],
-    ['feed-wall', 'ACTIVE', '276 MB'],
-    ['aegis-9', 'IDLE', '640 MB'],
-    ['signal-parser', 'ACTIVE', '222 MB'],
-    ['window-manager', 'ACTIVE', '95 MB'],
-    ['watchfloor-feed', 'ACTIVE', '148 MB']
+  return `<div class="pad">${header('SYSTEM / PROCESS CONTROL', 'Task Manager')}<p class="muted">Active session processes and live workstation load.</p>${meters()}<div class="taskman-actions"><button class="action" data-action="refresh-desktop">Refresh processes</button><button class="action" data-action="pulse-alert">Run alert test</button></div><div class="taskman-grid tm4"><div class="head">Process</div><div class="head">Status</div><div class="head">CPU</div><div class="head">Memory</div>${[
+    ['aegis-shell', 'ACTIVE', 412, 2.1],
+    ['archive-indexer', 'IDLE', 188, 0.2],
+    ['feed-wall', 'ACTIVE', 276, 3.4],
+    ['aegis-9', 'IDLE', 640, 0.4],
+    ['signal-parser', 'ACTIVE', 222, 4.8],
+    ['window-manager', 'ACTIVE', 95, 1.2],
+    ['watchfloor-feed', 'ACTIVE', 148, 2.6]
   ]
-    .map(r => `<div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div>`)
+    .map(
+      r =>
+        `<div>${r[0]}</div><div class="${r[1] === 'ACTIVE' ? 'green' : 'muted'}">${r[1]}</div><div>${jit(r[3], r[3] / 2, 1, '%')}</div><div>${jit(r[2], r[2] / 40, 0, ' MB')}</div>`
+    )
     .join('')}</div></div>`;
 }
 
@@ -134,7 +188,7 @@ function missionApp() {
 }
 
 function serverApp() {
-  return `<div class="pad">${header('FACILITIES ENGINEERING / SITE K-17', 'Infrastructure Monitor')}<div class="server-hero"><img src="${A.server}" alt="high density server corridor"><span>CAM-17 / DATA HALL C / ARCHIVE STILL</span></div><div class="mission-stats"><div><small>GPU NODES</small><b>08 / 08</b></div><div><small>COOLANT LOOP</small><b class="green">NOMINAL</b></div><div><small>UPTIME</small><b>418D</b></div></div>${spec(
+  return `<div class="pad">${header('FACILITIES ENGINEERING / SITE K-17', 'Infrastructure Monitor')}<div class="server-hero"><img src="${A.server}" alt="high density server corridor"><span>CAM-17 / DATA HALL C / ARCHIVE STILL</span></div><div class="mission-stats"><div><small>GPU NODES</small><b>08 / 08</b></div><div><small>COOLANT LOOP</small><b class="green">NOMINAL</b></div><div><small>UPTIME</small><b>418D</b></div></div><h3>Data hall C, row C</h3><div class="racks">${[...Array(8)].map((_, i) => `<div class="rack"><small>C${i + 1}</small>${[...Array(6)].map((_, j) => `<i style="animation-delay:-${((i * 7 + j * 3) % 11) / 4}s"></i>`).join('')}</div>`).join('')}</div><svg class="coolant" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path class="cold" d="M10,12 H390"/><path class="hot" d="M390,28 H10"/></svg><div class="mission-stats"><div><small>SUPPLY</small>${jit(18.2, 0.1, 1, '°C')}</div><div><small>RETURN</small>${jit(23.6, 0.3, 1, '°C')}</div><div><small>FLOW</small>${jit(412, 6, 0, ' L/min')}</div></div>${spec(
     [
       ['Compute allocation', '8× B200 accelerator nodes'],
       ['Memory fabric', '6.0 TB ECC / distributed'],

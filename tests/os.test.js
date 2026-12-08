@@ -143,6 +143,26 @@ const { chromium } = require('playwright');
   out.introGone = await p.evaluate(
     () => progress.intros.includes('vault') && !document.querySelector('[data-id="vault"] .app-intro')
   );
+  // jargon in a record is underlined and explains itself
+  await p.evaluate(() => openFile('AU-066'));
+  await p.click('[data-id="file:AU-066"] .term');
+  out.termTip = await p.evaluate(() => !!document.querySelector('.term-tip b')?.textContent);
+  // Stuck? gives one hint per tap; Settings can hide the button
+  await p.evaluate(() => {
+    document.querySelector('.term-tip')?.remove();
+    openApp('doors');
+  });
+  await p.click('[data-id="doors"] [data-stuck]');
+  out.hint1 = await p.evaluate(() => document.querySelectorAll('[data-id="doors"] .stuck p').length === 1);
+  await p.evaluate(() => {
+    settings.help = 'nohints';
+    applySettings();
+  });
+  out.hintsOff = await p.evaluate(
+    () => getComputedStyle(document.querySelector('[data-id="doors"] .stuck')).display === 'none'
+  );
+  // the first-hour list counts what you have done
+  out.firstHour = await p.evaluate(() => firstHour().find(x => x.t === 'Open a record').done);
   out.overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   out.errs = errs;
   console.log(JSON.stringify(out));

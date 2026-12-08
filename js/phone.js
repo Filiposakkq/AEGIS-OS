@@ -4,8 +4,9 @@
 // Loaded before js/app.js; makeWindow() and refreshApp() call afterRender(w) after drawing a window.
 
 const SHEET_RE = /^(file|msg|photo):/;
-// After a window is drawn or redrawn: large title, bottom tab bar, record sheets.
+// After a window is drawn or redrawn: jargon underlines (both layouts), then large title, bottom tab bar, record sheets.
 function afterRender(w) {
+  if (w && typeof markTerms === 'function') markTerms(w);
   if (!w || !isPhone()) return;
   const body = w.querySelector('.body');
   w.classList.toggle('bigtitle', !!body.querySelector(':scope>.pad>h2, :scope>.pad>.label+h2'));
