@@ -263,25 +263,55 @@ function outAfSvg() {
       .map((x, i) => `<circle class="al${lit}" style="animation-delay:${i * 0.15}s" cx="${x}" cy="45" r=".8"/>`)
       .join(''),
     h2 = outH2 > Date.now();
-  return `<svg class="os-af" viewBox="0 16 160 76" aria-label="VANTA-3 airfield">
+  // runway 09/27, 130 x 10 (one unit = 20 m): piano keys, numbers, touchdown zone and aiming point at each end
+  const end = (x0, dir, num) => {
+    const X = u => x0 + dir * u,
+      R = (u, y, w, h) => `<rect class="mk" x="${f2(Math.min(X(u), X(u + w)))}" y="${y}" width="${w}" height="${h}"/>`;
+    return (
+      [41, 42.4, 43.8, 45.6, 47, 48.4].map(y => R(1, y, 4, 0.6)).join('') +
+      `<text class="num" transform="translate(${X(7.4)} 45) rotate(${dir * 90})" text-anchor="middle">${num}</text>` +
+      R(14, 42.2, 5, 1.4) +
+      R(14, 46.4, 5, 1.4) +
+      [10, 22, 27]
+        .map(u => R(u, 41.8, 2.4, 0.5) + R(u, 41.2, 2.4, 0.5) + R(u, 47.7, 2.4, 0.5) + R(u, 48.3, 2.4, 0.5))
+        .join('')
+    );
+  };
+  const f2 = n => +n.toFixed(2),
+    hold = x =>
+      `<path class="hold" d="M${x} 52.6 h4 M${x} 53.2 h4"/><path class="hold d" d="M${x} 53.9 h4 M${x} 54.5 h4"/>`,
+    sign = (x, t) =>
+      `<rect class="sg" x="${x + 4.6}" y="52.4" width="5.2" height="2.2"/><text class="sgt" x="${x + 5.1}" y="54">${t}</text><rect class="sgh" x="${x + 10}" y="52.4" width="5" height="2.2"/><text class="sgt" x="${x + 10.4}" y="54">9-27</text>`;
+  return `<div class="zp-wrap"><svg class="os-af" ${zpAttrs('af', 0, 16, 160, 76)} aria-label="VANTA-3 airfield">
  <defs><pattern id="os-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#c07060" stroke-width=".5" stroke-opacity=".5"/></pattern>
- <pattern id="os-snow" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#fff"/><circle cx="3" cy="3" r=".35" fill="#fff"/></pattern></defs>
- <text class="lb" x="3" y="21">N ↑</text><text class="lb dim" x="3" y="89">VANTA-3 · elevation 38 ft</text>
+ <pattern id="os-snow" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#fff"/><circle cx="3" cy="3" r=".35" fill="#fff"/></pattern>
+ <pattern id="os-grass" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 2 l.6 -1 M4 5 l.6 -1" stroke="#1f3324" stroke-width=".25"/></pattern></defs>
+ <rect x="-20" y="0" width="200" height="110" fill="url(#os-grass)"/>
+ <rect class="fence" x="1" y="18" width="158" height="71.5"/><path class="proad" d="M1 88 H159 M138 88 V82 M20 88 V70"/>
+ <g transform="translate(5 23)"><path class="na" d="M0 2.4 L1.4 -2.4 L2.8 2.4 L1.4 1.2 Z"/><text class="lb" x=".5" y="-3.2">N</text></g>
  <rect class="twy" x="25" y="58" width="110" height="4"/><rect class="twy" x="28" y="50" width="4" height="8"/><rect class="twy" x="78" y="50" width="4" height="8"/><rect class="twy" x="128" y="50" width="4" height="8"/>
- <rect class="apron" x="40" y="62" width="100" height="10"/><text class="lb dim" x="84" y="67.5">APRON · TAXIWAY A</text>
+ <path class="tcl" d="M26 60 H134 M30 60 V50.6 M80 60 V50.6 M130 60 V50.6 M58 60 V63 M112 60 V63"/>
+ ${hold(28)}${hold(78)}${hold(128)}${sign(28, 'A1')}${sign(78, 'A2')}${sign(128, 'A3')}<text class="lb tl" x="42" y="57.6">TWY A</text>
+ <rect class="apron" x="40" y="62" width="100" height="10"/><path class="stand" d="M52 62 v6 M62 62 v6 M108 62 v6 M118 62 v6"/><text class="lb dim" x="50.6" y="71">S1</text><text class="lb dim" x="60.6" y="71">S2</text><text class="lb dim" x="84" y="67.5">APRON</text>
  <rect class="rwy${a.rwy === 'closed' ? ' closed' : ''}" x="15" y="40" width="130" height="10"/>
- <line class="cl" x1="22" y1="45" x2="138" y2="45"/><text class="num" x="16.2" y="46.1">09</text><text class="num" x="140" y="46.1">27</text>
+ <path class="edge" d="M15.6 40.6 H144.4 M15.6 49.4 H144.4"/><line class="cl" x1="40" y1="45" x2="120" y2="45"/>${end(15, 1, '09')}${end(145, -1, '27')}
  ${a.rwy === 'closed' ? '<text class="x" x="60" y="47">✕ CLOSED ✕</text><text class="x" x="100" y="47">✕</text>' : ''}
  <rect class="snow" x="15" y="40" width="130" height="10" style="opacity:${(outSnow / 100).toFixed(2)}" data-snow/>
- ${edge}${appr}
- <line class="arr ${a.arr}" x1="32" y1="39" x2="32" y2="51"/><line class="arr ${a.arr}" x1="128" y1="39" x2="128" y2="51"/>
+ ${edge}${appr}<path class="abar" d="M8 42.6 V47.4"/>
+ ${[41, 43, 45, 47, 49].map(y => `<circle class="thr${lit}" cx="14.4" cy="${y}" r=".45"/><circle class="end${lit}" cx="145.6" cy="${y}" r=".45"/>`).join('')}
+ ${[0, 1, 2, 3].map(i => `<circle class="papi ${i < 2 ? 'w' : 'r'}${lit}" cx="${44 + i * 1.6}" cy="38.2" r=".55"/>`).join('')}<text class="lb dim" x="42.6" y="36.6">PAPI</text>
+ <rect class="ils" x="22" y="52" width="1.4" height="1.4"/><text class="lb dim" x="20.4" y="56.4">GS</text><path class="ils" d="M152 42 v6 M151 43 h2 M151 47 h2"/><text class="lb dim" x="149" y="51.4">LOC</text>
+ <line class="arr ${a.arr}" x1="32" y1="39" x2="32" y2="51"/><line class="arr ${a.arr}" x1="128" y1="39" x2="128" y2="51"/><text class="lb dim" x="29.6" y="38.4">BAK-12</text>
  <rect class="hg" x="45" y="72" width="25" height="15"/><line class="door${a.h1 === 'open' ? ' open' : ''}" x1="47" y1="72" x2="68" y2="72"/><text class="lb" x="46.5" y="80">HANGAR 1</text><text class="lb dim" x="46.5" y="83.5">alert pair</text>
+ <rect class="vfence" x="97.5" y="70.5" width="35" height="17.5"/>
  <rect class="hg veil" x="100" y="72" width="30" height="15"/><line class="door${h2 ? ' open' : ''}" x1="102" y1="72" x2="128" y2="72"/>${h2 ? '<rect class="glow" x="103" y="72.5" width="24" height="4"/>' : ''}<text class="lb" x="101.5" y="80">HANGAR 2</text><text class="lb red" x="101.5" y="83.5">IRON VEIL · not ours</text>
- <rect class="tw" x="84" y="74" width="6" height="6"/><text class="lb dim" x="83.5" y="84">TWR</text>
- <circle class="fuel" cx="139" cy="78" r="3"/><circle class="fuel" cx="146" cy="78" r="3"/><text class="lb dim" x="136" y="85">FUEL</text>
- <g transform="translate(150 24)"><line class="ws" x1="0" y1="0" x2="0" y2="-7"/><path class="sock" d="M0 -7 l5 1 l0 2 l-5 1z" transform="rotate(${240 - 270} 0 -5.5)"/><text class="lb dim" x="-12" y="4">WIND 240/12</text></g>
+ <rect class="tw" x="84" y="74" width="6" height="6"/><circle class="twc" cx="87" cy="77" r="1.6"/><text class="lb dim" x="83.5" y="84">TWR</text>
+ <rect class="tw" x="8" y="64" width="10" height="7"/><path class="tw" d="M8 67.5 h10"/><text class="lb dim" x="8.4" y="74.4">FIRE · CAT 7</text>
+ <circle class="fuel" cx="139" cy="78" r="3"/><circle class="fuel" cx="146" cy="78" r="3"/><rect class="bund" x="134.6" y="73.6" width="15.8" height="8.8"/><text class="lb dim" x="136" y="85">FUEL</text>
+ <g transform="translate(24 30)"><line class="ws" x1="0" y1="0" x2="0" y2="-7"/><path class="sock" d="M0 -7 l5 1 l0 2 l-5 1z" transform="rotate(${240 - 270} 0 -5.5)"/><text class="lb dim" x="2" y="1">WIND 240/12</text></g>
+ <g class="bp-scale" transform="translate(4 86.4)"><path d="M0 0 v-1 M0 0 h25 M12.5 0 v-.6 M25 0 v-1"/><text x="26" y=".6">500 m</text></g><text class="lb dim" x="40" y="91">VANTA-3 · elevation 38 ft · RWY 09/27 2600 × 45 m</text>
  <g class="os-veh">${outVehSvg()}</g>
- </svg>`;
+ </svg>${zpCtl('af')}</div>`;
 }
 const outVehSvg = () =>
   outVeh
@@ -306,15 +336,27 @@ function outRelaySvg() {
       outLoad(id) && outUp(id) ? ` flow" style="--d:${Math.max(0.4, 3 - outLoad(id) / 8).toFixed(2)}s` : '',
     lab = (id, x, y) =>
       `<text class="lq ${st(id)}" x="${x}" y="${y}" data-lq="${id}">${id} ${outQ[id]}% · ${outLoad(id)}/${OUT_LINKS.find(l => l[0] === id)[2]} Mb</text>`;
-  return `<svg class="os-nr" viewBox="0 0 160 92" aria-label="North Relay links">
- <rect class="node" x="3" y="36" width="23" height="20" rx="1"/><text class="lb" x="5" y="44">K-17</text><text class="lb dim" x="5" y="48">this desk</text>
- <rect class="node" x="134" y="36" width="23" height="20" rx="1"/><text class="lb" x="136" y="44">NORTH</text><text class="lb" x="136" y="48">RELAY</text>
- <path class="ln ${st('SAT')}${flow('SAT')}" d="M26 39 Q80 -6 134 39"/><g transform="translate(80 16.5)"><rect class="sat" x="-2" y="-1.5" width="4" height="3"/><line class="sat" x1="-6" y1="0" x2="6" y2="0"/></g><text class="lb dim" x="74" y="12">GEO-4</text>${lab('SAT', 60, 24)}
- <path class="ln ${st('MW')}${flow('MW')}" d="M26 44 L80 31 L134 44"/><path class="tower" d="M78 33 L80 27 L82 33 Z"/><text class="lb dim" x="76" y="36.5">RIDGE</text>${outDown.MW ? '<text class="wx" x="84" y="29">❄ ❄</text>' : ''}${lab('MW', 90, 36)}
- <path class="ln ${st('FIB')}${flow('FIB')}" d="M26 51 C60 64 100 64 134 51"/><text class="lb dim" x="66" y="66">km 14${outDown.FIB ? ' ✂' : ''}</text>${lab('FIB', 88, 58)}
- <path class="ln hf ${st('HF')}${flow('HF')}" d="M26 54 Q40 82 60 72 T100 74 T134 54"/>${lab('HF', 62, 81)}<text class="lb red" x="104" y="80">clear, unencrypted</text>
- ${outGhost ? '<path class="ln ghost flow" style="--d:1.2s" d="M152 56 L152 88 L98 88"/><text class="lb red" x="99" y="86.4">L-0 · not in the link plan · SYNC +660 s</text>' : ''}
- </svg>`;
+  // a map: K-17 on the coast bottom left, North Relay inland top right, the ridge between them
+  const km = [
+    [44, 85.2, 5],
+    [72, 85.6, 14],
+    [100, 78.4, 23],
+    [122, 62, 31]
+  ];
+  return `<div class="zp-wrap"><svg class="os-nr" ${zpAttrs('nr', 0, 0, 160, 92)} aria-label="North Relay links">
+ <path class="sea" d="M0 30 C10 34 14 46 8 58 C4 70 10 82 6 92 H0 Z"/><text class="lb sea" x="1.4" y="40">SEA</text>
+ <path class="iono" d="M0 3 Q80 -1 160 3"/><text class="lb dim" x="100" y="5.6">ionosphere · F layer</text>
+ <g class="terr">${[0, 1, 2, 3, 4].map(i => `<ellipse cx="82" cy="46" rx="${26 - i * 5}" ry="${13 - i * 2.6}" transform="rotate(-24 82 46)"/>`).join('')}${[0, 1, 2].map(i => `<ellipse cx="128" cy="76" rx="${12 - i * 4}" ry="${6 - i * 2}"/>`).join('')}</g>
+ <text class="lb dim" x="88" y="60">KARST RIDGE</text><path class="road" d="M30 82 C60 92 100 84 120 66 S140 40 141 26"/><text class="lb dim" x="30" y="90.4">route 7</text>
+ <rect class="node" x="6" y="66" width="24" height="18" rx="1"/><text class="lb" x="8" y="73">K-17</text><text class="lb dim" x="8" y="77">this desk</text>
+ <rect class="node" x="128" y="10" width="26" height="16" rx="1"/><text class="lb" x="130" y="16.4">NORTH</text><text class="lb" x="130" y="20.4">RELAY</text>
+ <path class="beam" d="M64 16 L12 66 M64 16 L22 66 M64 16 L128 14 M64 16 L130 22"/>
+ <path class="ln ${st('SAT')}${flow('SAT')}" d="M18 66 L64 16 L128 18"/><g transform="translate(64 16)"><rect class="sat" x="-2" y="-1.5" width="4" height="3"/><line class="sat" x1="-6" y1="0" x2="6" y2="0"/></g><text class="lb dim" x="58" y="11.4">GEO-4</text>${lab('SAT', 20, 44)}
+ <path class="ln ${st('MW')}${flow('MW')}" d="M30 70 L82 44 L132 26"/><path class="tower" d="M80 46 L82 39 L84 46 Z"/><text class="lb dim" x="84.6" y="42">REPEATER 1240 m</text>${outDown.MW ? '<text class="wx" x="74" y="36">❄ ❄ ❄</text>' : '<text class="wx dim" x="96" y="34">☁</text>'}${lab('MW', 92, 52)}
+ <path class="ln ${st('FIB')}${flow('FIB')}" d="M30 80 C60 90 100 82 120 64 S139 40 140 26"/>${km.map(([x, y, k]) => `<circle class="kmk" cx="${x}" cy="${y}" r=".6"/><text class="lb dim km" x="${x + 1}" y="${y + 2.6}">km ${k}${k === 14 && outDown.FIB ? ' ✂' : ''}</text>`).join('')}${lab('FIB', 52, 80)}
+ <path class="ln hf ${st('HF')}${flow('HF')}" d="M8 66 L56 2.6 L146 10"/>${lab('HF', 22, 26)}<text class="lb red" x="22" y="29.2">clear, unencrypted</text>
+ ${outGhost ? '<path class="ln ghost flow" style="--d:1.2s" d="M152 26 L152 88 L104 88"/><text class="lb red" x="104" y="86.4">L-0 · not in the link plan</text><text class="lb red" x="104" y="91.2">SYNC +660 s</text>' : ''}
+ </svg>${zpCtl('nr')}</div>`;
 }
 function outRouteHtml() {
   const r = OT().route;

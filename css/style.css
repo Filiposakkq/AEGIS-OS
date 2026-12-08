@@ -12714,135 +12714,11 @@ body.mobile .st-table td {
 .sp-levels button.alarm {
   color: #ff8a6a;
 }
-.sp-plan {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: 100%;
-  background:
-    #0b0f12 repeating-linear-gradient(0deg, transparent 0 19px, #121a20 19px 20px),
-    repeating-linear-gradient(90deg, transparent 0 19px, #121a20 19px 20px);
-  border: 1px solid #22313a;
-  overflow: hidden;
-}
-.sp-plan.lvl-4 {
-  background-color: #100b0b;
-}
-.sp-nod {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: #c07060;
-}
-.sp-room {
-  position: absolute;
-  border: 2px solid #3d5566;
-  background: rgba(60, 90, 110, 0.08);
-}
-.sp-room span {
-  position: absolute;
-  left: 4px;
-  top: 2px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: #7f97a6;
-}
-.sp-room.sl4 {
-  border-style: dashed;
-  border-color: #8a4a3a;
-}
-.sp-room.alarm {
-  animation: sp-pulse 1s ease-in-out infinite;
-}
 @keyframes sp-pulse {
   50% {
     background: rgba(255, 90, 50, 0.25);
     border-color: #ff6f22;
   }
-}
-.sp-door {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2px;
-  min-width: 28px;
-  min-height: 28px;
-  z-index: 2;
-}
-.sp-door i {
-  width: 16px;
-  height: 6px;
-  background: #6fcf8a;
-  border: 1px solid #0b0f12;
-  transition:
-    width 0.3s,
-    background 0.3s;
-}
-.sp-door span {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: #a9b9c4;
-}
-.sp-door.open i {
-  width: 4px;
-  background: #6fcf8a;
-}
-.sp-door.closed i {
-  background: #8aa0ad;
-}
-.sp-door.locked i {
-  background: #e8705a;
-}
-.sp-door.held i {
-  width: 4px;
-  background: #f2c14e;
-}
-.sp-door.denied i {
-  background: #ff3b1f;
-  box-shadow: 0 0 8px #ff3b1f;
-}
-.sp-door.sel {
-  outline: 2px solid #fff;
-}
-.sp-door.alarm {
-  animation: sp-door 0.8s steps(2) infinite;
-}
-@keyframes sp-door {
-  50% {
-    outline: 2px solid #ff6f22;
-  }
-}
-.sp-cam {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 14px;
-  color: #8cc8ff;
-  min-width: 24px;
-  min-height: 24px;
-  z-index: 2;
-}
-.sp-cam.bad {
-  color: #e8705a;
-}
-.sp-cam.sel {
-  outline: 2px solid #fff;
-}
-.sp-person {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: #f2c14e;
-  box-shadow: 0 0 4px #f2c14e;
-  transition:
-    left 1s linear,
-    top 1s linear;
-  z-index: 1;
 }
 .sp-ticker {
   display: flex;
@@ -12926,23 +12802,8 @@ body.mobile .st-table td {
 .sp-power .brk {
   cursor: pointer;
 }
-.sp-power .brk rect {
-  fill: #1b2329;
-  stroke: #8aa0ad;
-  stroke-width: 0.3;
-}
-.sp-power .brk line {
-  stroke: #e9e2c8;
-  stroke-width: 0.5;
-}
-.sp-power .brk.open rect {
-  stroke: #e8705a;
-}
 body.mobile .sp-split {
   grid-template-columns: 1fr;
-}
-body.mobile .sp-door span {
-  display: none;
 }
 /* mentor reviews and other multi-line messages */
 .pad p.pre {
@@ -12987,123 +12848,6 @@ body.mobile .sp-door span {
   fill: #cfe8d6;
 }
 /* Site plan: corridors, room contents, camera cones, legend, Sublevel 4 */
-.sp-corr {
-  position: absolute;
-  background: rgba(120, 140, 150, 0.06);
-  border: 1px dashed #26343d;
-}
-.sp-corr span {
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-family: var(--mono);
-  font-size: 9px;
-  color: #4d6170;
-}
-.sp-room em {
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-style: normal;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: #9fb4c1;
-}
-.sp-room.k-desks {
-  background-image: repeating-linear-gradient(0deg, transparent 0 14px, rgba(120, 160, 190, 0.18) 14px 18px);
-  background-size: 70% 100%;
-  background-position: center 18px;
-  background-repeat: no-repeat;
-}
-.sp-room.k-racks {
-  background-image: repeating-linear-gradient(90deg, transparent 0 12px, rgba(110, 180, 140, 0.2) 12px 20px);
-  background-size: 80% 60%;
-  background-position: center 60%;
-  background-repeat: no-repeat;
-}
-.sp-room.k-shelves {
-  background-image: repeating-linear-gradient(0deg, transparent 0 9px, rgba(200, 170, 110, 0.16) 9px 12px);
-  background-size: 80% 70%;
-  background-position: center 70%;
-  background-repeat: no-repeat;
-}
-.sp-room.k-crates {
-  background-image:
-    linear-gradient(rgba(200, 160, 90, 0.16) 0 0), linear-gradient(rgba(200, 160, 90, 0.16) 0 0),
-    linear-gradient(rgba(200, 160, 90, 0.16) 0 0);
-  background-size:
-    16px 12px,
-    16px 12px,
-    22px 12px;
-  background-position:
-    20% 60%,
-    45% 60%,
-    80% 75%;
-  background-repeat: no-repeat;
-}
-.sp-room.k-office,
-.sp-room.k-lobby {
-  background-image: linear-gradient(rgba(120, 160, 190, 0.16) 0 0), linear-gradient(rgba(120, 160, 190, 0.16) 0 0);
-  background-size:
-    40% 8px,
-    8px 30%;
-  background-position:
-    50% 55%,
-    15% 75%;
-  background-repeat: no-repeat;
-}
-.sp-room.k-stairs {
-  background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(160, 160, 160, 0.18) 5px 6px);
-  background-size: 50% 60%;
-  background-position: center 60%;
-  background-repeat: no-repeat;
-}
-.sp-room.k-rack1 {
-  background-image: radial-gradient(circle, rgba(232, 112, 90, 0.35) 0 6px, transparent 7px 40px);
-}
-.sp-cone {
-  position: absolute;
-  width: 42px;
-  height: 30px;
-  margin-top: -15px;
-  transform-origin: 0 50%;
-  transform: rotate(var(--a));
-  clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  background: linear-gradient(90deg, rgba(140, 200, 255, 0.28), rgba(140, 200, 255, 0));
-  pointer-events: none;
-}
-.sp-cone.bad {
-  background: linear-gradient(90deg, rgba(232, 112, 90, 0.3), rgba(232, 112, 90, 0));
-}
-.sp-door.exit i {
-  box-shadow: 0 0 0 1px #6fcf8a;
-}
-.sp-north {
-  position: absolute;
-  left: 6px;
-  top: 4px;
-  font-family: var(--mono);
-  font-size: 10px;
-  line-height: 1;
-  text-align: center;
-  color: #7f97a6;
-}
-.sp-scale {
-  position: absolute;
-  left: 6px;
-  bottom: 4px;
-  font-family: var(--mono);
-  font-size: 9px;
-  color: #7f97a6;
-}
-.sp-scale i {
-  display: inline-block;
-  width: 40px;
-  height: 4px;
-  margin-right: 4px;
-  border: 1px solid #7f97a6;
-  border-top: 0;
-}
 .sp-legend {
   display: inline-flex;
   flex-wrap: wrap;
@@ -13148,33 +12892,10 @@ body.mobile .sp-door span {
   background: none;
   border: 2px solid #e9e2c8;
 }
-.sp-person.ghost {
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  padding: 0;
-  background: transparent;
-  border: 2px solid #e9e2c8;
-  box-shadow: 0 0 10px #e9e2c8;
-  animation: sp-ghost 2s ease-in-out infinite;
-  z-index: 3;
-  cursor: pointer;
-}
-.sp-person.ghost.sel {
-  outline: 2px solid #fff;
-}
 @keyframes sp-ghost {
   50% {
     opacity: 0.35;
   }
-}
-.sp-trail i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: #e9e2c8;
 }
 .sp-ticker .ghost {
   color: #e9e2c8;
@@ -13194,14 +12915,6 @@ body.mobile .sp-door span {
 .sp-power .ubatl {
   fill: #6fcf8a;
 }
-.sp-power .blade {
-  stroke: #e9e2c8;
-  stroke-width: 0.7;
-  transition: d 0.4s;
-}
-.sp-power .ct {
-  fill: #e9e2c8;
-}
 .sp-power .spin {
   fill: none;
   stroke: #f2c14e;
@@ -13219,9 +12932,6 @@ body.mobile .sp-door span {
 .sp-power .q {
   font-size: 1.8px;
   fill: #8aa0ad;
-}
-.sp-power .brk.vital rect {
-  stroke: #f2c14e;
 }
 .sp-power .brk circle {
   fill: #e9e2c8;
@@ -13525,4 +13235,684 @@ body.mobile .sp-door span {
 }
 .os-route th:first-child {
   text-align: left;
+}
+/* Site plan: architectural blueprint */
+.zp-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.zp-ctl {
+  order: -1;
+  align-self: flex-end;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.zp-ctl button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font: 600 16px var(--mono);
+  color: #cfe3f2;
+  background: rgba(10, 24, 40, 0.85);
+  border: 1px solid #3c6584;
+  border-radius: 4px;
+}
+svg[data-zp] {
+  touch-action: pan-y;
+  cursor: grab;
+}
+svg[data-zp][data-zin='1'] {
+  touch-action: none;
+}
+.sp-bp {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  background: #0a2340;
+  border: 1px solid #2d5a85;
+  font-family: var(--mono);
+}
+.sp-bp.lvl-4 {
+  background: #1a1320;
+}
+.sp-bp .grid {
+  fill: none;
+  stroke: #14365c;
+  stroke-width: 0.12;
+}
+.sp-bp text {
+  stroke: none;
+}
+.sp-bp .corr {
+  fill: rgba(140, 190, 240, 0.05);
+  stroke: none;
+}
+.sp-bp .cl {
+  font-size: 1.9px;
+  fill: #6f97bd;
+  text-anchor: end;
+  letter-spacing: 0.2px;
+}
+.sp-bp .walk {
+  stroke: #3f6b94;
+  stroke-width: 0.15;
+  stroke-dasharray: 2 0.6 0.4 0.6;
+  fill: none;
+}
+.sp-bp .rm > .wall,
+.sp-bp .outline {
+  fill: none;
+  stroke: #d9ecff;
+  stroke-width: 1.1;
+}
+.sp-bp .outline {
+  stroke-width: 1.6;
+}
+.sp-bp .rm.sl4 > .wall {
+  stroke: #ff9a7a;
+  stroke-dasharray: 2 1;
+}
+.sp-bp .opening {
+  stroke: #0a2340;
+  stroke-width: 1.8;
+}
+.sp-bp .rn {
+  font-size: 2.3px;
+  font-weight: 700;
+  fill: #e6f2ff;
+}
+.sp-bp .rnum {
+  font-size: 1.7px;
+  fill: #7fa6cc;
+}
+.sp-bp .ri {
+  font-size: 1.8px;
+  fill: #f2c14e;
+  text-anchor: end;
+}
+.sp-bp .fn {
+  fill: none;
+  stroke: #6f9cc8;
+  stroke-width: 0.18;
+}
+.sp-bp .fn.wall {
+  fill: #6f9cc8;
+  stroke: none;
+}
+.sp-bp .fn.dash {
+  stroke-dasharray: 0.8 0.5;
+}
+.sp-bp .fn.hot {
+  stroke: #ff8a6a;
+  fill: rgba(255, 110, 80, 0.15);
+}
+.sp-bp .ft {
+  font-size: 1.3px;
+  fill: #6f9cc8;
+}
+.sp-bp .ft.mid {
+  text-anchor: middle;
+}
+.sp-bp .ft.red,
+.sp-bp .ol.red {
+  fill: #ff8a6a;
+}
+.sp-bp .ol {
+  font-size: 1.9px;
+  fill: #8fb4d8;
+  text-anchor: middle;
+  letter-spacing: 0.3px;
+}
+.sp-bp .ol.red {
+  text-anchor: end;
+}
+.sp-bp .void {
+  fill: none;
+  stroke: #ff8a6a;
+  stroke-width: 0.25;
+  stroke-dasharray: 1.5 1;
+}
+.sp-bp .alarm-fill {
+  fill: rgba(255, 90, 50, 0.22);
+  animation: bp-alarm 1s ease-in-out infinite;
+}
+@keyframes bp-alarm {
+  50% {
+    fill: rgba(255, 90, 50, 0.04);
+  }
+}
+/* doors: a gap in the wall, the leaf on its hinge, the swing arc, a reader with a light, the bolt */
+.sp-bp .dr {
+  cursor: pointer;
+}
+.sp-bp .dr .gap {
+  fill: #0a2340;
+}
+.sp-bp.lvl-4 .dr .gap {
+  fill: #1a1320;
+}
+.sp-bp .dr .arc {
+  fill: none;
+  stroke: #8fb4d8;
+  stroke-width: 0.15;
+  stroke-dasharray: 0.5 0.4;
+}
+.sp-bp .dr .leaf {
+  transform-box: view-box;
+  transition: transform 0.6s ease;
+}
+.sp-bp .dr .leaf line {
+  stroke: #d9ecff;
+  stroke-width: 0.45;
+}
+.sp-bp .dr.open .leaf,
+.sp-bp .dr.held .leaf {
+  transform: rotate(var(--r));
+}
+.sp-bp .dr.held .leaf line {
+  stroke: #f2c14e;
+}
+.sp-bp .dr .bolt {
+  fill: #ff6a4a;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sp-bp .dr.locked .leaf line {
+  stroke: #ff8a6a;
+}
+.sp-bp .dr.locked .bolt {
+  opacity: 1;
+}
+.sp-bp .dr.denied .leaf line {
+  stroke: #ff3b1f;
+  animation: bp-deny 0.3s steps(2) 3;
+}
+@keyframes bp-deny {
+  50% {
+    stroke: #fff;
+  }
+}
+.sp-bp .dr.fixed {
+  cursor: default;
+}
+.sp-bp .dr.exit .leaf line {
+  stroke-dasharray: 0.9 0.3;
+}
+.sp-bp .dr.sel .gap {
+  stroke: #fff;
+  stroke-width: 0.3;
+}
+.sp-bp .dr.alarm .arc {
+  stroke: #ff6f22;
+  stroke-dasharray: none;
+  stroke-width: 0.3;
+  animation: bp-alarm-stroke 0.8s steps(2) infinite;
+}
+@keyframes bp-alarm-stroke {
+  50% {
+    stroke: transparent;
+  }
+}
+.sp-bp .rdr {
+  fill: #1d3550;
+  stroke: #8fb4d8;
+  stroke-width: 0.1;
+}
+.sp-bp .led {
+  fill: #3a4d60;
+}
+.sp-bp .led.ok {
+  fill: #6fcf8a;
+}
+.sp-bp .led.den {
+  fill: #ff3b1f;
+}
+.sp-bp .dl {
+  font-size: 1.6px;
+  font-weight: 600;
+  fill: #cfe3f2;
+}
+.sp-bp .hit {
+  fill: transparent;
+  stroke: none;
+}
+.sp-bp .hatch .hl,
+.sp-bp .hatch .hx {
+  fill: none;
+  stroke: #ff9a7a;
+  stroke-width: 0.25;
+}
+/* cameras, people, the ghost */
+.sp-bp .cone {
+  fill: url(#bp-cone);
+  pointer-events: none;
+}
+.sp-bp .cone.bad {
+  fill: rgba(232, 112, 90, 0.18);
+}
+.sp-bp .cam {
+  cursor: pointer;
+}
+.sp-bp .cam circle:not(.hit) {
+  fill: #8cc8ff;
+}
+.sp-bp .cam path {
+  stroke: #8cc8ff;
+  stroke-width: 0.5;
+}
+.sp-bp .cam.bad circle:not(.hit),
+.sp-bp .cam.bad path {
+  fill: #e8705a;
+  stroke: #e8705a;
+}
+.sp-bp .cam.sel circle:not(.hit) {
+  stroke: #fff;
+  stroke-width: 0.3;
+}
+.sp-bp .sp-p {
+  transition: transform 1s linear;
+}
+.sp-bp .sp-p circle {
+  fill: #f2c14e;
+}
+.sp-bp .sp-p.ghost {
+  cursor: pointer;
+}
+.sp-bp .sp-p.ghost circle {
+  fill: #e9e2c8;
+}
+.sp-bp .sp-p .halo {
+  fill: none !important;
+  stroke: #e9e2c8;
+  stroke-width: 0.3;
+  animation: sp-ghost 2s ease-in-out infinite;
+}
+.sp-bp .sp-p .hit {
+  fill: transparent !important;
+}
+.sp-bp .sp-p.ghost.sel .halo {
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+@keyframes sp-ghost {
+  50% {
+    opacity: 0.3;
+  }
+}
+.sp-bp .sp-trail circle {
+  fill: #e9e2c8;
+}
+.sp-bp .bp-n path {
+  fill: #cfe3f2;
+}
+.sp-bp .bp-n text,
+.sp-bp .bp-scale text {
+  font-size: 1.8px;
+  fill: #cfe3f2;
+}
+.sp-bp .bp-scale path {
+  fill: none;
+  stroke: #cfe3f2;
+  stroke-width: 0.2;
+}
+.sp-legend .lg.closed {
+  background: #d9ecff;
+}
+.sp-legend .lg.locked {
+  background: #ff8a6a;
+}
+/* power one-line: symbols */
+.sp-power {
+  max-height: 60vh;
+}
+.sp-power .ttl {
+  font-size: 2.2px;
+  font-weight: 700;
+  fill: #e6f2ff;
+}
+.sp-power .sym {
+  font-size: 3.2px;
+  fill: #c9d4db;
+}
+.sp-power .sym.s {
+  font-size: 2.2px;
+}
+.sp-power .sym2 {
+  stroke: #8aa0ad;
+  stroke-width: 0.25;
+}
+.sp-power .src.dim {
+  opacity: 0.4;
+}
+.sp-power .src.gen.run {
+  stroke: #f2c14e;
+}
+.sp-power .w.dash {
+  stroke-dasharray: 1 0.8;
+  animation: none;
+  fill: none;
+}
+.sp-power path {
+  fill: none;
+}
+.sp-power .batt {
+  stroke: #c9d4db;
+  stroke-width: 0.5;
+}
+.sp-power .brk .bl {
+  stroke: #e9e2c8;
+  stroke-width: 0.6;
+}
+.sp-power .brk circle {
+  fill: #e9e2c8;
+}
+.sp-power .brk .bx {
+  stroke: #e9e2c8;
+  stroke-width: 0.35;
+}
+.sp-power .brk.open .bl,
+.sp-power .brk.open .bx {
+  stroke: #e8705a;
+}
+.sp-power .brk.vital .q {
+  fill: #f2c14e;
+}
+.sp-power .brk .hit {
+  fill: transparent;
+}
+.sp-power .q {
+  font-size: 2.1px;
+  font-weight: 600;
+}
+.sp-power .panel rect {
+  fill: #0f161b;
+  stroke: #3a4d60;
+  stroke-width: 0.25;
+}
+.sp-power .pt {
+  font-size: 2px;
+  font-weight: 700;
+  fill: #e6f2ff;
+}
+.sp-power .v {
+  fill: #6fcf8a;
+}
+.sp-power .big {
+  font-size: 4px;
+  fill: #6fcf8a;
+}
+.sp-power .lb {
+  fill: #6fcf8a;
+}
+.sp-power .unk {
+  stroke: #f2c14e;
+  stroke-dasharray: 1 1;
+  fill: #f2c14e;
+  font-size: 2px;
+}
+text.unk {
+  stroke: none;
+}
+.sp-power .lgd text {
+  font-size: 1.8px;
+  fill: #8aa0ad;
+}
+/* phone: the diagram fills the width; the side pane is a bottom sheet you pull up */
+body.mobile .sp-split,
+body.mobile .rd-split {
+  display: block;
+}
+body.mobile .sp-bp,
+body.mobile .sp-power {
+  max-height: none;
+}
+body.mobile .sp-split > aside,
+body.mobile .rd-split > aside {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  max-height: 34vh;
+  overflow: auto;
+  margin: 8px -8px 0;
+  padding: 18px 10px 10px;
+  background: #11171c;
+  border-top: 1px solid #3c6584;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.5);
+}
+body.mobile .sp-split > aside::before,
+body.mobile .rd-split > aside::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: #4a5a66;
+}
+/* Air Watch scope: land, terrain, the sweep painting echoes */
+.rd-zp {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+}
+.rd-zp .rd-scope {
+  flex: 1;
+  min-height: 0;
+}
+.rd-scope .land {
+  fill: #0a140e;
+  stroke: none;
+}
+.rd-scope .terr ellipse {
+  fill: none;
+  stroke: #17301f;
+  stroke-width: 0.22;
+}
+.rd-scope .terr-l {
+  font-size: 1.6px;
+  fill: #335a42;
+}
+.rd-scope .riv {
+  fill: none;
+  stroke: #1a3d4a;
+  stroke-width: 0.35;
+}
+.rd-scope .road {
+  fill: none;
+  stroke: #2a3a2e;
+  stroke-width: 0.3;
+  stroke-dasharray: 1 0.5;
+}
+.rd-scope .town {
+  fill: #2f4a38;
+}
+.rd-scope .base-r {
+  fill: none;
+  stroke: #3d6a4c;
+  stroke-width: 0.2;
+  stroke-dasharray: 0.6 0.4;
+}
+.rd-sweep .glow {
+  fill: rgba(110, 230, 140, 0.07);
+  stroke: none;
+}
+.rd-tk {
+  animation: rd-paint 4s linear infinite;
+}
+.rd-tk.sel {
+  animation: none;
+}
+@keyframes rd-paint {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 0.6px #9effb8);
+  }
+  20% {
+    filter: none;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+/* VANTA-3 airfield: markings, lights, signs */
+.os-af,
+.os-nr {
+  max-height: 62vh;
+}
+.os-af {
+  background: #0c130e;
+}
+.os-af .mk {
+  fill: #e9e2c8;
+}
+.os-af .edge {
+  stroke: #e9e2c8;
+  stroke-width: 0.2;
+  fill: none;
+}
+.os-af .num {
+  font-size: 3.4px;
+  font-weight: 700;
+}
+.os-af .tcl,
+.os-af .stand {
+  fill: none;
+  stroke: #e0b43a;
+  stroke-width: 0.22;
+}
+.os-af .hold {
+  stroke: #e0b43a;
+  stroke-width: 0.25;
+}
+.os-af .hold.d {
+  stroke-dasharray: 0.6 0.4;
+}
+.os-af .sg {
+  fill: #111;
+  stroke: #e0b43a;
+  stroke-width: 0.15;
+}
+.os-af .sgh {
+  fill: #c0261b;
+}
+.os-af .sgt {
+  font-size: 1.5px;
+  font-weight: 700;
+  fill: #e0b43a;
+}
+.os-af .sgh + .sgt {
+  fill: #fff;
+}
+.os-af .lb.tl {
+  fill: #e0b43a;
+  font-size: 1.8px;
+}
+.os-af .fence,
+.os-af .vfence {
+  fill: none;
+  stroke: #4a5a50;
+  stroke-width: 0.25;
+  stroke-dasharray: 1.2 0.4 0.2 0.4;
+}
+.os-af .vfence {
+  stroke: #e8705a;
+}
+.os-af .proad {
+  fill: none;
+  stroke: #2a3330;
+  stroke-width: 1.2;
+}
+.os-af .na {
+  fill: #c9d4db;
+}
+.os-af .abar {
+  stroke: #3a4048;
+  stroke-width: 0.5;
+}
+.os-af .thr,
+.os-af .end,
+.os-af .papi {
+  fill: #3a4048;
+}
+.os-af .thr.on {
+  fill: #6fcf8a;
+}
+.os-af .end.on,
+.os-af .papi.r.on {
+  fill: #ff4a3a;
+}
+.os-af .papi.w.on {
+  fill: #fff;
+}
+.os-af .ils {
+  fill: none;
+  stroke: #8cc8ff;
+  stroke-width: 0.3;
+}
+.os-af .twc {
+  fill: none;
+  stroke: #8aa0ad;
+  stroke-width: 0.25;
+}
+.os-af .bund {
+  fill: none;
+  stroke: #6f8592;
+  stroke-width: 0.2;
+  stroke-dasharray: 0.6 0.4;
+}
+.os-af .bp-scale path {
+  fill: none;
+  stroke: #c9d4db;
+  stroke-width: 0.2;
+}
+.os-af .bp-scale text {
+  font-size: 1.8px;
+  fill: #c9d4db;
+}
+/* North Relay map */
+.os-nr .sea {
+  fill: #0d1c26;
+}
+.os-nr .lb.sea {
+  fill: #3d6a85;
+}
+.os-nr .iono {
+  fill: none;
+  stroke: #5a4a80;
+  stroke-width: 0.4;
+  stroke-dasharray: 2 1;
+}
+.os-nr .terr ellipse {
+  fill: none;
+  stroke: #1d2c24;
+  stroke-width: 0.25;
+}
+.os-nr .road {
+  fill: none;
+  stroke: #262e33;
+  stroke-width: 1.6;
+}
+.os-nr .beam {
+  stroke: #3a5068;
+  stroke-width: 0.15;
+  stroke-dasharray: 0.6 0.6;
+}
+.os-nr .kmk {
+  fill: #8aa0ad;
+}
+.os-nr .km {
+  font-size: 1.7px;
+}
+.os-nr .wx.dim {
+  fill: #4a5a66;
+}
+body.mobile.sheet-min .sp-split > aside,
+body.mobile.sheet-min .rd-split > aside {
+  max-height: 46px;
+  overflow: hidden;
 }
