@@ -35,6 +35,7 @@ function opsEvent(ev) {
 }
 function incoming(c) {
   if (progress.callsDone.includes(c.id)) return;
+  if (person(c.who)?.desk === 'DETAINED') return;
   if (call || quietLine() || document.hidden) {
     setTimeout(() => incoming(c), 8000);
     return;
@@ -269,6 +270,10 @@ function dial(target) {
     );
     if (!p) {
       toast('No such extension.');
+      return;
+    }
+    if (p.desk === 'DETAINED') {
+      toast('Extension suspended by the Security Office.');
       return;
     }
     who = p.id;

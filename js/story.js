@@ -159,6 +159,7 @@ function storyStart() {
   applyAtmosphere();
   // anything already triggered but not delivered (e.g. reload during the wait) is re-armed
   for (const id of progress.open) storyEvent('unlock:' + id);
+  if (progress.spy) storyEvent('spy:' + progress.spy);
 }
 
 // ---------- Technical Programs app ----------

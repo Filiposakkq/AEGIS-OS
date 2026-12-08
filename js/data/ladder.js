@@ -52,6 +52,10 @@ const DUTY = [
 const WHO_YOU_ARE =
   'The Directorate runs from numbered nodes: K-17 is the northern one (the archive, the compute hall, the watchfloor), K-12 is the analysis centre in the south, K-09 a small relay between them. You are an analyst from K-12, seconded to K-17 for this audit. You have never worked here and owe the site nothing: fresh eyes, which is why you were picked. You answer to H. Arendt of the Independent Review, not to the site: the Review checks K-17 from outside its chain of command and reports to the Inspector General. The site still trains you, issues your desks and keeps you safe (Quill, Security Office).';
 
+// added once Timea has told you (js/world.js spyOut)
+const WHO_SECRET =
+  'What Arendt does not know: you are a Board officer under cover. The Board, above the Directorate and on no list, wrote your K-12 file so Arendt would pick you, and sent you to find who is leaking channel 03. Timea is your backup.';
+
 // Medals and desk items (js/ladder.js medalsHtml): earned ones sit on your desk in Mission Control; missing ones
 // show as outlines with how to earn them. shape: medal (ribbon and disc), coin, or pin. c: ribbon colours.
 const MEDALS = [

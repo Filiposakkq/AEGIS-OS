@@ -14,14 +14,14 @@ const data = [
     size: '18.4 MB',
     subject: 'Unresolved aerial contact / optical recovery',
     photos: ['gateway', 'gateway2'],
-    body: 'An optical sensor recorded a dark, flattened object above the distant horizon near Test Sector 09. Range and scale remain unknown. A separate materials workstream was opened after a fragment was later submitted for analysis.',
+    body: 'Project GATEWAY was opened after a long-range optical sensor at Test Sector 09 recorded a dark, flattened object low over the horizon (Track 13). The attached stills are the best two frames: the object is a smudge a few pixels wide, and without a second sensor there is no range, so its size and speed are unknown. Nine days later a range team recovered a small fragment from the same sector, logged as Sample 13B, and GATEWAY gained a materials workstream to find out what it is.',
     evidence:
       'Specimen 13B; three inconsistent sensor logs; laboratory chain-of-custody form. No confirmed non-human origin.',
     assessment:
-      'An advanced manufactured alloy or measurement artifact remains more plausible than an extraterrestrial explanation. The project is held open for repeat testing.',
+      'The fragment is a manufactured alloy with an unusual surface finish. A measurement artefact or an undisclosed aircraft is far more likely than anything exotic. The project stays open until the sample can be compared with known materials.',
     lore: 'Track 13 (UA-013) is the original optical contact. The fragment later logged as Sample 13B was recovered from Test Sector 09 nine days afterwards.',
     annex:
-      'The recovery manifest contains two timestamps separated by 11 minutes. The second precedes the first. Compare with NIGHTGLASS.'
+      'The recovery manifest carries two timestamps 11 minutes apart, and the second is earlier than the first. NIGHTGLASS recorders show the same 11-minute step; see IR-022.'
   },
   {
     id: 'BP-002',
@@ -33,11 +33,12 @@ const data = [
     date: '2031-01-27',
     size: '7.8 MB',
     subject: 'Cognitive interface / human factors',
-    body: 'A program studies non-invasive neural interfaces and the reliability of human reports under stressful conditions. Phase III is awaiting an independent safety review.',
+    body: "CROWN is a human-factors programme. It tests non-invasive interfaces (headsets that read muscle and eye signals) and, more usefully, measures how reliable operators are when they report what they saw under stress, fatigue or alarm noise. The Directorate funds it because most of its intelligence starts with a person saying 'I saw something'. Phase I and II found ordinary results: tired people misjudge distances and times. Phase III would add longer night trials and is waiting for an independent safety review.",
     evidence: 'Experimental log, ethics committee minutes, anonymized calibration results.',
     assessment:
-      'No evidence of mind reading or consciousness transfer. The approved environment concerns interface accuracy only.',
-    annex: 'Phase III was placed on administrative hold at 13:47 Z. The director requested a second review.'
+      'No evidence of mind reading or anything like it. The programme concerns interface accuracy and report reliability only, and its findings are routinely cited when a sighting is assessed.',
+    annex:
+      'Phase III was placed on administrative hold at 13:47Z. The director asked for a second review because two trial volunteers work night shifts at K-17.'
   },
   {
     id: 'BP-003',
@@ -50,12 +51,12 @@ const data = [
     size: '12.1 MB',
     subject: 'Unidentified aerial phenomena',
     photos: ['uap', 'uap2'],
-    body: 'The UAP task force reviews a collection of unresolved aerial observations from sensor feeds. Most entries have ordinary candidate explanations.',
+    body: 'BLUEBOOK-2 is the Unidentified Aerial Phenomena Task Force (UAPTF). It collects aerial tracks that the radar and infrared systems could not identify and works through them one by one. The attached infrared stills come from Track 07, its oldest open case. Four tracks are open: 07, 11, 12 and 13. Most past cases closed as balloons, birds, airliners seen at odd angles, or faults in how sensor data is stamped and stored.',
     evidence: 'IR stills, radar track extracts, calibration records and operator notes.',
     assessment:
-      'Unknown classification is not proof of exotic technology. Sensor artifacts and aircraft are priority hypotheses.',
+      'An unknown is not a discovery. The task force ranks sensor artefacts and ordinary aircraft first, and closes a case only when one explanation fits every log.',
     annex:
-      'Track UAPTF-07 was logged in two incompatible coordinate frames. Engineering is reviewing the transformation.'
+      'Track 07 was logged in two coordinate frames that cannot both be true. Engineering is reviewing the conversion code (see IR-024).'
   },
   {
     id: 'BP-004',
@@ -67,11 +68,13 @@ const data = [
     date: '2031-01-20',
     size: '3.9 MB',
     subject: 'Predictive modeling / clock integrity',
-    body: 'A research group runs JANUS, a forecasting model that predicts equipment failure and clock drift across the black network, scored at an 11-minute horizon. A recurring clock offset was flagged.',
+    body: "JANUS is a forecasting model. It watches the black network, the Directorate's closed internal network, and predicts which equipment will fail and how far each clock will drift, so that engineers can act before a fault. It is scored on how often it is right eleven minutes (660 seconds) ahead. It went into service on K-17 in April 2027 and has been unusually accurate. In January the project team flagged a recurring clock offset that JANUS could not explain in its own logs.",
     evidence: 'Timing traces and benchmark reports.',
-    assessment: 'Most likely a software clock fault. Nothing here points to time travel.',
+    assessment:
+      "Most likely a software clock fault in the model's own timing. The project is on HOLD while the offset is investigated; nothing here suggests anything beyond a bug.",
     lore: 'JANUS entered service on K-17 in April 2027. The project was placed on HOLD on 2031-01-20. The shutdown order lists the current instance only; the original instance from before the 2029 renovation is not mentioned.',
-    annex: 'The drift has a period of 660 seconds. Verify against the internal audit index.'
+    annex:
+      'The offset repeats every 660 seconds, the same as the forecast horizon. Check it against the internal audit index (AU-066).'
   },
   {
     id: 'OP-010',
@@ -84,10 +87,11 @@ const data = [
     size: '542 KB',
     subject: 'Daily facility status / North Relay station',
     photos: ['polar'],
-    body: 'Routine facility report for the North Relay station: power redundancy, vault inventory, cooling and communications all pass inspection.',
+    body: 'The daily status report from the North Relay, the polar station that passes black-network traffic between the northern sites and K-17. The duty officer checks power, the backup generators, the archive vault, cooling and the antenna links each morning and signs the report. The photo is the standard exterior view from the mast camera. Today every system passed.',
     evidence: 'Maintenance tickets and signed shift handover.',
-    assessment: 'No incident requiring escalation.',
-    annex: 'One archive indexing exception remains unresolved.'
+    assessment: 'No incident needs escalation. The station is running normally.',
+    annex:
+      'One archive indexing exception is still open from last week. It is a filing error, not a fault, and is tracked separately (see OP-013).'
   },
   {
     id: 'IR-018',
@@ -99,10 +103,11 @@ const data = [
     date: '2031-01-26',
     size: '1.2 MB',
     subject: 'Rumored hidden lunar relay',
-    body: 'An online story alleges a dormant relay on the far side of the Moon. The Directorate assembled an open-source rumor assessment.',
+    body: 'GLASS HORIZON is a story that spread on forums last year: a hidden relay station on the far side of the Moon, supposedly built decades ago and still transmitting. The Directorate keeps a file on rumours like this because staff and the public ask about them, and because how a rumour spreads is useful to know (see PS-019). This review collected the original posts and the images they used.',
     evidence: 'Anonymous posts and inconsistent imagery; no authenticated physical evidence.',
-    assessment: 'No credible evidence supports a clandestine lunar base or relay.',
-    annex: 'The alleged coordinates originate from a forum post, not a sensor record.'
+    assessment:
+      "No credible evidence supports a hidden lunar relay or base. The images are edited public photos, and the 'signal' recordings are ordinary radio noise.",
+    annex: 'The alleged coordinates were first posted on a forum; they match no sensor record anywhere.'
   },
   {
     id: 'RT-013',
@@ -114,10 +119,11 @@ const data = [
     date: '2031-01-28',
     size: '24.5 MB',
     subject: 'Materials characterization',
-    body: 'Metallurgical testing describes unusual surface anisotropy in a sample associated with the GATEWAY collection.',
-    evidence: 'Microscopy and spectroscopy logs, with incomplete controls.',
-    assessment: 'Repeat with known industrial reference materials before any origin inference.',
-    annex: 'A calibration standard was incorrectly labelled. Re-analysis pending.'
+    body: 'Sample 13B is the small fragment recovered from Test Sector 09 nine days after the GATEWAY optical contact. Under the microscope its surface reflects light differently depending on the angle: materials scientists call this anisotropy, and it is common in rolled or coated metals. The first tests used incomplete controls, the known reference samples that every result should be compared with, so this report records what was seen and not what it means.',
+    evidence: 'Microscopy and spectroscopy logs. The control set for this run was incomplete.',
+    assessment:
+      'Repeat the tests beside known industrial reference materials before saying anything about where the sample came from.',
+    annex: 'One calibration standard turned out to be mislabelled. The run is being repeated (see RT-014 and RT-015).'
   },
   {
     id: 'AN-014',
@@ -130,10 +136,11 @@ const data = [
     size: '8.2 MB',
     subject: 'Deep-ocean acoustic anomaly',
     photos: ['ocean', 'ocean2'],
-    body: 'A seabed hydrophone array recorded an unusual repeating pattern in the North Atlantic. The trace contains a gap in its acquisition clock.',
-    evidence: 'Hydrophone records; incomplete recorder diagnostics.',
-    assessment: 'Natural sounds or equipment interference could explain it.',
-    annex: 'The gap is 660 seconds. Audit record 0x00 may contain the related timing report.'
+    body: "NIGHTGLASS is a hydrophone survey of a deep-water site in the North Atlantic: underwater microphones on the seabed, plus an ROV (a remotely operated submarine) for pictures. The array keeps recording a short repeating sound from the area around Contact 118, the structure in the photos. The recordings also show a gap in the recorder's clock, as if a stretch of time was skipped.",
+    evidence: 'Hydrophone recordings; recorder diagnostics, which are incomplete.',
+    assessment:
+      'Natural sound, a passing ship or equipment interference could explain the pattern. The clock gap is more likely a recorder fault than anything else.',
+    annex: 'The clock gap is exactly 660 seconds. The internal audit record 0x00 may hold the related timing report.'
   },
   {
     id: 'UA-007',
@@ -146,10 +153,11 @@ const data = [
     size: '42.2 MB',
     subject: 'Infrared track review',
     photos: ['uap', 'uap2'],
-    body: 'Infrared imagery records a distant bright target without a verified range estimate.',
-    evidence: 'One IR sequence, incomplete range metadata.',
-    assessment: 'Speed and altitude cannot be reliably determined without valid range information.',
-    annex: 'The sensor frame was duplicated by the ingestion pipeline. The duplicate was indexed first.'
+    body: 'Track 07 is the oldest open case of the aerial task force. A long-range infrared camera picked up a bright point far off, held it for several seconds, then lost it. The two attached frames are the clearest. Because only one sensor saw it, there is no distance, and without distance the camera cannot tell a small nearby object from a large far one.',
+    evidence: 'One infrared sequence. Range information is missing.',
+    assessment: 'Speed and altitude cannot be worked out without a distance. The track stays unresolved.',
+    annex:
+      'The ingest software, which writes incoming sensor data into the archive, duplicated one frame, and the duplicate was filed first (see AN-024).'
   },
   {
     id: 'BIO-004',
@@ -161,10 +169,10 @@ const data = [
     date: '2031-01-22',
     size: '812 KB',
     subject: 'Laboratory quality assurance',
-    body: 'Routine environmental monitoring of a research laboratory. No anomalous organisms were identified.',
+    body: "Every research laboratory used by the Directorate is sampled each month: air, water and surfaces are swabbed and cultured to make sure nothing is growing where it should not. This is that month's report for the materials laboratory that handles samples like 13B. Every sample came back normal.",
     evidence: 'Sanitation and environmental quality logs.',
-    assessment: 'Normal operation; no evidence of an unusual biological agent.',
-    annex: 'All quality assurance exceptions were closed.'
+    assessment: 'Normal operation. Nothing unusual was found.',
+    annex: 'All quality exceptions from last month (a late filter change, a missed swab) are closed.'
   },
   {
     id: 'PS-019',
@@ -176,10 +184,11 @@ const data = [
     date: '2031-01-19',
     size: '2.7 MB',
     subject: 'Analysis of misinformation narratives',
-    body: 'Directorate analysts evaluate how unsupported stories spread through repeated reposting and misattributed photographs.',
+    body: 'A study of how unsupported stories spread. Analysts followed a dozen rumours from their first post to their peak: most began with a misread photo or a joke, and grew because people reposted them, each time adding certainty that the original never had. The Directorate keeps the Conspiracy Tracking files for this reason, and uses the study to train analysts.',
     evidence: 'Example dataset and source evaluation notes.',
-    assessment: 'Independent corroboration matters more than repetition.',
-    annex: 'No operational influence campaign is described.'
+    assessment:
+      'Many people repeating a claim is not evidence for it. Only independent sources that did not copy each other count.',
+    annex: 'The study describes no influence operation and none was run.'
   },
   {
     id: 'OS-052',
@@ -191,10 +200,11 @@ const data = [
     date: '2031-01-23',
     size: '891 KB',
     subject: 'HAARP / weather control rumor',
-    body: 'An open-source review of the claim that HAARP controls weather.',
+    body: "MIRROR LAKE is the Directorate's file on a well-known claim: that a high-latitude ionospheric research station (HAARP) can steer weather or trigger earthquakes. The station is real and its research is published: it heats a small patch of the upper atmosphere with radio waves to study it. The claim usually appears after a big storm, with an old photo of the antenna field.",
     evidence: 'Publicly described ionospheric research and unsupported online allegations.',
-    assessment: 'There is no credible evidence HAARP controls weather or causes earthquakes.',
-    annex: 'The file is retained to track recurring misattribution.'
+    assessment:
+      'No credible evidence links the station to weather or earthquakes. The energy involved is tiny compared with any storm.',
+    annex: 'The file is kept to track how often the same claim is recycled after each new disaster.'
   },
   {
     id: 'OS-063',
@@ -206,10 +216,11 @@ const data = [
     date: '2031-01-21',
     size: '1.8 MB',
     subject: 'Underground facility legends',
-    body: 'A dossier compiles legends about vast hidden underground networks.',
+    body: "RED MERIDIAN collects stories about a vast network of hidden tunnels and cities under several countries. Some underground facilities really exist: bunkers, data stores, transit tunnels, and K-17's own Sublevel 4. The stories take these real places and join them into one secret system, usually with a map.",
     evidence: 'Anonymous claims and unsourced illustrations; no independently authenticated maps.',
-    assessment: 'Some real underground facilities exist, but extraordinary network claims are unverified.',
-    annex: 'One alleged map is an edited public utility diagram.'
+    assessment:
+      'Real underground sites exist, but nothing supports a connected network. The maps do not survive checking.',
+    annex: 'One widely shared map is an edited public utility diagram (see OS-079).'
   },
   {
     id: 'OS-077',
@@ -221,10 +232,10 @@ const data = [
     date: '2031-01-18',
     size: '740 KB',
     subject: 'CERN / dimensional portal rumor',
-    body: 'A rumor review of claims that a particle accelerator opens portals.',
-    evidence: 'Online speculation; no verified experimental observations of a portal.',
-    assessment: 'No credible evidence supports dimensional portals at CERN.',
-    annex: 'The widely circulated "portal" image is concept art from a 2019 film poster.'
+    body: "BLUE ROOM is the file on the claim that a large particle accelerator opens 'portals' to other dimensions. The accelerator is a real physics laboratory that smashes particles together to study them; its experiments are published. The rumour started from a mistranslated interview and a dramatic image.",
+    evidence: 'Online posts; no experiment anywhere has observed anything like a portal.',
+    assessment: 'No credible evidence supports the portal claim.',
+    annex: "The widely shared 'portal' image is concept art from a 2019 film poster."
   },
   {
     id: 'IMG-003',
@@ -237,12 +248,12 @@ const data = [
     size: '18.6 MB',
     subject: 'Remote facility / aerial survey',
     photos: ['vanta3-sat'],
-    body: 'An orbital still of Outpost VANTA-3: a remote desert compound with perimeter roads and a runway. Coordinates are withheld.',
-    evidence: 'Aerial still; facility grid; coordinates withheld.',
+    body: "An orbital still of Outpost VANTA-3, the Directorate's desert airfield: a runway, two hangars, a watch tower and a ring of perimeter roads. It is the standard reference image used to plan and check work there. The exact coordinates are withheld from this copy, as for every VANTA-3 image.",
+    evidence: 'Aerial still; facility grid. Coordinates withheld.',
     assessment:
-      'The imagery is consistent with a compartmented installation, but its exact purpose is not established.',
+      'The picture fits a compartmented installation: parts of it are run by programmes that K-17 staff are not cleared for. Its exact purpose is not shown by the image.',
     annex:
-      'The north service road appears to terminate at a structure not present in the VANTA-3 facility inventory. It belongs to the IRON VEIL compartment.'
+      'The north service road ends at a structure that is not in the VANTA-3 inventory. It belongs to the IRON VEIL compartment, which the site chief is not read into.'
   },
   {
     id: 'IMG-004',
@@ -255,11 +266,12 @@ const data = [
     size: '21.2 MB',
     subject: 'Thermal survey / hangar complex',
     photos: ['thermal', 'thermal2'],
-    body: 'A monochrome thermal still of Hangar 2, the IRON VEIL hangar at the south end of VANTA-3, under infrared observation.',
+    body: 'A thermal (infrared) still of Hangar 2 at the south end of VANTA-3. Warm things show bright. Hangar 2 belongs to IRON VEIL, a test-aircraft programme run separately from K-17, so this camera is pointed at a building whose contents the analysts are not allowed to know.',
     evidence: 'Thermal still; camera overlay; sensor metadata.',
     assessment:
-      'Bright regions are not sufficient to identify objects or establish activity. Range and calibration are unavailable.',
-    annex: 'Thermal contrast changes across the western apron. Engineering requests a second pass.'
+      'Bright patches alone cannot identify an object or prove activity. Without range and calibration, the picture shows only that parts of the hangar are warm.',
+    annex:
+      'The heat pattern changes across the western apron between passes. Engineering has asked for a second pass (see INC-025 and AN-022).'
   },
   {
     id: 'AN-019',
@@ -272,11 +284,11 @@ const data = [
     size: '32.4 MB',
     subject: 'Deep-ocean acoustic / visual survey',
     photos: ['ocean', 'ocean2'],
-    body: 'A remotely operated vehicle image of an angular, wreck-like structure on a deep seabed in the North Atlantic. Classification of the structure is provisional.',
-    evidence: 'ROV still; acoustic trace; site notes.',
+    body: "An ROV photograph from the NIGHTGLASS survey: an angular, wreck-like shape on the seabed, deeper than any shipwreck on the charts for this area. The ROV pilots logged it as Contact 118. Its outline is blurred by silt and low light, so this survey records it as 'provisional': the team could not yet say what it is.",
+    evidence: 'ROV still; acoustic trace; dive notes.',
     assessment:
-      'The shape could represent wreckage, geology or an imaging artifact. No extraordinary origin is established.',
-    annex: 'A repeating acoustic return appears in the acoustic log 660 seconds after the first image frame.'
+      'Wreckage, rock or an imaging effect could all explain the shape. Nothing extraordinary is established (see OC-118 for the closer look).',
+    annex: 'The repeating acoustic return appears in the sound log 660 seconds after the first image frame.'
   },
   {
     id: 'SYS-017',
@@ -289,10 +301,12 @@ const data = [
     size: '9.8 MB',
     subject: 'Compute infrastructure / thermal management',
     photos: ['server', 'server2'],
-    body: 'An infrastructure still showing a secure server corridor and high-density compute racks used by the AEGIS black node.',
-    evidence: 'Server-room still; rack telemetry; maintenance record.',
-    assessment: 'Cooling and power redundancy are nominal. Hardware inventory matches procurement lot PC-202.',
-    annex: 'Rack row C shows a temporary 4.2°C differential during the load test.'
+    body: "The K-17 compute hall, Hall C: rows of high-density racks that run the black network's archive, search and models, cooled by a liquid loop. The photos are the main corridor and rack row C. Engineering logs its temperature and power every few seconds and files this summary after each load test.",
+    evidence: 'Hall still; rack telemetry; maintenance record.',
+    assessment:
+      'Cooling and power redundancy are normal. The hardware matches what was bought under procurement lot PC-202.',
+    annex:
+      'Rack row C ran 4.2°C warmer than the rest during the load test, briefly. Its far end sits against the wall above Sublevel 4.'
   },
   {
     id: 'IMG-005',
@@ -305,10 +319,10 @@ const data = [
     size: '14.3 MB',
     subject: 'Runway and apron activity log',
     photos: ['vanta3-sat', 'vanta3-sat-2'],
-    body: 'Recent orbital passes show apron movement, perimeter vehicle tracks and intermittent runway lighting at Outpost VANTA-3.',
-    evidence: 'Two orbital stills, one perimeter note, one maintenance excerpt.',
-    assessment: 'Patterns are consistent with controlled night operations and scheduled logistics.',
-    annex: 'Vehicle tracks converge near the western hangar before the 14:12Z pass.'
+    body: 'Two recent orbital passes over VANTA-3, compared side by side. They show aircraft moving on the apron, fresh vehicle tracks on the perimeter roads and runway lights switched on at night. This is what the watchfloor uses to confirm that flights and deliveries happened as planned.',
+    evidence: 'Two orbital stills, a perimeter note and a maintenance excerpt.',
+    assessment: 'Everything fits planned night flying and scheduled deliveries.',
+    annex: 'Vehicle tracks meet near the western hangar shortly before the 14:12Z pass.'
   },
   {
     id: 'INF-022',
@@ -321,10 +335,11 @@ const data = [
     size: '6.1 MB',
     subject: 'Cooling corridor and cryogenic distribution',
     photos: ['server', 'server2'],
-    body: 'Facility engineering logged a transient rise in return temperature within the primary coolant corridor during a peak compute interval.',
-    evidence: 'Rack telemetry, coolant loop charts, corridor stills.',
-    assessment: 'The event remained inside acceptable margins. No hardware risk threshold was crossed.',
-    annex: 'Rack row C and the west manifold show the highest transient delta.'
+    body: 'The coolant loop carries cold liquid to the racks in Hall C and takes the heat away. During a period of heavy computing, the return temperature (how warm the liquid comes back) rose for a short while. Engineering audited the loop to make sure no rack came close to overheating. The photos show the cooling corridor.',
+    evidence: 'Rack telemetry, coolant charts and corridor stills.',
+    assessment: 'The rise stayed inside safe limits. No hardware was at risk.',
+    annex:
+      'Rack row C and the west manifold showed the largest rise. They also sit nearest the unlisted feeder that supplies something below the hall.'
   },
   {
     id: 'UA-011',
@@ -336,7 +351,7 @@ const data = [
     date: '2031-01-28',
     size: '22.8 MB',
     subject: 'Secondary infrared track review',
-    body: 'A second long-range infrared observation was captured under poor atmospheric conditions, producing bloom around the target and unstable lock behavior.',
+    body: "Track 11 is a second long-range infrared sighting, made on a night of poor visibility. Moisture in the air made the target glow and spread (bloom), and the camera's automatic lock kept jumping on and off it. The operator wrote down the gain settings, how much the camera was amplifying the picture, so the frames could be checked later.",
     evidence: 'Infrared stills, operator notation, sensor gain settings.',
     assessment:
       'Insufficient range data prevents a definitive kinematic assessment. Atmospheric bloom is the most likely cause.',
@@ -353,11 +368,11 @@ const data = [
     size: '11.6 MB',
     subject: 'Recovered object imaging sequence',
     photos: ['sample-13b'],
-    body: 'A materials imaging session recorded changing surface reflections across a thin recovered object under rotating illumination.',
-    evidence: 'Imaging plates, reflectance notes, materials bench log.',
+    body: 'A bench session photographing the thin recovered object later logged as Sample 13B. The laboratory turned the light around it in steps and recorded how the surface reflected at each angle; the attached plate is one of these. The reflections change strongly with direction, which is what started the materials questions in RT-013.',
+    evidence: 'Imaging plates, reflectance notes and the bench log.',
     assessment:
-      'Surface behavior suggests a structured manufactured finish. Origin unknown until the comparison tests are done.',
-    annex: 'Image plate three was catalogued under two adjacent timestamps.'
+      'The surface looks like a structured, manufactured finish. Where it came from cannot be said until the comparison tests are done (RT-015).',
+    annex: 'Plate three was catalogued twice, under two timestamps eleven minutes apart.'
   },
   {
     id: 'AE-021',
@@ -370,12 +385,12 @@ const data = [
     size: '9.4 MB',
     subject: 'Night watchfloor summary / cross-domain monitoring',
     photos: ['vanta3-sat', 'thermal'],
-    body: 'The watchfloor brief consolidates overnight facility reporting, orbital collection tasking and anomaly triage for the K-17 operations cycle.',
-    evidence: 'Orbital overview, thermal pass, duty-officer note, network digest.',
+    body: 'The watchfloor brief is the overnight summary read at the morning meeting. It gathers facility reports, satellite tasking and anything flagged as odd across every desk. The attached stills are the orbital overview of VANTA-3 and a thermal pass of Hangar 2, the two items the night shift looked at most.',
+    evidence: "Orbital overview, thermal pass, duty officer's note, network digest.",
     assessment:
-      'No single event exceeded escalation thresholds, but Track 07 and NIGHTGLASS remain linked by timing anomalies.',
+      'Nothing crossed the threshold for waking a senior officer, but Track 07 and NIGHTGLASS are still linked by their timing.',
     lore: 'The watchfloor duty board was wiped at 04:41Z and reconstructed from operator recollection. The reconstruction includes a handover signed by operator 47-8, which nobody on shift remembers.',
-    annex: 'Analysts tagged the same 660-second interval across three compartments before dawn.'
+    annex: 'Before dawn, three different desks tagged the same 660-second interval in their own data.'
   },
   {
     id: 'SG-204',
@@ -388,10 +403,10 @@ const data = [
     size: '16.8 MB',
     subject: 'Encrypted burst traffic / high-latitude relay',
     photos: ['polar', 'signal'],
-    body: 'A burst transmission was logged across a cold-weather relay path and mirrored into the secure processing hall for decoding.',
-    evidence: 'Carrier snapshot, rack capture log, partial key schedule, relay routing trace.',
-    assessment: 'Traffic origin remains masked. Timing overlap with Track 07 is under review.',
-    annex: 'One packet header resolves to a route that should not exist inside the internal registry.'
+    body: "The North Relay passes black-network traffic between the polar sites and K-17. This intercept records a short encrypted burst that crossed the relay and was copied to Hall C for decoding. The photos show the relay and the burst's spectrum: the bright stripe is the carrier, the radio wave the data rides on.",
+    evidence: 'Carrier snapshot, capture log, a partial key schedule and the routing trace.',
+    assessment: 'The sender is hidden. The burst arrived at the same time as Track 07, which is being checked.',
+    annex: 'One packet header points to a route that should not exist in the internal registry.'
   },
   {
     id: 'OC-118',
@@ -404,11 +419,11 @@ const data = [
     size: '28.7 MB',
     subject: 'Seabed structure / visual reacquisition',
     photos: ['ocean', 'ocean2'],
-    body: 'A second dive reacquired the submerged structure at a shallower angle, revealing stepped geometry and a debris shadow field beyond the main hull.',
-    evidence: 'ROV stills, sonar contour map, sediment log, acoustic return snapshot.',
-    assessment: 'The structure is manufactured, heavily degraded and incomplete. Source and age are unresolved.',
+    body: 'A second dive reached Contact 118 from a shallower angle. This time the shape is clearer: stepped sections like modules, a long hull and a field of debris spreading away from it. The ROV also mapped it with sonar (sound) to get the outline in the dark. The second photo is the one to enhance.',
+    evidence: 'ROV stills, sonar contour map, sediment log and an acoustic snapshot.',
+    assessment: 'The structure is man-made, badly decayed and incomplete. Who built it, and when, is not yet known.',
     lore: 'Archive custodian L. Orlov has matched the hull plan to the 1984 NIGHTGLASS listening station recorded in the unmigrated North Annex files (AR-053). The stepped modules match its construction drawings (EQ-302).',
-    annex: 'The second camera path recorded a brief light reflection from an otherwise dark opening.'
+    annex: 'On the second camera path, a brief light reflects from inside an opening that should be dark.'
   },
   {
     id: 'IF-090',
@@ -421,11 +436,11 @@ const data = [
     size: '6.8 MB',
     subject: 'Compute hall expansion / cooling corridor retrofit',
     photos: ['server', 'server2'],
-    body: 'Expansion planning proposes an additional liquid-cooled corridor, segmented power isolation and a second secure analysis bay adjacent to Hall C.',
-    evidence: 'Facility stills, thermal budget, equipment plan, coolant loop analysis.',
+    body: 'A plan to expand Hall C: a second liquid-cooled corridor, separate power zones and a new secure analysis bay next to the hall. The photos show the existing corridor the new one would mirror. Construction would need the west service tunnel closed for six hours.',
+    evidence: 'Facility stills, heat budget, equipment plan and coolant analysis.',
     assessment:
-      'Projected capacity increase is sufficient for live ingest, archival search and offline model workloads.',
-    annex: 'Temporary construction routing will bypass the west service tunnel for six hours.'
+      'The expansion would give enough capacity for live intake, archive search and offline models for several years.',
+    annex: 'During construction, power and cable routes would bypass the west service tunnel for six hours.'
   },
   {
     id: 'IM-303',
@@ -438,11 +453,10 @@ const data = [
     size: '19.1 MB',
     subject: 'Composite perimeter atlas / dusk pass',
     photos: ['vanta3-sat', 'thermal'],
-    body: 'A dusk orbital pass and a thermal night pass were merged into a single perimeter atlas for outpost review and route confirmation.',
-    evidence: 'High-altitude dusk capture, thermal overlay, route note, tower activity log.',
-    assessment:
-      'Perimeter traffic is regular and controlled. Hangar heat signatures indicate routine sortie preparation.',
-    annex: 'The southern service road shows one unplanned stop lasting three minutes.'
+    body: 'A composite map of the VANTA-3 perimeter, made by laying a dusk satellite pass over a thermal night pass. It lets the watchfloor check that vehicles keep to the planned routes and that the hangars warm up when a flight is planned.',
+    evidence: 'Dusk orbital capture, thermal overlay, a route note and the tower log.',
+    assessment: 'Perimeter traffic is regular. The hangar heat matches aircraft being readied for a flight.',
+    annex: 'One vehicle stopped on the southern service road for three minutes where no stop is planned.'
   },
   {
     id: 'FO-031',
@@ -455,12 +469,12 @@ const data = [
     size: '4.8 MB',
     subject: 'Night perimeter observation / sector west',
     photos: ['site', 'site2'],
-    body: 'Field team 3 logged intermittent vehicle movement beyond the western service road. No personnel approached the outer fence during the observation window.',
-    evidence: 'Shift notes, two optical stills, vehicle-light estimate, perimeter sensor export.',
+    body: "Field team 3 watched the western side of VANTA-3 overnight from the perimeter road. They saw vehicle lights moving now and then beyond the western service road, outside the fence. Nobody came near the outer fence. The two stills are the clearest frames from the team's camera.",
+    evidence: 'Shift notes, two optical stills, a vehicle-light estimate and the perimeter sensor export.',
     assessment:
-      'The movement is consistent with authorized logistics, but the vehicle was absent from the dispatch ledger.',
+      'The movement fits authorised supply traffic, but the vehicle is not in the dispatch ledger, the list of vehicles sent out.',
     lore: 'The same three-minute stop appears in the VANTA-3 perimeter atlas and a later satellite pass.',
-    annex: 'The driver-side door appears to open in one still. No corresponding heat signature is present.'
+    annex: "In one still the driver's door seems to open. The thermal camera shows no warm body getting out."
   },
   {
     id: 'FO-032',
@@ -473,12 +487,11 @@ const data = [
     size: '12.6 MB',
     subject: 'Remote vehicle deployment / seabed contact',
     photos: ['ocean', 'ocean2'],
-    body: 'The remotely operated vehicle completed a second survey pass over the submerged structure. The camera recorded stepped geometry, sediment disturbance and a short-lived reflection near the aft opening.',
-    evidence: 'ROV stills, depth telemetry, sonar return, pilot notes.',
-    assessment:
-      'The contact remains compatible with wreckage or a geological formation modified by human activity. Age and origin are undetermined.',
+    body: 'The ROV made its second survey pass over the structure on the seabed (Contact 118). Its camera recorded stepped sections, stirred-up sediment and a short reflection near the opening at the back. The pilots steer it by cable from the ship KESTREL above. The photos are the two clearest frames.',
+    evidence: "ROV stills, depth telemetry, sonar return and the pilots' notes.",
+    assessment: 'The contact could still be wreckage or rock shaped by human work. Its age and origin are not known.',
     lore: 'The camera timestamp and hydrophone recorder differ by exactly 660 seconds after the first descent.',
-    annex: 'Frame 118 is present in the camera buffer but missing from the exported mission reel.'
+    annex: "Frame 118 is in the camera's memory but missing from the exported dive video."
   },
   {
     id: 'FO-033',
@@ -491,12 +504,12 @@ const data = [
     size: '1.9 MB',
     subject: 'Shift handover / overnight watch',
     photos: ['server'],
-    body: 'The outgoing watch officer transferred control of the K-17 floor to the morning team. All standard channels were reported nominal except the archive index mirror.',
-    evidence: 'Signed handover, console event list, system status capture.',
+    body: "The record of this morning's watchfloor handover, when the night team passed the K-17 floor to the day team. Every channel was reported normal except the archive index mirror, which copies the archive index to a second store. The outgoing officer signs, the incoming officer signs, and a paper copy is kept.",
+    evidence: 'Signed handover, console event list and a system status capture.',
     assessment:
-      'The index mirror issue is likely administrative. A missing acknowledgment from one terminal remains unresolved.',
+      'The mirror problem is probably administrative. One terminal never confirmed the handover; that is still open.',
     lore: 'The handover contains a signature for operator 47-8, although the roster lists that operator as off-site.',
-    annex: 'A pencil note at the bottom of the printed copy reads: DO NOT RECONCILE THE SECOND CLOCK.'
+    annex: 'Someone wrote in pencil at the bottom of the printed copy: DO NOT RECONCILE THE SECOND CLOCK.'
   },
   {
     id: 'FO-034',
@@ -509,11 +522,11 @@ const data = [
     size: '3.2 MB',
     subject: 'Thermal discrepancy / hangar inspection',
     photos: ['thermal', 'thermal2'],
-    body: 'A maintenance team inspected the western apron after a thermal pass showed a persistent warm region near Hangar 2.',
-    evidence: 'Thermal stills, maintenance ticket, generator inspection and door sensor log.',
-    assessment: 'The heat source was traced to a ground power unit operating beyond its scheduled window.',
+    body: 'A thermal pass showed a warm patch near Hangar 2 that would not go away, so a maintenance team walked the western apron to find the cause. They checked generators, doors and the ground power units that plug into parked aircraft. The stills show the patch before and after.',
+    evidence: 'Thermal stills, the maintenance ticket, a generator inspection and the door sensor log.',
+    assessment: 'A ground power unit had been left running beyond its scheduled time. Switched off; the patch faded.',
     lore: 'The generator service ticket was created before the thermal anomaly was reported.',
-    annex: 'The service record carries a second handwritten equipment number that is not in the asset database.'
+    annex: 'The service record has a second, handwritten equipment number that is not in the asset database.'
   },
   {
     id: 'PR-101',
@@ -525,7 +538,7 @@ const data = [
     date: '2031-01-28',
     size: '920 KB',
     subject: 'Compartment access / operator status',
-    body: 'A routine clearance review was opened after the watchfloor handover contained an unverified signature attributed to operator 47-8.',
+    body: "Every operator has a slot number and a badge. This clearance review was opened because this morning's watchfloor handover (FO-033) carries a signature for operator slot 47-8, and nobody could confirm who that is. The review checks the roster, the access-control logs and asks the shift supervisor for a statement.",
     evidence: 'Roster extracts, access-control audit, supervisor statement.',
     assessment: 'The access record may reflect a delayed synchronization between K-17 and the personnel registry.',
     lore: 'The badge was recorded at K-17 while its assigned holder was listed on a transport manifest 600 km away. Operator slot 47-8 was retired with service account op-47-8 during the 2029 renovation.',
@@ -543,9 +556,9 @@ const data = [
     date: '2031-01-26',
     size: '640 KB',
     subject: 'Temporary reassignment / northern relay',
-    body: 'A technical analyst was reassigned from Site K-17 to the northern relay station for a scheduled maintenance rotation.',
+    body: 'A technical analyst from K-17 was sent to the North Relay for a scheduled maintenance rotation, a normal few weeks away from the main site. The order, travel paperwork and roster entry are all in place; only the return date is missing.',
     evidence: 'Transfer order, travel authorization, duty roster.',
-    assessment: 'The reassignment is routine. The return date requires confirmation from logistics.',
+    assessment: 'Routine. Logistics needs to confirm the return date.',
     lore: 'The receiving station acknowledged the analyst by initials only; the signature field remains blank.',
     annex:
       'A duplicate transfer order exists under a different personnel number. Both were raised by the same automated roster job.'
@@ -560,7 +573,7 @@ const data = [
     date: '2031-01-28',
     size: '2.1 MB',
     subject: 'Witness account / 04:41Z watchfloor event',
-    body: 'An anonymized watch officer described a brief interruption in the wall display and a second clock appearing to advance while the primary display remained unchanged.',
+    body: 'A watch officer, anonymised for this record, described what she saw at 04:41Z: the wall display flickered, and for a moment a second clock appeared and kept running while the main clock stood still. Her name is withheld because she asked for it to be, and witnesses talk more freely that way.',
     evidence: 'Interview transcript, interviewer notes, redacted audio index.',
     assessment: 'The account is uncorroborated and may reflect fatigue or display synchronization behavior.',
     lore: 'The witness independently described a tone that matches the spectral peak in SG-206. She timed the second clock against her wristwatch: it ran eleven minutes ahead and did not drift.',
@@ -577,9 +590,10 @@ const data = [
     size: '1.4 MB',
     subject: 'North relay station / inbound equipment',
     photos: ['polar'],
-    body: 'A scheduled cargo transfer delivered power conditioning equipment, optical components and replacement antenna controls to the northern relay.',
+    body: "The North Relay gets supplies by air when the weather allows. This manifest covers one delivery: power conditioning units (which smooth the station's electricity), optical parts and replacement antenna controls. Station staff counted everything off the aircraft and signed for it. The photo is the station on delivery day.",
     evidence: 'Cargo manifest, receiving signature, exterior station still.',
-    assessment: 'The shipment is routine. One sealed case was not listed on the outbound manifest.',
+    assessment:
+      'A routine delivery, except for one sealed case that is not on the outbound manifest from the sending depot.',
     lore: 'The sealed case was assigned a storage location that does not appear on the station floor plan.',
     annex: 'The receiving signature matches a technician whose contract ended two years earlier.'
   },
@@ -594,9 +608,9 @@ const data = [
     size: '2.8 MB',
     subject: 'Power fluctuation / station autonomy',
     photos: ['polar'],
-    body: 'The relay station recorded a short load increase followed by a period of reduced draw. The backup generator did not report a corresponding start event.',
+    body: "The North Relay's power log shows a short rise in load, then a stretch where the station drew less power than its equipment needs. When power drops, the backup generator should start and log it. It did not.",
     evidence: 'Power telemetry, generator controller export, maintenance note.',
-    assessment: 'Probably a faulty meter. This alone does not prove anyone drew power without permission.',
+    assessment: 'Probably a faulty meter. On its own this does not show anyone drawing power without permission.',
     lore: 'The reduced-draw interval matches the timestamp gap in the polar carrier intercept.',
     annex: 'The raw controller export contains one record with a timestamp of 00:00:00.'
   },
@@ -610,9 +624,9 @@ const data = [
     date: '2031-01-28',
     size: '780 KB',
     subject: 'Recovered material / transfer history',
-    body: 'This ledger tracks the transfer of sample 13B from the initial collection team to the K-17 materials laboratory.',
+    body: 'The custody ledger for Sample 13B: every hand it passed through, from the range team that picked it up at Test Sector 09 to the K-17 materials laboratory, with the seal number, a signature and the storage temperature at each step.',
     evidence: 'Seal register, receiving signatures, storage temperature log.',
-    assessment: 'The chain is complete except for one duplicate receipt generated during the K-17 intake process.',
+    assessment: 'The chain is complete apart from one duplicate receipt created during K-17 intake.',
     lore: 'Both receipts list the same container weight, but their recorded times differ by eleven minutes.',
     annex: 'The duplicate receipt references cabinet 0x00, which is not listed in the laboratory inventory.'
   },
@@ -626,10 +640,10 @@ const data = [
     date: '2031-01-28',
     size: '3.7 MB',
     subject: 'Cross-node time synchronization / 660-second offset',
-    body: 'An audit compared clock sources across K-17, VANTA-3 and the northern relay after multiple records showed inconsistent ordering.',
+    body: 'The archive showed records in the wrong order: replies before questions, receipts before deliveries. This audit compared the clocks at K-17, VANTA-3 and the North Relay to find out why. It checked NTP (the network time service every computer uses to set its clock), the local crystal oscillators and the commit times of archive records.',
     evidence: 'NTP service logs, local oscillator trace, archive commit timestamps.',
     assessment:
-      'A shared synchronization defect is plausible, but it does not explain records that appear before their source files are created.',
+      'A shared clock fault is plausible. But no clock fault explains records that appear before the files they are based on were created.',
     lore: 'The offset repeats at 660-second intervals across three unrelated systems. No single clock source accounts for all observations.',
     annex: 'The audit tool generated a fourth timestamp for this report. It predates the audit request by 660 seconds.'
   },
@@ -643,9 +657,10 @@ const data = [
     date: '2031-01-28',
     size: '1.1 MB',
     subject: 'Index mutation / missing source pointer',
-    body: 'The archive indexer removed a pointer to a record that remains visible in two read-only mirrors.',
+    body: "The archive's indexer keeps a list of pointers, one per record, telling the system where each file is. It removed one pointer. The record it pointed to is still visible in two read-only mirrors, the backup copies that cannot be edited.",
     evidence: 'Index diff, mirror checksums, operator activity summary.',
-    assessment: 'A stale pointer or replication race is possible. No authenticated user action has been identified.',
+    assessment:
+      'A stale pointer or two copies updating at the same time could cause this. Nobody logged in has been seen doing it.',
     lore: 'The deleted pointer resolves to a file named 0x00_Director_Audit.pdf, which is not present in the root catalogue.',
     annex: 'The mirror checksum changed after the audit was signed.'
   },
@@ -659,10 +674,9 @@ const data = [
     date: '2031-01-27',
     size: '2.2 MB',
     subject: 'Multi-source timestamp comparison',
-    body: 'Analysts compared the camera, hydrophone and relay logs using a common reference clock and retained all raw offsets.',
+    body: 'To compare logs from three systems, analysts converted the camera, hydrophone and relay times to one reference clock and kept every raw offset. If the clocks were simply set differently, the events would line up once converted.',
     evidence: 'Three time series, normalization worksheet, source confidence notes.',
-    assessment:
-      'The apparent sequence can be reproduced by a clock conversion error, but two records remain outside the modeled tolerance.',
+    assessment: 'A conversion mistake can reproduce most of the odd order, but two records still fall outside it.',
     lore: 'The two outliers are the first GATEWAY optical capture and the first NIGHTGLASS hydrophone burst.',
     annex: 'A note in the worksheet margin reads: the second clock is not drifting.'
   },
@@ -677,9 +691,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Badge and terminal access mismatch',
     photos: ['server'],
-    body: 'A terminal session was opened under a valid clearance token while the associated badge was logged outside the facility perimeter.',
+    body: 'A terminal session at K-17 was opened with a valid clearance token, while the badge belonging to that token was logged outside the site perimeter. Normally you cannot be in two places: the badge says where you are, and the terminal checks it. The photo is the hall where the session was logged.',
     evidence: 'Badge access log, terminal session record, door controller event.',
-    assessment: 'A stale credential cache could explain it. On its own it does not prove an intruder.',
+    assessment:
+      'A stale credential cache, an old copy of the login kept too long, could explain it. It does not prove an intruder.',
     lore: 'The session used terminal hostname k17-sl4-11, retired during the 2029 K-17 renovation.',
     annex:
       'The retired hostname responds to a local ping despite having no assigned network address. Its physical port is in Sublevel 4.'
@@ -695,10 +710,10 @@ const data = [
     size: '2.9 MB',
     subject: 'Cross-system interval loss / incident review',
     photos: ['signal'],
-    body: 'A shared review was opened after separate sensor systems reported a gap of eleven minutes during otherwise continuous acquisition.',
+    body: "Three separate systems lost exactly eleven minutes on the same morning: the NIGHTGLASS hydrophones, the VANTA-3 cameras and the North Relay's packet log. Each kept recording before and after, but the eleven minutes in between are missing. This incident review brings the three together. The spectrum shows the relay trace either side of the gap.",
     evidence: 'NIGHTGLASS hydrophone log, VANTA-3 camera metadata, polar relay packet trace.',
     assessment:
-      'A common ingestion or clock service could produce the apparent gap. Independent acquisition tests are pending.',
+      'A shared intake or clock service could create the same gap in all three. Tests with independent clocks are pending.',
     lore: 'The missing interval appears in three separate records, but each system reports a different local cause.',
     annex:
       'A fourth record contains the interval as a valid duration, not a missing segment. Its author is the archive time service.'
@@ -714,9 +729,9 @@ const data = [
     size: '1.8 MB',
     subject: 'Perimeter event / VANTA-3',
     photos: ['site2'],
-    body: 'An unregistered vehicle was observed near the western service road during the overnight perimeter window.',
-    evidence: 'Optical stills, vehicle-light profile, dispatch ledger extract.',
-    assessment: 'The vehicle may be a contractor vehicle missing from the dispatch ledger. Identification is pending.',
+    body: 'During the overnight perimeter watch at VANTA-3, a vehicle that was not on the dispatch ledger stopped near the western service road for about three minutes, then drove on. The still shows its lights on the road. Nobody approached the fence.',
+    evidence: 'Optical stills, the vehicle-light profile and a dispatch ledger extract.',
+    assessment: "Probably a contractor's vehicle that was never written into the ledger. Not yet identified.",
     lore: 'The same vehicle appears in a still from the previous week, although its registration plate is unreadable in both captures.',
     annex: 'The dispatch ledger entry was created after the incident was closed.'
   },
@@ -731,10 +746,10 @@ const data = [
     size: '3.4 MB',
     subject: 'ROV visual event / submerged contact',
     photos: ['ocean2'],
-    body: 'The ROV operator reported a short reflection from the submerged structure during a camera turn. No corresponding light source was identified in the vehicle log.',
-    evidence: 'ROV video index, camera gain metadata, operator notes.',
+    body: 'While the ROV camera turned past the seabed structure, its operator saw a short flash of light from inside it. The ROV carries its own floodlights, and the vehicle log shows no other light source nearby. The still is the frame just after the flash.',
+    evidence: "ROV video index, camera gain settings and the operator's notes.",
     assessment:
-      'A reflection from the ROV lighting system remains the simplest explanation. The event is retained for comparison with later passes.',
+      "A reflection of the ROV's own lights is the simplest explanation. The event is kept to compare with later dives.",
     lore: 'The reflection occurs at the same offset as a short acoustic return in SG-206.',
     annex: 'The source frame is present in the raw buffer but absent from the compressed review copy.'
   },
@@ -749,9 +764,9 @@ const data = [
     size: '2.5 MB',
     subject: 'Unexpected transmission / northern relay',
     photos: ['polar', 'signal'],
-    body: 'The northern relay recorded a brief carrier burst outside its approved transmission schedule.',
-    evidence: 'Carrier spectrum, relay controller log, duty officer note.',
-    assessment: 'The burst may be an internal test signal or a clock-scheduled maintenance transmission.',
+    body: "The North Relay sends on a fixed schedule. This brief carrier burst went out between scheduled slots, when the transmitter should have been silent. The photos show the station and the burst's spectrum.",
+    evidence: "Carrier spectrum, relay controller log and the duty officer's note.",
+    assessment: 'It may be an internal test signal or a maintenance transmission set off by a clock.',
     lore: 'The carrier header includes the routing token HOUSEKEEPER-11, also noted in SG-207.',
     annex: 'The relay controller identifies the transmission source as a disconnected input.'
   },
@@ -765,7 +780,7 @@ const data = [
     date: '2031-01-24',
     size: '1.0 MB',
     subject: 'Laboratory environmental quality review',
-    body: 'A follow-up review checked routine air, water and surface samples from the K-17 research wing.',
+    body: 'A follow-up on BIO-004: the K-17 research wing was sampled again (air, water, door handles, benches) after a late filter change last month, to make sure nothing had grown in the meantime. Each sample gets a number in a register and goes to the laboratory.',
     evidence: 'Environmental swabs, calibration sheets, signed QA report.',
     assessment: 'No unusual biological material was detected. All quality-control exceptions were closed.',
     lore: 'The report was filed under a biological program code that had been retired before the sampling date.',
@@ -781,7 +796,7 @@ const data = [
     date: '2031-01-26',
     size: '2.4 MB',
     subject: 'Non-invasive interface / participant safeguards',
-    body: 'The independent review assessed the participant protocol, stress controls and interpretation limits for the CROWN interface study.',
+    body: 'The independent safety review of CROWN Phase III. Reviewers read the study plan: how volunteers are chosen, how stress is limited, how long sessions last, and what the results may and may not be used to claim. Two volunteers work night shifts at K-17, which is why the review is being careful.',
     evidence: 'Protocol revisions, anonymized calibration results, ethics committee comments.',
     assessment:
       'No evidence supports mind reading or consciousness transfer. The approved work concerns interface reliability and human factors.',
@@ -798,7 +813,7 @@ const data = [
     date: '2031-01-28',
     size: '1.3 MB',
     subject: 'Materials bench / contamination control',
-    body: 'A routine contamination review was requested after the Sample 13B chain-of-custody ledger produced duplicate intake receipts.',
+    body: "Sample 13B's custody ledger produced two intake receipts for one sample, so the laboratory checked whether the sample could have been contaminated: touched, mixed up or exposed. Contamination would ruin the materials tests.",
     evidence: 'Bench blank results, glove change log, container seal report.',
     assessment:
       'No contamination has been demonstrated. A repeat analysis is required because the first calibration standard was mislabeled.',
@@ -816,7 +831,7 @@ const data = [
     size: '1.6 MB',
     subject: 'K-17 liquid cooling / manifold replacement',
     photos: ['server'],
-    body: 'Procurement approved replacement manifolds and redundant flow sensors for the K-17 compute corridor.',
+    body: "Procurement approved new manifolds for Hall C's liquid cooling, the pipe junctions that split cold coolant to each rack, with spare flow sensors so a blockage is caught early. The photo is the corridor where they will be fitted.",
     evidence: 'Supplier evaluation, thermal budget, compatibility matrix.',
     assessment: 'The proposed components meet the documented pressure and temperature requirements.',
     lore: 'The requisition references a maintenance bay that does not exist on the current floor plan.',
@@ -833,7 +848,7 @@ const data = [
     size: '2.0 MB',
     subject: 'Compute expansion / accelerator capacity',
     photos: ['server'],
-    body: 'The purchase order covers high-density compute accelerators, fabric switches and rack power distribution for the planned K-17 expansion.',
+    body: 'The purchase order for the Hall C expansion (IF-090): high-density accelerator cards for computing, network switches and power distribution for the new racks. The photo shows the existing racks they will join.',
     evidence: 'Technical evaluation, power envelope, vendor compliance report.',
     assessment: 'The configuration is plausible for large-scale local inference and archival analysis workloads.',
     lore: 'The final equipment count exceeds the approved rack drawing by one complete node.',
@@ -849,7 +864,7 @@ const data = [
     date: '2031-01-27',
     size: '1.2 MB',
     subject: 'Remote optical collection / sensor replacement',
-    body: 'The tender evaluates replacement optics and low-light sensors for the VANTA-3 perimeter collection system.',
+    body: 'A tender, an invitation to suppliers to bid, for new long-range cameras and low-light sensors for the VANTA-3 perimeter. Suppliers sent specifications and test pictures, and the team scored them against the requirements.',
     evidence: 'Vendor specifications, test chart, environmental qualification report.',
     assessment: 'Two products meet the published requirements. Field performance remains to be verified.',
     lore: 'A withdrawn specification includes an operating range that was removed from the final tender.',
@@ -866,7 +881,7 @@ const data = [
     size: '5.6 MB',
     subject: 'High-altitude optical pass / perimeter mapping',
     photos: ['vanta3-sat', 'vanta3-sat-2'],
-    body: 'The pass captured the western perimeter, runway apron and service road under low-light conditions.',
+    body: 'A satellite pass over VANTA-3 at dusk, mapping the western perimeter, the runway apron and the service road. Low light makes vehicles hard to see but shadows long, which helps measure heights. The two stills are the raw and processed images.',
     evidence: 'Optical stills, orbit metadata, ground-control comparison.',
     assessment: 'The imagery supports routine perimeter mapping. A small change in vehicle position is under review.',
     lore: 'The service road shadow does not align with the local solar-angle model used by the archive.',
@@ -883,7 +898,7 @@ const data = [
     size: '6.1 MB',
     subject: 'Repeat optical pass / apron comparison',
     photos: ['vanta3-sat-2', 'vanta3-sat'],
-    body: 'A repeat pass was tasked to compare vehicle positions and hangar access points against the prior orbital acquisition.',
+    body: 'A repeat satellite pass, tasked so that vehicle positions and hangar doors could be compared with the previous pass. Change detection software marks anything that moved between the two images.',
     evidence: 'Two optical stills, change-detection mask, analyst note.',
     assessment:
       'Most changes are consistent with routine activity. One object appears in the same position in both images despite differing shadows.',
@@ -902,7 +917,7 @@ const data = [
     size: '4.3 MB',
     subject: 'Infrared collection / Hangar 2',
     photos: ['thermal', 'thermal2', 'vanta3-sat'],
-    body: 'A thermal pass recorded the hangar complex during the period of the unregistered vehicle report.',
+    body: 'A thermal satellite pass over the hangars at VANTA-3, taken during the night of the unregistered vehicle report (INC-015). Thermal images show warmth, not detail. The third image is the optical view for comparison.',
     evidence: 'Thermal stills, sensor calibration metadata, temperature comparison.',
     assessment:
       'A warm region is visible near Hangar 2, but the source cannot be determined from the available resolution.',
@@ -919,12 +934,12 @@ const data = [
     date: '2031-01-12',
     size: '180 KB',
     subject: 'Legacy project cross-reference / North Annex card',
-    body: 'A scanned index card lists project names that were later removed from the current archive taxonomy.',
-    evidence: 'Index card transcription, storage location note, catalog comparison.',
-    assessment: 'Probably an old filing leftover. Several project codes are still unexplained.',
+    body: "An index card from the North Annex, the older archive building that held Directorate files before K-17 was built in 2010. The card lists project names that no longer exist in today's archive categories. When K-17 opened, the North Annex files were copied across in one batch, and anything not copied was left behind on paper.",
+    evidence: "Card transcription, its storage note and a comparison with today's catalogue.",
+    assessment: 'Most likely an old filing leftover. Several of the project codes on it are still unexplained.',
     lore: 'One entry reads NIGHTGLASS, years before the modern NIGHTGLASS programme existed.',
     annex:
-      "The reverse side of the card is blank in the scan. Orlov's paper ledger records it as two pages: the second lists the 1984 NIGHTGLASS station.",
+      "The scan shows the back of the card as blank. Orlov's paper ledger records the card as two pages; the second lists a NIGHTGLASS station from 1984, decades before today's NIGHTGLASS survey.",
     related: ['AR-053', 'PR-109', 'AN-014']
   },
   {
@@ -937,12 +952,11 @@ const data = [
     date: '2031-01-14',
     size: '320 KB',
     subject: 'Unattributed meeting / audio transcription',
-    body: 'A partially recovered transcript references a second clock, a room with no door number and a request to stop reconciling the archive.',
-    evidence: 'Partial transcript, audio hash, redaction log.',
-    assessment:
-      'The transcript has no verified speaker attribution and should not be treated as an authenticated account.',
+    body: "A partly recovered transcript of a meeting. Nobody is named and parts are redacted. The speakers talk about a 'second clock', a room with no door number, and ask someone to stop 'reconciling the archive', which means correcting timestamps so that the clocks agree.",
+    evidence: 'Partial transcript, an audio checksum and the redaction log.',
+    assessment: 'Nobody has confirmed who is speaking, so this cannot be treated as a reliable account.',
     lore: 'The phrase HOUSEKEEPER 11 appears between two redacted speaker turns. The room with no door number is described as "below Hall C".',
-    annex: 'The audio hash matches a file in the index that is not available for playback.'
+    annex: 'The audio checksum matches a file listed in the index, but that file cannot be played back.'
   },
   {
     id: 'AR-052',
@@ -954,13 +968,13 @@ const data = [
     date: '2031-01-20',
     size: '2.6 MB',
     subject: 'Facility records / historical layout',
-    body: 'The legacy plan records the original K-17 service corridors before the compute hall expansion.',
-    evidence: 'Digitized floor plan, renovation notes, contractor handover.',
+    body: 'The original K-17 floor plan from 2010, before the compute hall was expanded in 2029. It shows the service corridors as built. Facilities compares old and new plans after each renovation to make sure the escape routes are still right.',
+    evidence: "Digitised plan, renovation notes and the contractor's handover.",
     assessment:
-      'Most discrepancies reflect later renovations. One service corridor remains absent from the current drawing set.',
+      'Most differences come from later building work. One service corridor is missing from the current drawings and nobody has explained why.',
     lore: 'The corridor label matches the retired terminal hostname in AU-069.',
     annex:
-      'The floor plan includes a Sublevel 4 stairwell and a room numbered 4-11, both missing from the current emergency evacuation map.'
+      'The old plan shows a stairwell to Sublevel 4 and a room numbered 4-11. Neither appears on the current evacuation map.'
   },
   {
     id: 'SG-205',
@@ -973,12 +987,12 @@ const data = [
     size: '3.0 MB',
     subject: 'Narrowband carrier / polar relay',
     photos: ['signal', 'polar'],
-    body: 'A narrowband carrier was captured by the northern relay during a period of reduced power draw.',
-    evidence: 'Spectral waterfall, carrier estimate, relay controller event.',
+    body: 'A narrowband carrier, a single steady radio tone, was recorded at the North Relay while the station was drawing less power than usual. The waterfall image shows frequency across and time down; the tone is the thin vertical line.',
+    evidence: 'Spectral waterfall, a carrier estimate and a relay controller event.',
     assessment:
-      'The carrier could be a maintenance beacon or a reflection from a known relay. Source attribution remains incomplete.',
+      'It could be a maintenance beacon or a reflection from a known relay. The source is not yet identified.',
     lore: 'The modulation pattern resembles a signal captured during the first NIGHTGLASS dive.',
-    annex: 'A decoded fragment contains only a repeated time value: 00:11:00.'
+    annex: 'The only thing decoded from it is one repeated time value: 00:11:00, eleven minutes.'
   },
   {
     id: 'SG-206',
@@ -991,12 +1005,12 @@ const data = [
     size: '4.1 MB',
     subject: 'Recurring carrier interval / cross-domain correlation',
     photos: ['signal'],
-    body: 'The signal analysis unit isolated a repeating burst with an interval of 660 seconds across three separate recording systems.',
-    evidence: 'Spectral waterfall, hydrophone trace, relay packet header.',
+    body: 'Signals analysts found the same short burst repeating every 660 seconds on three separate recording systems: the North Relay, the NIGHTGLASS hydrophones and a relay packet header. The systems have their own clocks and no reason to share a schedule.',
+    evidence: 'Spectral waterfall, hydrophone trace and relay packet header.',
     assessment:
-      'A shared scheduler or clock fault could explain it, but three independent systems sharing one interval needs more collection.',
+      'One scheduler or clock fault could explain it. But three independent systems sharing one interval needs more recordings before anyone decides.',
     lore: 'The burst appears immediately before the VANTA-3 camera timestamp gap and the NIGHTGLASS reflection event.',
-    annex: 'The final burst contains a short phase reversal that is absent from all earlier captures.'
+    annex: 'The last burst contains a short phase reversal (the wave flips) that none of the earlier ones had.'
   },
   {
     id: 'UA-012',
@@ -1008,11 +1022,12 @@ const data = [
     date: '2031-01-27',
     size: '13.8 MB',
     subject: 'Secondary optical track / atmospheric conditions',
-    body: 'A separate optical track was captured under high haze conditions. The target could not be range-resolved.',
-    evidence: 'Optical still, weather estimate, sensor orientation log.',
-    assessment: 'An aircraft, a balloon or the atmosphere could explain it. No kinematic claim is supported.',
+    body: 'Track 12 was a single optical sighting on a hazy day: a small dark shape that seemed to stay still while clouds moved past. Haze scatters light and makes distances and shapes unreliable, and the target was never close enough to measure.',
+    evidence: "Optical still, a weather estimate and the camera's pointing log.",
+    assessment:
+      'An aircraft, a balloon or the haze itself could explain it. Nothing about speed or height can be claimed.',
     lore: 'The observer log contains the same short phrase used in the UAPTF-07 draft: held position against the wind.',
-    annex: 'The raw optical frame has a timestamp one second earlier than the camera controller log.'
+    annex: "The raw frame is stamped one second earlier than the camera's own controller log."
   },
   {
     id: 'UA-013',
@@ -1025,12 +1040,12 @@ const data = [
     size: '7.7 MB',
     subject: 'Optical contact / Test Sector 09',
     photos: ['gateway', 'gateway2'],
-    body: 'The first optical contact associated with Project GATEWAY shows a dark, flattened object above the distant horizon. Range and scale are unknown.',
-    evidence: 'Two low-resolution optical stills, operator annotation, radar correlation request.',
+    body: 'The first sighting that started Project GATEWAY: an optical camera at Test Sector 09 recorded a dark, flat shape above the horizon. These two stills are the original frames, before any processing. The operator asked radar for a matching track; there was none on the range that day.',
+    evidence: "Two low-resolution stills, the operator's note and the radar request.",
     assessment:
-      'The imagery is insufficient to identify the object. It could be a lens artefact, a distant aircraft or image processing.',
+      'The pictures cannot identify the object. A lens effect, a distant aircraft or image processing could explain it.',
     lore: 'The original capture is filed under a project code that was not assigned until eleven minutes after the event.',
-    annex: 'The operator annotation says: do not use the word object in the public summary.'
+    annex: "The operator's note says: do not use the word 'object' in the public summary."
   },
   {
     id: 'IF-091',
@@ -1043,11 +1058,11 @@ const data = [
     size: '2.4 MB',
     subject: 'Rack power segmentation / resilience test',
     photos: ['server', 'server2'],
-    body: 'Engineering tested isolated power zones across the compute hall to verify failover behavior under a simulated load event.',
-    evidence: 'Power distribution capture, UPS event log, rack telemetry.',
-    assessment: 'The test passed. A single rack reported a brief draw after the isolation state was cleared.',
+    body: 'Engineering tested whether Hall C can cut power to one group of racks without affecting the others, which is how a fault is contained. Each zone was switched off and on again under a simulated load. The photos show the power distribution panels during the test.',
+    evidence: 'Power capture, UPS (battery backup) event log, rack telemetry.',
+    assessment: 'The test passed. One rack showed a brief power draw after it had been switched off.',
     lore: 'The rack identifier is the same one listed in the retired terminal floor plan.',
-    annex: 'The rack telemetry contains a one-second event after the controller reported zero power.'
+    annex: 'The rack telemetry records a one-second event after the controller reported zero power to it.'
   },
   {
     id: 'OP-011',
@@ -1060,11 +1075,12 @@ const data = [
     size: '1.1 MB',
     subject: 'Facility operations / daily report',
     photos: ['server'],
-    body: 'The K-17 operations team reported stable power, cooling, secure communications and physical access controls during the reporting period.',
+    body: "K-17's daily operations summary, compiled by the duty team every afternoon. It covers power, cooling, secure communications and physical access across the site, from the compute hall (pictured) to the watchfloor. During this reporting period everything stayed within limits. The archive mirror, which copies records to a second store, is under its own review and is left out of this summary.",
     evidence: 'Shift summary, maintenance queue, access control digest.',
-    assessment: 'No facility-level incident requires escalation. The archive mirror remains under separate review.',
+    assessment: 'No facility-level incident requires escalation.',
     lore: 'The daily summary was signed at 14:12Z, the same minute as the first VANTA-3 perimeter image.',
-    annex: 'The signature certificate was issued to service account op-47-8, retired in the 2029 renovation.'
+    annex:
+      "The summary's digital signature was issued to the service account op-47-8. That account was retired during the 2029 renovation and should not be able to sign anything."
   },
   {
     id: 'OP-012',
@@ -1077,11 +1093,12 @@ const data = [
     size: '1.7 MB',
     subject: 'Perimeter sensors / access and movement',
     photos: ['site', 'thermal'],
-    body: 'The perimeter team reviewed access points, vehicle activity and sensor health at Outpost VANTA-3.',
+    body: 'The weekly perimeter check for Outpost VANTA-3, the desert airfield. The team checks gates, roads, fence sensors and the vehicle ledger, which records every vehicle in and out. The two attached stills are the optical and thermal views of the perimeter taken during the check. All access points worked and all sensors reported in.',
     evidence: 'Optical still, thermal still, gate sensor status, vehicle ledger.',
-    assessment: 'The perimeter remains secure. One vehicle record requires confirmation from logistics.',
+    assessment: 'The perimeter is secure. One gate entry needs confirmation from logistics before the check can close.',
     lore: 'The gate sensor reports an open-close cycle with no corresponding vehicle detection.',
-    annex: 'The cycle duration is exactly 660 seconds.'
+    annex:
+      'The main gate sensor logged an open-and-close cycle with no vehicle detected. The cycle took exactly 660 seconds.'
   },
   {
     id: 'OP-013',
@@ -1094,11 +1111,12 @@ const data = [
     size: '1.0 MB',
     subject: 'Polar relay / communications status',
     photos: ['polar'],
-    body: 'The northern relay station reports nominal communications, environmental control and power redundancy.',
+    body: 'A routine health report from the North Relay. Communications, heating and power redundancy are normal. The only item of note is an unscheduled carrier, a steady radio tone, that appeared on one relay channel for a few seconds earlier in the week. Signals analysts are looking at it; it has not recurred.',
     evidence: 'Station health check, antenna controller export, duty officer note.',
-    assessment: 'No technical fault is confirmed. The unscheduled carrier event remains under signal analysis review.',
+    assessment: 'No technical fault is confirmed. The carrier event stays with signals analysis.',
     lore: 'The station status packet was acknowledged by relay controller profile LC-11, decommissioned in 2029.',
-    annex: 'The controller serial number is not present in the procurement register.'
+    annex:
+      'The status packet was acknowledged by an antenna controller whose serial number is not in the procurement register: the receipt came back from equipment nobody bought.'
   },
   {
     id: 'PR-104',
@@ -1110,7 +1128,7 @@ const data = [
     date: '2031-01-27',
     size: '0.9 MB',
     subject: 'Systems engineering / node governance',
-    body: 'Joined the K-17 programme after a decade in high-performance computing. Signed the original isolation charter and now approves changes to the archive time service.',
+    body: "Dr. Elian Varga runs K-17's systems: the compute hall, the network and the services every desk depends on. Varga came from ten years in high-performance computing, joined K-17 when it opened in 2010, and signed its original isolation charter, the rules that keep the black network separate from everything else. Varga approves any change to the archive time service, the master clock.",
     evidence:
       'Service chronology; compartment access history; change-approval register; signed supervisor review. Previous posting: K-17 founding staff (2010); last review: 2031-01-27.',
     assessment:
@@ -1130,7 +1148,7 @@ const data = [
     date: '2031-01-28',
     size: '1.6 MB',
     subject: 'Operations / watchfloor command',
-    body: 'Transferred from the VANTA-3 night desk in 2028. Her handover notes are unusually precise; the 04:41Z watchfloor gap is the only shift she did not countersign.',
+    body: 'Mara Voss leads the watchfloor shift. She moved to K-17 in 2028 from the night desk at VANTA-3, and her handover notes are known for being exact. In three years she has countersigned every handover except one: the 04:41Z gap on 28 January.',
     evidence:
       'Service chronology; compartment access history; handover record; signed supervisor review. Previous posting: VANTA-3 night desk (2024–2028); last review: 2031-01-28.',
     assessment:
@@ -1149,7 +1167,7 @@ const data = [
     date: '2031-01-26',
     size: '2.4 MB',
     subject: 'Signals analysis / language review',
-    body: 'Specializes in low-bandwidth burst traffic and damaged voice records. Flagged the HOUSEKEEPER phrase as a possible routing label rather than a speaker identity.',
+    body: 'Ilya Serrin analyses short burst transmissions and damaged voice recordings: the hardest traffic the signals desk gets. Serrin spent three years on the North Relay voice desk before K-17. It was Serrin who first suggested that HOUSEKEEPER is a routing label, the name of a job, rather than the name of a person.',
     evidence:
       'Service chronology; language qualifications; signed supervisor review. Previous posting: North Relay voice desk (2026–2029); last review: 2031-01-26.',
     assessment: 'The service record supports the stated assignment.',
@@ -1167,7 +1185,7 @@ const data = [
     date: '2031-01-24',
     size: '3.1 MB',
     subject: 'Field medicine / occupational health',
-    body: 'Maintains medical readiness for remote deployments and cold-water teams. Her notes distinguish routine fatigue from symptoms that require formal follow-up.',
+    body: 'Nadiya Kess keeps remote teams fit for duty: cold-water dive crews, VANTA-3 night shifts, the North Relay rotation. Her notes separate ordinary tiredness from symptoms that need a doctor. She also approves access to CROWN, the human-factors study.',
     evidence:
       'Service chronology; medical licence record; deployment roster. Previous posting: VANTA-3 medical post (2025–2029); last review: 2031-01-24.',
     assessment:
@@ -1186,7 +1204,7 @@ const data = [
     date: '2031-01-28',
     size: '3.8 MB',
     subject: 'Geospatial imagery / orbital review',
-    body: 'Built the VANTA-3 comparison archive. Requested that all apparent object movement be checked against parallax and sensor clock drift before escalation.',
+    body: "Tomas Rhee built the VANTA-3 image comparison archive, which lines up pictures of the same place over time. Rhee's rule: before anyone says something moved, check parallax (the shift caused by a different viewing angle) and the sensor's clock.",
     evidence:
       'Service chronology; imagery qualifications; signed supervisor review. Previous posting: Satellite tasking desk, K-17 (2023–2027); last review: 2031-01-28.',
     assessment: 'The service record supports the stated assignment.',
@@ -1204,7 +1222,7 @@ const data = [
     date: '2031-01-25',
     size: '4.4 MB',
     subject: 'Records management / chain of custody',
-    body: 'Inherited the legacy microfiche room and migrated its index to K-17. Maintains a separate paper ledger after two digital exports disagreed.',
+    body: 'Lena Orlov runs the archive. She worked in the old North Annex from 1996 and moved its index to K-17 in 2010. After two digital exports of the same index disagreed, she started keeping a separate paper ledger, written by hand, and notes anything odd in blue pencil.',
     evidence:
       'Service chronology; records-management certification; vault access history. Previous posting: North Annex legacy archive (1996–2010); last review: 2031-01-25.',
     assessment:
@@ -1224,7 +1242,7 @@ const data = [
     date: '2031-01-22',
     size: '0.8 MB',
     subject: 'Procurement / technical assurance',
-    body: 'Reviews specialist equipment requests and vendor provenance. Flagged a clock-controller invoice whose serial number did not match the receiving report.',
+    body: 'Jonas Vale checks specialist equipment orders: is the vendor real, is the part what it says, did what arrived match what was ordered. He came from the VANTA-3 stores. He flagged a clock-controller invoice whose serial number did not match the delivery report.',
     evidence:
       'Service chronology; procurement authority record; signed supervisor review. Previous posting: VANTA-3 stores (2021–2026); last review: 2031-01-22.',
     assessment: 'The service record supports the stated assignment.',
@@ -1242,7 +1260,7 @@ const data = [
     date: '2031-01-28',
     size: '1.5 MB',
     subject: 'ROV deployment / ocean survey',
-    body: 'Coordinates NIGHTGLASS dive windows and tether safety. Recorded the first acoustic gap as a recorder fault, then reopened the note after the second dive.',
+    body: 'E. Sato leads deep-ocean operations: when the ROV dives, how long, and how the ship KESTREL keeps its tether safe in the swell. Sato spent eight years aboard KESTREL. Sato first logged the NIGHTGLASS clock gap as a recorder fault, then reopened the note.',
     evidence:
       'Service chronology; diving and ROV supervision qualifications; vessel roster. Previous posting: Marine survey vessel KESTREL (2014–2022); last review: 2031-01-28.',
     assessment: 'The service record supports the stated assignment.',
@@ -1260,7 +1278,7 @@ const data = [
     date: '2031-01-27',
     size: '2.2 MB',
     subject: 'Orbital collection / tasking desk',
-    body: 'Maintains tasking windows for VANTA-3 and the northern relay corridor. Her signed tasking sheet contains a pass identifier not found in the orbital catalogue.',
+    body: 'Amara Dey plans satellite passes: which satellite looks at VANTA-3 or the North Relay corridor, and when. Her signed tasking sheet lists a pass number that is not in the orbital catalogue.',
     evidence:
       'Service chronology; orbital tasking authority; signed supervisor review. Previous posting: North Relay corridor desk (2024–2028); last review: 2031-01-27.',
     assessment: 'The service record supports the stated assignment.',
@@ -1278,7 +1296,7 @@ const data = [
     date: '2031-01-23',
     size: '3.0 MB',
     subject: 'Black network / access control',
-    body: 'Responsible for K-17 identity services and isolated routing. Found a valid acknowledgement from a node that had been retired from the network inventory.',
+    body: "Pavel Rusk looks after K-17's identity services (who can log in where) and its isolated routing. Rusk found a valid acknowledgement coming back from a machine that had been removed from the network inventory, and has been trying to find that machine ever since.",
     evidence:
       'Service chronology; identity-service administrator record; signed supervisor review. Previous posting: VANTA-3 network cell (2019–2025); last review: 2031-01-23.',
     assessment: 'The service record supports the stated assignment.',
@@ -1296,7 +1314,7 @@ const data = [
     date: '2031-01-28',
     size: '3.6 MB',
     subject: 'Hydrophone analysis / signal correlation',
-    body: 'Specializes in separating biological calls, vessel noise and recorder artifacts. Identified a repeated 660-second interval in two independent NIGHTGLASS logs.',
+    body: 'Mira Solenne separates the sounds hydrophones pick up: whales, ship engines, recorder glitches. She spent eight years on the NIGHTGLASS survey ship. She found the same 660-second interval in two NIGHTGLASS logs recorded on two separate machines.',
     evidence:
       'Service chronology; acoustic analysis qualifications; signed supervisor review. Previous posting: NIGHTGLASS survey vessel (2019–2027); last review: 2031-01-28.',
     assessment: 'The service record supports the stated assignment.',
@@ -1314,7 +1332,7 @@ const data = [
     date: '2031-01-21',
     size: '4.3 MB',
     subject: 'Facility operations / remote outpost',
-    body: 'Oversees perimeter routines, hangar access and local dispatch. His shift diary records a vehicle stop that is absent from the dispatch ledger.',
+    body: 'Owen Kade runs Outpost VANTA-3: its perimeter, its hangars and its local dispatch. Before that he ran the North Relay. He mentors K-17 operators on Air Watch and Outstations. His diary records a vehicle stop that the dispatch ledger does not.',
     evidence:
       'Service chronology; site command authority; signed supervisor review. Previous posting: North Relay station chief (2022–2026); last review: 2031-01-21.',
     assessment: 'The service record supports the stated assignment.',
@@ -1333,7 +1351,7 @@ const data = [
     date: '2031-01-20',
     size: '0.8 MB',
     subject: 'Ethics / programme review',
-    body: 'Assigned to review human-factors research and the handling of uncertain evidence. Requested that rumor tracking remain separate from operational intelligence.',
+    body: "H. Arendt is the Independent Review Officer: someone from outside K-17's chain of command who checks how the site handles uncertain evidence, and reports to the Inspector General. Arendt asked that rumour tracking be kept separate from real intelligence. Arendt designed root audit 0x00 and chose you as its reference session.",
     evidence:
       'Service chronology; review-board appointment; signed supervisor review. Previous posting: Directorate Inspectorate (2018–2029); last review: 2031-01-20.',
     assessment: 'The service record supports the stated assignment.',
@@ -1352,7 +1370,7 @@ const data = [
     date: '2031-01-26',
     size: '1.5 MB',
     subject: 'Remote logistics / manifests',
-    body: 'Coordinates polar resupply and sealed transfers. Reconciled one pallet by weight and seal number after its manifest arrived with a blank destination field.',
+    body: 'Selene Ward runs logistics for the northern sites: resupply flights, pallets and sealed transfers. One pallet arrived with a blank destination; she matched it by weight and seal number instead.',
     evidence:
       'Service chronology; logistics authority record; signed supervisor review. Previous posting: North Relay supply desk (2020–2027); last review: 2031-01-26.',
     assessment: 'The service record supports the stated assignment.',
@@ -1369,7 +1387,7 @@ const data = [
     date: '2031-01-28',
     size: '2.1 MB',
     subject: 'Recovered materials / laboratory controls',
-    body: 'Leads repeat testing of Sample 13B. Insists that every unusual result be reproduced against known industrial reference materials.',
+    body: "D. Ilyan leads the materials laboratory and the repeat tests on Sample 13B. Ilyan's rule: any strange result must be repeated next to known industrial materials before anyone writes it down.",
     evidence:
       'Service chronology; laboratory authority record; signed supervisor review. Previous posting: Materials laboratory, VANTA-3 (2017–2024); last review: 2031-01-28.',
     assessment: 'The service record supports the stated assignment.',
@@ -1386,7 +1404,7 @@ const data = [
     date: '2031-01-19',
     size: '2.9 MB',
     subject: 'Incident management / lessons learned',
-    body: 'Reopened three historical reports after finding the same controller serial in separate facilities. No common cause has been established.',
+    body: 'Niko Fenn reviews incidents after they close, looking for lessons. Fenn reopened three old reports after noticing the same controller serial number in all of them, at three different sites, over twenty years.',
     evidence:
       'Service chronology; incident authority record; signed supervisor review. Previous posting: Directorate safety office (2015–2024); last review: 2031-01-19.',
     assessment: 'The service record supports the stated assignment.',
@@ -1404,7 +1422,7 @@ const data = [
     date: '2031-01-28',
     size: '3.6 MB',
     subject: 'Night operations / shift assurance',
-    body: 'Supervises overnight handovers across K-17 and the relay desk. Her personal copy of the duty roster contains one extra line not present in the official export.',
+    body: "Anja Petrov supervises the night watch, K-17 and the relay desk, from 20:00 to 06:00. She keeps a carbon copy of every handover and roster she signs. Her copy of this week's roster has one line fewer than the official one. This month she also asked twice for access to the open-source forum monitor, which the night desk does not normally use.",
     evidence:
       'Service chronology; watch supervision authority; signed supervisor review. Previous posting: North Relay night desk (2023–2027); last review: 2031-01-28.',
     assessment: 'The service record supports the stated assignment.',
@@ -1424,13 +1442,13 @@ const data = [
     size: '0.9 MB',
     subject: 'Encrypted burst / relay channel',
     photos: ['signal', 'polar'],
-    body: 'A short burst repeats the routing token HOUSEKEEPER-11, followed by a checksum that matches no current station key. No voiceprint or source attribution is available.',
+    body: 'At 03:17Z the North Relay caught a short burst that repeats the routing label HOUSEKEEPER-11, followed by a checksum that matches no current station key. A routing label is like an address on an envelope: it says which job sent the packet, not who.',
     evidence:
-      'Carrier metadata; packet hash; receiver diagnostics; analyst transcript. Capture window: 2031-01-28 / 03:17Z; receiver chain: POLAR-6 / K17-INGEST.',
+      'Carrier data, packet hash, receiver diagnostics and an analyst transcript. Captured 2031-01-28 at 03:17Z on the chain POLAR-6 to K17-INGEST.',
     assessment:
-      'The token is a routing label, not a speaker. Most likely a retired relay profile still sending its scheduled heartbeat.',
+      "HOUSEKEEPER-11 is a label, not a speaker. The likeliest source is an old relay profile still sending its scheduled 'I am alive' signal.",
     lore: 'HOUSEKEEPER is a K-17 scheduler class. Job 11 in that class ran every 660 seconds before the 2029 renovation.',
-    annex: "Recovered fragment: '...KEEP_SECOND_CLOCK=1...'. The surrounding packet is incomplete.",
+    annex: "Recovered fragment: '...KEEP_SECOND_CLOCK=1...'. The rest of the packet is lost.",
     related: ['SG-206', 'SG-214', 'AR-051', 'PR-106']
   },
   {
@@ -1444,11 +1462,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Narrowband carrier / polar relay',
     photos: ['polar', 'signal'],
-    body: 'A low-power carrier appears during a scheduled quiet window. The signal fades before a complete packet can be assembled.',
-    evidence:
-      'Carrier metadata; receiver diagnostics. Capture window: 2031-01-27 / 03:06Z; receiver chain: POLAR-6 / K17-INGEST.',
+    body: 'During a scheduled quiet window, when nothing should transmit, a weak carrier appeared at the North Relay and faded before a full packet could be assembled.',
+    evidence: 'Carrier data and receiver diagnostics. Captured 2031-01-27 at 03:06Z.',
     assessment: 'Too short to attribute. It may be an equipment self-test.',
-    annex: 'The carrier opens 660 seconds after the previous quiet-window carrier, to the second.',
+    annex: 'It began 660 seconds after the previous quiet-window carrier, to the second.',
     related: ['SG-204', 'SG-211', 'OP-013']
   },
   {
@@ -1462,12 +1479,11 @@ const data = [
     size: '2.4 MB',
     subject: 'Voice fragment / degraded channel',
     photos: ['signal'],
-    body: 'A damaged voice record contains the call sign NINEFOLD twice, with a pause that aligns to the disputed watchfloor interval.',
-    evidence:
-      'Voice extract; receiver diagnostics; analyst transcript. Capture window: 2031-01-26 / 04:41Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment:
-      'NINEFOLD was the North Relay voice-net call sign until 2012. Its reuse is unexplained; a replayed legacy recording is possible.',
-    annex: 'The voice is synthetic: a station readback generator retired with the 2012 power transfer (INC-020).',
+    body: "A damaged voice recording says the call sign NINEFOLD twice, with a pause between them. A call sign is the name a station uses on the radio. NINEFOLD was the North Relay's voice call sign until it was rebuilt in 2012.",
+    evidence: 'Voice extract, diagnostics and an analyst transcript. Captured 2031-01-26 at 04:41Z.',
+    assessment: 'Nobody has used NINEFOLD for nineteen years. A replayed old recording is possible.',
+    annex:
+      'The voice is synthetic: a station readback generator, a machine that reads data aloud, which was retired in the 2012 power transfer (INC-020).',
     related: ['INC-020', 'SG-221', 'PR-106']
   },
   {
@@ -1481,11 +1497,10 @@ const data = [
     size: '3.1 MB',
     subject: 'Unrouted packet / black network',
     photos: ['signal'],
-    body: 'A packet reached the secure ingest queue without a destination field. Its header is structurally valid but belongs to no registered service.',
-    evidence:
-      'Packet header; ingest queue log. Capture window: 2031-01-24 / 02:55Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'The header is well formed. Probably a misconfigured service.',
-    annex: 'The service identifier in the header decodes to op-47-8.',
+    body: "A packet arrived in K-17's secure intake queue with no destination. Its header is built correctly, the way a real service would build it, but it belongs to no service on the register.",
+    evidence: 'Packet header and the intake queue log. Captured 2031-01-24 at 02:55Z.',
+    assessment: 'Probably a misconfigured service sending to nobody.',
+    annex: 'The service ID in the header decodes to op-47-8.',
     related: ['AU-073', 'SG-215', 'PR-101']
   },
   {
@@ -1499,12 +1514,10 @@ const data = [
     size: '3.8 MB',
     subject: 'Carrier analysis / baseline comparison',
     photos: ['signal'],
-    body: 'Two apparently silent carrier windows contain identical low-level modulation after noise normalization. The source equipment has not been identified.',
-    evidence:
-      'Carrier comparison; noise-normalisation worksheet. Capture windows: 2031-01-22 / 03:21Z and 03:32Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment:
-      'Identical modulation in two windows suggests one transmitter. The two windows are exactly 660 seconds apart.',
-    annex: 'Modulation matches the HOUSEKEEPER heartbeat in SG-207.',
+    body: 'Two carrier windows that looked silent were compared after the background noise was removed. Both contain the same faint modulation, the same hidden pattern, which suggests one transmitter.',
+    evidence: 'Carrier comparison and the noise worksheet. Captured 2031-01-22 at 03:21Z and 03:32Z.',
+    assessment: 'One transmitter, heard twice. The two windows are exactly 660 seconds apart.',
+    annex: 'The pattern matches the HOUSEKEEPER heartbeat in SG-207.',
     related: ['SG-207', 'SG-208', 'SG-206']
   },
   {
@@ -1518,13 +1531,12 @@ const data = [
     size: '4.4 MB',
     subject: 'Relay acknowledgement / timing review',
     photos: ['polar', 'signal'],
-    body: 'A relay acknowledgement arrived with a valid signature and a timestamp 11 minutes earlier than the request that triggered it.',
-    evidence:
-      'Relay acknowledgement; signature check; request log. Capture window: 2031-01-28 / 03:22Z; receiver chain: POLAR-6 / K17-INGEST.',
+    body: "When a Directorate operator sends a request through the North Relay, the relay sends back a signed acknowledgement: 'received'. This acknowledgement is properly signed, but stamped eleven minutes before the request that caused it.",
+    evidence: 'The acknowledgement, a signature check and the request log. Captured 2031-01-28.',
     assessment:
-      'The signature is valid. Either the request log is late or the acknowledgement was issued before the request existed.',
+      'The signature is valid. Either the request log is late, or the acknowledgement was issued before the request existed.',
     lore: 'This is the clearest single example of a record written ahead of its cause.',
-    annex: 'The request was sent at 03:33Z by a Directorate operator. The acknowledgement is stamped 03:22Z.',
+    annex: 'The request was sent at 03:33Z by a named operator. The acknowledgement is stamped 03:22Z.',
     related: ['SG-215', 'AU-066', 'AN-023', 'BP-004']
   },
   {
@@ -1538,11 +1550,10 @@ const data = [
     size: '0.8 MB',
     subject: 'Acoustic modem / ocean survey',
     photos: ['ocean', 'signal'],
-    body: 'A short acoustic modem burst was recorded near the NIGHTGLASS survey area. It is consistent with a test packet, but the dive log lists no scheduled transmission.',
-    evidence:
-      'Acoustic modem log; dive log. Capture window: 2031-01-25 / 03:23Z; receiver chain: NIGHTGLASS buoy / POLAR-6 / K17-INGEST.',
-    assessment: 'Consistent with an acoustic modem time-sync packet. The dive log lists none.',
-    annex: 'The packet sets the seabed recorder clock forward by 660 seconds.',
+    body: "Underwater equipment talks by sound: an acoustic modem sends data as tones through the water. A short modem burst was recorded near the NIGHTGLASS survey area. It looks like a time-sync packet, a message that sets other equipment's clocks, but no transmission was scheduled in the dive log.",
+    evidence: 'Acoustic modem log and dive log. Captured 2031-01-25 at 03:23Z via the NIGHTGLASS buoy.',
+    assessment: 'Consistent with a time-sync packet that nobody on the survey sent.',
+    annex: "The packet sets the seabed recorders' clocks forward by 660 seconds.",
     related: ['AN-020', 'FO-036', 'PR-114']
   },
   {
@@ -1556,11 +1567,10 @@ const data = [
     size: '1.5 MB',
     subject: 'High-latitude carrier / header recovery',
     photos: ['polar', 'signal'],
-    body: 'A partial header recovered at 03:17Z includes a routing group used by a retired relay controller. Payload recovery failed.',
-    evidence:
-      'Header recovery; relay controller register. Capture window: 2031-01-23 / 03:17Z; receiver chain: POLAR-6 / K17-INGEST.',
+    body: 'Part of a header was recovered from a 03:17Z carrier. It includes a routing group, a code that says which equipment handled it, used only by a relay controller that has been retired. The payload itself could not be recovered.',
+    evidence: 'Header recovery and the controller register. Captured 2031-01-23 at 03:17Z.',
     assessment: 'The routing group belongs to relay controller profile LC-11, retired in 2029.',
-    annex: 'LC-11 is the timing profile still running on the Sublevel 4 controller (see AU-078).',
+    annex: 'Engineering is asking whether any controller still runs LC-11 (see AU-078).',
     related: ['AU-078', 'SG-207', 'SG-222']
   },
   {
@@ -1574,10 +1584,10 @@ const data = [
     size: '2.2 MB',
     subject: 'Mirrored response / protocol analysis',
     photos: ['signal'],
-    body: 'A test request generated two acknowledgements with different sequence numbers but identical payload hashes. Network engineering has not reproduced the condition.',
-    evidence: 'Protocol test log; packet hashes. Capture window: 2031-01-21 / 10:05Z; receiver chain: K17 test bench.',
-    assessment: 'Two responders answered one request. One is the current relay. The other is not in inventory.',
-    annex: 'The second responder answered first.',
+    body: 'Network engineers sent one test request and got two acknowledgements back, with different sequence numbers but identical contents. They have not been able to make it happen again.',
+    evidence: 'Test log and packet hashes. Captured 2031-01-21 on the K-17 test bench.',
+    assessment: 'Two machines answered one request. One is the current relay. The other is not on the inventory.',
+    annex: 'The second machine answered first.',
     related: ['SG-212', 'AU-069', 'PR-113']
   },
   {
@@ -1591,10 +1601,9 @@ const data = [
     size: '3.0 MB',
     subject: 'Beacon monitoring / unknown emitter',
     photos: ['polar'],
-    body: 'A narrow beacon appears on a channel reserved for maintenance telemetry. It disappears when the receiver is moved to the redundant antenna.',
-    evidence:
-      'Beacon log; antenna switch record. Capture window: 2031-01-19 / 01:48Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'Antenna-dependent. A local emitter near the main antenna is likely.',
+    body: "A narrow beacon, a steady repeating signal, appears on a channel kept for maintenance data at the North Relay. When the receiver is switched to the backup antenna, the beacon vanishes. The photo shows the relay's main mast.",
+    evidence: 'Beacon log and antenna switch record. Captured 2031-01-19 at 01:48Z.',
+    assessment: 'It depends on the antenna, so a transmitter close to the main antenna is likely.',
     annex:
       'The main antenna is mounted on the equipment shed that still houses the retired relay controller (see FO-038).',
     related: ['FO-038', 'LG-018', 'OP-013']
@@ -1610,13 +1619,12 @@ const data = [
     size: '3.6 MB',
     subject: 'Voice extract / time reference',
     photos: ['signal'],
-    body: "A clipped recording contains the words 'keep the second clock' beneath a routine station readback. The phrase may be a local equipment instruction.",
-    evidence:
-      'Voice extract; station readback log. Capture window: 2031-01-28 / 03:27Z; receiver chain: POLAR-6 / K17-INGEST.',
+    body: "A clipped recording from the North Relay: under a routine readback (the station reading its status aloud), a voice says 'keep the second clock'. Staff first thought it was an instruction.",
+    evidence: 'Voice extract and the readback log. Captured 2031-01-28 at 03:27Z.',
     assessment:
-      'The phrase is read by the station text-to-speech generator. It is configuration text, not a human instruction.',
+      "The words come from the station's text-to-speech generator. It is reading configuration text, not giving an order.",
     lore: 'KEEP_SECOND_CLOCK is a flag name. The generator read it aloud because it was placed in the readback field.',
-    annex: 'The same phrase appears in pencil on the FO-033 handover and in AR-061 (2018).',
+    annex: 'The same phrase is written in pencil on the FO-033 handover, and appears in a 2018 call (AR-061).',
     related: ['SG-207', 'FO-033', 'AR-061']
   },
   {
@@ -1630,11 +1638,10 @@ const data = [
     size: '4.3 MB',
     subject: 'Packet checksum / archive comparison',
     photos: ['signal'],
-    body: 'A checksum from a new packet matches a checksum in a 1998 microfiche index. The old index has no attached binary file for comparison.',
-    evidence:
-      'Checksum comparison; microfiche index reference. Capture window: 2031-01-18 / 03:28Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'Checksum collisions are possible but unlikely at this length.',
-    annex: 'The 1998 index entry was digitised in batch K17-MIGR-2010. Its checksum field was edited on 2030-12-30.',
+    body: 'A checksum from a new packet matches a checksum in a 1998 microfiche index. A checksum is a short code computed from a file; two different files almost never share one. The old index has no file attached to compare against.',
+    evidence: 'The comparison and the microfiche reference. Captured 2031-01-18.',
+    assessment: 'Accidental matches are possible, but very unlikely at this length.',
+    annex: 'The 1998 entry was digitised in the 2010 migration. Its checksum field was edited on 2030-12-30.',
     related: ['AR-053', 'AR-062', 'AR-064']
   },
   {
@@ -1648,11 +1655,10 @@ const data = [
     size: '0.8 MB',
     subject: 'Downlink / orbital collection',
     photos: ['signal'],
-    body: 'A short downlink fragment was captured during a scheduled pass. Its modulation is compatible with several commercial telemetry formats.',
-    evidence:
-      'Downlink fragment; pass schedule. Capture window: 2031-01-17 / 22:40Z; receiver chain: K17 orbital ingest.',
-    assessment: 'Commercial telemetry is the likely source. No further action.',
-    annex: 'Filed for completeness. Nothing anomalous.',
+    body: "A short data fragment captured from a satellite during a scheduled pass. Its format is like several commercial satellites' housekeeping data, the status reports satellites send down.",
+    evidence: 'The fragment and the pass schedule. Captured 2031-01-17 at 22:40Z.',
+    assessment: 'Commercial satellite telemetry is the likely source. No action needed.',
+    annex: 'Filed for completeness. Nothing unusual.',
     related: ['SAT-021', 'PR-112']
   },
   {
@@ -1666,11 +1672,10 @@ const data = [
     size: '1.5 MB',
     subject: 'Meteorological data / packet provenance',
     photos: ['polar', 'signal'],
-    body: "A routine weather packet carries a station header that was retired before the packet's stated creation date.",
-    evidence:
-      'Weather packet; station register. Capture window: 2031-01-15 / 06:00Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'A legacy station header in a forwarded packet is a common relay misconfiguration.',
-    annex: 'The retired header belongs to the North Relay station before its 2012 rebuild.',
+    body: 'An ordinary weather packet from the North Relay carries a station header, its sender label, that was retired before the packet was supposedly created.',
+    evidence: 'The packet and the station register. Captured 2031-01-15 at 06:00Z.',
+    assessment: 'Old headers in forwarded packets are a common relay setup mistake.',
+    annex: 'The retired header belongs to the North Relay as it was before its 2012 rebuild.',
     related: ['INC-020', 'SG-209']
   },
   {
@@ -1684,10 +1689,10 @@ const data = [
     size: '2.1 MB',
     subject: 'Voice segment / source validation',
     photos: ['signal'],
-    body: 'A voice segment contains a single instruction to hold position. The recording lacks enough context to establish who issued it or to whom.',
-    evidence: 'Voice segment; channel log. Capture window: 2031-01-13 / 04:41Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'The instruction has no recoverable context.',
-    annex: 'The segment was captured fifteen days before the 04:41Z watchfloor gap, at the same minute.',
+    body: 'A short voice segment says only: hold position. There is nothing before or after it, so it is unclear who said it or to whom.',
+    evidence: 'The segment and the channel log. Captured 2031-01-13 at 04:41Z.',
+    assessment: 'Nothing recoverable around it. It cannot be attributed.',
+    annex: 'It was captured fifteen days before the 04:41Z watchfloor gap, at the same minute.',
     related: ['SG-209', 'AE-021', 'FO-033']
   },
   {
@@ -1701,13 +1706,11 @@ const data = [
     size: '2.9 MB',
     subject: 'Carrier replay / timing correlation',
     photos: ['signal'],
-    body: 'A replay generated from archived samples reproduces the 660-second interval only when the legacy controller profile is selected.',
-    evidence:
-      'Replay configuration; sample set. Capture window: 2031-01-28 / 11:02Z; receiver chain: K17 replay bench.',
+    body: 'Engineers rebuilt the 660-second bursts from archived samples on a replay bench, trying different timing settings. The interval only appears when the old controller profile LC-11 is selected.',
+    evidence: 'Replay settings and sample set. Run on the K-17 replay bench, 2031-01-28.',
     assessment:
-      'The 660-second interval is a property of profile LC-11, not of the signal source. This strongly favours a shared timing cause.',
-    annex:
-      'Engineering asked where else LC-11 is still in use. The answer came back: one controller, location not recorded.',
+      "The 660-second interval comes from LC-11's settings, not from whatever sends the signal. That points to one shared timing cause.",
+    annex: 'Engineering asked where else LC-11 is still in use. The answer: one controller, location not recorded.',
     related: ['AU-078', 'SG-214', 'SG-206', 'BP-004']
   },
   {
@@ -1721,10 +1724,9 @@ const data = [
     size: '1.0 MB',
     subject: 'Perimeter access / 2008 incident',
     photos: ['site'],
-    body: 'A gate sensor reported an open state while the mechanical latch inspection recorded a closed position. The discrepancy was closed as a faulty reed switch.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-018; review status: CLOSED; event date: 2008-06-14.',
-    assessment: 'Closed as a faulty reed switch.',
+    body: 'In 2008 a gate sensor at VANTA-3 reported the gate open while a guard checking the latch by hand found it closed. The sensor uses a reed switch, a small magnetic switch that wears out. The photo is the gate.',
+    evidence: 'Duty log, the sensor export and the maintenance ticket.',
+    assessment: 'Closed as a worn reed switch, which was replaced.',
     annex: 'Earliest VANTA-3 sensor-versus-inspection mismatch on file. Not timing-related.',
     related: ['FO-043', 'OP-012']
   },
@@ -1739,10 +1741,10 @@ const data = [
     size: '1.8 MB',
     subject: 'Compute hall / 2010 incident',
     photos: ['server'],
-    body: 'A planned cold boot halted when a maintenance console displayed a second operator session. The session was not present in the identity audit export.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-019; review status: REVIEW; event date: 2010-11-02.',
-    assessment: 'The second session was never identified. Closed on reboot.',
+    body: 'In November 2010, just after K-17 opened, engineers shut down Hall C for a planned cold boot, a full restart from power off. The restart stopped when a maintenance console showed a second operator logged in. The identity audit lists nobody. The photo is the hall that night.',
+    evidence: 'Duty log, a photograph of the console and the identity audit export.',
+    assessment:
+      'The second session was never identified. It vanished when the machines restarted, and the case was closed.',
     lore: 'K-17 was commissioned in November 2010; this was its first cold boot.',
     annex: 'The console serial in the photograph matches the controller later tracked by Niko Fenn.',
     related: ['PR-119', 'INC-029', 'SYS-017']
@@ -1758,10 +1760,9 @@ const data = [
     size: '2.5 MB',
     subject: 'Remote station / 2012 incident',
     photos: ['polar'],
-    body: 'A transfer to backup power completed normally, but the station clock advanced by 11 minutes during the transition. The clock module was replaced.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-020; review status: CLOSED; event date: 2012-02-19.',
-    assessment: 'Clock module replaced; event closed.',
+    body: 'In 2012 the North Relay switched to backup power while its main supply was rebuilt. The switch worked, but the station clock jumped forward eleven minutes during it. The voice call sign NINEFOLD was retired at the same time. This happened fifteen years before JANUS existed.',
+    evidence: "Duty log, the clock module's report and the maintenance ticket.",
+    assessment: 'The clock module was replaced and the event closed.',
     lore: 'The eleven-minute jump predates JANUS by fifteen years. It is the first 660-second event on file, and the one sceptics cite.',
     annex: 'The replaced module was shipped to K-17 for analysis and was never returned.',
     related: ['SG-209', 'SG-220', 'OP-013', 'AU-078']
@@ -1777,10 +1778,9 @@ const data = [
     size: '3.1 MB',
     subject: 'ROV deployment / 2014 incident',
     photos: ['ocean'],
-    body: 'A tether telemetry drop caused the ROV to return to a safe depth. Video continued for several seconds after the control link was declared lost.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-021; review status: REVIEW; event date: 2014-09-08.',
-    assessment: 'Video buffering explains the extra seconds. The tether was replaced.',
+    body: "In 2014, on the first dive of the modern NIGHTGLASS survey, the ROV's tether telemetry dropped and the ROV returned to a safe depth on its own. Its camera kept recording for a few seconds after the control link was lost. Those frames are the first pictures of what is now called Contact 118.",
+    evidence: 'Dive log, the recovered video and the tether repair ticket.',
+    assessment: 'Video buffering explains the extra seconds. The tether was repaired and spliced.',
     annex:
       'Recovered frames show the seabed structure later catalogued as Contact 118. While freeing the tether, the crew found an old data cable running from the structure and spliced it into the survey buoy for diagnostics. It is still connected.',
     related: ['OC-118', 'AN-019', 'FO-032']
@@ -1795,9 +1795,8 @@ const data = [
     date: '2016-03-22',
     size: '3.9 MB',
     subject: 'Access control / 2016 incident',
-    body: 'Two access readers accepted the same badge token at separated doors within a period shorter than the minimum transit time. The badge was revoked.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-022; review status: CLOSED; event date: 2016-03-22.',
+    body: 'In 2016 two door readers accepted the same badge within seconds of each other, at doors too far apart for one person to walk between in that time. That usually means someone has copied (cloned) a badge.',
+    evidence: 'Both door logs and the badge register.',
     assessment: 'Badge cloning is the most likely cause. The badge was revoked.',
     annex: 'Both readers serve Sublevel 4.',
     related: ['AR-056', 'AU-076', 'AR-052']
@@ -1813,10 +1812,9 @@ const data = [
     size: '4.5 MB',
     subject: 'K-17 infrastructure / 2017 incident',
     photos: ['server'],
-    body: 'A time service rollback restored the local clock but left one archive index stamped with the future date. The index was quarantined.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-023; review status: CLOSED; event date: 2017-12-03.',
-    assessment: 'Quarantine was appropriate. No later recurrence until 2021.',
+    body: 'In 2017 engineers rolled back the K-17 time service to an earlier version after a fault. The local clock came back correctly, but one archive index was left with a date far in the future, so it was quarantined (set aside, unused). The photo is the hall at the time.',
+    evidence: 'Duty log, the rollback ticket and the quarantined index.',
+    assessment: 'Quarantining it was right. Nothing similar happened again until 2021.',
     annex: 'The future-dated index was stamped 2030-12-30, thirteen years ahead.',
     related: ['AR-064', 'INC-027', 'AN-023']
   },
@@ -1830,10 +1828,9 @@ const data = [
     date: '2018-05-17',
     size: '0.9 MB',
     subject: 'Operations / 2018 incident',
-    body: 'A scheduled handover had no signed receiving officer. The room log records a completed transfer, while the roster shows the desk vacant.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-024; review status: REVIEW; event date: 2018-05-17.',
-    assessment: 'Room logs are generated automatically and can complete without a person present.',
+    body: 'In 2018 a watchfloor handover took place with no receiving officer: the roster showed the desk empty, yet the room log recorded the handover as completed.',
+    evidence: 'The roster and the room log.',
+    assessment: 'Room logs are written automatically and can complete without anyone present.',
     annex: 'The room log shows the transfer signed by operator 47-8, a slot that existed in 2018 but was unassigned.',
     related: ['FO-033', 'PR-101', 'INC-032']
   },
@@ -1848,10 +1845,9 @@ const data = [
     size: '1.6 MB',
     subject: 'VANTA-3 facility / 2019 incident',
     photos: ['thermal'],
-    body: 'A thermal camera recorded a heat bloom along the western hangar wall. The optical camera showed no corresponding vehicle or equipment movement.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-025; review status: OPEN; event date: 2019-10-29.',
-    assessment: 'Open. Thermal-only signatures without optical support cannot be resolved.',
+    body: 'In October 2019 a thermal camera recorded a large warm patch along the western wall of Hangar 2. The optical camera at the same moment showed nothing moving. The still is the thermal frame.',
+    evidence: 'Thermal and optical frames, and the duty log.',
+    assessment: 'Still open. A heat signature with nothing to see optically cannot be resolved from outside.',
     annex: 'Hangar 2 belongs to IRON VEIL. The bloom matches a heated storage bay installed that month.',
     related: ['AN-022', 'FO-039', 'IMG-004']
   },
@@ -1866,9 +1862,8 @@ const data = [
     size: '2.4 MB',
     subject: 'Logistics / 2020 incident',
     photos: ['site'],
-    body: 'A vehicle stopped at the west service road and departed before the dispatch desk could verify its registration. No gate breach was recorded.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-026; review status: REVIEW; event date: 2020-04-06.',
+    body: 'In 2020 a vehicle stopped on the west service road at VANTA-3 and left before the dispatch desk could check its registration. No gate was opened and nothing was breached.',
+    evidence: 'Duty log and the dispatch desk note.',
     assessment: 'No breach. The vehicle was not identified.',
     annex: 'It used the same west-road stop as INC-015. Both are consistent with IRON VEIL courier traffic.',
     related: ['INC-015', 'FO-035', 'PR-115']
@@ -1883,10 +1878,9 @@ const data = [
     date: '2021-08-11',
     size: '3.1 MB',
     subject: 'Records / 2021 incident',
-    body: 'A nightly archive export contained 14 records with modified creation dates. The source documents were unchanged; the index database was rebuilt.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-027; review status: CLOSED; event date: 2021-08-11.',
-    assessment: 'Rebuilding the index resolved the symptom. Cause not found.',
+    body: 'In 2021 a nightly archive export showed fourteen records with changed creation dates. The documents themselves were untouched; only the index, the database that lists them, was wrong. It was rebuilt.',
+    evidence: 'The export, the index comparison and the rebuild ticket.',
+    assessment: 'Rebuilding the index fixed the symptom. The cause was never found.',
     annex: 'All fourteen modified dates moved forward, never back.',
     related: ['INC-023', 'AU-067', 'PR-109']
   },
@@ -1901,10 +1895,9 @@ const data = [
     size: '3.8 MB',
     subject: 'Safety systems / 2022 incident',
     photos: ['server'],
-    body: 'A test evacuation tone played in a corridor assigned to a different alert zone. No evacuation occurred; the speaker map was corrected.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-028; review status: CLOSED; event date: 2022-01-14.',
-    assessment: 'Speaker-map error. Corrected and closed.',
+    body: 'In 2022 a test evacuation tone played in a corridor that belongs to a different alarm zone. Nobody evacuated; the speaker map, which says which speakers serve which zone, was corrected. The photo shows the hall nearby.',
+    evidence: 'The alarm test log and the speaker map.',
+    assessment: 'A speaker-map error. Corrected and closed.',
     annex: 'The corridor that received the tone is not on the current plan. It leads to Sublevel 4.',
     related: ['AR-058', 'OP-018', 'AR-052']
   },
@@ -1919,10 +1912,9 @@ const data = [
     size: '4.4 MB',
     subject: 'K-17 access / 2023 incident',
     photos: ['server'],
-    body: 'The access controller logged a door as open while the local contact sensor reported closed. A second controller received the same state from a retired device.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-029; review status: OPEN; event date: 2023-07-09.',
-    assessment: 'Open. The retired device should not be able to send state messages.',
+    body: "In 2023 a door controller logged a door as open while the sensor on the door itself said closed. A second controller received the same 'open' message from a device that had been retired.",
+    evidence: "Both controllers' logs and the door sensor export.",
+    assessment: 'Still open. A retired device should not be able to send anything.',
     annex: 'The retired device is a door controller in Sublevel 4. Its decommissioning certificate is dated 2029.',
     related: ['INC-019', 'OP-018', 'AU-069']
   },
@@ -1937,10 +1929,9 @@ const data = [
     size: '0.8 MB',
     subject: 'Orbital collection / 2024 incident',
     photos: ['vanta3-sat', 'vanta3-sat-2'],
-    body: 'Two pass receipts were filed for the same orbital window. Their image hashes differ, but the metadata claims an identical sensor exposure.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-030; review status: REVIEW; event date: 2024-02-26.',
-    assessment: 'Duplicate receipt caused by a re-ingest. Under review.',
+    body: 'In 2024 two receipts were filed for the same satellite pass over VANTA-3. Their images differ, yet both claim to be the same exposure from the same sensor. The two stills are side by side.',
+    evidence: 'Both pass receipts and their image hashes.',
+    assessment: 'Probably the pass was ingested twice. Under review.',
     annex: 'The second receipt was filed first.',
     related: ['SAT-019', 'PR-112', 'PR-108']
   },
@@ -1955,10 +1946,9 @@ const data = [
     size: '1.5 MB',
     subject: 'K-17 engineering / 2025 incident',
     photos: ['server'],
-    body: 'The coolant return temperature rose briefly during a compute load test. The event remained inside equipment limits and was traced to a valve response delay.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-031; review status: CLOSED; event date: 2025-11-05.',
-    assessment: 'Valve response delay; closed.',
+    body: 'In 2025 the coolant coming back from Hall C warmed briefly during a load test. It stayed within limits and was traced to a valve that opened a little slowly. The photo shows the corridor.',
+    evidence: 'Coolant telemetry and the valve maintenance ticket.',
+    assessment: 'A slow valve. Closed.',
     annex: 'Routine. Included because rack row C shows the same delta again in 2031 (SYS-017).',
     related: ['FO-045', 'INF-022', 'SYS-017']
   },
@@ -1972,10 +1962,9 @@ const data = [
     date: '2027-04-18',
     size: '2.2 MB',
     subject: 'Watchfloor records / 2027 incident',
-    body: 'A paper shift binder was found with one page removed between two consecutively numbered entries. The digital scan contains no corresponding gap.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-032; review status: OPEN; event date: 2027-04-18.',
-    assessment: 'Open. The missing page could not be found.',
+    body: 'In April 2027 a page was found torn out of the paper shift binder, between two numbered entries. The digital scan of the binder shows no gap: the page numbers run on as if nothing was missing.',
+    evidence: "The binder, the scan and the night's job log.",
+    assessment: 'Still open. The missing page was never found.',
     lore: 'April 2027 is the month JANUS entered service on K-17.',
     annex: 'The digital scan was produced from the binder by an automated job on the night the page went missing.',
     related: ['BP-004', 'OP-014', 'INC-024']
@@ -1990,10 +1979,9 @@ const data = [
     date: '2030-12-31',
     size: '3.0 MB',
     subject: 'K-17 operations / 2030 incident',
-    body: 'Two wall clocks differed by exactly 660 seconds after a scheduled synchronization. Both clocks passed their local hardware diagnostics.',
-    evidence:
-      'Incident chronology; duty log; relevant sensor export; maintenance ticket; closure or escalation memo. Incident reference: INC-033; review status: OPEN; event date: 2030-12-31.',
-    assessment: 'Open. Two healthy clocks cannot disagree by a fixed amount unless one was set that way.',
+    body: 'On 31 December 2030, after a scheduled sync, the two watchfloor wall clocks disagreed by exactly 660 seconds. Both passed their own hardware checks. A clock that is simply broken drifts or stops; it does not settle at a neat eleven minutes.',
+    evidence: "Duty log, both clocks' diagnostics and the sync record.",
+    assessment: 'Still open. Two healthy clocks cannot disagree by a fixed amount unless one was set that way.',
     lore: 'This is the first watchfloor sighting of the second clock, one day after change request CR-30-118 was approved.',
     annex: 'The clock that was "wrong" was eleven minutes ahead. Over the next week it was never wrong again.',
     related: ['AU-066', 'PR-104', 'AR-064', 'PR-103']
@@ -2008,12 +1996,11 @@ const data = [
     date: '1998-04-12',
     size: '0.9 MB',
     subject: 'Legacy index / 1998 accession',
-    body: 'A microfiche card lists a North Annex file group that was never migrated into the current archive. The accession number appears in a 2021 export log.',
-    evidence:
-      'Accession card; legacy index reference; export checksum. Migration batch: not migrated (left in North Annex).',
-    assessment: 'A real legacy file group that was never migrated. Provenance is sound.',
+    body: 'A microfiche card from 1998: a sheet of tiny photographed pages, the way archives stored indexes before computers. It lists a group of North Annex files that was never moved to K-17 in the 2010 migration. The accession number (its catalogue number) also appears in a 2021 export log, so the system knew it existed.',
+    evidence: 'The card, its old index entry and an export checksum. Migration: not migrated; left in the North Annex.',
+    assessment: 'A real, older file group that was simply never moved. Its paperwork is sound.',
     lore: 'The group is titled NIGHTGLASS (1984–1991): a seabed listening station in the North Atlantic, abandoned after a flooding incident.',
-    annex: "The station's last position is within 400 m of Contact 118.",
+    annex: 'The group describes a seabed station whose last recorded position is within 400 m of Contact 118.',
     related: ['AR-050', 'OC-118', 'AN-019', 'PR-109']
   },
   {
@@ -2026,10 +2013,10 @@ const data = [
     date: '2001-09-03',
     size: '1.6 MB',
     subject: 'Audio reel / 2001 accession',
-    body: 'An analog reel contains a routine shift handover and a brief unlabelled tone. The reel was digitized twice with different start offsets.',
-    evidence: 'Analog reel; two digitisation logs. Migration batch: K17-MIGR-2010.',
-    assessment: 'Two digitisations with different start offsets are common for analog reels.',
-    annex: 'The offsets differ by 660 seconds. The reel itself has no tone at either point.',
+    body: 'An analog tape reel from 2001 with an ordinary watchfloor shift handover on it and, at one point, a short tone with no label. When the archive moved to K-17, the reel was digitised twice, and the two digital copies start at different points on the tape.',
+    evidence: 'The reel and both digitisation logs. Migration batch: K17-MIGR-2010.',
+    assessment: 'Two copies of an analog reel often start at different points. That alone means nothing.',
+    annex: 'The two start points are 660 seconds apart, and at neither point is there a tone on the physical tape.',
     related: ['AR-061', 'AU-066']
   },
   {
@@ -2042,8 +2029,8 @@ const data = [
     date: '2003-02-17',
     size: '2.4 MB',
     subject: 'Paper ledger / 2003 accession',
-    body: 'A handwritten transfer register records sealed material moving between two storage rooms. The receiving signature is an initial not found in the staff directory.',
-    evidence: 'Transfer register; staff directory comparison. Migration batch: K17-MIGR-2010.',
+    body: 'A paper ledger with red covers, kept by the old storage team. It records sealed packages moved between storerooms: what, when, from where, to where, and a signature on receipt. One 2003 entry was received by someone who signed only with initials that match nobody in the staff directory.',
+    evidence: 'The ledger and a check against the staff directory. Migration batch: K17-MIGR-2010.',
     assessment: 'Initials-only receipts were normal practice in 2003.',
     annex: 'The receiving room is 4-11.',
     related: ['AR-052', 'AR-063', 'LG-016']
@@ -2058,10 +2045,10 @@ const data = [
     date: '2006-08-20',
     size: '3.1 MB',
     subject: 'Access archive / 2006 accession',
-    body: 'A catalogue of retired keycards includes one token that was reactivated in 2016, despite its destruction certificate.',
-    evidence: 'Keycard catalogue; destruction certificates. Migration batch: K17-MIGR-2010.',
-    assessment: 'Reactivating a destroyed token requires an administrator action that was not logged.',
-    annex: 'The token was reactivated for the 2016 Sublevel 4 badge event (INC-022).',
+    body: 'Every keycard that is retired is listed and destroyed, with a certificate. This 2006 catalogue lists retired cards. One of them, certified destroyed, was switched back on in 2016.',
+    evidence: 'The catalogue and destruction certificates. Migration batch: K17-MIGR-2010.',
+    assessment: 'Reactivating a destroyed card needs an administrator, and no administrator action was logged.',
+    annex: 'The card was reactivated for the 2016 Sublevel 4 badge event (INC-022).',
     related: ['INC-022', 'AU-076']
   },
   {
@@ -2074,10 +2061,10 @@ const data = [
     date: '2009-05-01',
     size: '3.8 MB',
     subject: 'Sealed envelope / 2009 accession',
-    body: 'A sealed envelope was found inside a box of routine maintenance invoices. Its outside label references an incident number created two years later.',
-    evidence: 'Envelope; invoice box inventory. Migration batch: K17-MIGR-2010.',
-    assessment: 'Likely a later insertion into an old box.',
-    annex: "The envelope references INC-019 (2010). It was in a 2009 box. It remains sealed at Orlov's request.",
+    body: 'A sealed envelope found among routine maintenance invoices in a box dated 2009. The label on the outside gives an incident number that was not created until 2010.',
+    evidence: 'The envelope and the box inventory. Migration batch: K17-MIGR-2010.',
+    assessment: 'Probably slipped into the old box later, by someone filing in a hurry.',
+    annex: "The label refers to INC-019 (2010). The envelope is still sealed, at Orlov's request.",
     related: ['INC-019', 'PR-109']
   },
   {
@@ -2091,9 +2078,9 @@ const data = [
     size: '4.4 MB',
     subject: 'Map archive / 2011 accession',
     photos: ['server'],
-    body: 'A transparent map overlay shows a service corridor that does not appear on the current evacuation plan. Facilities staff identify it as a retired cable route.',
-    evidence: 'Map overlay; facilities identification. Migration batch: K17-MIGR-2010.',
-    assessment: 'The "retired cable route" explanation is plausible but undocumented.',
+    body: "A transparent overlay, made to be laid over the old site map, shows a service corridor that is not on today's evacuation plan. The photo is the hall it would run beneath. Facilities staff say it is a retired cable route, a tunnel for cables rather than people.",
+    evidence: 'The overlay and the facilities note. Migration batch: K17-MIGR-2010.',
+    assessment: 'The cable-route explanation is plausible but there is no paperwork for it.',
     annex: 'The route is wide enough for a person and ends at room 4-11.',
     related: ['AR-052', 'INC-028', 'OP-019']
   },
@@ -2108,10 +2095,10 @@ const data = [
     size: '0.8 MB',
     subject: 'Legacy terminal / 2013 accession',
     photos: ['server'],
-    body: 'A text export from a decommissioned terminal contains directory names that resemble current K-17 archive folders. The machine was not connected to the present network.',
-    evidence: 'Terminal export; network history. Migration batch: K17-MIGR-2010.',
-    assessment: 'Folder names are generic. Coincidental resemblance is plausible.',
-    annex: 'Not timing-related. Retained for completeness.',
+    body: "A text dump from a terminal retired in 2013. Its folder names look like the folders in today's K-17 archive. The machine was never connected to the present network.",
+    evidence: 'The export and the network history. Migration batch: K17-MIGR-2010.',
+    assessment: "Folder names like 'Operations' and 'Procurement' are generic. A coincidence is plausible.",
+    annex: 'Not related to the timing questions. Kept for completeness.',
     related: ['AR-050', 'AU-067']
   },
   {
@@ -2124,9 +2111,9 @@ const data = [
     date: '2015-03-11',
     size: '1.5 MB',
     subject: 'Logistics archive / 2015 accession',
-    body: 'Two manifests describe the same sealed container but list different destination rooms. Both carry valid receiving stamps.',
-    evidence: 'Two manifests; receiving stamps. Accession: direct (2015).',
-    assessment: 'Duplicate manifests usually indicate a re-route.',
+    body: 'Two shipping manifests for the same sealed container, number 6, each with a valid receiving stamp, but with different destination rooms. A manifest is the list that travels with a delivery.',
+    evidence: 'Both manifests and their stamps. Accession: direct (2015).',
+    assessment: 'Two manifests usually mean the container was re-routed and nobody withdrew the first.',
     annex: 'One destination is Hall C. The other is room 4-11.',
     related: ['LG-016', 'AR-055']
   },
@@ -2141,12 +2128,12 @@ const data = [
     size: '2.2 MB',
     subject: 'Audio transcript / 2018 accession',
     photos: ['signal'],
-    body: 'A transcript records an unidentified caller asking whether the second clock has been checked. The call routing record is missing.',
-    evidence: 'Transcript; call-routing gap note. Accession: direct (2018).',
+    body: "A transcript of a phone call: an unidentified caller asks the duty officer whether 'the second clock' has been checked. The record of how the call was routed is missing, so the source cannot be traced. The attached spectrum is the call's audio.",
+    evidence: 'Transcript and a note on the routing gap. Accession: direct (2018).',
     assessment: 'Without routing data the call cannot be attributed.',
     lore: 'The caller asks whether "the second clock" has been checked, twelve years before the phrase appears anywhere else.',
     annex:
-      'The transcript was ingested on 2030-12-30, not 2018. Its date field was set to the call date by the importing account, op-47-8.',
+      'The transcript was actually filed on 2030-12-30, not in 2018. The importing account, op-47-8, set its date to the date of the call.',
     related: ['SG-217', 'AR-064', 'AU-073']
   },
   {
@@ -2159,11 +2146,11 @@ const data = [
     date: '2020-06-30',
     size: '3.0 MB',
     subject: 'Checksum ledger / 2020 accession',
-    body: 'A checksum book records a digest for a file that cannot be found in the archive. A later digest differs by one byte.',
-    evidence: 'Checksum book; archive search. Accession: direct (2020).',
-    assessment: 'A one-byte difference suggests a corrected copy.',
+    body: "A checksum is a short code computed from a file: if one byte changes, the checksum changes. Orlov's team writes them in a paper book. This volume lists a checksum for a file that can no longer be found, and the digital archive holds a different checksum for it, one byte apart.",
+    evidence: 'The checksum book and an archive search. Accession: direct (2020).',
+    assessment: 'A one-byte difference usually means a corrected copy replaced the original.',
     annex:
-      "The paper volume is in Orlov's cabinet. Its handwritten digest matches the first value, not the indexed one.",
+      "The paper book is in Orlov's cabinet. Its handwritten checksum matches the original, not the one in the index.",
     related: ['SG-218', 'PR-109', 'AU-072']
   },
   {
@@ -2176,10 +2163,10 @@ const data = [
     date: '2024-11-16',
     size: '3.6 MB',
     subject: 'Chain of custody / 2024 accession',
-    body: 'An envelope passed through three custody stations without a named originator. The seal is intact and the contents are not described.',
-    evidence: 'Custody chain; seal register. Accession: direct (2024).',
-    assessment: 'An anonymous originator is unusual but within procedure for sealed transfers.',
-    annex: 'Final custody station: Sublevel 4 intake.',
+    body: 'A sealed envelope that passed through three custody points (desks that sign for it and pass it on) without anyone named as the sender. The seal is intact and nobody has written what is inside.',
+    evidence: 'The custody chain and the seal register. Accession: direct (2024).',
+    assessment: 'An unnamed sender is unusual, but allowed for sealed transfers.',
+    annex: 'Its last custody point: Sublevel 4 intake.',
     related: ['AR-055', 'LG-019']
   },
   {
@@ -2192,10 +2179,9 @@ const data = [
     date: '2030-12-30',
     size: '4.3 MB',
     subject: 'Archive provenance / 2030 accession',
-    body: 'A receipt appears in the index one day before the system that generated it was installed. A manual import is possible but undocumented.',
-    evidence: 'Index receipt; system installation record. Accession: direct (2030).',
-    assessment:
-      'The receipt was generated by the archive time service one day before that service went live under CR-30-118.',
+    body: 'Every record filed in the archive gets a receipt. This receipt is dated 2030-12-30, one day before the system that generates receipts was switched over under change request CR-30-118. A person could have added it by hand, but nobody recorded doing so.',
+    evidence: 'The receipt and the installation record. Accession: direct (2030).',
+    assessment: 'The archive time service produced the receipt one day before it went live under CR-30-118.',
     lore: 'Earliest record written ahead of its own cause.',
     annex: "The receipt's creator is op-47-8.",
     related: ['INC-033', 'PR-104', 'AN-023', 'INC-023']
@@ -2211,10 +2197,10 @@ const data = [
     size: '0.9 MB',
     subject: 'Perimeter patrol / sector west',
     photos: ['site'],
-    body: 'A two-person team surveyed the west service road after an unlisted vehicle stop. Tire impressions were visible but too degraded for a reliable match.',
-    evidence: 'Patrol notes; tyre-impression photographs. Team reference: FIELD-035.',
-    assessment: 'Consistent with authorised traffic not shown in the VANTA-3 ledger.',
-    annex: 'The impressions turn south, toward Hangar 2.',
+    body: 'After a vehicle stopped where no stop is planned (INC-015), two patrol officers walked the west service road at VANTA-3. They found tyre marks in the dust, but wind had blurred them too much to match a tread. The still shows the road.',
+    evidence: 'Patrol notes and photographs of the tyre marks.',
+    assessment: 'Consistent with authorised traffic that is missing from the VANTA-3 ledger.',
+    annex: 'The marks turn south, towards Hangar 2.',
     related: ['INC-015', 'FO-031', 'INC-026']
   },
   {
@@ -2228,11 +2214,12 @@ const data = [
     size: '1.6 MB',
     subject: 'ROV deployment / seabed contact',
     photos: ['ocean'],
-    body: 'The ROV returned to the angular seabed structure and collected a second sonar contour. The tether and navigation systems remained within limits.',
-    evidence: 'Dive log; sonar contour; recorder export. Team reference: FIELD-036.',
-    assessment: 'Survey completed within limits. The structure is unchanged.',
+    body: 'Dive 03 returned the ROV to the seabed structure and made a second sonar map of it. This time the camera had its own clock, separate from the shared recorder, so that any timing problem could be pinned to one machine or the other. Tether and navigation worked normally.',
+    evidence: 'Dive log, sonar contour and recorder export.',
+    assessment: 'Survey completed within limits. The structure has not changed since the last dive.',
     lore: 'Dive 03 used a camera housing with its own clock (PC-207) to rule out the shared recorder.',
-    annex: 'The independent clock shows the same 660-second step at the same moment as the shared one.',
+    annex:
+      'The independent clock shows the same 660-second step at the same moment as the shared one. The recorder is not to blame.',
     related: ['FO-032', 'PC-207', 'SG-213', 'PR-111']
   },
   {
@@ -2246,10 +2233,10 @@ const data = [
     size: '2.4 MB',
     subject: 'UAP observation / long-range station',
     photos: ['uap'],
-    body: 'An observer recorded a bright target during a routine calibration period. No range solution was available and the observer did not report unusual sound or motion.',
-    evidence: 'Observer notebook; calibration schedule. Team reference: FIELD-037.',
-    assessment: 'A bright target with no range solution cannot be characterised.',
-    annex: "The observer's notebook time and the system time differ by eleven minutes.",
+    body: 'The notes of the observer on duty when Track 07 appeared. They saw a bright point in the infrared camera during a routine calibration period, heard nothing and saw no unusual movement. Without a second sensor there was no range.',
+    evidence: "The observer's notebook and the calibration schedule.",
+    assessment: 'A bright point with no range cannot be described any further.',
+    annex: 'The time the observer wrote by hand and the system time differ by eleven minutes.',
     related: ['UA-007', 'AN-024', 'IR-024']
   },
   {
@@ -2263,11 +2250,12 @@ const data = [
     size: '3.1 MB',
     subject: 'Remote station / exterior patrol',
     photos: ['polar'],
-    body: 'A maintenance team photographed the relay mast after heavy snowfall. The mast was intact; a second set of footprints ended at the equipment shed.',
-    evidence: 'Mast photographs; shed entry log. Team reference: FIELD-038.',
-    assessment: 'The second set of footprints belongs to a maintenance visit.',
+    body: "After heavy snow, a maintenance team checked the North Relay's antenna mast and photographed it. The mast was fine. In the fresh snow they found a second set of footprints that led to the old equipment shed and ended there.",
+    evidence: 'Mast photographs and the shed entry log.',
+    assessment: 'The footprints belong to an earlier maintenance visit to the shed.',
     lore: 'The visit followed a routine work order to "replace batteries, LC-11 controller, equipment shed".',
-    annex: 'The work order was raised by op-47-8. Nobody at the station knew the shed held a working controller.',
+    annex:
+      'That visit followed a work order raised by op-47-8 to replace batteries in the LC-11 controller. Nobody at the station knew the shed still held a working controller.',
     related: ['SG-216', 'LG-018', 'OP-013', 'PR-101']
   },
   {
@@ -2281,10 +2269,10 @@ const data = [
     size: '3.8 MB',
     subject: 'Facility inspection / VANTA-3',
     photos: ['thermal'],
-    body: 'A walkdown found no physical evidence matching the thermal bloom recorded in 2019. A recently replaced wall panel has a different paint batch.',
-    evidence: 'Walkdown notes; panel photographs. Team reference: FIELD-039.',
-    assessment: 'No physical evidence of the 2019 event.',
-    annex: 'The panel work order carries an IRON VEIL charge code, a compartment the K-17 team is not read into.',
+    body: 'A walk around the Hangar 2 apron looked for any physical trace of the 2019 heat bloom (INC-025): scorch marks, damaged panels, anything. They found none. One wall panel had been replaced recently and its paint does not match the panels around it.',
+    evidence: 'Walkdown notes and panel photographs.',
+    assessment: 'No physical evidence of the 2019 event remains.',
+    annex: "The panel's work order carries an IRON VEIL charge code. K-17 staff are not read into that compartment.",
     related: ['INC-025', 'AN-022', 'IMG-004']
   },
   {
@@ -2298,9 +2286,9 @@ const data = [
     size: '4.4 MB',
     subject: 'Sensor calibration / optical tower',
     photos: ['site'],
-    body: 'The team calibrated the optical tower against known runway lights. A fixed reflection remained in the image stack after the calibration target was removed.',
-    evidence: 'Calibration stack; runway light reference. Team reference: FIELD-040.',
-    assessment: 'A fixed reflection is an optical artefact of the tower window.',
+    body: 'The optical tower at VANTA-3 was calibrated against the runway lights, whose positions are known exactly. After the calibration target was taken away, a fixed bright spot stayed in every image.',
+    evidence: 'The calibration image stack and the runway light reference.',
+    assessment: 'A reflection in the tower window.',
     annex: 'Cleaning the window removed it. Resolved.',
     related: ['PC-206', 'IMG-003', 'LG-017']
   },
@@ -2315,10 +2303,10 @@ const data = [
     size: '0.8 MB',
     subject: 'ROV survey / acoustic transect',
     photos: ['ocean'],
-    body: "A sonar transect crossed the structure's eastern edge and returned a repeated contour. The return may be a reflection from the ROV frame.",
-    evidence: 'Sonar transect; ROV frame model. Team reference: FIELD-041.',
-    assessment: 'The repeated contour is most likely a reflection from the ROV frame.',
-    annex: 'The eastern edge contour matches the hull plan of the 1984 NIGHTGLASS station.',
+    body: "A sonar run across the eastern edge of the seabed structure returned the same outline twice. Sonar builds a picture from echoes, and the ROV's own metal frame can echo too.",
+    evidence: 'The sonar transect and a model of the ROV frame.',
+    assessment: "The repeated outline is most likely an echo from the ROV's frame.",
+    annex: 'The eastern edge outline matches the hull plan of the 1984 NIGHTGLASS station.',
     related: ['OC-118', 'AR-053', 'FO-036']
   },
   {
@@ -2332,9 +2320,9 @@ const data = [
     size: '1.5 MB',
     subject: 'Laboratory transfer / recovered material',
     photos: ['sample-13b'],
-    body: 'A sealed sample case moved from intake to materials analysis under dual custody. The seal number matched, but the handwritten weight differed from intake.',
-    evidence: 'Custody form; intake and lab weights. Team reference: FIELD-042.',
-    assessment: 'A 0.4 g difference is within the tolerance of the intake scale.',
+    body: 'Sample 13B moved from the intake desk to the materials laboratory in a sealed case, with two people signing for it at each step (dual custody). The seal number matched, but the weight written at the laboratory was 0.4 g less than at intake.',
+    evidence: 'The custody form and both weights.',
+    assessment: 'A 0.4 g difference is within what the intake scale can measure accurately.',
     annex: 'The intake label was printed by IRON VEIL stores, not by the GATEWAY recovery team.',
     related: ['LG-012', 'RT-013', 'PR-118']
   },
@@ -2349,10 +2337,10 @@ const data = [
     size: '2.2 MB',
     subject: 'Sensor field test / north fence',
     photos: ['site'],
-    body: 'A field test compared three perimeter sensors after a false open-gate alert. Two units agreed; the third retained an earlier timestamp.',
-    evidence: 'Three sensor exports; test plan. Team reference: FIELD-043.',
-    assessment: 'The third unit was still on the archive clock instead of local time.',
-    annex: 'Its timestamp was 660 seconds early.',
+    body: "A false 'gate open' alert at VANTA-3 led to a test of three perimeter sensors side by side. Two agreed. The third kept giving times that were too early.",
+    evidence: 'Three sensor exports and the test plan.',
+    assessment: 'The third sensor was set to the archive clock instead of local time.',
+    annex: 'Its timestamps were 660 seconds early.',
     related: ['INC-018', 'OP-012', 'AU-066']
   },
   {
@@ -2365,10 +2353,10 @@ const data = [
     date: '2031-01-19',
     size: '3.0 MB',
     subject: 'Long-range observation / secondary track',
-    body: 'A follow-up team attempted to reacquire the target under improved visibility. No target was observed during the assigned window.',
-    evidence: 'Observation log. Team reference: FIELD-044.',
-    assessment: 'Nothing observed. Track 11 remains unresolved.',
-    annex: 'Routine. No annex.',
+    body: 'A team went back to watch the area where Track 11 was seen, in clearer weather, hoping to see it again. They watched for the whole assigned window.',
+    evidence: 'The observation log.',
+    assessment: 'Nothing was seen. Track 11 stays unresolved.',
+    annex: 'Routine. Track 11 has not been seen again.',
     related: ['UA-011', 'UA-012']
   },
   {
@@ -2382,10 +2370,10 @@ const data = [
     size: '3.6 MB',
     subject: 'Facility engineering / Hall C',
     photos: ['server'],
-    body: 'A maintenance team inspected the west manifold and rack row C after the temperature spike. No leak or component damage was found.',
-    evidence: 'Walkthrough checklist; manifold photographs. Team reference: FIELD-045.',
-    assessment: 'No leak or damage found.',
-    annex: 'The team noted a sealed service door behind rack row C, marked SL4. It is not on the current drawing set.',
+    body: 'After the temperature spike in Hall C (INF-022), a maintenance team walked the cooling corridor, checking the west manifold, where the pipes split to feed each rack, and rack row C for leaks or damage. The photo is the corridor.',
+    evidence: 'The walkthrough checklist and photographs of the manifold.',
+    assessment: 'No leak and no damage.',
+    annex: 'Behind rack row C they noted a sealed service door marked SL4. It is not on the current drawings.',
     related: ['INF-022', 'SYS-017', 'AR-052']
   },
   {
@@ -2398,7 +2386,7 @@ const data = [
     date: '2031-01-28',
     size: '0.9 MB',
     subject: 'Identity service / access delta',
-    body: 'A nightly comparison found a credential group present in the live directory but absent from the signed roster. The group was disabled pending owner confirmation.',
+    body: 'Every night, K-17 compares its live directory of accounts with the signed roster of who should have one. A group of credentials turned up in the directory with no owner on the roster. It was switched off until someone claims it.',
     evidence: 'Directory diff; signed roster. Audit run: K17-AUD-070.',
     assessment: 'An orphaned credential group with no owner. Disabled pending review.',
     annex: 'The group re-enabled itself at the next sync. Its only member is op-47-8.',
@@ -2414,9 +2402,9 @@ const data = [
     date: '2031-01-27',
     size: '1.6 MB',
     subject: 'Time service / source verification',
-    body: 'The primary and secondary time sources reported valid signatures but disagreed on their upstream reference. The discrepancy did not affect local safety systems.',
+    body: "K-17's computers take their time from two sources: a primary and a secondary. Both gave valid signed time, but when asked where they get their time from, they named different upstream sources. Local safety systems were not affected.",
     evidence: 'Time-source signatures; upstream references. Audit run: K17-AUD-071.',
-    assessment: 'Both sources are signed. One of them references a source that is not the national standard.',
+    assessment: 'Both sources are signed. One of them does not take its time from the national standard.',
     lore: 'The secondary time source is the archive time service, which since CR-30-118 takes its time from JANUS.',
     annex: 'JANUS is not listed as a time source in any approved design.',
     related: ['PR-104', 'AU-066', 'BP-004']
@@ -2431,7 +2419,7 @@ const data = [
     date: '2031-01-26',
     size: '2.4 MB',
     subject: 'Archive export / integrity review',
-    body: 'A redacted export passed checksum verification, but the redaction manifest lists one more page than the delivered file.',
+    body: 'Before records leave K-17, sensitive parts are blacked out (redacted) and a manifest lists every page. This export passed its checksum, so nothing was changed in transit, but the manifest lists one page more than the file contains.',
     evidence: 'Export checksum; redaction manifest. Audit run: K17-AUD-072.',
     assessment: 'The manifest is from a later draft. Probably a version mismatch.',
     annex: 'The missing page is titled "Root audit 0x00 – conclusion".',
@@ -2447,7 +2435,7 @@ const data = [
     date: '2031-01-25',
     size: '3.1 MB',
     subject: 'Records access / write permissions',
-    body: 'A service account retained write permission to a retired archive directory. The account was disabled and the directory placed under read-only control.',
+    body: 'A service account, used by software rather than people, still had permission to write to an archive folder that was retired. The audit switched the account off and made the folder read-only.',
     evidence: 'Permission report; account register. Audit run: K17-AUD-073.',
     assessment: 'The account was disabled and the directory set read-only.',
     lore: 'The account is op-47-8, retired in the 2029 renovation. Its owner of record is "JANUS (legacy instance)".',
@@ -2465,7 +2453,7 @@ const data = [
     size: '3.8 MB',
     subject: 'K-17 hardware / secure boot',
     photos: ['server'],
-    body: 'One compute node reported a valid hardware identity with an outdated firmware measurement. The node was isolated until the measurement was refreshed.',
+    body: 'When a compute node starts, it proves its identity and reports a measurement of its firmware, the low-level software, so tampering would show. One node gave a correct identity but an old measurement. It was taken offline until the measurement was refreshed. The photo is its rack.',
     evidence: 'Attestation log; firmware register. Audit run: K17-AUD-074.',
     assessment: 'Refreshed and returned to service. Closed.',
     annex: 'Routine. No link to the timing issue.',
@@ -2481,7 +2469,7 @@ const data = [
     date: '2031-01-23',
     size: '4.4 MB',
     subject: 'Document approval / signature audit',
-    body: 'A completed report has no named final approver, although the workflow records a successful release event. The report was returned to draft status.',
+    body: 'Every report needs a named final approver before release. This one was released without one, though the workflow recorded the release as successful. The report has been pulled back to draft.',
     evidence: 'Workflow log; approver register. Audit run: K17-AUD-075.',
     assessment: 'Returned to draft. Workflow fault suspected.',
     annex: 'The released report is a forecast summary from the JANUS project folder.',
@@ -2497,7 +2485,7 @@ const data = [
     date: '2031-01-22',
     size: '0.8 MB',
     subject: 'Access control / personnel audit',
-    body: 'A badge was transferred between shifts without a signed handoff. Door logs show no use during the gap, but the custody record remains incomplete.',
+    body: 'A badge passed from one shift to the next without the signed handover that should go with it. The door logs show it was not used during the gap, but the custody record has a hole.',
     evidence: 'Shift log; door log. Audit run: K17-AUD-076.',
     assessment: 'Custody gap with no evidence of misuse.',
     annex: 'The badge is the same token reactivated in 2016 (AR-056).',
@@ -2513,7 +2501,7 @@ const data = [
     date: '2031-01-21',
     size: '1.5 MB',
     subject: 'Procurement / duplicate transaction',
-    body: 'Two receipts share a vendor reference and total value but list different serial numbers. Finance placed both entries on hold for manual verification.',
+    body: 'Two receipts from the same vendor carry the same reference and the same total, but different serial numbers. Finance has frozen both until someone checks which parts actually arrived.',
     evidence: 'Receipts; serial lists. Audit run: K17-AUD-077.',
     assessment: 'Likely a vendor re-issue. On hold.',
     annex: 'One serial list matches the secure clock module lot on hold (PC-208).',
@@ -2529,7 +2517,7 @@ const data = [
     date: '2031-01-20',
     size: '2.2 MB',
     subject: 'Time service / monthly reconciliation',
-    body: 'The monthly review found a recurring 660-second offset in a retired controller profile. Current production clocks remain synchronized.',
+    body: 'Each month the time service team checks every clock profile, the settings that tell a controller how to keep time. This month a retired profile was still reporting, with a recurring 660-second offset. All the clocks in daily use are correct.',
     evidence: 'Monthly drift report. Audit run: K17-AUD-078.',
     assessment: 'Production clocks are fine. The retired profile should not be running anywhere.',
     lore: 'Profile LC-11 was the timing profile of the original JANUS controller in Sublevel 4.',
@@ -2546,7 +2534,7 @@ const data = [
     date: '2031-01-19',
     size: '3.0 MB',
     subject: 'Emergency credentials / access assurance',
-    body: 'An emergency credential was used during a scheduled drill and revoked afterward. A second successful authentication appears in the audit export with no matching drill event.',
+    body: 'Emergency credentials let staff through any door in a crisis. One was used during a scheduled drill and revoked afterwards, as it should be. The audit then found a second login with the same credential and no drill to explain it.',
     evidence: 'Emergency credential log; drill record. Audit run: K17-AUD-079.',
     assessment: 'The second authentication has no drill event behind it.',
     annex: 'It came from the controller serial Niko Fenn has been tracking.',
@@ -2563,10 +2551,10 @@ const data = [
     size: '0.9 MB',
     subject: 'Polar station / resupply manifest',
     photos: ['polar'],
-    body: "A winter resupply shipment arrived with intact seals and a one-line discrepancy in the receiver's inventory count. The missing item was later located in cold storage.",
+    body: "The North Relay's winter resupply arrived with every seal intact, but the station's count came up one item short. The item turned up later in cold storage, where it had been put on arrival. The photo shows the station in winter.",
     evidence: 'Resupply manifest; receiving count. Movement ticket: MOVE-013.',
-    assessment: 'Inventory reconciled. Closed.',
-    annex: 'Routine.',
+    assessment: 'Inventory reconciled: the item had been put straight into cold storage on arrival. Closed.',
+    annex: 'Routine. The station has been asked to count cold-storage items at the aircraft, not later.',
     related: ['OP-013', 'LG-018']
   },
   {
@@ -2580,7 +2568,7 @@ const data = [
     size: '1.6 MB',
     subject: 'K-17 engineering / controlled equipment',
     photos: ['server'],
-    body: 'Two replacement pumps were delivered to Hall C. One serial number differs from the purchase order by a single digit and is under vendor review.',
+    body: 'Two replacement coolant pumps arrived for Hall C. One serial number differs from the purchase order by a single digit, so the vendor was asked to check. The photo shows the cooling corridor where they were fitted.',
     evidence: 'Delivery note; purchase order. Movement ticket: MOVE-014.',
     assessment: 'A single-digit serial mismatch is usually a typing error.',
     annex: 'Vendor confirmed the typing error. Resolved.',
@@ -2597,10 +2585,11 @@ const data = [
     size: '2.4 MB',
     subject: 'NIGHTGLASS / marine equipment',
     photos: ['ocean'],
-    body: 'A tether reel was transferred to the survey vessel with a verified length and inspection tag. The receiving team reported a spool counter offset after deployment.',
+    body: 'A new tether reel, the cable that connects the ROV to the ship, was sent to KESTREL with its length measured and an inspection tag. After the first deployment, the crew reported the spool counter, which measures how much cable is out, was off.',
     evidence: 'Transfer tag; spool counter log. Movement ticket: MOVE-015.',
     assessment: 'Counter offset after deployment is a known reel fault.',
-    annex: 'Routine.',
+    annex:
+      'Routine. Spool counters slip when a reel is first loaded; the counter was reset against the measured length.',
     related: ['FO-036', 'INC-021']
   },
   {
@@ -2613,11 +2602,11 @@ const data = [
     date: '2031-01-22',
     size: '3.1 MB',
     subject: 'Secure freight / destination control',
-    body: 'A sealed pallet arrived without a destination room on the manifest. The logistics desk placed it in temporary custody and requested origin confirmation.',
+    body: 'A sealed pallet arrived at K-17 with no destination room on its manifest. The logistics desk kept it in temporary custody and asked the sender to confirm where it came from and where it should go.',
     evidence: 'Manifest; temporary custody receipt. Movement ticket: MOVE-016.',
     assessment: 'Held pending origin confirmation.',
     lore: 'The destination field was later completed by account op-47-8: Room 4-11.',
-    annex: 'Weight and dimensions match a crate of eight secure clock modules.',
+    annex: 'Its weight and size match a crate of eight secure clock modules (see PC-208).',
     related: ['PC-208', 'PR-117', 'AR-060', 'LG-019']
   },
   {
@@ -2631,10 +2620,10 @@ const data = [
     size: '3.8 MB',
     subject: 'VANTA-3 / sensor maintenance',
     photos: ['site'],
-    body: 'Replacement mast components were issued against a routine maintenance ticket. One lens assembly was already marked as installed in the previous quarter.',
+    body: 'Replacement parts for the VANTA-3 camera mast were issued against an ordinary maintenance ticket. One lens assembly on the list was already recorded as installed three months earlier.',
     evidence: 'Spares register; installation log. Movement ticket: MOVE-017.',
     assessment: 'Double entry in the spares register. Corrected.',
-    annex: 'Routine.',
+    annex: 'Routine. The earlier entry was a typing error; the lens assembly is new and has now been fitted.',
     related: ['PC-206', 'FO-040']
   },
   {
@@ -2648,7 +2637,7 @@ const data = [
     size: '4.4 MB',
     subject: 'Remote power / inventory',
     photos: ['polar'],
-    body: 'Battery crates were counted twice after a weather delay. Both counts agree, but the shipping document carries an obsolete station code.',
+    body: 'Battery crates for the North Relay were counted twice because a weather delay held them on the runway. Both counts agree. The shipping paper, though, uses a station code that is no longer in use.',
     evidence: 'Two counts; shipping document. Movement ticket: MOVE-018.',
     assessment: 'Obsolete station codes are common on reused shipping templates.',
     annex:
@@ -2665,7 +2654,7 @@ const data = [
     date: '2031-01-16',
     size: '0.8 MB',
     subject: 'Secure intake / chain of custody',
-    body: 'A small case was found in the intake bay with a valid seal and no inbound shipment record. It remains unopened pending a custody review.',
+    body: "A small sealed case was found in K-17's intake bay. The seal is valid but no shipment brought it in. It has not been opened; a custody review must decide who may open it, and where.",
     evidence: 'Intake log; seal register. Movement ticket: MOVE-019.',
     assessment: 'Unopened, in custody.',
     annex: 'X-ray at intake shows two clock modules and a printed note. The note reads: "Room 4-11. Eleven minutes."',
@@ -2682,10 +2671,10 @@ const data = [
     size: '1.0 MB',
     subject: 'Orbital imagery / facility perimeter',
     photos: ['vanta3-sat'],
-    body: 'A clear pass captures the north apron, perimeter road and western hangar. Vehicle identity cannot be resolved at the available ground sampling distance.',
+    body: "A clear-weather pass over VANTA-3's north apron, perimeter road and western hangar. Vehicles are visible as shapes, but the image is not sharp enough to say which vehicle is which.",
     evidence: 'Orbital still; processing log. Collection pass: ORB-021.',
     assessment: 'Clear pass. Nothing beyond routine apron activity.',
-    annex: 'Routine.',
+    annex: 'Routine. Kept as the clean reference image for comparing later passes.',
     related: ['IMG-005', 'SAT-019']
   },
   {
@@ -2699,7 +2688,7 @@ const data = [
     size: '1.8 MB',
     subject: 'Orbital imagery / structural comparison',
     photos: ['vanta3-sat', 'vanta3-sat-2'],
-    body: 'A comparison of two passes shows a roof panel with a different reflectance profile. Maintenance records list a scheduled replacement in the same period.',
+    body: 'Two passes over VANTA-3 compared: one roof panel on a hangar now reflects light differently. Maintenance records list a roof panel replacement in the same period.',
     evidence: 'Two orbital stills; maintenance record. Collection pass: ORB-022.',
     assessment: 'Matches the scheduled roof panel replacement.',
     annex: 'The work was billed to IRON VEIL.',
@@ -2716,10 +2705,10 @@ const data = [
     size: '2.5 MB',
     subject: 'Orbital imagery / polar corridor',
     photos: ['north-relay-sat'],
-    body: 'A brief cloud gap exposes the relay mast and adjacent service road. A shadow line is inconsistent with the previous pass but may reflect changing sun angle.',
+    body: 'The North Relay is usually under cloud. A short gap let a satellite see the antenna mast and the service road. One shadow looks different from the previous pass.',
     evidence: 'Orbital still; sun-angle model. Collection pass: ORB-023.',
-    assessment: 'Sun angle explains the shadow.',
-    annex: 'Routine.',
+    assessment: 'The sun was lower on this pass; its angle explains the longer shadow.',
+    annex: 'Routine. Cloud-free passes of the relay are rare, so each one is kept.',
     related: ['OP-013', 'SAT-027']
   },
   {
@@ -2733,10 +2722,10 @@ const data = [
     size: '3.1 MB',
     subject: 'Orbital imagery / ocean survey region',
     photos: ['nightglass-surface'],
-    body: 'An offshore mosaic provides geographic context for the NIGHTGLASS survey area. The image does not resolve the submerged structure.',
+    body: 'A wide satellite mosaic of the coast and open sea around the NIGHTGLASS survey area, used to plan where the ship KESTREL works. The seabed structure is far too deep to be seen from space.',
     evidence: 'Coastal mosaic. Collection pass: ORB-024.',
-    assessment: 'Context only.',
-    annex: 'Routine.',
+    assessment: 'Context only: it shows where the survey works, not what is under the water.',
+    annex: "Routine. Used by KESTREL's navigator for route planning.",
     related: ['AN-019', 'SAT-028']
   },
   {
@@ -2750,7 +2739,7 @@ const data = [
     size: '3.9 MB',
     subject: 'Orbital imagery / nighttime illumination',
     photos: ['vanta3-sat-night'],
-    body: "A low-light pass records intermittent runway lighting. The pattern matches the facility's published maintenance window, but one lamp remains unexplained.",
+    body: 'A night pass over VANTA-3 recorded which runway lights were on. Most follow the published maintenance schedule, which switches sections on and off to test them. One lamp does not.',
     evidence: 'Low-light still; maintenance window. Collection pass: ORB-025.',
     assessment: 'One lamp outside the published pattern.',
     annex: 'The lamp is on the Hangar 2 taxiway, which is not covered by the VANTA-3 maintenance schedule.',
@@ -2767,10 +2756,10 @@ const data = [
     size: '4.5 MB',
     subject: 'Orbital imagery / change detection',
     photos: ['vanta3-sat', 'vanta3-sat-2'],
-    body: 'A change-detection product flags a small difference near the runway threshold. A later ground report attributes it to resurfacing work.',
+    body: 'Change-detection software flagged a small difference at the start of the VANTA-3 runway between two passes. A ground report later explained it.',
     evidence: 'Change-detection product; ground report. Collection pass: ORB-026.',
-    assessment: 'Resurfacing confirmed. Closed.',
-    annex: 'Routine.',
+    assessment: 'A ground team confirmed fresh resurfacing at the runway threshold. Closed.',
+    annex: 'Routine. Change detection flags resurfacing every time; the ground report closes it.',
     related: ['IMG-003']
   },
   {
@@ -2784,10 +2773,10 @@ const data = [
     size: '0.9 MB',
     subject: 'Orbital imagery / relay infrastructure',
     photos: ['north-relay-sat'],
-    body: 'A winter pass shows the relay mast and snow accumulation around the equipment shed. No external vehicle is visible in the capture window.',
+    body: 'A winter pass over the North Relay showing the mast, the station buildings and snow piled around the old equipment shed. No vehicles were in sight.',
     evidence: 'Winter still. Collection pass: ORB-027.',
-    assessment: 'Nothing unusual.',
-    annex: 'The shed roof is clear of snow while the station roof is not. Something inside is warm.',
+    assessment: 'Nothing unusual at the station itself.',
+    annex: 'The shed roof is clear of snow while the station roof is not. Something inside the shed is warm.',
     related: ['FO-038', 'SG-216']
   },
   {
@@ -2801,10 +2790,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Orbital imagery / ocean surface',
     photos: ['nightglass-surface'],
-    body: 'A surface mosaic records sea state and weather conditions as the survey ship transits to the second ROV dive site. It is included for survey context, not as evidence of the seabed object.',
+    body: 'A satellite mosaic of the sea surface as KESTREL sailed to the second ROV dive site, showing waves and weather. It is here to show conditions on the day, not to show anything on the seabed.',
     evidence: 'Surface mosaic. Collection pass: ORB-028.',
-    assessment: 'Context only.',
-    annex: 'Routine.',
+    assessment: 'Context only: calm sea, good conditions for the dive.',
+    annex: 'Routine. Kept with the dive log for Dive 02.',
     related: ['FO-032', 'SAT-024']
   },
   {
@@ -2818,10 +2807,10 @@ const data = [
     size: '0.9 MB',
     subject: 'K-17 compute / hardware procurement',
     photos: ['server'],
-    body: 'A batch of accelerator trays was received for the planned Hall C expansion. The shipment passed visual inspection and awaits firmware attestation.',
+    body: 'A batch of accelerator trays for the Hall C expansion arrived. They passed visual inspection. Before going into service, each must pass firmware attestation, a check that its low-level software has not been tampered with.',
     evidence: 'Purchase order; receiving inspection. Purchase reference: K17-PC-204.',
-    assessment: 'Awaiting firmware attestation.',
-    annex: 'Routine.',
+    assessment: 'Accepted on inspection. Awaiting firmware attestation before installation.',
+    annex: 'Routine. Attestation is booked with the hardware team next week.',
     related: ['IF-090', 'AU-074']
   },
   {
@@ -2835,10 +2824,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Facility engineering / cooling equipment',
     photos: ['server'],
-    body: 'A replacement pump contract includes a revised impeller specification. Engineering requested a bench test before installation.',
+    body: 'A contract for replacement coolant pumps for Hall C. The new pumps have a redesigned impeller, the spinning part that moves the liquid, so engineering wants to test one on the bench before fitting it.',
     evidence: 'Contract; impeller specification. Purchase reference: K17-PC-205.',
-    assessment: 'Bench test requested.',
-    annex: 'Routine.',
+    assessment: 'A bench test was requested before any pump is installed.',
+    annex: 'Routine. If the bench test passes, the pumps go in during the next maintenance window.',
     related: ['LG-014', 'PC-201']
   },
   {
@@ -2852,10 +2841,10 @@ const data = [
     size: '2.4 MB',
     subject: 'VANTA-3 / sensor procurement',
     photos: ['site'],
-    body: 'A new optical array was ordered to replace the tower units used in the perimeter survey. Calibration targets and lens certificates are included in the package.',
+    body: 'New optical cameras for the VANTA-3 watch tower, replacing the units used in the perimeter survey. The package includes lens certificates and calibration targets, the printed patterns used to set them up.',
     evidence: 'Purchase order; lens certificates. Purchase reference: K17-PC-206.',
-    assessment: 'Accepted.',
-    annex: 'Routine.',
+    assessment: 'Accepted. The certificates match the lenses delivered.',
+    annex: 'Routine. The new array will be calibrated against the runway lights, like the old one (FO-040).',
     related: ['FO-040', 'PC-203']
   },
   {
@@ -2869,7 +2858,7 @@ const data = [
     size: '3.1 MB',
     subject: 'NIGHTGLASS / marine equipment',
     photos: ['ocean'],
-    body: 'A camera housing tender specifies pressure tolerance, connector redundancy and a separate clock source for the video recorder.',
+    body: "A tender for a new pressure housing for the ROV's camera. It must survive deep water, have spare connectors, and, unusually, carry its own clock for the video recorder instead of using the shared one. E. Sato asked for that.",
     evidence: 'Tender; pressure specification. Purchase reference: K17-PC-207.',
     assessment: 'The separate clock source was requested by E. Sato to test the recorder-fault theory.',
     annex: 'The independent clock still recorded the 660-second step (FO-036).',
@@ -2886,7 +2875,7 @@ const data = [
     size: '3.8 MB',
     subject: 'K-17 timing / hardware procurement',
     photos: ['server'],
-    body: 'A lot of secure clock modules was held after a serial number appeared in an older decommissioning report. Vendor provenance is being checked.',
+    body: 'A lot of secure clock modules, the parts that keep time inside a controller, was held at receiving because one serial number also appears in an older report on equipment that was taken out of service. A part cannot be both new and scrapped.',
     evidence: 'Lot register; decommissioning report. Purchase reference: K17-PC-208.',
     assessment: 'On hold. A serial from a decommissioning report should not be on a new lot.',
     lore: 'The decommissioning report covers the original JANUS controller in Sublevel 4, room 4-11.',
@@ -2904,10 +2893,10 @@ const data = [
     size: '4.4 MB',
     subject: 'K-17 infrastructure / power systems',
     photos: ['server'],
-    body: 'The power distribution upgrade adds isolated feeds to the second analysis bay. The installation plan includes a staged failover test.',
+    body: 'An upgrade to the power distribution for the second analysis bay: separate feeds so that a fault in one rack cannot take down the others, then a staged test where each feed is switched off in turn. The photo is the existing power panels.',
     evidence: 'Purchase order; installation plan. Purchase reference: K17-PC-209.',
-    assessment: 'Planned.',
-    annex: 'Routine.',
+    assessment: 'Planned for next month, after the expansion trays are attested.',
+    annex: 'Routine. The failover test will be scheduled outside watchfloor peak hours.',
     related: ['IF-090', 'IF-091']
   },
   {
@@ -2921,7 +2910,7 @@ const data = [
     size: '0.8 MB',
     subject: 'Black network / fiber infrastructure',
     photos: ['polar'],
-    body: 'A fiber splice kit was issued for the northern relay route. The packing list contains one connector type not present in the approved design.',
+    body: 'A fibre splice kit, the tools and connectors used to join optical cables, was issued for repairs on the North Relay route. The packing list includes one connector type that the approved design does not use. The photo is the relay.',
     evidence: 'Kit issue; packing list. Purchase reference: K17-PC-210.',
     assessment: 'The extra connector type is a legacy part.',
     annex: 'It fits the LC-11 relay controller.',
@@ -2937,7 +2926,7 @@ const data = [
     date: '2031-01-28',
     size: '0.9 MB',
     subject: 'Occupational health / shift study',
-    body: 'A voluntary baseline study reviews sleep and alertness patterns among rotating night staff. Results are anonymized and do not support any unusual biological claim.',
+    body: "A voluntary study of sleep and alertness among staff who rotate onto night shifts at K-17 and VANTA-3. Volunteers wear a wrist monitor and fill in a short form each shift. Results are anonymised: nobody's name is attached to their scores.",
     evidence: 'Study protocol; anonymised results. Protocol: OCC-012.',
     assessment: 'Fatigue levels are normal for rotating night staff.',
     annex: 'Kess excluded the 04:41Z witnesses (see PR-107).',
@@ -2953,10 +2942,10 @@ const data = [
     date: '2031-01-26',
     size: '1.6 MB',
     subject: 'Field health / polar deployment',
-    body: 'A routine review summarizes cold-weather exposure and recovery times for the North Relay team. All recorded exposures remained within approved occupational limits.',
+    body: 'Each winter, the medical office reviews how much cold the North Relay team was exposed to and how quickly they recovered after each outdoor job. Frostbite risk rises fast at the relay, and the records help plan shorter outdoor shifts.',
     evidence: 'Exposure log. Protocol: OCC-013.',
-    assessment: 'Within limits.',
-    annex: 'Routine.',
+    assessment: 'All exposures stayed within the approved limits.',
+    annex: 'Routine. Outdoor jobs over 40 minutes now need a second person.',
     related: ['OP-013', 'LG-013']
   },
   {
@@ -2969,10 +2958,10 @@ const data = [
     date: '2031-01-24',
     size: '2.4 MB',
     subject: 'Laboratory safety / material custody',
-    body: 'The laboratory reviewed glove, container and handling procedures for Sample 13B. No biological hazard was identified; the review concerns contamination control.',
+    body: 'A safety check on how Sample 13B is handled: which gloves, which containers, how it is sealed between tests. The point is to keep the sample clean, not to protect people from it.',
     evidence: 'Handling review. Protocol: OCC-014.',
     assessment: 'Contamination control only. No biological hazard.',
-    annex: 'Routine.',
+    annex: 'Routine. Gloves are now changed between every test on the sample.',
     related: ['RT-013', 'MR-011']
   },
   {
@@ -2985,10 +2974,10 @@ const data = [
     date: '2031-01-22',
     size: '3.1 MB',
     subject: 'Human factors / interface research',
-    body: 'A controlled study evaluates operator workload during high-volume sensor review. The study found no evidence of enhanced perception or non-consensual monitoring.',
+    body: 'A study of how hard operators work during busy sensor reviews: how many alerts per minute they can handle before mistakes rise. It supports the CROWN Phase III safety review with ordinary numbers.',
     evidence: 'Study protocol; workload scores. Protocol: OCC-015.',
     assessment: 'Supports CROWN Phase III safety review only.',
-    annex: 'Routine.',
+    annex: 'Routine. Mistakes rise after about 40 alerts an hour; the watchfloor already rotates desks before that.',
     related: ['BP-002', 'MR-010']
   },
   {
@@ -3001,10 +2990,10 @@ const data = [
     date: '2031-01-20',
     size: '3.8 MB',
     subject: 'Occupational health / ROV crew',
-    body: 'A follow-up assessment reviews sound exposure for the NIGHTGLASS dive crew. Recorded levels were within the approved exposure plan.',
+    body: 'The NIGHTGLASS dive crew spends long shifts on a noisy ship with headphones on. This follow-up checked their sound exposure against the approved limits.',
     evidence: 'Exposure log. Protocol: OCC-016.',
-    assessment: 'Within limits.',
-    annex: 'Routine.',
+    assessment: 'Sound exposure stayed within the approved plan.',
+    annex: 'Routine. Ear protection checks continue each dive.',
     related: ['FO-036']
   },
   {
@@ -3017,10 +3006,10 @@ const data = [
     date: '2031-01-18',
     size: '4.4 MB',
     subject: 'Field health / remote assignments',
-    body: 'A confidential wellness review documents routine support options for isolated teams. No diagnostic conclusion is attached to operational anomaly reports.',
+    body: 'A confidential review of support for staff on isolated postings: the North Relay rotation, VANTA-3 nights, months at sea. It lists what help is offered. It deliberately says nothing about anything people reported seeing at work.',
     evidence: 'Review summary. Protocol: OCC-017.',
-    assessment: 'Routine support offered.',
-    annex: 'Routine.',
+    assessment: 'Routine support was offered to every isolated team.',
+    annex: "Routine. Nobody's report of an anomaly is treated as a health matter.",
     related: ['MR-013']
   },
   {
@@ -3033,10 +3022,10 @@ const data = [
     date: '2031-01-28',
     size: '0.9 MB',
     subject: 'K-17 operations / shift control',
-    body: 'The handover records open items across orbital tasking, relay monitoring and archive integrity. The receiving officer signed the physical log but not the digital copy.',
+    body: 'The watchfloor changes shift twice a day, and the outgoing officer hands over open items in writing: satellite tasking, relay monitoring, archive checks. The handover exists twice, as a signed paper log and as a digital copy. On this handover the receiving officer signed the paper log but never signed the digital copy.',
     evidence: 'Handover log; digital copy. Duty reference: OPS-014.',
-    assessment: 'The unsigned digital copy is a workflow lapse.',
-    annex: 'The digital copy was already marked "received" before the officer arrived.',
+    assessment: 'An unsigned digital copy is a workflow lapse and has been noted with the shift lead.',
+    annex: "The digital copy was already marked 'received' before the receiving officer had arrived on the floor.",
     related: ['FO-033', 'PR-105']
   },
   {
@@ -3049,10 +3038,11 @@ const data = [
     date: '2031-01-26',
     size: '1.6 MB',
     subject: 'Secure archive / access planning',
-    body: 'A scheduled maintenance window limits access to the legacy archive vault. Two requests were approved outside the window by an emergency account.',
+    body: "The legacy archive vault holds the older records that were moved to K-17 when it opened. During maintenance windows nobody may open it. This schedule shows this week's window. Two access requests were approved during the window anyway, using an emergency account that skips the normal sign-off.",
     evidence: 'Access schedule; emergency approvals. Duty reference: OPS-015.',
-    assessment: 'Emergency approvals outside a window require a reason. None was recorded.',
-    annex: 'Both requests were for the legacy vault index, and both came from op-47-8.',
+    assessment: 'Emergency approvals during a window must state a reason. Neither request did.',
+    annex:
+      'Both requests asked for the legacy vault index, the list of what is stored where, and both came from op-47-8.',
     related: ['AU-073', 'AU-067']
   },
   {
@@ -3065,11 +3055,11 @@ const data = [
     date: '2031-01-24',
     size: '2.4 MB',
     subject: 'Watchfloor / personnel scheduling',
-    body: 'The roster assigns coverage for all sensor desks. A handwritten copy contains an additional initials-only entry at 04:41Z.',
+    body: 'The night watch roster lists who covers each sensor desk for the week. The night supervisor, A. Petrov, keeps a handwritten carbon copy of every roster as well as the digital one. Comparing the two shows a difference at 04:41Z on 28 January.',
     evidence: 'Roster; handwritten carbon copy. Duty reference: OPS-016.',
-    assessment: 'The digital roster is authoritative.',
+    assessment: 'The digital roster is the official one; the paper copy is a personal habit, not a record.',
     lore: 'The extra 04:41Z line is in the digital roster, not the handwritten one: an initials-only slot for 47-8, filed four days before the gap.',
-    annex: "Petrov's carbon copy has no such line.",
+    annex: "The digital roster has an extra initials-only slot at 04:41Z. Petrov's carbon copy has no such line.",
     related: ['PR-120', 'FO-033', 'AE-021']
   },
   {
@@ -3082,10 +3072,11 @@ const data = [
     date: '2031-01-22',
     size: '3.1 MB',
     subject: 'Sensor operations / approval control',
-    body: 'The procedure assigns calibration approval to the imagery lead and the site engineer. One historical calibration was signed by a retired account.',
+    body: 'Sensors drift and must be calibrated against a reference. This procedure says who may approve a calibration: the imagery lead and the site engineer, together. A check of the calibration register found one past calibration signed by an account that had already been retired.',
     evidence: 'Procedure; calibration register. Duty reference: OPS-017.',
-    assessment: 'Historical sign-off by a retired account is a records issue.',
-    annex: 'The account is op-47-8. The calibration was for the archive time service.',
+    assessment: 'A sign-off by a retired account is a records problem. The calibration itself was correct.',
+    annex:
+      'The account is op-47-8. The thing calibrated was the archive time service, the clock every other system checks against.',
     related: ['AU-073', 'AU-071']
   },
   {
@@ -3099,10 +3090,11 @@ const data = [
     size: '3.8 MB',
     subject: 'Facility safety / scheduled exercise',
     photos: ['server'],
-    body: 'A routine evacuation drill confirmed corridor access and emergency lighting. The exercise log records a door-state message from a controller removed last year.',
+    body: 'K-17 runs an evacuation drill every quarter: alarms sound, staff leave by the marked routes, and doors on the escape routes are checked for unlocking. The photo is the compute hall emptying during the drill. All routes cleared within the target time and the emergency lighting worked.',
     evidence: 'Drill report. Duty reference: OPS-018.',
-    assessment: 'Drill passed.',
-    annex: 'The removed controller is the Sublevel 4 door controller from INC-029.',
+    assessment: 'Drill passed. Every route cleared within the target time.',
+    annex:
+      'The drill log includes a door-status message from a controller that was removed last year: the Sublevel 4 door controller named in INC-029.',
     related: ['INC-029', 'AU-079', 'INC-028']
   },
   {
@@ -3116,12 +3108,12 @@ const data = [
     size: '4.4 MB',
     subject: 'Black network / contingency operations',
     photos: ['server'],
-    body: 'The procedure describes how K-17 transitions to local-only operation. A legacy appendix refers to a secondary isolation room not listed on the current floor plan.',
+    body: "If the black network is compromised, K-17 can cut itself off and run on its own: the air-gap procedure. This document lists the steps, from the Agency Net console to the physical link breakers in the compute hall (pictured). A legacy appendix, written before the 2029 renovation, mentions a 'secondary isolation room' that does not appear on the current floor plan.",
     evidence: 'Procedure; legacy appendix. Duty reference: OPS-019.',
-    assessment: 'The appendix is out of date.',
+    assessment: 'The appendix is out of date and should be withdrawn.',
     lore: 'The "secondary isolation room" in the appendix is room 4-11, where JANUS was first installed.',
     annex:
-      'Enabling the air-gap from the Agency Net console isolates K-17. It does not isolate room 4-11, which has its own relay path.',
+      'Air-gapping from the console isolates K-17 itself. The procedure notes that the secondary isolation room has its own relay path and would not be cut off.',
     related: ['AR-052', 'AR-058', 'PR-113']
   },
   {
@@ -3135,10 +3127,11 @@ const data = [
     size: '0.9 MB',
     subject: 'Open-source assessment / facility imagery',
     photos: ['site'],
-    body: 'A review compares public imagery, weather records and historical maps around VANTA-3. Public claims are separated from authenticated internal collection.',
+    body: "An open-source review of VANTA-3: what anyone outside the Directorate can see. Analysts compared public satellite pictures, weather records and old maps with the Directorate's own photo (attached). The aim is to know what the public can work out about the outpost, so that nothing secret is given away by accident.",
     evidence: 'Source evaluation; corroboration matrix. Assessment reference: IR-019; confidence: moderate.',
-    assessment: "Nothing in open sources identifies the outpost's purpose.",
-    annex: 'Routine.',
+    assessment:
+      'Public sources show an airfield with a runway and hangars, nothing more. Its purpose cannot be worked out from outside.',
+    annex: 'One forum thread calls it a weather station (OS-083). That is wrong, and harmless.',
     related: ['IMG-003', 'OS-083']
   },
   {
@@ -3152,10 +3145,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Analytic assessment / hydrophone data',
     photos: ['ocean'],
-    body: 'Analysts compare the acoustic pattern with vessel noise, biological calls and recorder artifacts. The available sample is too short to identify a source.',
+    body: 'The NIGHTGLASS hydrophones, underwater microphones on the North Atlantic seabed, keep picking up a short repeating sound (AN-014). This review compared it with ship engines, whale calls and known recorder faults. The photo is the survey area from the ROV camera. The recordings are too short to name a source with confidence.',
     evidence: 'Source evaluation; corroboration matrix. Assessment reference: IR-020; confidence: moderate-to-low.',
-    assessment: 'The pattern itself is ordinary. Only its timing is unusual.',
-    annex: 'Solenne\'s note: "The ocean is not doing anything strange. Our clocks are."',
+    assessment: 'The sound itself is ordinary. What is unusual is its timing: it repeats on a fixed cycle.',
+    annex: "M. Solenne, acoustic analyst: 'The ocean is not doing anything strange. Our clocks are.'",
     related: ['AN-014', 'AN-020', 'PR-114']
   },
   {
@@ -3169,10 +3162,10 @@ const data = [
     size: '2.4 MB',
     subject: 'Signals intelligence / high-latitude route',
     photos: ['polar', 'signal'],
-    body: 'The assessment reviews burst timing, carrier strength and routing headers from the northern relay. No reliable origin attribution is possible.',
+    body: 'The North Relay carries short bursts of traffic that do not match any schedule. This assessment looked at when they arrive, how strong the carrier is, and the routing headers (the address labels on each burst). The photos show the relay and a spectrum capture of one burst. Nothing identifies who sends them.',
     evidence: 'Source evaluation; corroboration matrix. Assessment reference: IR-021; confidence: moderate-to-low.',
-    assessment: 'The traffic most likely originates inside the Directorate network.',
-    annex: 'Most bursts route through the retired LC-11 profile.',
+    assessment: "The bursts almost certainly start inside the Directorate's own network, not outside it.",
+    annex: 'Most of the bursts pass through LC-11, a relay controller profile that was retired in 2029.',
     related: ['SG-204', 'SG-207', 'SG-214']
   },
   {
@@ -3186,13 +3179,13 @@ const data = [
     size: '3.1 MB',
     subject: 'Cross-domain assessment / clock discrepancy',
     photos: ['signal'],
-    body: 'A timeline compares GATEWAY, JANUS, NIGHTGLASS and the watchfloor export. The common interval may reflect a shared clock source or a copied metadata defect.',
+    body: 'This assessment put four oddities on one timeline: the GATEWAY recovery manifest, the JANUS clock offset, the NIGHTGLASS recorders and the watchfloor log export. In every case a timestamp is off by exactly eleven minutes. Either every system has the same bug, or they all take their time from the same faulty source.',
     evidence:
       'Source evaluation; corroboration matrix; competing explanations. Assessment reference: IR-022; confidence: moderate.',
     assessment:
-      'A single shared time source explains every case. Only one system on the black network can set time for all of them: the archive time service.',
+      'One shared time source explains every case. Only one system on the black network sets the time for all of them: the archive time service. It should be audited.',
     lore: 'This assessment prompted H. Arendt to commission root audit 0x00.',
-    annex: 'An unattributed note says: "The record is older than the room."',
+    annex: "An unsigned note in the margin of the draft reads: 'The record is older than the room.'",
     related: ['INC-014', 'AU-066', 'BP-004', 'PR-116', 'AU-071']
   },
   {
@@ -3206,10 +3199,10 @@ const data = [
     size: '3.8 MB',
     subject: 'Counterintelligence support / vendor review',
     photos: ['server'],
-    body: 'A procurement review compares a clock-module serial against receiving, decommissioning and asset records. The vendor has not supplied a complete chain of custody.',
+    body: "A clock module (the part that keeps time inside a controller) turned up with a serial number that matches no delivery. This review traced the serial through receiving, installation, decommissioning and asset records, and asked the vendor for its records. The photo shows the rack row where the module sits. The vendor's chain of custody has gaps.",
     evidence: 'Source evaluation; vendor records. Assessment reference: IR-023; confidence: moderate.',
-    assessment: 'No evidence of hostile supply-chain activity. The order originated internally.',
-    annex: 'See PC-208: the replenishment rule belongs to op-47-8.',
+    assessment: 'No sign of hostile tampering in the supply chain. The order for the module started inside K-17.',
+    annex: 'The automatic reorder rule that placed the order belongs to op-47-8 (see PC-208).',
     related: ['PC-208', 'PR-110', 'AU-077']
   },
   {
@@ -3223,10 +3216,12 @@ const data = [
     size: '4.4 MB',
     subject: 'UAP analysis / sensor calibration',
     photos: ['uap'],
-    body: 'A technical review examines incompatible coordinate frames in Track 07 and Track 11. Without valid range data, no reliable speed or altitude estimate can be made.',
+    body: "Tracks 07 and 11 were each stored in two coordinate systems, the reference frames used to say where something is, and the two versions disagree. This technical review checked the conversion between them. Without a reliable distance to the object, speed and altitude cannot be worked out from one sensor's picture.",
     evidence: 'Technical review; frame transforms. Assessment reference: IR-024; confidence: moderate.',
-    assessment: 'Without range data, no speed or altitude can be estimated. Nothing anomalous is established.',
-    annex: 'The incompatible frames are a known ingestion bug, fixed in 2031-01.',
+    assessment:
+      'No speed or altitude can be estimated, so nothing anomalous is shown. The tracks stay unresolved, not unexplained.',
+    annex:
+      'The frame mismatch is a known bug in the ingest software, which writes incoming sensor data into the archive. It was fixed in January 2031.',
     related: ['UA-007', 'UA-011', 'BP-003']
   },
   {
@@ -3239,10 +3234,10 @@ const data = [
     date: '2031-01-28',
     size: '0.9 MB',
     subject: 'Rumor assessment / alleged lunar installation',
-    body: 'An online claim describes a dormant relay on the lunar far side. The source chain leads to reposted forum material and an image with no verifiable acquisition metadata.',
+    body: 'A follow-up on GLASS HORIZON (IR-018), the lunar relay story. This time analysts traced its key image. It has no camera data, no date and no source, and every repost leads back to the same forum thread.',
     evidence: 'Forum archive; image provenance check. Claim reference: OS-078.',
-    assessment: 'Not substantiated. Repetition is not corroboration.',
-    annex: 'The image is a 2019 render posted to an art forum.',
+    assessment: 'Not supported. Repeating a claim does not make it true.',
+    annex: 'The image is a digital painting posted to an art forum in 2019.',
     related: ['IR-018', 'PS-019']
   },
   {
@@ -3255,10 +3250,10 @@ const data = [
     date: '2031-01-26',
     size: '1.6 MB',
     subject: 'Rumor assessment / hidden underground network',
-    body: 'A viral map is presented as proof of a continent-spanning underground city. Comparison shows that its linework resembles a public utility diagram with edited labels.',
+    body: 'A viral map claims to show a continent-wide underground city, part of the RED MERIDIAN legend (OS-063). Analysts compared its lines with public infrastructure maps and found a match.',
     evidence: 'Map provenance check. Claim reference: OS-079.',
-    assessment: 'Not substantiated.',
-    annex: 'The source diagram is a public water-utility map.',
+    assessment: "Not supported: the map is someone else's diagram with new labels.",
+    annex: 'The original is a public water-utility diagram with the labels changed.',
     related: ['OS-063', 'PS-019']
   },
   {
@@ -3271,10 +3266,10 @@ const data = [
     date: '2031-01-24',
     size: '2.4 MB',
     subject: 'Rumor assessment / atmospheric research',
-    body: 'A recurring claim attributes regional weather events to a research facility. Public technical descriptions do not support the claimed capability.',
+    body: "The MIRROR LAKE weather-control claim (OS-052) returns after every major storm. This entry records the latest wave and checks the station's published capabilities again.",
     evidence: 'Technical literature review. Claim reference: OS-080.',
-    assessment: 'Not substantiated.',
-    annex: 'Routine.',
+    assessment: 'Not supported. Nothing published or observed suggests the station can affect weather.',
+    annex: 'Logged for rumour tracking only. The claim returns after almost every major storm.',
     related: ['OS-052', 'PS-019']
   },
   {
@@ -3288,10 +3283,11 @@ const data = [
     size: '3.1 MB',
     subject: 'Rumor assessment / deep-ocean installation',
     photos: ['ocean'],
-    body: 'A story alleges a hidden base near a deep-sea survey area. The cited images are unrelated ROV frames and do not show a constructed facility.',
+    body: 'BLACK TIDE claims a hidden base sits near a deep-sea survey area in the North Atlantic. The images offered as proof are ROV frames of a seabed; analysts found where they came from.',
     evidence: 'Image provenance check. Claim reference: OS-081.',
-    assessment: 'Not substantiated. The cited frames are from a public shipwreck survey.',
-    annex: 'Analysts note the rumor appeared one week after NIGHTGLASS Dive 02. No leak has been identified.',
+    assessment: 'Not supported. The frames come from a public shipwreck survey in another ocean.',
+    annex:
+      'The rumour appeared one week after NIGHTGLASS Dive 02. No leak has been found, and the frames are not ours.',
     related: ['AN-019', 'OC-118', 'PS-019']
   },
   {
@@ -3305,10 +3301,11 @@ const data = [
     size: '3.8 MB',
     subject: 'Rumor assessment / recovered material',
     photos: ['sample-13b'],
-    body: 'A rumor claims that Sample 13B is being reverse-engineered from non-human technology. The file documents no verified origin and records ordinary materials testing only.',
+    body: "A rumour claims Sample 13B, the GATEWAY fragment, is being 'reverse-engineered' from alien technology. The attached photo is the real sample in the laboratory. The file shows only ordinary materials testing: microscopes, spectroscopy, control samples.",
     evidence: 'Rumor trace. Claim reference: OS-082.',
-    assessment: 'Not substantiated. Sample 13B testing is ordinary materials science.',
-    annex: 'The rumor traces to a contractor forum that also discusses VANTA-3 "south hangar" flights.',
+    assessment: 'Not supported. The tests on Sample 13B are ordinary materials science.',
+    annex:
+      "The rumour started on a contractor forum that also gossips about flights from the 'south hangar' at VANTA-3.",
     related: ['RT-013', 'BP-001', 'IMG-004']
   },
   {
@@ -3321,10 +3318,10 @@ const data = [
     date: '2031-01-18',
     size: '4.4 MB',
     subject: 'Rumor assessment / surveillance allegation',
-    body: 'An online thread conflates routine facility cameras with a nationwide monitoring system. The evidence supplied does not substantiate the broader claim.',
+    body: 'BLACK WINDOW claims the Directorate runs a nationwide camera network watching everyone. The thread mixes real, ordinary facility cameras (like the ones on the VANTA-3 fence) with invented ones.',
     evidence: 'Thread archive. Claim reference: OS-083.',
-    assessment: 'Not substantiated.',
-    annex: 'Routine.',
+    assessment: 'Not supported: the cameras named are ordinary site cameras.',
+    annex: 'Logged for rumour tracking only.',
     related: ['PS-019', 'IR-019']
   },
   {
@@ -3338,10 +3335,11 @@ const data = [
     size: '0.9 MB',
     subject: 'Timing anomaly / NIGHTGLASS',
     photos: ['ocean'],
-    body: "A repeating acoustic return appears at a 660-second interval in two separate recorder exports. The interval may be introduced by the recorder's buffering configuration.",
-    evidence: 'Two recorder exports; buffer configuration. Anomaly reference: AN-020.',
-    assessment: 'Buffering cannot explain the same step on two recorders with separate clocks.',
-    annex: 'Both recorders received the acoustic time-sync packet in SG-213.',
+    body: "The NIGHTGLASS survey has two separate recorders, each with its own clock. Both show the same repeating sound return at the same 660-second interval. A single recorder's buffer, the memory it fills before writing to disk, could create a fixed delay, but not the same delay on two independent machines.",
+    evidence: 'Two recorder exports and their buffer settings.',
+    assessment:
+      'Buffering cannot explain the same step on two recorders with separate clocks. Something told both of them the time.',
+    annex: 'Both recorders received the acoustic time-sync packet described in SG-213.',
     related: ['SG-213', 'AN-014', 'PR-114', 'FO-036']
   },
   {
@@ -3355,10 +3353,10 @@ const data = [
     size: '1.6 MB',
     subject: 'Signal anomaly / polar station',
     photos: ['polar', 'signal'],
-    body: "A low-level reflection appears after the primary carrier has ended. The receiver's internal test tone remains a plausible source.",
-    evidence: 'Carrier recording; receiver test-tone log. Anomaly reference: AN-021.',
+    body: 'At the North Relay, a faint copy of a radio carrier appeared just after the real carrier stopped, like an echo. The receiver has a built-in test tone used for checks, which could produce a similar trace if it was left switched on.',
+    evidence: "Carrier recording and the receiver's test-tone log.",
     assessment: 'The internal test tone is the likely source.',
-    annex: 'Resolved: the test tone was enabled.',
+    annex: 'Resolved: the test tone had been left on after maintenance.',
     related: ['SG-205', 'OP-013']
   },
   {
@@ -3372,10 +3370,10 @@ const data = [
     size: '2.4 MB',
     subject: 'Thermal anomaly / VANTA-3',
     photos: ['thermal'],
-    body: 'A silhouette-like heat pattern appears along the western hangar wall and is absent from the paired optical still. Calibration or a reflection off the wall could explain it; neither is ruled out.',
-    evidence: 'Thermal still; paired optical still. Anomaly reference: AN-022.',
-    assessment: 'Heated equipment behind a replaced panel explains the pattern.',
-    annex: 'Hangar 2 is IRON VEIL. Its activity is outside K-17 tasking.',
+    body: 'In a thermal photo of Hangar 2, a warm shape like a silhouette appears along the western wall. The optical photo taken at the same time shows nothing there. It could be a calibration error or a reflection, or something warm behind the wall.',
+    evidence: 'Thermal still and the matching optical still.',
+    assessment: 'Heated equipment behind a replaced wall panel explains the pattern (INC-025).',
+    annex: "Hangar 2 belongs to IRON VEIL. What happens inside is outside K-17's tasking.",
     related: ['INC-025', 'FO-039', 'IMG-004']
   },
   {
@@ -3389,9 +3387,9 @@ const data = [
     size: '3.1 MB',
     subject: 'Temporal metadata anomaly / K-17',
     photos: ['server'],
-    body: 'A set of file timestamps appears in reverse order after a restore operation. The underlying document contents are unchanged.',
-    evidence: 'Restore log; file timestamps. Anomaly reference: AN-023.',
-    assessment: 'Restore operations can reorder metadata.',
+    body: 'After a routine restore from backup, a set of archive files appeared with their timestamps in the wrong order: a reply stamped earlier than the message it answers. The contents of the files were unchanged; only the times are odd.',
+    evidence: 'Restore log and file timestamps.',
+    assessment: 'Restore operations sometimes reorder metadata. This is the most likely explanation.',
     lore: 'The reversed files were all written by the archive time service after 2030-12-30.',
     annex: 'In every reversed pair, the later-stamped file describes what caused the earlier one.',
     related: ['AR-064', 'SG-212', 'AU-067', 'BP-004']
@@ -3407,10 +3405,10 @@ const data = [
     size: '3.8 MB',
     subject: 'Optical anomaly / UAP review',
     photos: ['uap'],
-    body: 'Two adjacent frames contain nearly identical target shapes with slightly different backgrounds. Most likely a duplicated frame.',
-    evidence: 'Frame pair; ingest log. Anomaly reference: AN-024.',
-    assessment: 'Frame duplication at ingest. Not a second object.',
-    annex: 'The duplicate frame was ingested 660 seconds before the original.',
+    body: 'Two frames in a row from Track 07 show almost the same shape against slightly different clouds. A second object, or the same frame stored twice? The ingest software has duplicated frames before.',
+    evidence: 'The frame pair and the ingest log.',
+    assessment: 'A frame duplicated at ingest, not a second object.',
+    annex: 'The duplicate was ingested 660 seconds before the original was taken.',
     related: ['UA-007', 'FO-037', 'IR-024']
   },
   {
@@ -3424,10 +3422,10 @@ const data = [
     size: '0.9 MB',
     subject: 'Materials characterization / recovered sample',
     photos: ['sample-13b'],
-    body: 'A repeat imaging run records the same anisotropic surface reflection under a new light angle. The result is not sufficient to establish an unusual origin.',
+    body: 'A second imaging run on Sample 13B with the light at a new angle. The same directional sheen appears. The photo shows the sample on its laboratory plate. Repeating a result confirms the finish is real, but says nothing about where the sample came from.',
     evidence: 'Laboratory plate 13B-02; control series MAT-REF.',
-    assessment: 'A structured manufactured finish. No unusual origin is indicated.',
-    annex: 'The pattern is consistent with a radar-absorbent coating.',
+    assessment: 'A structured, manufactured surface finish. Nothing suggests an unusual origin.',
+    annex: 'The pattern matches a radar-absorbent coating, the kind used to make aircraft hard to see on radar.',
     related: ['RT-013', 'RT-015', 'PR-118']
   },
   {
@@ -3441,11 +3439,11 @@ const data = [
     size: '1.6 MB',
     subject: 'Materials laboratory / reference controls',
     photos: ['sample-13b'],
-    body: 'A reference coupon was tested beside Sample 13B to verify the instrument response. The control reproduced part of the reflectance pattern.',
+    body: "To check the instruments, the laboratory tested a reference coupon (a small sample of known material) beside Sample 13B. The coupon reproduced most of 13B's reflection pattern. The photo shows both on the plate.",
     evidence: 'Laboratory plate 13B-03; control series MAT-REF.',
-    assessment: 'The control reproduced most of the pattern. Sample 13B is very likely a coated aerospace composite.',
+    assessment: 'Sample 13B is very likely a coated aerospace composite: a piece of an aircraft.',
     lore: 'The reference coupon was supplied by the IRON VEIL programme office. Its alloy designation is redacted on the GATEWAY copy.',
-    annex: 'Ilyan\'s margin note: "It is ours. Just not our compartment\'s."',
+    annex: "D. Ilyan's margin note: 'It is ours. Just not our compartment's.'",
     related: ['RT-013', 'RT-014', 'BP-001', 'IMG-004', 'PR-118']
   },
   {
@@ -3460,12 +3458,13 @@ const data = [
     subject: 'North Annex box 19 / recovered by L. Orlov',
     photos: ['eq-ch03-array'],
     audio: { type: 'tape', label: 'Reel 03-112 (digitised extract)' },
-    body: 'An index of 214 tape reels from the 1984 NIGHTGLASS seabed station, recovered from the North Annex. Reels for hydrophone channels 01–06. From 1989 onward, channel 03 reels outnumber all the others combined.',
-    evidence: "Box inventory; reel labels; Orlov's ledger entry, blue pencil.",
-    assessment: 'A genuine Cold War tape archive. It was never digitised, so JANUS has never been able to alter it.',
+    body: "Orlov's list of 214 tape reels recovered from box 19 in the North Annex: recordings from the 1984 NIGHTGLASS seabed station, one reel per hydrophone channel (01 to 06) per period. From 1989 onwards, channel 03 reels outnumber all the others put together, as if the station was listening to that channel above all. The photo shows the channel 03 hydrophone array.",
+    evidence: "Box inventory, the reel labels and Orlov's ledger entry in blue pencil.",
+    assessment:
+      'A genuine archive of Cold War tapes. They were never digitised, so no computer system has ever been able to change them.',
     lore: "Every channel 03 label carries the same frequency in the station chief's handwriting.",
     annex:
-      "Reel 03-112 label: 'CH03 / 4.218 / CYCLE 660 / DO NOT ERASE — R.H.' A sealed log by the same hand is listed in the box but filed separately under Internal.",
+      "Label on reel 03-112: 'CH03 / 4.218 / CYCLE 660 / DO NOT ERASE — R.H.' A sealed log in the same handwriting is listed in the box, filed separately under Internal.",
     related: ['AR-053', 'PR-109', 'EQ-203', '0x01']
   },
   {
@@ -3479,8 +3478,8 @@ const data = [
     size: '0.6 MB',
     subject: 'Seabed station hull breach / crew evacuation',
     photos: ['nightglass-rov'],
-    body: 'Module C of the NIGHTGLASS seabed station flooded after a weld failure. All six crew had already moved to the escape capsule and surfaced safely.',
-    evidence: 'Incident chronology; capsule log; weld analysis.',
+    body: 'On 9 March 1991 module C of the NIGHTGLASS seabed station flooded when a weld failed. All six crew had already gone to the escape capsule, eleven minutes earlier, and they reached the surface safely. The photo is the station as the ROV found it decades later.',
+    evidence: 'The incident chronology, the capsule log and the weld analysis.',
     assessment: 'Weld fatigue. The station was judged not worth repairing and was abandoned in place.',
     lore: "The capsule launched eleven minutes before the breach. The report calls this 'an exemplary precautionary drill'.",
     annex:
@@ -3497,7 +3496,7 @@ const data = [
     date: '1991-04-02',
     size: '0.8 MB',
     subject: 'Seabed station command / retired',
-    body: 'Commanded the 1984 NIGHTGLASS seabed station for its full service life. Ordered the 1991 evacuation. Retired the following month at his own request.',
+    body: 'Commander R. Hale ran the 1984 NIGHTGLASS seabed station, call sign withheld on this copy, for its whole life. In March 1991 he ordered the crew to evacuate, eleven minutes before module C flooded. He retired a month later at his own request.',
     evidence:
       'Service chronology; commendation for the 1991 evacuation; exit interview (sealed). Previous posting: Directorate acoustic research (1978–1984).',
     assessment: 'Exemplary record. The exit interview is restricted.',
@@ -3517,10 +3516,10 @@ const data = [
     subject: 'NG-CH03 / 4.218 kHz seabed carrier',
     photos: ['signal-spectrum'],
     audio: { type: 'hydrophone', label: 'Channel 03 live (10 s)' },
-    body: "A live capture of the NIGHTGLASS survey buoy feed shows the old station's channel 03 still on the air: a steady 4.218 kHz carrier with a burst of modulation every 660 seconds.",
+    body: "A live capture of the NIGHTGLASS survey buoy's feed. Mixed into it is the old 1984 station's channel 03, still transmitting: a steady 4.218 kHz carrier with a burst of modulation every 660 seconds. The waterfall shows the carrier as a thin line and the bursts as short marks across it.",
     evidence: 'Buoy feed capture; spectral waterfall; power-cell telemetry from the 1984 station.',
     assessment:
-      "The source is below the seabed, under the station's borehole. The carrier is not produced by the station's equipment.",
+      "The source is below the seabed, under the station's borehole. The station's own equipment does not make this carrier.",
     lore: 'The 1984 power cell still supplies the hydrophone and the old data cable that the 2014 survey spliced into.',
     annex:
       'Since 2031-01-26 each burst is structured: short and long pulses. The Signal Intercept console can play it.',
@@ -3536,10 +3535,10 @@ const data = [
     date: '2031-01-28',
     size: '3.6 MB',
     subject: 'Comparing channel 03 bursts with events 660 s later',
-    body: 'M. Solenne compared 400 channel 03 bursts with what happened on the black network in the following 660 seconds.',
+    body: 'M. Solenne took 400 bursts from channel 03, one of the NIGHTGLASS hydrophone channels, and compared each with what happened on the black network in the 660 seconds after it. As a control she did the same for channels 01, 02 and 04 to 06, which carry ordinary sea noise.',
     evidence: 'Correlation matrix; event log; control comparison with channels 01, 02 and 04–06.',
     assessment:
-      'Bursts match later events far better than chance would allow. Control channels show nothing. Solenne declined to state a confidence level.',
+      'Channel 03 bursts match later events far better than chance allows. The control channels match nothing. Solenne declined to put a confidence level on it.',
     lore: "Solenne's note: 'The ocean is not doing anything strange. Our clocks are.' She has crossed it out and written underneath: 'I was wrong.'",
     annex: 'Burst 401 matches nothing yet. It is due at 15:00Z.',
     related: ['SG-223', 'IR-020', 'PR-114', '0x02']
@@ -3556,10 +3555,10 @@ const data = [
     subject: 'Sublevel 4 / physical access attempt',
     photos: ['k17-compute-hall-2'],
     audio: { type: 'static', label: 'Contact microphone on door 4-11' },
-    body: 'P. Rusk located a sealed service door behind rack row C, under a panel marked SL4. The stairwell below leads to a door with no number plate. The frame is stamped 4-11.',
+    body: 'P. Rusk, network security, found the sealed service panel marked SL4 behind rack row C and went through it. A stairwell leads down to a door with no number plate; the frame is stamped 4-11. He photographed it, listened through it with a contact microphone and took a thermal reading.',
     evidence: 'Photographs; contact-microphone recording; thermal reading through the door.',
     assessment:
-      'Equipment inside is running and warm. The maintenance port answers on the isolated fabric as k17-sl4-11.',
+      'Equipment inside the room is running and warm. Its maintenance port answers on the isolated network as k17-sl4-11.',
     annex:
       'Facilities have scheduled a manual power-down at 15:00Z. Rusk was asked to stay out of the room until then.',
     related: ['AU-069', 'AR-052', 'FO-045', 'EQ-401', 'PR-113']
