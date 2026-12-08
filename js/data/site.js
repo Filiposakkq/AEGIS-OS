@@ -177,7 +177,7 @@ callScript.push(
     wait: 6,
     lines: [
       ['them', 'Quill. You just locked a door on an escape route.'],
-      ['them', 'If that building burns with the door shut, it is your name on the inquiry. Not the alarm’s. Yours.'],
+      ['them', 'If that building burns with the door shut, your name goes on the inquiry.'],
       ['you', 'I will release it.'],
       ['them', 'You will. It is on your record either way.']
     ],
@@ -190,7 +190,7 @@ callScript.push(
     wait: 6,
     lines: [
       ['them', 'Quill. A perimeter alarm sat on your desk for four minutes and nobody touched it.'],
-      ['them', 'Site Control is not a screensaver. Answer the alarms or hand the desk back.']
+      ['them', 'If you cannot watch the board, hand the desk back.']
     ],
     vm: 'Quill. You left a perimeter alarm unanswered. Call me.'
   },

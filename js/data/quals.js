@@ -153,7 +153,7 @@ callScript.push(
       ['them', 'Kade. I watched your ride. You passed.'],
       ['them', 'My notes are in your messages. Read them, then take the watch.'],
       ['you', 'Thank you, chief.'],
-      ['them', 'Do not thank me. Thank the pilots by not getting them killed.']
+      ['them', 'Do not thank me. Keep the pilots alive.']
     ],
     vm: 'Kade. You passed the check ride. My notes are in your messages.'
   },

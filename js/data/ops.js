@@ -121,7 +121,7 @@ const callScript = [
     wait: 25,
     lines: [
       ['them', 'Quill, Security. Data-loss prevention just sent me a clipboard event from your terminal.'],
-      ['them', 'Copying is not a crime. Pasting it somewhere is. The banner travels with the text.'],
+      ['them', 'Copying is allowed. Pasting it off this system is not. The banner goes with the text.'],
       ['you', 'Understood.'],
       ['them', 'Good. Every copy is on your audit trail, and I read the audit trail.']
     ],
@@ -147,7 +147,7 @@ const callScript = [
     wait: 12,
     lines: [
       ['them', 'Quill. Your workstation sat shielded with nobody at it.'],
-      ['them', 'A blurred screen is not a locked screen. Lock it when you stand up. Every time.'],
+      ['them', 'The blur does not lock it. Lock it when you stand up. Every time.'],
       ['them', 'The cleaners have badges too.']
     ],
     vm: 'Quill, Security. You left your workstation unlocked and unattended. Lock it when you stand up.'

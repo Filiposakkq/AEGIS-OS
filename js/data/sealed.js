@@ -48,7 +48,7 @@ const sealed = [
       "Hale's crew tested it for two years and could not break it. On 1991-03-09 channel 03 carried the sound of a hull breach in module C. The crew evacuated. The breach happened eleven minutes later. Nobody was hurt. The Directorate closed the station, called it an ordinary flood and left the tapes in the North Annex.",
     lore: 'Hale never decided what was transmitting. His last theory: nothing was transmitting. Channel 03 was simply hearing the future, the way a hydrophone hears a ship before you can see it.',
     annex:
-      "Final entry, 1991-03-14: 'Written on the surface. We left the station's power cell running. Whatever is down there was talking long before we arrived. We just happened to be listening. If anyone ever splices into channel 03 again, they will want the frequency. It is on every tape label.' — R. Hale",
+      "Final entry, 1991-03-14: 'Written on the surface. We left the station's power cell running. I do not know what is down there and I have stopped guessing. If anyone ever splices into channel 03 again, they will want the frequency. It is on every tape label.' — R. Hale",
     related: ['OC-118', 'AR-053', 'AR-065', 'INC-034', 'PR-121', 'EQ-302']
   },
 

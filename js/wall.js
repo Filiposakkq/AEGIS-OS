@@ -358,7 +358,7 @@ function timelineHtml(items) {
 }
 function pickedHtml() {
   if (!boardSel)
-    return `<div class="wb-pick none"><b>Pick a card</b><p class="muted small">Click a card to see what it is tied to and what it might connect to. Click a second card to tie a string; click a tied pair again to cut it. Double-click to open.</p></div>`;
+    return `<div class="wb-pick none"><b>Pick a card</b><p class="muted small">Tap a card to see what it is tied to and what it might connect to. Tap a second card to tie a string; tap a tied pair again to cut it. Double-tap to open.</p></div>`;
   const it = wallItem(boardSel);
   if (!it) return '';
   const pinned = progress.pins.map(p => p.id).filter(k => k !== boardSel),

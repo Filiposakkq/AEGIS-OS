@@ -746,7 +746,7 @@ const guideHow = {
     [
       'Search by title, ID, subject or file name.',
       'Filter by directory, classification and status.',
-      'Open a record by its ID. Records open as tabs in one reader.'
+      'Tap a record ID to open it. Each record opens in its own window.'
     ],
     'Every investigation starts with a record. Cross-references at the foot of each one lead on.'
   ],
@@ -764,7 +764,7 @@ const guideHow = {
     [
       'Find the passphrase for the next record in the records already open to you.',
       'In the Secure Terminal type: unlock <id> <passphrase>.',
-      'A second person must approve: type approve.'
+      'The terminal then lists who can approve. Type approve <name>.'
     ],
     'Each restored record moves the story on and opens new records, reels and read-ins.'
   ],

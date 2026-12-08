@@ -252,9 +252,9 @@ callScript.push(
     wait: 15,
     lines: [
       ['them', 'Quill. Your counterintelligence file just went to elevated.'],
-      ['them', 'Late hours, contacts, infractions. Any one of them is nothing. Together they are a pattern.'],
+      ['them', 'Late hours, outside contacts and infractions, all in one session. That is enough to raise it.'],
       ['you', 'Am I under investigation?'],
-      ['them', 'You are under observation. That is the step before.']
+      ['them', 'You are under observation. The next step is suspension.']
     ],
     vm: 'Quill. Your counterintelligence file is elevated. Nothing has happened yet. Keep it that way.'
   }

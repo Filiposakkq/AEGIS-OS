@@ -185,6 +185,7 @@ document.addEventListener(
     } else {
       doorRow = b.dataset.drow === doorRow ? '' : b.dataset.drow;
       refreshApp('doors');
+      if (doorRow) document.querySelector('[data-id="doors"] .dl-side')?.scrollIntoView({ block: 'nearest' });
     }
   },
   true

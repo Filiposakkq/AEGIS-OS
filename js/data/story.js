@@ -23,7 +23,7 @@ const storyMessages = [
       'REVIEW',
       'It worked',
       '0x00',
-      'You opened 0x00 and it was already there, eleven minutes early. That is the proof. Keep working normally. Do not mention this on the floor. — H. Arendt'
+      'You opened 0x00 and it was already there, eleven minutes early. Now it is on record. Keep working normally. Do not mention this on the floor. — H. Arendt'
     ]
   },
   {

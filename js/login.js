@@ -57,7 +57,7 @@ function authUI() {
   } else if (authStep === 'card') {
     s.innerHTML = phone
       ? `${dots}<button id="authCard" class="auth-card nfc"><i class="nfc-rings"><i></i><i></i><i></i></i><b>Hold your access card to the handset</b><small>${esc(opName().toUpperCase())} · A-7742-06 · tap to scan</small></button>`
-      : `${dots}<div class="reader"><span class="slot"></span><span class="led"></span><small>CARD READER · K17-WS-0614</small></div><button id="authCard" class="auth-card">${authCardHtml()}</button><p class="muted small">Click your card to put it in the reader.</p>`;
+      : `${dots}<div class="reader"><span class="slot"></span><span class="led"></span><small>CARD READER · K17-WS-0614</small></div><button id="authCard" class="auth-card">${authCardHtml()}</button><p class="muted small">Tap your card to put it in the reader.</p>`;
   } else if (authStep === 'pin') {
     s.innerHTML = `${dots}<p class="auth-ok">✓ Card read: ${esc(opName().toUpperCase())} · A-7742-06 · valid to 2031-12</p><p class="auth-lede">Enter the PIN for your card. ${phone ? 'Any 4 digits' : 'Any 4 to 8 digits'} that do not read the same backwards.</p>`;
     p.value = '';
