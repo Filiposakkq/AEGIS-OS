@@ -13,7 +13,8 @@ New records should follow the same rule. Give anything strange an ordinary expla
 ## The setting
 
 - **Current date:** 2031-01-28. The player's session starts at about 14:27 Z.
-- **The player:** Operator **A-7742-06**, Level 5, "unassigned". The player is the *reference session* for root audit 0x00 (see below).
+- **The player:** Operator **A-7742-06**, Level 5, "unassigned": an analyst from Node K-12, seconded to K-17 two days ago at Arendt's request. The player is the *reference session* for root audit 0x00 (see below), chosen for having no history on K-17. The player reports to Arendt (the Independent Review, outside the K-17 chain, reporting to the Inspector General); the site trains, qualifies and secures them (Quill, the station mentors).
+- **The second layer (the Board):** the player secretly works for **the Board**, a group above the Directorate that is on no list and wants good outcomes. Hints: a K-12 payroll message ("Northern allowance, approving authority THE BOARD") after 0x00, a sealed envelope on the desk, Timea after 0x01. After 0x02 an unregistered message burns your cover, and **Timea** reveals she is the Board's agent and your backup. The leak is **Petrov**: a true believer who copies channel 03 forecasts to open forums (her night EXPORT lines in the Access Log, the forum posts in the Rumour database). You choose in Mission Control: **expose** (Quill arrests her and becomes your Site Command mentor), **poison** (the Board swaps her exports for false forecasts so nobody can act on a real one) or **confront** (she stops; her thermos goes on your desk). After 0x03 the Board extends your posting. **Arendt does not know**; she only notices your K-12 file is too clean. Messages `spy-*` in `js/data/story.js`, logic at the end of `js/world.js`.
 - **The AEGIS Directorate:** AEGIS stands for **Advanced Early-warning & Global Intelligence Service**. A strategic intelligence, signals and analysis agency that runs a closed "black network" of nodes. (The irony is deliberate: its best early warning is the thing it does not understand.)
 
 ### Places
@@ -28,7 +29,7 @@ New records should follow the same rule. Give anything strange an ordinary expla
 | **NIGHTGLASS survey area** | A deep-water site in the North Atlantic, surveyed by the SKATE-4 ROV from the ship KESTREL. Contact 118 lies here. |
 | **Station LANTERN** | The 1984 crewed NIGHTGLASS seabed station (call sign **LANTERN**, painted on the hull of module C). Flooded and abandoned in 1991. Its power cell still runs, and so does its deepest hydrophone, **channel 03**. |
 | **Test Sector 09** | The range where the GATEWAY optical contact was recorded. |
-| Nodes **K-12** and **K-09** | Other network nodes, shown in Agency Net. Not used in the story yet. |
+| Nodes **K-12** and **K-09** | Directorate nodes. K-12 is the analysis centre in the south (the player's cover posting); K-09 is a small relay between K-12 and K-17. |
 
 ### Projects
 

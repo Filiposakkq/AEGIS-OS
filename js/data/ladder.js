@@ -47,3 +47,257 @@ const DUTY = [
   { name: 'DUTY COMMANDER', what: 'Qualified on Site Command: lockdown, evacuation and the clock cut.' },
   { name: 'SURVEY CONTROLLER', what: 'Qualified on Survey Control: KESTREL and SKATE-4 at Contact 118.' }
 ];
+
+// Mission Control's 'Who you are': the player's posting, in one paragraph.
+const WHO_YOU_ARE =
+  'The Directorate runs from numbered nodes: K-17 is the northern one (the archive, the compute hall, the watchfloor), K-12 is the analysis centre in the south, K-09 a small relay between them. You are an analyst from K-12, seconded to K-17 for this audit. You have never worked here and owe the site nothing: fresh eyes, which is why you were picked. You answer to H. Arendt of the Independent Review, not to the site: the Review checks K-17 from outside its chain of command and reports to the Inspector General. The site still trains you, issues your desks and keeps you safe (Quill, Security Office).';
+
+// Medals and desk items (js/ladder.js medalsHtml): earned ones sit on your desk in Mission Control; missing ones
+// show as outlines with how to earn them. shape: medal (ribbon and disc), coin, or pin. c: ribbon colours.
+const MEDALS = [
+  {
+    id: 'first',
+    name: 'First Light',
+    shape: 'medal',
+    c: ['#e8b04a', '#2b4a7a'],
+    how: 'Restore the first sealed record.',
+    got: () => stage() >= 1
+  },
+  {
+    id: 'eleven',
+    name: 'Eleven Minutes',
+    shape: 'medal',
+    c: ['#c9372c', '#111'],
+    how: 'Restore all four sealed records.',
+    got: () => stage() >= 4
+  },
+  {
+    id: 'reader',
+    name: 'Deep Reader',
+    shape: 'pin',
+    c: ['#9aa7b4', '#3d4a57'],
+    how: 'Read 100 records.',
+    got: () => progress.seen.filter(isRecord).length >= 100
+  },
+  {
+    id: 'archive',
+    name: 'Whole Archive',
+    shape: 'medal',
+    c: ['#6b4f9e', '#e0d2a8'],
+    how: 'Read every record in the archive.',
+    got: () => progress.seen.filter(isRecord).length >= data.length
+  },
+  {
+    id: 'board',
+    name: 'Red String',
+    shape: 'pin',
+    c: ['#c9372c', '#e8d8b8'],
+    how: 'Prove three theories on the Evidence Board.',
+    got: () => (progress.theories || []).length >= 3
+  },
+  {
+    id: 'eye',
+    name: 'Sharp Eye',
+    shape: 'pin',
+    c: ['#57c878', '#1d3a26'],
+    how: 'Make every finding in Image Compare.',
+    got: () => typeof comparePairs !== 'undefined' && (progress.finds || []).length >= comparePairs.length
+  },
+  {
+    id: 'fiche',
+    name: 'Out of Order',
+    shape: 'coin',
+    c: ['#b08a4a', '#4a3a22'],
+    how: 'Find the misfiled frame in the Microfiche Reader.',
+    got: () => !!progress.ficheFound
+  },
+  {
+    id: 'readin',
+    name: 'Four Keys',
+    shape: 'coin',
+    c: ['#d8b772', '#3a3020'],
+    how: 'Be read into four compartments.',
+    got: () => (progress.briefed || []).length >= 4
+  },
+  {
+    id: 'clean',
+    name: 'Clean Record',
+    shape: 'medal',
+    c: ['#f2f2f2', '#2d6b3c'],
+    how: 'Reach Senior Analyst with no infractions.',
+    got: () => progress.rank >= 2 && !(progress.infractions || []).length
+  },
+  {
+    id: 'night',
+    name: 'Night Owl',
+    shape: 'coin',
+    c: ['#4a6fa8', '#0f1a2a'],
+    how: 'Work part of a night shift (20:00 to 06:00).',
+    got: () => !!progress.nightSeen
+  },
+  {
+    id: 'wings',
+    name: 'Air Watch Wings',
+    shape: 'medal',
+    c: ['#4a9be0', '#e8eef4'],
+    how: 'Qualify on Air Watch.',
+    got: () => !!Q('air').done
+  },
+  {
+    id: 'keys',
+    name: 'Site Keys',
+    shape: 'medal',
+    c: ['#ff6d1f', '#2a2520'],
+    how: 'Qualify on Site Control.',
+    got: () => !!Q('site').done
+  },
+  {
+    id: 'flash',
+    name: 'Outstation Flash',
+    shape: 'medal',
+    c: ['#e8e8e8', '#4a6fa8'],
+    how: 'Qualify on Outstations.',
+    got: () => !!Q('out').done
+  },
+  {
+    id: 'star',
+    name: 'Command Star',
+    shape: 'medal',
+    c: ['#c9372c', '#e8b04a'],
+    how: 'Qualify on Site Command.',
+    got: () => !!Q('cmd').done
+  },
+  {
+    id: 'dive',
+    name: 'Diver’s Helmet',
+    shape: 'medal',
+    c: ['#1f6f7a', '#e0d2a8'],
+    how: 'Qualify on Survey Control.',
+    got: () => !!Q('kes').done
+  },
+  {
+    id: 'field',
+    name: 'Field Boots',
+    shape: 'pin',
+    c: ['#8a6a3a', '#e0d2a8'],
+    how: 'Look at all three places on the VANTA-3 field trip.',
+    got: () => (progress.trip?.seen || []).length >= 3
+  },
+  {
+    id: 'power',
+    name: 'Lights On',
+    shape: 'coin',
+    c: ['#f2c94c', '#2a2520'],
+    how: 'Restore the site mains yourself after a blackout.',
+    got: () => !!progress.mainsFixed
+  },
+  {
+    id: 'closure',
+    name: 'Case Closed',
+    shape: 'coin',
+    c: ['#e8b04a', '#2a2520'],
+    how: 'File your conclusions in Case Closure.',
+    got: () => !!(progress.closure && progress.closure.at && !progress.closure.editing)
+  },
+  // story keepsakes, mentor gifts (high trust) and secret items: shape 'item' draws m.art paths; note shows once earned
+  {
+    id: 'reel',
+    name: 'LANTERN Reel',
+    shape: 'item',
+    c: ['#3a3633', '#c9a24a'],
+    art: ['M20 4a16 16 0 1 1-.1 0z', 'M20 14a6 6 0 1 1-.1 0z'],
+    how: 'Find the message under the LANTERN carrier.',
+    note: 'A spare reel from the tape store. Nobody asked for it back.',
+    got: () => (progress.tapes || []).includes('r131h')
+  },
+  {
+    id: 'photo',
+    name: 'Hale’s Photograph',
+    shape: 'item',
+    c: ['#e8e2d4', '#4a5a6a'],
+    art: ['M6 8h28v26H6z', 'M9 11h22v17H9z'],
+    how: 'Restore Hale’s personal log.',
+    note: 'NIGHTGLASS station, 1984. Hale is the one not smiling.',
+    got: () => stage() >= 2
+  },
+  {
+    id: 'patch',
+    name: 'Kade’s Flight Patch',
+    shape: 'item',
+    c: ['#2b4a7a', '#e8b04a'],
+    art: ['M20 5l14 8v14l-14 8-14-8V13z', 'M20 12l8 5v6l-8 5-8-5v-6z'],
+    how: 'Earn O. Kade’s trust (a mentor gift).',
+    note: 'Off Kade’s own jacket. “Do not make me regret it.”',
+    got: () => trustOf('kade') >= 4
+  },
+  {
+    id: 'rule',
+    name: 'Varga’s Slide Rule',
+    shape: 'item',
+    c: ['#d8cfb8', '#3a3633'],
+    art: ['M3 15h34v10H3z', 'M3 19h34v2H3z'],
+    how: 'Earn Dr. Varga’s trust (a mentor gift).',
+    note: 'Varga sized the K-17 mains with it in 2009.',
+    got: () => trustOf('varga') >= 4
+  },
+  {
+    id: 'watch',
+    name: 'Sato’s Dive Watch',
+    shape: 'item',
+    c: ['#1f2a2a', '#4ad0c0'],
+    art: ['M15 2h10v36H15z', 'M20 9a11 11 0 1 1-.1 0z'],
+    how: 'Earn E. Sato’s trust (a mentor gift).',
+    note: 'Rated to 3,000 m. Sato’s spare. Still on SKATE-4 time.',
+    got: () => trustOf('sato') >= 4
+  },
+  {
+    id: 'thermos',
+    name: 'Petrov’s Thermos',
+    shape: 'item',
+    c: ['#7a2b2b', '#c8c6c3'],
+    art: ['M14 4h12v5H14z', 'M12 9h16v28H12z'],
+    how: 'A gift from the night shift. Classified.',
+    note: 'Petrov’s. Still warm. Night shifts are long.',
+    got: () => progress.spy === 'confront'
+  },
+  {
+    id: 'envelope',
+    name: 'Sealed Envelope',
+    shape: 'item',
+    c: ['#d8cfb8', '#8a6a3a'],
+    art: ['M5 10h30v20H5z', 'M5 10l15 11 15-11z'],
+    how: 'Classified.',
+    note: 'Left on your desk. No sender. Your own handwriting on the flap: not yet.',
+    got: () => progress.got.includes('spy-pay')
+  },
+  {
+    id: 'badge2',
+    name: 'Second Badge',
+    shape: 'item',
+    c: ['#e8e2d4', '#2b2a28'],
+    art: ['M10 4h20v32H10z', 'M14 9h12v11H14z'],
+    how: 'Classified.',
+    note: 'Your other badge. No site, no node, one word: BOARD. Timea kept it for you.',
+    got: () => progress.got.includes('spy-reveal')
+  },
+  {
+    id: 'polaroid',
+    name: 'Polaroid, 11 Minutes Ahead',
+    shape: 'item',
+    c: ['#f2efe8', '#2a3a4a'],
+    art: ['M8 4h24v32H8z', 'M11 7h18v19H11z'],
+    how: 'Classified.',
+    note: 'Your own terminal, photographed from behind. The timestamp is eleven minutes ahead.',
+    got: () => stage() >= 3
+  },
+  {
+    id: 'key411',
+    name: 'Key to 4-11',
+    shape: 'item',
+    c: ['#c9a24a', '#7a5a1a'],
+    art: ['M5 20a7 7 0 1 1 14 0 7 7 0 1 1-14 0z', 'M18 18h17v4h-3v5h-3v-5H18z'],
+    how: 'Classified.',
+    note: 'Brass, unlabelled. It turns the lock on room 4-11.',
+    got: () => stage() >= 4
+  }
+];

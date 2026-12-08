@@ -13,7 +13,11 @@ const guideStart = [
   ],
   [
     'Who you are',
-    'You are operator A-7742-06, signed in at terminal K17-WS-0614 on Site K-17. Your clearance is TOP SECRET with SCI access, Level 5. The Independent Review has set this session up as a "reference session": a clean account with no history on K-17, used to check the archive.'
+    'The Directorate works from numbered nodes. K-17 is the northern node: the archive, the compute hall and the watchfloor. K-12 is the analysis centre in the south. K-09 is a small relay between them. You are operator A-7742-06, an analyst from K-12, seconded to K-17 two days ago and signed in at terminal K17-WS-0614. Your clearance is TOP SECRET with SCI access, Level 5. You have no K-17 desk of your own ("unassigned"): the Independent Review holds your posting.'
+  ],
+  [
+    'Why you, and why Arendt',
+    'H. Arendt runs the Independent Review, which checks K-17 from outside: it reports to the Inspector General, not to Director Varga. Arendt needed a "reference session" for root audit 0x00, an account with no history on K-17, so nothing in the archive could already be about you. Fresh eyes: someone who owes the site nothing and has never read its files. That is why an outsider was chosen, and why your tasking, case rank and reports go to Arendt. The site still trains you, qualifies you on its stations and keeps you secure: that is Quill and the station mentors.'
   ],
   [
     'What you are here to do',
@@ -384,7 +388,7 @@ const guideApps = [
   ],
   [
     'site',
-    'Site Control: the K-17 site desk. Reach case rank SENIOR ANALYST and qualify on Air Watch first, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
+    'Site Control: the K-17 site station. Reach case rank SENIOR ANALYST and qualify on Air Watch first, then qualify: simulator, duty read-in, check ride. A live plan shows people badging through doors and alarms where they happen: tap a door to lock it (never the escape routes), a camera ◉ to check its clock. Power & air is a one-line diagram: open breakers, run the daily generator test, set airflow.'
   ],
   [
     'out',
@@ -396,7 +400,7 @@ const guideApps = [
   ],
   [
     'kes',
-    'Survey Control: tier 5, the NIGHTGLASS dive desk. The survey ship KESTREL over Contact 118 and the ROV SKATE-4 on its tether. Qualify on Site Command first, get a KESTREL read-in, then qualify with Sato. Judge dive windows from the sea-state forecast; recover the ROV before the ship moves or the weather turns.'
+    'Survey Control: tier 5, the NIGHTGLASS dive station. The survey ship KESTREL over Contact 118 and the ROV SKATE-4 on its tether. Qualify on Site Command first, get a KESTREL read-in, then qualify with Sato. Judge dive windows from the sea-state forecast; recover the ROV before the ship moves or the weather turns.'
   ],
   ['compare', 'Find what changed between two photos.'],
   ['people', 'Staff dossiers and the org chart.'],
@@ -943,28 +947,29 @@ const guideHow = {
   site: [
     'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST once you are qualified on Air Watch, after a qualification with Varga.',
     [
-      'Opening it takes the desk. Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
+      'Opening it takes the station. Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
       'Held-open door: close and secure. Two people on one swipe: report to Security. Hot air inlet: raise airflow. Dead camera: send a technician. Scheduled tests and short power dips: log them.',
       'Plan: dots are people. Tap a door to lock or release it. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
       'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day.'
     ],
-    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction.'
+    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction. A selected door has "Badge in with your card": the reader says why it refuses you. If the mains fail, Power & air shows how to start G1 and put it on the board.'
   ],
   out: [
     'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR once you are qualified on Site Control, after a qualification with Kade.',
     [
-      'Opening it takes the desk. Tasks arrive for the airfield and the relay; each tab shows how many wait.',
+      'Opening it takes the station. Tasks arrive for the airfield and the relay; each tab shows how many wait.',
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
       'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
       'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
-      'Hangar 2 belongs to IRON VEIL: report it, never operate it.'
+      'Hangar 2 belongs to IRON VEIL: report it, never operate it.',
+      'Field trip tab: take the supply flight to VANTA-3 (runway clear, no storm) and look at what the records point at.'
     ],
-    'A task left three minutes is missed.'
+    'A task left three minutes is missed. A storm front snows over the runway.'
   ],
   cmd: [
     'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE once you are qualified on Outstations, after a qualification with Petrov.',
     [
-      'Opening it takes the desk. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
+      'Opening it takes the station. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',
       'Lockdown and the clock cut (🔑) need a second person: read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
       'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
@@ -973,9 +978,9 @@ const guideHow = {
     'A situation left three minutes is missed.'
   ],
   kes: [
-    'The NIGHTGLASS dive desk: the survey ship KESTREL holding station over Contact 118, and the ROV SKATE-4 on its tether, 340 m down. Issued after Site Command, with a KESTREL read-in, after a qualification with Sato.',
+    'The NIGHTGLASS dive station: the survey ship KESTREL holding station over Contact 118, and the ROV SKATE-4 on its tether, 340 m down. Issued after Site Command, with a KESTREL read-in, after a qualification with Sato.',
     [
-      'Opening it takes the desk. The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
+      'Opening it takes the station. The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
       'Situations arrive: a dive window, drift, rising swell, tether wear, the light in module C, the buoy packet, the old cable. Pick one action for each.',
       'A dive window comes with a forecast (Weather tab). Launch only if the sea state stays at 3 or below for all three hours of the dive; otherwise hold.',
       'With the ROV down, recover it before anything else: before the ship repositions, before the weather. Nothing goes inside module C.',

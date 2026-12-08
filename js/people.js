@@ -21,7 +21,7 @@ function staffBadge(p, big) {
   const face = portraits.includes(p.id)
     ? `<img src="img/people/${p.id}.jpg" alt="${esc(p.name)}" loading="lazy">`
     : esc(p.id === 'op478' ? '??' : initials(p.name));
-  return `<div class="badge${big ? ' big' : ''}${portraits.includes(p.id) ? ' photo' : ''}" style="--h:${h}"><div class="badge-top">AEGIS</div><div class="badge-face">${face}</div><div class="badge-cls cls-${cls}">${esc(p.clearance.split('//').slice(0, 2).join('//'))}</div></div>`;
+  return `<div class="badge${big ? ' big' : ''}${portraits.includes(p.id) ? ' photo' : ''}" style="--h:${h}"><div class="badge-top">AEGIS</div><div class="badge-face">${face}</div>${p.self ? rankPips() : ''}<div class="badge-cls cls-${cls}">${esc(p.clearance.split('//').slice(0, 2).join('//'))}</div></div>`;
 }
 
 // ---------- Access Log ----------
@@ -68,6 +68,17 @@ function staffEntries(hours = 3) {
     if (h % 3 === 0) continue;
     const at = t + ((h >>> 4) % slot);
     if (at > now) continue;
+    if (spyExporting() && h % 13 === 1) {
+      out.push({
+        at,
+        u: 'petrov',
+        a: 'EXPORT',
+        o: 'FCST-' + (100 + (h % 900)),
+        src: 'K17-WS-031',
+        flag: 'Export to removable media'
+      });
+      continue;
+    }
     if (stage() >= 1 && h % 17 === 0) {
       out.push({
         at: at + 660000,
@@ -155,6 +166,14 @@ function dossier(p) {
   const head = `<div class="dossier">${staffBadge(p, true)}<div class="dossier-main"><div class="label">PERSONNEL FILE · ${esc(p.desk)} · ${esc(p.site)}</div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.role)}</p>
  ${spec([
    ['Badge', p.self ? 'A-7742-06' : 'K17-' + String((hash('badge' + p.id) % 90000) + 10000)],
+   ...(p.self
+     ? [
+         ['Case rank', ranks[progress.rank].name],
+         ['Duty grade', DUTY[dutyGrade()].name],
+         ...(spyOut() ? [['Works for', 'The Board (on no Directorate list). Arendt does not know.']] : [])
+       ]
+     : []),
+   ...(Object.values(QUALS).some(d => d.mentor === p.id) ? [['As your mentor', trustWord(trustOf(p.id))]] : []),
    ['Extension', typeof ext === 'function' && !p.self ? ext(p.id) : '—'],
    ['Clearance', p.clearance],
    ['Read-ins', reads.length ? reads.join(', ') : 'None'],

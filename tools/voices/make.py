@@ -2,7 +2,8 @@
 # audio/voice/<key>.mp3 plus js/data/voices.js. Lines already voiced are kept.
 # Usage: python3 tools/voices/make.py lines.json <model dir>   (model dir holds kokoro-v1.0.onnx or kokoro-v1.0.int8.onnx
 # and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases; needs kokoro-onnx, soundfile, ffmpeg)
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
+import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
@@ -39,7 +40,12 @@ def main(lines_path, model):
         mp3 = os.path.join(OUT, key + '.mp3')
         if not os.path.exists(mp3):
             v = VOICE.get(who, 'bm_george')
-            audio, sr = k.create(say, voice=v, speed=SPEED.get(who, 0.94), lang='en-gb' if v[0] == 'b' else 'en-us')
+            # one sentence at a time with a real pause between: in one pass the model runs sentences together
+            parts = []
+            for s in re.split(r'(?<=[.?!])\s+', say):
+                a, sr = k.create(s, voice=v, speed=SPEED.get(who, 0.94), lang='en-gb' if v[0] == 'b' else 'en-us')
+                parts += [a, np.zeros(int(sr * (0.5 if s.endswith(('?', '!')) else 0.42)), dtype=a.dtype)]
+            audio = np.concatenate(parts[:-1])
             with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
                 sf.write(wav.name, audio, sr)
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav.name, '-af', FILTER.get(who, PHONE),

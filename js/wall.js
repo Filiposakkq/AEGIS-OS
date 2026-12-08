@@ -24,7 +24,7 @@ let boardSel = null,
   wallHints = true;
 Object.assign(progress, { tags: {}, wnotes: {}, wev: {}, cases: {} }, { ...progress });
 // Evidence cards: a door swipe, a call, a statement or a radar track, pinned as a snapshot of what you saw.
-const EV_KINDS = { swipe: 'DOOR SWIPE', call: 'CALL', stmt: 'STATEMENT', track: 'RADAR TRACK' };
+const EV_KINDS = { swipe: 'DOOR SWIPE', call: 'CALL', stmt: 'STATEMENT', track: 'RADAR TRACK', field: 'FIELD NOTE' };
 function pinEvidence(k, label, sub, date, ref) {
   const id = 'ev:' + hash(k + '|' + label + '|' + sub).toString(36);
   progress.wev[id] = progress.wev[id] || { k, label, sub, date, ref };

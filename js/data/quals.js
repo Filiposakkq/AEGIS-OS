@@ -63,14 +63,14 @@ const QUALS = {
     review: {
       all: 'A clean ride. I will say this once: well done. The calls, for your file:',
       pass: 'Passed. The mistake below would have cost someone a night shift. Learn it.',
-      fail: 'Below standard. Each call is listed with the right answer. The desk will wait ten minutes for you.',
-      next: 'The site desk is yours. Doors, power, air. Escape routes stay open.'
+      fail: 'Below standard. Each call is listed with the right answer. The station will wait ten minutes for you.',
+      next: 'The site station is yours. Doors, power, air. Escape routes stay open.'
     },
     sim: 5,
     ride: 5,
     rideOk: 4,
     brief: [
-      'Site Control is the K-17 site desk: doors and locks, cameras, power and air. Alarms come to this workstation when the security desk is unmanned.',
+      'Site Control is the K-17 site station: doors and locks, cameras, power and air. Alarms come to this workstation when the security desk is unmanned.',
       'You answer every alarm with the right action, keep the escape routes open and run the daily generator test.',
       'Sublevel 4 is not on the current drawings. If the desk shows you something there, report it.'
     ],
@@ -156,14 +156,14 @@ const QUALS = {
     ride: 5,
     rideOk: 4,
     review: {
-      all: 'Five for five. I have stood this desk for nine years and I would sign every one of those.',
+      all: 'Five for five. I have stood this watch for nine years and I would sign every one of those.',
       pass: 'Passed. One of these below would have cost us on a real night. Read it twice.',
       fail: 'Not yet. These are the calls you make once, in the dark. Every one is below, with what I would have done.',
       next: 'The major actions are yours. People first, then the building, then the secrets.'
     },
     brief: [
       'Site Command holds the three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks.',
-      'Situations arrive on this desk. For each you choose one action. Some need no action at all, and some are not ours: those go to Security.',
+      'Situations arrive on this station. For each you choose one action. Some need no action at all, and some are not ours: those go to Security.',
       'A lockdown and the clock cut need a second person. You read the authenticator off today’s code card, and the Night Watch Supervisor countersigns. An evacuation never waits for anyone.'
     ],
     rules: [
@@ -210,10 +210,10 @@ const QUALS = {
       all: 'Five for five. The sea would have let you do every one of those.',
       pass: 'Passed. One call below would have cost us a vehicle, or a crew member on the A-frame. Read it.',
       fail: 'Not yet. Out here a wrong call is a lost ROV or a hurt deckhand. Every call is below, with mine.',
-      next: 'The dive desk is yours. Forecast first, ROV before ship, and nothing inside module C.'
+      next: 'The dive station is yours. Forecast first, ROV before ship, and nothing inside module C.'
     },
     brief: [
-      'Survey Control flies the NIGHTGLASS dive desk from K-17: the survey ship KESTREL holding station over Contact 118, and SKATE-4 on its fibre tether, 340 metres down.',
+      'Survey Control flies the NIGHTGLASS dive station from K-17: the survey ship KESTREL holding station over Contact 118, and SKATE-4 on its fibre tether, 340 metres down.',
       'Contact 118 is the 1984 station. Module C is open to the sea. The surface buoy beside the ship carries channel 03 onto the black network.',
       'Situations arrive; you choose one action. A dive window is judged from the sea-state forecast on the Weather tab.'
     ],
@@ -274,7 +274,7 @@ callScript.push(
     on: 'qual:site:pass',
     wait: 6,
     lines: [
-      ['them', 'Varga. You passed the check ride. The desk is yours from tonight.'],
+      ['them', 'Varga. You passed the check ride. The station is yours from tonight.'],
       [
         'them',
         'My review is in your messages. One more thing: if the plan ever shows you Sublevel 4, you tell me first.'

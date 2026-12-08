@@ -135,16 +135,19 @@ const { chromium } = require('playwright');
   await p.evaluate(() => openApp('brief'));
   await p.click('[data-id="brief"] [data-control="min"]');
   out.minHides = await p.evaluate(() => getComputedStyle(windows.get('brief')).display === 'none');
-  // first visit shows a 'what this is' card; Got it hides it for good
+  // first visit shows a 'what this is' card; Got it folds it to one line that opens again
   await p.evaluate(() => openApp('vault'));
   out.introShown = (await p.locator('[data-id="vault"] .app-intro').count()) === 1;
   await p.click('[data-id="vault"] [data-intro-ok]');
   await p.evaluate(() => refreshApp('vault'));
   out.introGone = await p.evaluate(
-    () => progress.intros.includes('vault') && !document.querySelector('[data-id="vault"] .app-intro')
+    () => progress.intros.includes('vault') && !document.querySelector('[data-id="vault"] .app-intro').open
   );
   // jargon in a record is underlined and explains itself
   await p.evaluate(() => openFile('AU-066'));
+  // scroll first: a scroll event closes the tip, so it must not happen after the tap
+  await p.locator('[data-id="file:AU-066"] .term').first().scrollIntoViewIfNeeded();
+  await p.waitForTimeout(200);
   await p.click('[data-id="file:AU-066"] .term');
   out.termTip = await p.evaluate(() => !!document.querySelector('.term-tip b')?.textContent);
   // Stuck? gives one hint per tap; Settings can hide the button

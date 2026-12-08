@@ -1,0 +1,181 @@
+// Batch 7: the world between the desks (storm, blackout, your badge, the VANTA-3 field trip), desk suspension and
+// mentor trust, medals, the career record, plain-words records, foldable app groups and folding app intros.
+const { chromium } = require('playwright');
+(async () => {
+  const [, , url, w, h, out = __dirname + '/out'] = process.argv;
+  const b = await chromium.launch();
+  const mob = +w < 700;
+  const p = await b.newPage({ viewport: { width: +w, height: +h }, isMobile: mob, hasTouch: mob });
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto(url);
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => (document.querySelector('#lockscreen').style.display = 'none'));
+  const ok = (c, m) => {
+    console.log((c ? 'PASS ' : 'FAIL ') + m);
+    if (!c) process.exitCode = 1;
+  };
+  ok(
+    await p.evaluate(() => {
+      progress.rank = 4;
+      ['air', 'site', 'out'].forEach(k => (Q(k).done = true));
+      stormStart(60000, false);
+      return (
+        stormOn() &&
+        kesForecast()
+          .slice(0, 3)
+          .some(x => x > KES_SEA_MAX - 1) &&
+        outOpen().some(t => t.kind === 'snow')
+      );
+    }),
+    'a storm snows over the runway and builds the sea'
+  );
+  ok(
+    await p.evaluate(async () => {
+      openApp('imagery');
+      mainsLoss('test');
+      await new Promise(r => setTimeout(r, 1700));
+      const dark = windows.get('imagery').classList.contains('dark');
+      openApp('site');
+      siteTab = 'power';
+      refreshApp('site');
+      document.querySelector('[data-id="site"] [data-g1="start"]').click();
+      g1 = 'run';
+      refreshApp('site');
+      document.querySelector('[data-id="site"] [data-g1="close"]').click();
+      return dark && !mainsOff && progress.mainsFixed;
+    }),
+    'a blackout darkens apps off the critical bus; G1 brings them back'
+  );
+  ok(
+    await p.evaluate(() => {
+      mySwipe('D-03');
+      const no = progress.access[0].o === 'D-03 REFUSED';
+      mySwipe('D-01');
+      return no && progress.access[0].o === 'D-01 GRANTED';
+    }),
+    'your own card: refused with a reason, granted where you belong'
+  );
+  ok(
+    await p.evaluate(() => {
+      openApp('out');
+      outTab = 'trip';
+      outSnow = 0;
+      OT().af.snow = 0;
+      wxEnd = 0;
+      refreshApp('out');
+      document.querySelector('[data-trip="go"]').click();
+      TRIP().at -= TRIP_FLY_MS + 1000;
+      refreshApp('out');
+      ['road', 'wall', 'lamp'].forEach(id => document.querySelector(`[data-trip="look:${id}"]`).click());
+      medalTick();
+      return (
+        TRIP().seen.length === 3 && progress.medals.includes('field') && !!document.querySelector('.trip-spot .ev-pin')
+      );
+    }),
+    'the field trip: fly out, look at three places, earn Field Boots'
+  );
+  ok(
+    await p.evaluate(() => {
+      document.getElementById('promo')?.remove();
+      promoQ.length = 0;
+      const t0 = trustOf('kade');
+      ['a', 'b', 'c'].forEach(rdInfraction);
+      return (
+        !Q('air').done &&
+        Q('air').suspended &&
+        dutyGrade() === 0 &&
+        trustOf('kade') === t0 - 3 &&
+        qualMode('air') === 'gate'
+      );
+    }),
+    'three Air Watch infractions stand you down; the mentor trusts you less'
+  );
+  ok(
+    await p.evaluate(() => {
+      printCareer();
+      const w = windows.get('career');
+      openApp('mission');
+      return (
+        progress.prints[0].rec === 'CAREER' &&
+        !!w &&
+        document.querySelectorAll('[data-id="mission"] .md-item').length === MEDALS.length &&
+        !!document.querySelector('.lk-rank, .badge-rank')
+      );
+    }),
+    'career record printout; the desk shelf shows every medal'
+  );
+  ok(
+    await p.evaluate(() => {
+      openFile('SG-207');
+      const f = document.querySelector('[data-id="file:SG-207"]');
+      return (
+        !!f.querySelector('.doc-why') &&
+        !!f.querySelector('.fig-caps li') &&
+        [...f.querySelectorAll('.rel-why')].every(e => e.textContent)
+      );
+    }),
+    'records explain themselves: plain words, figure captions, why each link'
+  );
+  ok(
+    await p.evaluate(() => {
+      const hd = document.querySelector('.rail-h[data-group="CASEWORK"]');
+      hd.click();
+      const hidden = getComputedStyle(document.querySelector('.icons [data-shortcut="casefile"]')).display === 'none';
+      hd.click();
+      return hidden && getComputedStyle(document.querySelector('.icons [data-shortcut="casefile"]')).display !== 'none';
+    }),
+    'app groups fold and unfold'
+  );
+  ok(
+    await p.evaluate(() => {
+      pushAlert('NEW MESSAGE / [REVIEW]', 'Test');
+      const a = [...document.querySelectorAll('[data-go]')].pop();
+      a?.click();
+      return a?.dataset.go === 'comms' && windows.has('comms');
+    }),
+    'a notification opens the thing it is about'
+  );
+  ok(
+    await p.evaluate(() => {
+      const before = stage() < 2 && EARLY['AN-025'];
+      openFile('AN-025');
+      return (
+        !!before &&
+        document.querySelector('[data-id="file:AN-025"]').textContent.includes(EARLY['AN-025'].body.slice(0, 40))
+      );
+    }),
+    'records hide what the story has not reached yet'
+  );
+  ok(
+    await p.evaluate(async () => {
+      progress.open.push(
+        ...sealed
+          .slice(0, 3)
+          .map(s => s.id)
+          .filter(id => !isOpen(id))
+      );
+      progress.got.push('spy-reveal');
+      openApp('mission');
+      refreshApp('mission');
+      const box = !!document.querySelector('[data-spy="poison"]'),
+        exp = staffEntries().some(e => e.u === 'petrov' && e.a === 'EXPORT');
+      document.querySelector('[data-spy="poison"]').click();
+      return (
+        box &&
+        exp &&
+        progress.spy === 'poison' &&
+        rumorList().at(-1)[1] === 'FALSE CLAIM' &&
+        !!document.querySelector('[data-id="mission"] .spy')
+      );
+    }),
+    'the Board reveal: Petrov exports, your choice in Mission Control, the leak poisoned'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-world.png' });
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+  ok(!errs.length, 'no page errors ' + errs.join('; '));
+  await b.close();
+})();

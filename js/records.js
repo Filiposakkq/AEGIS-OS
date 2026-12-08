@@ -241,6 +241,41 @@ function photoHtml(f, k, i) {
   return `<figure class="chip" title="Open full image"><img loading="lazy" decoding="async" src="${src}" data-photo="${esc(k)}" alt="${esc(f.title)} detail ${i + 1}" style="transform-origin:${x}% ${y}%;transform:scale(${s})"><figcaption>DETAIL ${s}× · SOURCE ${esc(u.home)}</figcaption></figure>`;
 }
 
+// under a record's images: what each one shows, and where it was first filed when it is borrowed
+function figCaps(f, gallery) {
+  const caps = gallery
+    .map((k, i) => {
+      const src = pic(k);
+      if (!src) return '';
+      const m =
+          photoMeta[
+            src
+              .split('/')
+              .pop()
+              .replace(/\.\w+$/, '')
+          ] || photoMeta[k],
+        u = photoHome(k),
+        from = u && u.home !== f.id && findFile(u.home);
+      return `<li><b>Fig. ${i + 1}</b> ${esc(m ? `${m[1]}.` : 'Reference image.')}${from ? ` <span class="muted">Filed with <button class="rec-link" data-file="${esc(u.home)}">${esc(u.home)}</button>; reused here for comparison.</span>` : ''}</li>`;
+    })
+    .join('');
+  return caps ? `<ol class="fig-caps">${caps}</ol>` : '';
+}
+// why two records are cross-referenced, in a few words
+const recTxt = r => [r.title, r.subject, r.body, r.evidence, r.assessment, r.lore || '', r.annex || ''].join(' ');
+let rareTerms; // glossary terms in fewer than 25 records: shared common words (K-17, Z) say nothing
+function linkWhy(a, b) {
+  const ta = recTxt(a),
+    tb = recTxt(b);
+  if (ta.includes(b.id)) return 'Cited in this record';
+  if (tb.includes(a.id)) return 'Cites this record';
+  rareTerms ||= glossRe.filter(([, re]) => data.filter(r => re.test(recTxt(r))).length < 25);
+  const both = rareTerms.filter(([, re]) => re.test(ta) && re.test(tb)).map(([g]) => g[0]);
+  if (both.length) return 'Both: ' + both.slice(0, 3).join(', ');
+  if ((a.photos || []).some(p => (b.photos || []).includes(p))) return 'Same image';
+  if (a.date && a.date === b.date) return 'Same day';
+  return a.folder === b.folder ? 'Same file series' : 'Linked by the archivist';
+}
 // Short coloured marking for lists (Archive Registry, File Explorer).
 function clsTag(f) {
   const m = marking(f);

@@ -6,7 +6,7 @@ const messages = [
     'Root audit 0x00 — reference session',
     '14:20 Z',
     'PR-116',
-    'Operator A-7742-06: your session is the reference for root audit 0x00. Work normally and open whatever you like. Please do not ask the floor about the second clock. — H. Arendt, Independent Review'
+    'Operator A-7742-06: welcome to K-17. You are here on my request, seconded from K-12 (our analysis node in the south; K-17 is the northern node that holds the archive and the watchfloor), and you report to me, not to the site. The Independent Review is auditing the K-17 archive, and root audit 0x00 needs one session the archive has never seen: yours. Work normally, read whatever you like, and restore the sealed records in the Vault as you find their passphrases. Quill will train you and the station chiefs will qualify you; your case rank and your reports come to me. Please do not ask the floor about the second clock. — H. Arendt, Independent Review'
   ],
   [
     'OPS',

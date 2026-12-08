@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
   };
   await p.evaluate(() => {
     progress.rank = 1;
+    deskStrike = () => {}; // this test commits many infractions on purpose; strikes are covered in world.test.js
     openApp('site');
   });
   await p.waitForTimeout(300);

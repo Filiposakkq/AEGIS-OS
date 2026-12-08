@@ -244,6 +244,7 @@ function rdOutcome(t, how) {
   save();
 }
 function rdInfraction(what) {
+  deskStrike('air');
   progress.infractions.unshift({ at: zNow(), what });
   logAccess('INFRACTION', 'Air Watch', { src: 'SECURITY OFFICE', flag: what });
   storyEvent('infraction:' + progress.infractions.length);
@@ -646,6 +647,8 @@ document.addEventListener('click', e => {
   if (a && !t.chase) {
     const cls = windows.get('radar')?.querySelector('[data-rcls]')?.value || '';
     if (!cls && a.dataset.ract !== 'close') return toast('IDENTIFY THE TRACK FIRST');
+    if (a.dataset.ract === 'intercept' && stormOn())
+      return toast('ALERT PAIR GROUNDED: STORM OVER VANTA-3. LOG IT OR CLOSE THE RANGE.');
     rdResolve(t, a.dataset.ract, cls);
   }
 });

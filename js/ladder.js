@@ -27,10 +27,13 @@ function issueStyle() {
     st = document.head.appendChild(document.createElement('style'));
     st.id = 'issueStyle';
   }
-  const ids = Object.keys(APP_ISSUE).filter(id => apps[id] && !appIssued(id));
+  const ids = Object.keys(APP_ISSUE).filter(id => apps[id] && !appIssued(id)),
+    empty = appGroups.filter(([, g]) => g.every(id => ids.includes(id))).map(([g]) => g);
   st.textContent = ids.length
-    ? ids.map(id => `.icons [data-shortcut="${id}"],#startitems [data-open="${id}"]`).join(',') +
-      '{display:none!important}' // beats the phone grid tiles
+    ? [
+        ...ids.map(id => `.icons [data-shortcut="${id}"],#startitems [data-open="${id}"]`),
+        ...empty.map(g => `.icons .rail-h[data-group="${g}"]`)
+      ].join(',') + '{display:none!important}' // beats the phone grid tiles
     : '';
 }
 // announce each app the moment it is issued
@@ -48,6 +51,109 @@ function issueTick() {
   }
   issueStyle();
 }
+
+// ---------- rank insignia: chevrons for case rank on your badge and the lock screen ----------
+const rankPips = () =>
+  `<div class="badge-rank" title="${esc(ranks[progress.rank].name)}">${'<i></i>'.repeat(progress.rank) || '<span>TRAINEE</span>'}</div>`;
+function lockRank() {
+  const c = document.querySelector('#lockscreen .card');
+  if (!c) return;
+  let el = c.querySelector('.lk-rank');
+  if (!el) (el = document.createElement('div')).className = 'lk-rank';
+  c.querySelector('h2')?.after(el);
+  const html = `${rankPips()}<span>A-7742-06 · ${esc(ranks[progress.rank].name)} · ${esc(DUTY[dutyGrade()].name)}</span>`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+every(lockRank, 2000);
+
+// ---------- career record: a SECRET printout of everything you have done, from Print & Burn ----------
+function careerHtml() {
+  const got = progress.medals || [],
+    quals = DUTY_DESKS.filter(k => Q(k).done).map(k => QUALS[k].name),
+    inf = progress.infractions || [];
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`;
+  return `<div class="rec-outer"><div class="rec-wrap"><article class="doc"><div class="cls-banner cls-s">SECRET//NOFORN</div>
+ <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>INDEPENDENT REVIEW · SITE K-17</small></div></div><div class="doc-ref"><b>CAREER RECORD</b><small>A-7742-06 · printed ${esc(zNow())}</small></div></div>
+ <h1>OPERATOR A-7742-06</h1><div class="doc-subject">${esc(WHO_YOU_ARE)}</div>
+ <table class="doc-meta2">${row('Case rank', `${progress.rank ? rankPips() : ''} ${esc(ranks[progress.rank].name)}`)}${row('Duty grade', esc(DUTY[dutyGrade()].name))}${row('Qualified on', quals.length ? quals.map(esc).join(', ') : 'No station yet')}${row('Read into', (progress.briefed || []).length ? progress.briefed.map(esc).join(', ') : 'None')}${row('Records read', `${progress.seen.filter(isRecord).length} / ${data.length + sealed.length}`)}${row('Sealed records restored', `${stage()} / ${sealed.length}`)}${row('Board theories proven', `${(progress.theories || []).length} / ${theories.length}`)}${row('Score', score())}</table>
+ <h3>Medals and desk items</h3>${
+   got.length
+     ? `<div class="medal-desk">${MEDALS.filter(m => got.includes(m.id))
+         .map(m => `<div class="md-item got">${medalSvg(m, true)}<b>${esc(m.name)}</b></div>`)
+         .join('')}</div>`
+     : '<p>None yet.</p>'
+ }
+ <h3>Infractions</h3>${inf.length ? `<ul>${inf.map(x => `<li><b>${esc(x.at || '')}</b> ${esc(x.what || '')}</li>`).join('')}</ul>` : '<p>None on file.</p>'}
+ <div class="cls-auth">Kept by: H. Arendt, Independent Review<br>One copy. Return to a container or destroy.</div><div class="cls-banner cls-s">SECRET//NOFORN</div></article></div></div>`;
+}
+function printCareer() {
+  const n = 'PRN-' + (4101 + progress.prints.length);
+  progress.prints.unshift({
+    n,
+    rec: 'CAREER',
+    title: 'Career record A-7742-06',
+    css: 's',
+    banner: 'SECRET//NOFORN',
+    at: zNow(),
+    t: Date.now(),
+    st: 'tray'
+  });
+  save();
+  logAccess('PRINT', 'Career record A-7742-06', {});
+  toast(`PRINTING YOUR CAREER RECORD ON ${printRules.printer} · ${n}. COLLECT IT FROM THE TRAY.`);
+  windows.get('career') && closeWindow(windows.get('career'));
+  makeWindow('career', 'Career record A-7742-06', 'printer', careerHtml(), { width: 760, height: 640 });
+  refreshApp('printer');
+}
+document.addEventListener('click', e => e.target.closest('[data-career]') && printCareer());
+
+// ---------- medals and desk items ----------
+function medalSvg(m, got) {
+  const [a, b] = m.c,
+    line = got ? '' : ' fill="none" stroke="#6a6560" stroke-dasharray="3 2"',
+    f = c => (got ? ` fill="${c}"` : line);
+  if (m.shape === 'coin')
+    return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"${f(a)}/><circle cx="20" cy="20" r="11"${got ? ` fill="none" stroke="${b}" stroke-width="2"` : line}/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700"${got ? ` fill="${b}"` : ' fill="#6a6560"'}>${got ? 'K17' : '?'}</text></svg>`;
+  if (m.shape === 'item')
+    return `<svg viewBox="0 0 40 40">${m.art.map((d, i) => `<path d="${d}"${f(m.c[i % 2])}/>`).join('')}</svg>`;
+  if (m.shape === 'pin')
+    return `<svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" rx="2"${f(b)}/><rect x="10" y="17" width="20" height="6"${f(a)}/>${got ? '' : '<text x="20" y="34" text-anchor="middle" font-size="9" fill="#6a6560">?</text>'}</svg>`;
+  return `<svg viewBox="0 0 40 40"><path d="M12 2h16l-4 16h-8z"${f(a)}/><path d="M18 2h4l-1 16h-2z"${f(b)}/><circle cx="20" cy="27" r="10"${f('#d8b24a')}/>${got ? `<path d="M20 21l1.8 3.8 4.2.5-3.1 2.8.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.8 4.2-.5z" fill="${b}"/>` : '<text x="20" y="31" text-anchor="middle" font-size="10" fill="#6a6560">?</text>'}</svg>`;
+}
+function medalsHtml() {
+  const have = progress.medals || [];
+  return `<div class="medal-desk">${MEDALS.map(m => {
+    const got = have.includes(m.id);
+    return `<div class="md-item${got ? ' got' : ''}" tabindex="0" title="${esc(m.name + ': ' + m.how)}">${medalSvg(m, got)}<b>${esc(got ? m.name : '?')}</b><small>${esc(got && m.note ? m.note : m.how)}</small></div>`;
+  }).join('')}</div>`;
+}
+// award medals as they are earned; a save from before medals gets the ones it already has, quietly
+function medalTick() {
+  const now = MEDALS.filter(m => {
+    try {
+      return m.got();
+    } catch (e) {
+      return false;
+    }
+  }).map(m => m.id);
+  // 'field' was once also the Outstations medal id: drop it where the field trip was not done
+  if (progress.medals?.includes('field') && !now.includes('field'))
+    progress.medals = progress.medals.filter(id => id !== 'field');
+  if (!progress.medals) {
+    progress.medals = now;
+    return save();
+  }
+  const fresh = now.filter(id => !progress.medals.includes(id));
+  if (!fresh.length) return;
+  progress.medals.push(...fresh);
+  save();
+  for (const id of fresh) {
+    const m = MEDALS.find(x => x.id === id);
+    pushAlert('FOR YOUR DESK', `${m.name}: ${m.how}`);
+    promote('medal', m);
+  }
+}
+every(medalTick, 3000);
 
 // ---------- the ladders ----------
 const ladderApps = test =>
@@ -106,7 +212,7 @@ function laddersHtml() {
     .join('');
   return `<div class="ladders">
  <section class="ld main"><h4>CASE RANK <em>main ladder</em></h4><p class="muted small">Your standing in the investigation. Score ${s}: read records, restore sealed records, prove theories, win cases.</p><ol>${caseL}</ol></section>
- <section class="ld"><h4>DUTY GRADE</h4><p class="muted small">One grade for each facility desk you qualify on, in order. Each desk also needs a case rank.</p><ol>${dutyL}</ol></section>
+ <section class="ld"><h4>DUTY GRADE</h4><p class="muted small">One grade for each station you qualify on, in order. Each station also needs a case rank.</p><ol>${dutyL}</ol></section>
  <section class="ld"><h4>CLEARANCE</h4><p class="muted small">TOP SECRET // SCI is how secret. Each read-in opens one compartment: what you may see inside it.</p><ol>${clrL}<li class="ld-rung done base"><i></i><div><b>TOP SECRET // SCI</b><small>Your clearance, Level 5</small></div></li></ol></section>
 </div>`;
 }
@@ -120,6 +226,8 @@ function promote(kind, i) {
 function promoShow() {
   const [kind, i] = promoQ[0] || [];
   if (kind === undefined) return;
+  if (kind === 'medal') return medalShow(i);
+  if (kind === 'suspend') return suspendShow(i);
   if (!(kind === 'rank' ? ranks : DUTY)[i]) return promoDone();
   const rank = kind === 'rank',
     name = rank ? ranks[i].name : DUTY[i].name,
@@ -145,6 +253,39 @@ function promoShow() {
   if (audioOn) snd.play('promote');
   clearTimeout(promoShow.t);
   promoShow.t = setTimeout(promoDone, 9000);
+}
+// stood down from a desk: the same card, in red, with what to do
+function suspendShow(k) {
+  const d = QUALS[k];
+  document.getElementById('promo')?.remove();
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div id="promo" class="promo suspend" role="status" aria-live="polite"><div class="pr-card">
+ <small>DUTY GRADE · ${esc(d.name.toUpperCase())}</small>
+ <b class="pr-name">STOOD DOWN</b><span class="pr-stamp" aria-hidden="true">SUSPENDED</span>
+ <p>Three infractions on ${esc(d.name)}. Your duty grade is now ${esc(DUTY[dutyGrade()].name)}. Fly a new check ride with ${esc(d.mentorName.split(',')[0])} to get the station back.</p>
+ <div class="pr-btns"><button data-promo="ladders">See your ladders</button><button class="action" data-promo="ok">Continue</button></div>
+ </div></div>`
+  );
+  clearTimeout(promoShow.t);
+  promoShow.t = setTimeout(promoDone, 9000);
+}
+// a medal or desk item: the same card, with the item instead of chevrons
+function medalShow(m) {
+  document.getElementById('promo')?.remove();
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div id="promo" class="promo medal" role="status" aria-live="polite"><div class="pr-card">
+ <small>FOR YOUR DESK · ${esc(m.shape === 'medal' ? 'MEDAL' : m.shape === 'coin' ? 'CHALLENGE COIN' : 'PIN')}</small>
+ <div class="pr-medal" aria-hidden="true">${medalSvg(m, true)}</div>
+ <b class="pr-name">${esc(m.name)}</b><span class="pr-stamp" aria-hidden="true">AWARDED</span>
+ <p>${esc(m.how)}</p>
+ <div class="pr-btns"><button data-promo="ladders">See your desk</button><button class="action" data-promo="ok">Continue</button></div>
+ </div></div>`
+  );
+  if (audioOn) snd.play('promote');
+  clearTimeout(promoShow.t);
+  promoShow.t = setTimeout(promoDone, 7000);
 }
 function promoDone() {
   document.getElementById('promo')?.remove();

@@ -97,11 +97,11 @@ function guideSection(k) {
   <div class="g-cards">${[
     [
       'Case rank: the main ladder',
-      `Your standing in the investigation, from TRAINEE to REFERENCE. Points come from the work itself: ${SCORE_RULE} Each rank issues new apps and opens the next facility desk.`
+      `Your standing in the investigation, from TRAINEE to REFERENCE. Points come from the work itself: ${SCORE_RULE} Each rank issues new apps and opens the next station.`
     ],
     [
       'Duty grade: the watch ladder',
-      `What you are trusted to run. One grade for each facility desk you qualify on, always in order: Air Watch, Site Control, Outstations, Site Command, Survey Control. A desk needs its case rank and the desk before it; then you qualify with a mentor (simulator, duty read-in, check ride).`
+      `What you are trusted to run. One grade for each station you qualify on, always in order: Air Watch, Site Control, Outstations, Site Command, Survey Control. A station needs its case rank and the station before it; then you qualify with a mentor (simulator, duty read-in, check ride).`
     ],
     [
       'Clearance and read-ins',
@@ -114,6 +114,18 @@ function guideSection(k) {
     [
       'New apps',
       'You start with the core apps. The rest are issued as you rise, with a message when each arrives. Settings → Apps on your workstation can issue every app at once.'
+    ],
+    [
+      'Stood down',
+      `Higher case ranks also need sealed records restored and a board theory proven, not just points. On a station, every infraction while you are qualified is a strike: at ${STRIKES} you are stood down, your duty grade drops, and you fly a new check ride to get the station back.`
+    ],
+    [
+      'Your mentors',
+      'Kade, Varga, Petrov and Sato remember how you did. Passed check rides raise their trust, failed rides and station infractions lower it. A mentor who trusts you halves the wait before a retry; a wary one doubles it. Their personnel files show where you stand.'
+    ],
+    [
+      'Medals and your desk',
+      'Milestones put a medal, coin or pin on your desk in Mission Control. Missing ones show as outlines with how to earn them. Print & Burn prints your career record: rank, grade, read-ins, medals and infractions.'
     ]
   ]
     .map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card'))
@@ -321,22 +333,24 @@ function taskList() {
         )
     ),
     n(() => rdIssued() && !progress.radar.on) && T('Air Watch is yours', 'Take the watch over VANTA-3.', 'radar'),
-    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site desk.', 'site'),
-    n(() => outIssued() && !progress.out.on) && T('Outstations are yours', 'Take the airfield and relay desk.', 'out'),
+    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site station.', 'site'),
+    n(() => outIssued() && !progress.out.on) &&
+      T('Outstations are yours', 'Take the airfield and relay station.', 'out'),
     n(() => outIssued() && progress.out.on && outOpen().length) > 0 &&
       T(
         `${outOpen().length} outstation task${outOpen().length === 1 ? '' : 's'}`,
         'Deal with them in Outstations.',
         'out'
       ),
-    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions desk.', 'cmd'),
+    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions station.', 'cmd'),
     n(() => cmdIssued() && progress.cmd.on && cmdOpen().length) > 0 &&
       T(
         `${cmdOpen().length} situation${cmdOpen().length === 1 ? '' : 's'} on Site Command`,
         'Choose an action for each.',
         'cmd'
       ),
-    n(() => kesIssued() && !progress.kes.on) && T('Survey Control is yours', 'Take the dive desk for KESTREL.', 'kes'),
+    n(() => kesIssued() && !progress.kes.on) &&
+      T('Survey Control is yours', 'Take the dive station for KESTREL.', 'kes'),
     n(() => kesIssued() && progress.kes.on && kesOpen().length) > 0 &&
       T(
         `${kesOpen().length} situation${kesOpen().length === 1 ? '' : 's'} on Survey Control`,
@@ -500,19 +514,20 @@ function stuckTick(t = Date.now()) {
 }
 every(stuckTick, 15000);
 
-// ---------- First visit to an app: what it is and how to use it, until "Got it" ----------
+// ---------- What an app is and how to use it: open on the first visit, one tappable line after "Got it" ----------
 const INTRO_SKIP = new Set(['guide', 'induct', 'notifications', 'search', 'settings']);
 function appIntro(id) {
   const h = guideHow[id];
-  if (!h || INTRO_SKIP.has(id) || (progress.intros || []).includes(id)) return '';
-  return `<div class="app-intro"><div class="label">WHAT THIS IS</div><p>${esc(h[0])}</p><ol>${h[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="ai-btns"><button class="action" data-intro-ok="${id}">Got it</button><button data-guide="app:${id}">More in the Handbook</button></div></div>`;
+  if (!h || INTRO_SKIP.has(id)) return '';
+  const seen = (progress.intros || []).includes(id);
+  return `<details class="app-intro"${seen ? '' : ' open'}><summary class="label">ⓘ WHAT THIS IS · HOW TO USE IT</summary><p>${esc(h[0])}</p><ol>${h[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="ai-btns"><button class="action" data-intro-ok="${id}">Got it</button><button data-guide="app:${id}">More in the Handbook</button></div></details>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-intro-ok]');
   if (!b) return;
-  (progress.intros ||= []).push(b.dataset.introOk);
+  if (!(progress.intros ||= []).includes(b.dataset.introOk)) progress.intros.push(b.dataset.introOk);
   save();
-  b.closest('.app-intro').remove();
+  b.closest('.app-intro').open = false;
 });
 
 // ---------- Tap-to-define: jargon in records, cables and messages gets a dotted underline ----------

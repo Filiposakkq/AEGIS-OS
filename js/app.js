@@ -256,26 +256,8 @@ const shortName = {
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
 const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
-  [
-    'OPERATIONS',
-    [
-      'watch',
-      'mission',
-      'feed',
-      'satellite',
-      'map',
-      'radar',
-      'site',
-      'out',
-      'cmd',
-      'kes',
-      'doors',
-      'sync',
-      'network',
-      'comms',
-      'phone'
-    ]
-  ],
+  ['OPERATIONS', ['mission', 'watch', 'feed', 'satellite', 'map', 'doors', 'sync', 'network', 'comms', 'phone']],
+  ['STATIONS', ['radar', 'site', 'out', 'cmd', 'kes']],
   [
     'CASEWORK',
     [
@@ -303,16 +285,32 @@ $('#icons').innerHTML =
     .map(([g, ids], gi) => {
       const vis = ids.filter(x => !PHONE_DOCK.includes(x));
       return (
-        `<div class="rail-h" data-group="${g}">${g}</div>` +
+        `<button class="rail-h" data-group="${g}" aria-expanded="true" title="Fold or unfold ${g.toLowerCase()}">${g}</button>` +
         ids
           .map((id, i) => {
             const [name, icon] = apps[id];
-            return `<button class="shortcut${vis.length % 3 === 1 && id === vis[0] ? ' wide' : ''}" style="--i:${gi * 8 + i}" data-shortcut="${id}" title="${name}">${img(icon)}<span>${name}</span><small class="short">${shortName[id] || name}</small><em class="rail-meta" data-meta="${id}"></em></button>`;
+            return `<button class="shortcut${vis.length % 3 === 1 && id === vis[0] ? ' wide' : ''}" style="--i:${gi * 8 + i}" data-g="${g}" data-shortcut="${id}" title="${name}">${img(icon)}<span>${name}</span><small class="short">${shortName[id] || name}</small><em class="rail-meta" data-meta="${id}"></em></button>`;
           })
           .join('')
       );
     })
     .join('');
+// tap a group heading to fold it away; remembered on this browser
+const railFolds = new Set(JSON.parse(localStorage.getItem('aegis-rail-folds') || '[]'));
+function railFoldStyle() {
+  let st = document.getElementById('railFoldStyle');
+  if (!st) document.head.append((st = Object.assign(document.createElement('style'), { id: 'railFoldStyle' })));
+  st.textContent = [...railFolds].map(g => `.icons [data-g="${g}"]{display:none!important}`).join('');
+  document.querySelectorAll('.rail-h').forEach(h => h.setAttribute('aria-expanded', !railFolds.has(h.dataset.group)));
+}
+railFoldStyle();
+$('#icons').addEventListener('click', e => {
+  const h = e.target.closest('.rail-h');
+  if (!h) return;
+  railFolds[railFolds.has(h.dataset.group) ? 'delete' : 'add'](h.dataset.group);
+  localStorage.setItem('aegis-rail-folds', JSON.stringify([...railFolds]));
+  railFoldStyle();
+});
 $('#startitems').innerHTML = appGroups
   .map(
     ([g, ids]) =>
@@ -378,12 +376,61 @@ function ping(freq = 660, dur = 0.045, vol = 0.012) {
   g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
   o.stop(audioCtx.currentTime + dur);
 }
+// where an alert takes you when tapped: an app id, or a record id; worked out from its title and text
+const ALERT_GO = [
+  [/NEW MESSAGE|SECURE COMMS|\[REVIEW\]|\[OPS\]/, 'comms'],
+  [/^CABLE/, 'brief'],
+  [/SECURITY|READ-IN|CLEARANCE|SPOT CHECK|DEVICE CONTROL/, 'security'],
+  [/SITE CONTROL|SITE POWER|DOOR/, 'site'],
+  [/AIR WATCH/, 'radar'],
+  [/OUTSTATIONS/, 'out'],
+  [/SITE COMMAND/, 'cmd'],
+  [/SURVEY CONTROL/, 'kes'],
+  [/COASTAL MET|^ALARM/, 'watch'],
+  [/CASE RANK/, 'casefile'],
+  [/FOR YOUR DESK|DUTY GRADE/, 'mission'],
+  [/CASE CLOSURE/, 'closure'],
+  [/PRINTER/, 'printer'],
+  [/POLYGRAPH/, 'polygraph'],
+  [/TYPE LAB/, 'typelab'],
+  [/EVIDENCE BOARD/, 'board'],
+  [/LANTERN/, 'tapes'],
+  [/ARCHIVE CUSTODY/, 'archive'],
+  [/SECURE PHONE|SECURE LINE/, 'phone'],
+  [/TRAINING|INDUCTION/, 'induct']
+];
+function alertGo(title, msg) {
+  if (/APP ISSUED|NEW ON YOUR DESKTOP/.test(title)) {
+    const hit = Object.entries(apps).find(([, [n]]) => msg.startsWith(n));
+    if (hit) return hit[0];
+  }
+  const mentor =
+    typeof QUALS !== 'undefined' && Object.values(QUALS).find(d => title.startsWith(d.mentorName.split(',')[0]));
+  if (mentor) return mentor.app;
+  const g = ALERT_GO.find(([re]) => re.test(title));
+  if (g) return g[1];
+  const id = (msg.match(/(?<![\w-])([A-Z]{2,3}-\d{3}|0x0[0-3])(?![\w-])/) || [])[1];
+  return id && findFile(id) ? 'file:' + id : '';
+}
+function alertOpen(go) {
+  if (!go) return;
+  if (go.startsWith('file:')) openFile(go.slice(5));
+  else openApp(go);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  alertOpen(b.dataset.go);
+  b.classList.contains('mini-alert') && b.remove();
+});
 function pushAlert(title, msg) {
   const f = $('#alertfeed');
   if (!f) return;
-  const n = document.createElement('div');
-  n.className = 'mini-alert';
-  n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}</small>`;
+  const n = document.createElement('div'),
+    go = alertGo(title, msg);
+  n.className = 'mini-alert' + (go ? ' go' : '');
+  if (go) (Object.assign(n.dataset, { go }), (n.title = 'Open'));
+  n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}${go ? ' · tap to open' : ''}</small>`;
   f.append(n);
   setTimeout(() => n.remove(), 5200);
   ping(740, 0.05, 0.015);
@@ -488,7 +535,7 @@ function openFile(id) {
   }
   const gallery = f.photos || (f.photo ? [f.photo] : []);
   const imgHtml = gallery.length
-    ? `<div class="doc-gallery">${gallery.map((k, i) => photoHtml(f, k, i)).join('')}</div>`
+    ? `<div class="doc-gallery">${gallery.map((k, i) => photoHtml(f, k, i)).join('')}</div>${figCaps(f, gallery)}`
     : '';
   const linked = (crossLinks[f.id] || f.related || []).filter(r => findFile(r));
   const relatedHtml = linked.length
@@ -496,12 +543,13 @@ function openFile(id) {
         .map(r => {
           const x = findFile(r);
           return x
-            ? `<button data-file="${esc(r)}"><span class="related-id">${esc(r)}</span><span>${esc(x.title)}</span><small>${esc(x.folder.replaceAll('_', ' '))}</small></button>`
+            ? `<button data-file="${esc(r)}"><span class="related-id">${esc(r)}</span><span>${esc(x.title)}</span><small>${esc(x.folder.replaceAll('_', ' '))}</small><em class="rel-why">${esc(linkWhy(f, x))}</em></button>`
             : '';
         })
         .join('')}</div>`
     : '';
-  const sealedFile = !!sealedRec(f.id);
+  const sealedFile = !!sealedRec(f.id),
+    early = EARLY[f.id] && stage() < EARLY[f.id].at ? EARLY[f.id] : {}; // before the story explains it
   const filed =
     f.id === '0x00'
       ? f.date + ' / ' + new Date(Date.now() - 660000).toISOString().slice(11, 19) + ' Z'
@@ -529,13 +577,13 @@ function openFile(id) {
   const contents = `<div class="toolbar doc-tools"><button data-action="decrypt"${locked.length ? ` data-locked="${esc(locked.join(', '))}"` : ''}>${locked.length ? '🔒 Annex withheld' : 'Decrypt annex'}</button><button data-print="${esc(f.id)}" title="Print on ${printRules.printer}">Print</button><button data-uv="${esc(f.id)}" title="Look at the paper under ultraviolet light">UV lamp</button>${progress.pins.some(p => p.id === f.id) ? '<button disabled>Pinned ✓</button>' : `<button data-xa="pin" data-id="${esc(f.id)}">Pin to board</button>`}<span class="muted">${esc(type.toUpperCase())} / ${esc(f.id)}</span></div>
  <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''} ${eraOf(f)}">${banner}
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>${esc(office.toUpperCase())} · SITE K-17</small></div></div><div class="doc-ref"><b>${esc(f.id)}</b><small>${esc(f.file)}</small></div></div>
- <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>
+ <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${recordWhy[f.id] ? `<div class="doc-why"><b>IN PLAIN WORDS</b> ${linkIds(recordWhy[f.id])}</div>` : ''}
  <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
- <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(f.body) : f.body)}</div>${specs}
+ <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(early.body || f.body) : early.body || f.body)}</div>${specs}
  <h3>${n()}. Evidence index</h3><p>${ps}${linkIds(f.evidence)}</p>
- <h3>${n()}. Analyst assessment</h3><p>${pp}${linkIds(f.assessment)}</p>
- ${f.lore ? `<h3>${n()}. Analyst marginalia</h3><p>${pp}${linkIds(f.lore)}</p>` : ''}${relatedHtml}
+ <h3>${n()}. Analyst assessment</h3><p>${pp}${linkIds(early.assessment || f.assessment)}</p>
+ ${f.lore ? `<h3>${n()}. Analyst marginalia</h3><p>${pp}${stage() < (LORE_AT[f.id] || 0) ? '<i class="muted">Withheld by the Independent Review until the audit reaches this point.</i>' : linkIds(f.lore)}</p>` : ''}${relatedHtml}
  <h3>Restricted source extract</h3>${locked.length ? `<p class="withheld">WITHHELD / ${esc(locked.join(', '))} / READ-IN REQUIRED ${locked.map(c => `<button class="rec-link" data-getread="${esc(c)}" data-rec="${esc(f.id)}">Get read into ${esc(c)} ›</button>`).join(' ')}</p>` : ''}${[75, 53, 62].map((w, i) => `<span class="blackout" style="width:${w}%"><i>${esc((uvMarks[f.id] || [])[i] || '')}</i></span>`).join('<br>')}<div class="annex hidden"><b>SEALED ANNEX / LOCAL DECRYPTION</b><p>${pp}${linkIds(f.annex || '')}</p></div>
  <div class="cls-auth">Classified by: H. Arendt, Independent Review<br>Derived from: AEGIS Security Classification Guide 4<br>Declassify on: ${declass}</div>${banner}</article>
  <details class="rec-context"${isPhone() ? '' : ' open'}><summary>About this record</summary>${contextHtml(f, m)}</details></div></div>`;
@@ -880,7 +928,12 @@ function aiAnswer(q) {
   if (p) return 'AEGIS-9: ' + p.title + '. ' + p.body + '\nRelated file: ' + p.id + ' / ' + p.file;
   const f = data.find(f => q.includes(f.title.toLowerCase().replace('project ', '')));
   return f
-    ? 'AEGIS-9: ' + f.assessment + '\nRelated file: ' + f.id + ' / ' + f.file
+    ? 'AEGIS-9: ' +
+        (EARLY[f.id] && stage() < EARLY[f.id].at ? EARLY[f.id].assessment : f.assessment) +
+        '\nRelated file: ' +
+        f.id +
+        ' / ' +
+        f.file
     : 'AEGIS-9: No exact local match. Try a project name, a staff surname, equipment, anomalies, rumors, or ask what to do next.';
 }
 function term(w, cmd) {
@@ -1092,7 +1145,7 @@ document.addEventListener('click', e => {
     }
     let r = e.target.closest('[data-rumor]');
     if (r) {
-      let a = rumors[+r.dataset.rumor];
+      let a = rumorList()[+r.dataset.rumor];
       $('#rumorDetail').innerHTML =
         `<b>${esc(a[0])}</b><p>${esc(a[2])}</p>${a[3] ? `<button class="action" data-file="${a[3]}">View associated dossier</button>` : ''}`;
     }

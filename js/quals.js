@@ -85,19 +85,23 @@ function qualScore(k, ok, what = '') {
         src: d.mentorName
       });
       qualReview(k, q.ride);
+      const clean = q.ride.ok === q.ride.n;
       q.ride = null;
       storyEvent(`qual:${k}:${pass ? 'pass' : 'fail'}`);
+      mentorTrust(k, pass ? (clean ? 3 : 2) : -1);
       if (pass) {
         q.done = true;
+        q.suspended = false;
+        q.strikes = 0;
         promote('duty', dutyGrade());
         storyEvent(
           { air: 'radar:issued', site: 'site:issued', out: 'out:issued', cmd: 'cmd:issued', kes: 'kes:issued' }[k]
         );
       } else {
-        q.rideNext = Date.now() + QUAL_RETRY_MS;
+        q.rideNext = Date.now() + retryMs(k);
         pushAlert(
           d.mentorName.split(',')[0],
-          `Not this time: ${d.rideOk} of ${d.ride} right is the standard. Try again in ten minutes.`
+          `Not this time: ${d.rideOk} of ${d.ride} right is the standard. Try again in ${Math.round(retryMs(k) / 60000)} minutes.`
         );
       }
       qualReset(k);
@@ -105,17 +109,59 @@ function qualScore(k, ok, what = '') {
   }
   save();
 }
+// ---------- mentors remember you: trust from -5 to 5, per mentor ----------
+// Passed rides raise it, failed rides and station infractions lower it. High trust halves the wait before a retry and
+// warms the review; low trust doubles the wait.
+const trustOf = who => (progress.trust || {})[who] || 0;
+function mentorTrust(k, n) {
+  const who = QUALS[k].mentor;
+  (progress.trust ||= {})[who] = Math.max(-5, Math.min(5, trustOf(who) + n));
+}
+const trustWord = t => (t >= 3 ? 'trusts you' : t >= 1 ? 'warming to you' : t <= -2 ? 'wary of you' : 'neutral');
+const trustLine = (k, t) =>
+  t >= 3
+    ? 'You have earned some credit with me. Use it carefully.'
+    : t <= -2
+      ? 'I am writing this one up in full, because I have had to before.'
+      : '';
+const retryMs = k => QUAL_RETRY_MS * (trustOf(QUALS[k].mentor) >= 3 ? 0.5 : trustOf(QUALS[k].mentor) <= -2 ? 2 : 1);
+
+// ---------- strikes: three station infractions while qualified and you are stood down until a new check ride ----------
+const STRIKES = 3;
+function deskStrike(k) {
+  const q = Q(k),
+    d = QUALS[k];
+  if (!q.done) return;
+  mentorTrust(k, -1);
+  q.strikes = (q.strikes || 0) + 1;
+  if (q.strikes < STRIKES) {
+    pushAlert(
+      d.mentorName.split(',')[0],
+      `Strike ${q.strikes} of ${STRIKES} on ${d.name}. At ${STRIKES} you are stood down until you fly a new check ride.`
+    );
+    return save();
+  }
+  Object.assign(q, { done: false, strikes: 0, suspended: true, sim: true, read: true, simOn: false, ride: null });
+  logAccess('STOOD DOWN', d.name, { src: d.mentorName, flag: `${STRIKES} infractions on the station` });
+  promote('suspend', k);
+  save();
+  refreshApp(d.app);
+}
+
 // after every check ride the mentor writes it up: each call, right or wrong and why. It lands in Secure Communications.
 function qualReview(k, r) {
   const d = QUALS[k],
     pass = r.ok >= d.rideOk,
     say = d.review[r.ok === r.n ? 'all' : pass ? 'pass' : 'fail'];
+  const t = trustLine(k, trustOf(d.mentor));
   const body = [
-    say,
+    say + (t ? ' ' + t : ''),
     '',
     ...(r.calls || []).map(([ok, w], i) => `${i + 1}. ${ok ? '✓' : '✗'} ${w || (ok ? 'Right call.' : 'Wrong call.')}`),
     '',
-    pass ? d.review.next : `Retry in ten minutes. ${d.rideOk} of ${d.ride} is the standard.`,
+    pass
+      ? d.review.next
+      : `Retry in ${Math.round(retryMs(k) / 60000)} minutes. ${d.rideOk} of ${d.ride} is the standard.`,
     '— ' + d.mentorName
   ].join('\n');
   (progress.reviews ||= []).unshift({
@@ -189,8 +235,8 @@ function qualGate(k) {
       ? `<p>Fake traffic, real procedures. Get <b>${d.sim} right in a row</b>; a wrong call starts the count again.</p><button class="action" data-qsim="${k}">Start the simulator</button>`
       : st === 2
         ? `<div class="ql-brief"><div class="label">DUTY READ-IN · ${esc(d.officer)}</div>${d.brief.map(p => `<p>${esc(p)}</p>`).join('')}<h4>Rules</h4><ul>${d.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h4>Check your understanding</h4>${quiz}<button class="action" data-qsign="${k}" ${allRight ? '' : 'disabled'}>Sign and be read in</button></div>`
-        : `<p>${esc(d.mentorName)} watches your next <b>${d.ride} calls</b> on the live desk. ${d.rideOk} right passes. While they watch, they catch your mistakes before anyone else does.</p><button class="action" data-qride="${k}" ${wait ? 'disabled' : ''}>${wait ? `Retry in ${wait} min` : 'Start the check ride'}</button>`;
-  return `<div class="pad ql-gate">${header('QUALIFICATION', d.name)}<p>Your rank allows ${esc(d.name)}. Before it is yours:</p><ol class="ql-steps">${step(1, 'Training simulator', `${d.sim} right in a row`)}${step(2, 'Duty read-in', d.officer)}${step(3, 'Check ride', `${d.rideOk} of ${d.ride} with ${esc(d.mentorName.split(',')[0])} watching`)}</ol>${body}</div>`;
+        : `<p>${esc(d.mentorName)} watches your next <b>${d.ride} calls</b> on the live station. ${d.rideOk} right passes. While they watch, they catch your mistakes before anyone else does.</p><button class="action" data-qride="${k}" ${wait ? 'disabled' : ''}>${wait ? `Retry in ${wait} min` : 'Start the check ride'}</button>`;
+  return `<div class="pad ql-gate">${header('QUALIFICATION', d.name)}${q.suspended ? `<p class="ql-down"><b>STOOD DOWN.</b> Three infractions on this station. Your simulator and read-in still count: fly a new check ride with ${esc(d.mentorName.split(',')[0])} to get it back.</p>` : `<p>Your rank allows ${esc(d.name)}. Before it is yours:</p>`}<ol class="ql-steps">${step(1, 'Training simulator', `${d.sim} right in a row`)}${step(2, 'Duty read-in', d.officer)}${step(3, 'Check ride', `${d.rideOk} of ${d.ride} with ${esc(d.mentorName.split(',')[0])} watching`)}</ol>${body}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-qsim],[data-qstop],[data-qans],[data-qsign],[data-qride]');
@@ -214,7 +260,7 @@ document.addEventListener('click', e => {
   } else if (x.qride) {
     if (Date.now() < q.rideNext) return;
     q.ride = { n: 0, ok: 0, calls: [] };
-    pushAlert(d.mentorName.split(',')[0], `I am watching your desk. ${d.ride} calls. Take your time.`);
+    pushAlert(d.mentorName.split(',')[0], `I am watching your station. ${d.ride} calls. Take your time.`);
   }
   save();
   qualReset(k);
