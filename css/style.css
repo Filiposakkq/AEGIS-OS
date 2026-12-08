@@ -15162,3 +15162,32 @@ body.mobile #nextChip {
 .fold[open] > summary::before {
   content: '▾ ';
 }
+.act {
+  border-left: 3px solid var(--amber, #f5a623);
+}
+.act-steps {
+  margin: 6px 0 4px 18px;
+  padding: 0;
+}
+.act-steps li {
+  margin: 4px 0;
+  color: var(--muted, #888);
+}
+.act-steps li.ok {
+  text-decoration: line-through;
+}
+.act-steps li.ok b::after {
+  content: ' ✓';
+  color: var(--green, #5c5);
+}
+.act-steps li.cur {
+  color: inherit;
+}
+.act-steps li.cur span {
+  display: block;
+}
+.act-unl {
+  border: 1px dashed var(--amber, #f5a623);
+  padding: 6px 8px;
+  margin-top: 8px;
+}

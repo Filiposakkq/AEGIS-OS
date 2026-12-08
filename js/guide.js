@@ -292,13 +292,20 @@ function taskList() {
   const now = [
     progress.induct?.on &&
       T('Finish your induction', `Step ${progress.induct.i + 1} of ${inductSteps.length}: ${inductCur().t}.`, 'induct'),
-    next
+    n(() => actCur() && actStep(actCur()) >= 0) &&
+      T(
+        `${actCur().name}: ${actCur().steps[actStep(actCur())][0]}`,
+        actCur().steps[actStep(actCur())][3],
+        actCur().steps[actStep(actCur())][2]
+      ),
+    next && !(n(() => actCur()?.before) === next.id)
       ? T(
           `Restore sealed record ${next.id}`,
           `${st} of ${sealed.length} restored. The passphrase is in the records already open to you. Stuck? Ask AEGIS-9 "What next?".`,
           'ai'
         )
-      : T('All sealed records restored', 'File your memo in Case Closure when your case is ready.', 'closure', true),
+      : !next &&
+        T('All sealed records restored', 'File your memo in Case Closure when your case is ready.', 'closure', true),
     n(() => suspended()) && T('Pass your debrief', 'Your clearance is suspended to SECRET until you do.', 'security')
   ];
   const duties = [

@@ -42,6 +42,9 @@ function unlockSealed(id, pass) {
   if (/^\d+$/.test(s.key || '')) said = said.replace(/\D/g, '');
   if (s.key && said !== s.key && said !== 'NGS' + s.key)
     return `ACCESS DENIED: passphrase ${pass ? 'rejected' : 'required'}.\nUsage: unlock ${s.id} <passphrase>\nHINT: ${s.hint}`;
+  // the act before this record (js/acts.js): Arendt will not co-sign until it is done
+  const blk = typeof actBlock === 'function' && actBlock(s.id);
+  if (blk) return blk;
   // two-person integrity (js/ci.js): a second approver first
   const tpi = typeof tpiGate === 'function' && tpiGate(s.id, pass);
   if (tpi) return tpi;

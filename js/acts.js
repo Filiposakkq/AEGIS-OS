@@ -1,0 +1,299 @@
+// The acts: between sealed records the story sends you to a station, in tier order, and H. Arendt (your second
+// approver) will not co-sign the next record until the act is done. The final act is the 15:00Z switch-off of room 4-11.
+// Messages: act-* and fin-* in js/data/story.js. Shown in Mission Control (actHtml) and the NEXT chip (taskList).
+// Loaded after js/world.js: it uses the stations (radar, site, out, cmd, kes), the field trip and the Board.
+
+const ACT = () => (progress.act ||= { done: {}, t: {} });
+const ACT_STATIONS = [
+  ['radar', 'Air Watch'],
+  ['site', 'Site Control'],
+  ['out', 'Outstations'],
+  ['cmd', 'Site Command'],
+  ['kes', 'Survey Control']
+];
+const zAtMin = t => new Date(t).toISOString().slice(11, 16) + 'Z';
+// each step: [what to do, done?, app that does it, how]
+const ACTS = [
+  {
+    id: 'watch',
+    after: '0x00',
+    before: '0x01',
+    name: 'Act 1 · The forecast',
+    why: 'Petrov says channel 03 names aircraft eleven minutes before the radar sees them. Arendt wants you as the witness.',
+    steps: [
+      ['Qualify on Air Watch', () => Q('air').done, 'radar', 'Air Watch: simulator, read-in, check ride.'],
+      [
+        'Take the watch and get Petrov’s forecast',
+        () => !!ACT().fc,
+        'radar',
+        'In Air Watch press Take the watch. Petrov calls in a forecast.'
+      ],
+      [
+        'Deal with the forecast track when it shows',
+        () => !!ACT().fcOk,
+        'radar',
+        'Eleven minutes after her call a track appears with her squawk. Classify it and act on it.'
+      ]
+    ]
+  },
+  {
+    id: 'blackout',
+    after: '0x01',
+    before: '0x02',
+    name: 'Act 2 · The blackout',
+    why: 'Hall C terminals log in at night with nobody on the door. Keep the site station and see what happens.',
+    steps: [
+      ['Qualify on Site Control', () => Q('site').done, 'site', 'Site Control: simulator, read-in, check ride.'],
+      ['Keep the site station', () => !!ACT().bo, 'site', 'In Site Control press Take the station and stay on it.'],
+      [
+        'Get G1 onto the board',
+        () => !!ACT().boOk,
+        'site',
+        'Site Control → Power & air: start G1, wait, then close QG.'
+      ],
+      [
+        'Find who used a Hall C terminal in the dark',
+        () => !!ACT().who,
+        'access',
+        'The Access Log shows who did what during the blackout. Answer in Mission Control.'
+      ]
+    ]
+  },
+  {
+    id: 'relay',
+    after: '0x02',
+    before: '0x03',
+    name: 'Act 3 · The relay',
+    why: 'Channel 03 reaches room 4-11 through the North Relay, which has no channel 03 on its books.',
+    steps: [
+      ['Qualify on Outstations', () => Q('out').done, 'out', 'Outstations: simulator, read-in, check ride.'],
+      [
+        'See all three places on VANTA-3',
+        () => TRIP().seen.length >= 3,
+        'out',
+        'Outstations → Field trip: take the supply flight and look at all three.'
+      ],
+      [
+        'Trace the unlisted relay traffic',
+        () => !!ACT().trace,
+        'out',
+        'Outstations → North Relay: an unlisted line sits under the route table. Trace it.'
+      ]
+    ]
+  },
+  {
+    id: 'inquiry',
+    after: '0x02',
+    before: '0x03',
+    name: 'Act 4 · The inquiry',
+    why: 'Quill is hunting the leak. Petrov checks you out on Site Command while you decide what to do about her.',
+    steps: [
+      ['Qualify on Site Command', () => Q('cmd').done, 'cmd', 'Site Command: simulator, read-in, check ride.'],
+      [
+        'Sit Quill’s leak polygraph',
+        () => (progress.poly?.at || 0) > (ACT().t.inquiry || Infinity),
+        'polygraph',
+        'Polygraph Suite: begin the examination and answer every question.'
+      ],
+      [
+        'Rebuild the 1991 page Petrov quotes',
+        () => !!progress.shredDone,
+        'shreds',
+        'Shred Bag 1991: swap strips until the letters line up.'
+      ],
+      [
+        'Decide what happens to Petrov',
+        () => !!progress.spy,
+        'mission',
+        'Timea’s message explains. Choose in Mission Control, under THE BOARD.'
+      ]
+    ]
+  },
+  {
+    id: 'final',
+    after: '0x03',
+    name: 'Final act · 15:00Z',
+    why: 'Room 4-11 is switched off at 15:00Z. Every station is manned, and KESTREL is over Contact 118.',
+    steps: [
+      ['Qualify on Survey Control', () => Q('kes').done, 'kes', 'Survey Control: KESTREL read-in, then qualify.'],
+      [
+        'Put all five stations on watch',
+        () => !!ACT().off || ACT_STATIONS.every(([k]) => progress[k]?.on),
+        'mission',
+        'Take the station in Air Watch, Site Control, Outstations, Site Command and Survey Control.'
+      ],
+      ['Start the switch-off', () => !!ACT().off, 'mission', 'Press Start the switch-off in Mission Control.'],
+      [
+        'Fly SKATE-4 to module C at 15:00Z',
+        () => !!ACT().dive,
+        'kes',
+        'At 15:00Z Survey Control gets a dive window. Launch, then make the call at module C.'
+      ]
+    ]
+  }
+];
+const actDone = a => !!ACT().done[a.id];
+const actCur = () => ACTS.find(a => isOpen(a.after) && !actDone(a));
+const actStep = a => a.steps.findIndex(s => !s[1]());
+// unlockSealed asks this: the second approver waits for the act before the record
+function actBlock(id) {
+  const a = ACTS.find(x => x.before === id && !actDone(x) && isOpen(x.after));
+  return a
+    ? `ACCESS DENIED: ${id} needs a second approver.\nH. Arendt will not co-sign until ${a.name} is done.\nNEXT: ${a.steps[Math.max(0, actStep(a))][0]}. See Mission Control.`
+    : '';
+}
+
+function actHtml() {
+  const a = actCur();
+  if (!a) return '';
+  const i = actStep(a),
+    x = ACT();
+  const steps = a.steps
+    .map(
+      ([t, ok, app, how], k) =>
+        `<li class="${ok() ? 'ok' : k === i ? 'cur' : ''}"><b>${esc(t)}</b>${k === i ? `<span class="small">${esc(how)}</span>${app !== 'mission' ? ` <button class="rec-link" data-open="${app}">Go ›</button>` : ''}` : ''}</li>`
+    )
+    .join('');
+  let extra = '';
+  if (a.id === 'watch' && x.fc && !x.fcOk)
+    extra = `<p class="small">Petrov’s forecast: squawk <b class="mono">${x.fc.sq}</b> at <b>${zAtMin(x.fc.at)}</b>. ${x.fc.at > Date.now() ? Math.ceil((x.fc.at - Date.now()) / 60000) + ' min to go. Stay on the watch.' : 'Due now: watch the scope.'}</p>`;
+  if (a.id === 'blackout' && i === 3)
+    extra = `<p class="small">Who was at a Hall C terminal while the lights were out?</p><p>${['rusk', 'petrov', 'quill', 'orlov'].map(w => `<button data-actwho="${w}">${esc(person(w)?.name || w)}</button>`).join(' ')}</p>`;
+  if (a.id === 'final' && i === 2)
+    extra = `<p><button class="action" data-actgo>Start the switch-off</button> <span class="small">A five-minute countdown to 15:00Z.</span></p>`;
+  if (a.id === 'final' && x.off && !x.t0)
+    extra = `<p class="small">15:00Z in <b>${Math.max(0, Math.ceil((x.off - Date.now()) / 1000))} s</b>. Stay on your stations.</p>`;
+  return `<div class="winbox act"><div class="label">${esc(a.name)}</div><p>${esc(a.why)}</p><ol class="act-steps">${steps}</ol>${extra}</div>`;
+}
+
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-actwho]'),
+    g = e.target.closest('[data-actgo]'),
+    tr = e.target.closest('[data-acttrace]');
+  if (w) {
+    if (w.dataset.actwho === 'petrov') ACT().who = 'petrov';
+    else toast('NOT ON THE LOG · CHECK THE ACCESS LOG FOR THE BLACKOUT MINUTES');
+  }
+  if (g && !ACT().off) {
+    ACT().off = Date.now() + 300000;
+    logAccess('POWER', 'Room 4-11 switch-off started', { src: 'SITE COMMAND' });
+    pushAlert('SITE COMMAND', 'Switch-off of room 4-11 at 15:00Z. Five minutes. All stations, stand by.');
+  }
+  if (tr) {
+    ACT().trace = true;
+    logAccess('OUTSTATIONS', 'NG-CH03 traced: K-09 → North Relay HF → Hall C → k17-sl4-11', {
+      src: 'NORTH RELAY',
+      flag: 'Unlisted traffic'
+    });
+    pushAlert('NORTH RELAY', 'NG-CH03: K-09 relay → North Relay → Hall C → k17-sl4-11. Added 2027-03-30 by op-47-8.');
+    refreshApp('out');
+  }
+  if (w || g || tr) (save(), refreshApp('mission'));
+});
+
+// ---------- the stations' part in each act ----------
+// Act 1: Petrov calls a track eleven minutes ahead; it appears on the scope with her squawk
+{
+  const g = rdGrade;
+  rdGrade = function (t, ...r) {
+    g(t, ...r);
+    if (t.fc) ACT().fcOk = true;
+  };
+}
+// Act 3: the unlisted line under the North Relay route table
+{
+  const r = outRouteHtml;
+  outRouteHtml = () => {
+    const a = actCur();
+    return a?.id === 'relay' && Q('out').done
+      ? r() +
+          `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF, no owner ${ACT().trace ? '· traced: K-09 → North Relay → Hall C → k17-sl4-11' : '<button data-acttrace>Trace it</button>'}</p>`
+      : r();
+  };
+}
+// Final act: the dive at 15:00Z ends it, whichever call you make at module C
+{
+  const g = kesGrade;
+  kesGrade = function (t, ok, what) {
+    g(t, ok, what);
+    if (t.fin && t.kind === 'light' && !ACT().dive) {
+      ACT().dive = ok ? 'held' : 'inside';
+      storyEvent('final:' + ACT().dive);
+      save();
+    }
+  };
+}
+
+every(() => {
+  const x = ACT(),
+    a = actCur(),
+    now = Date.now();
+  for (const d of ACTS) if (x.done[d.id]) storyEvent('actdone:' + d.id); // re-armed after a reload
+  if (!a) return;
+  if (!x.t[a.id]) ((x.t[a.id] = now), save());
+  storyEvent('act:' + a.id);
+  if (a.id === 'watch' && Q('air').done && RD().on && !isLocked()) {
+    if (!x.fc) {
+      x.fc = { at: now + 660000, sq: '6' + rdOct(3) };
+      pushAlert(
+        'NIGHT WATCH · A. PETROV',
+        `Write this down: squawk ${x.fc.sq}, at ${zAtMin(x.fc.at)}. Eleven minutes. Then tell me channel 03 is noise.`
+      );
+      save();
+    } else if (!x.fc.on && now >= x.fc.at) {
+      const t = rdSpawn('ghost');
+      Object.assign(t, { sq: x.fc.sq, fc: true });
+      x.fc.on = true;
+      save();
+    } else if (x.fc.on && !x.fcOk && !rdTracks.some(t => t.fc && !t.gone)) {
+      x.fc = null; // it left the scope with nobody dealing with it: she calls another
+      toast('THE FORECAST TRACK LEFT THE SCOPE');
+    }
+  }
+  if (a.id === 'blackout' && Q('site').done && progress.site.on && !x.bo) {
+    x.boAt ||= now + 30000;
+    if (now >= x.boAt) {
+      progress.mainsFixed = false;
+      mainsLoss('Mains lost: feeder QA-3 tripped');
+      progress.access.unshift({
+        at: now + 20000,
+        u: 'petrov',
+        a: 'EXPORT',
+        o: 'FCST-311',
+        src: 'K17-WS-031',
+        flag: 'Export to removable media during the blackout, on UPS power'
+      });
+      x.bo = now;
+      save();
+    }
+  }
+  if (a.id === 'blackout' && x.bo && !x.boOk && progress.mainsFixed && !mainsOff) ((x.boOk = true), save());
+  if (a.id === 'final' && x.off && now >= x.off && !x.t0) {
+    x.t0 = now;
+    logAccess('POWER', 'Room 4-11 switched off', { src: 'SITE MASTER', flag: 'SL4 feeder opened' });
+    pushAlert('SITE CONTROL', '15:00Z. SL4 feeder open. Room 4-11 is dark.');
+    setTimeout(() => pushAlert('SIGNALS', 'Channel 03 is still transmitting.'), 6000);
+    save();
+  }
+  if (a.id === 'final' && x.t0 && !x.dive && kesIssued()) {
+    const mine = kesTasks.filter(t => t.fin && !t.res);
+    if (!mine.length && kesRov() === 'deck' && !kesOpen().some(t => t.kind === 'window')) {
+      const t = kesSpawn('window');
+      Object.assign(t, { fc: [2, 2, 2, 2, 3, 3, 3, 3], fin: true });
+    }
+    if (kesRov() === 'down' && !kesTasks.some(t => t.fin && t.kind === 'light' && !t.res))
+      Object.assign(kesSpawn('light'), { fin: true });
+    if (windows.has('kes')) refreshApp('kes');
+  }
+  if (actStep(a) < 0) {
+    x.done[a.id] = true;
+    if (a.id === 'final') {
+      const p = (progress.theories || []).length >= Math.ceil(theories.length / 2);
+      storyEvent('final:' + (p ? 'proved' : 'unproved'));
+    }
+    save();
+    refreshApp('mission');
+  }
+  // the countdowns in Mission Control, every five seconds so a tap is not lost to a redraw
+  if (windows.has('mission') && now % 5000 < 1000 && (x.off || x.fc)) refreshApp('mission');
+}, 1000);

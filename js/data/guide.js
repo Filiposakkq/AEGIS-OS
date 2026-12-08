@@ -396,7 +396,7 @@ const guideApps = [
   ],
   [
     'cmd',
-    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank REFERENCE and qualify on Outstations first, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
+    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank INVESTIGATOR and qualify on Outstations first, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
   ],
   [
     'kes',
@@ -967,7 +967,7 @@ const guideHow = {
     'A task left three minutes is missed. A storm front snows over the runway.'
   ],
   cmd: [
-    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank REFERENCE once you are qualified on Outstations, after a qualification with Petrov.',
+    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank INVESTIGATOR once you are qualified on Outstations, after a qualification with Petrov.',
     [
       'Opening it takes the station. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',

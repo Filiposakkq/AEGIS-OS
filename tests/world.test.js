@@ -187,6 +187,42 @@ const { chromium } = require('playwright');
     }),
     'the Board reveal: Petrov exports, your choice in Mission Control, the leak poisoned'
   );
+  ok(
+    await p.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms));
+      // the inquiry (act 4) waits for 0x03: the polygraph, the shreds, Site Command and the choice (made above)
+      progress.act = { done: { watch: true, blackout: true, relay: true }, t: {} };
+      const blocked = unlockSealed('0x03', 'awake').includes('second approver');
+      await w(1200);
+      const chip = taskList().now.filter(Boolean)[0]?.t.startsWith('Act 4');
+      Object.assign(Q('cmd'), { done: true });
+      progress.poly = { at: Date.now() + 1, res: 'NDI' };
+      progress.shredDone = true;
+      await w(1200);
+      const open4 = ACT().done.inquiry;
+      // the final act: all stations on, the switch-off, the dive
+      progress.open.push('0x03');
+      Q('kes').done = true;
+      ACT_STATIONS.forEach(([k]) => (progress[k].on = true));
+      await w(1200);
+      refreshApp('mission');
+      document.querySelector('[data-actgo]').click();
+      ACT().off = Date.now();
+      await w(1300);
+      kesDo(
+        kesTasks.find(t => t.fin),
+        'launch'
+      );
+      await w(1300);
+      kesDo(
+        kesTasks.find(t => t.fin && t.kind === 'light'),
+        'hold'
+      );
+      await w(1300);
+      return blocked && chip && open4 && ACT().dive === 'held' && ACT().done.final;
+    }),
+    'the acts: Arendt will not co-sign until the station work is done; the 15:00Z switch-off and the dive end it'
+  );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-world.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));

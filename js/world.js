@@ -277,9 +277,9 @@ function spyRipple() {
   }
 }
 spyRipple();
-// the endings wait for both: all four sealed records, and your choice
+// the endings wait for the final act (js/acts.js), which needs your choice
 every(() => {
-  if (stage() >= 4 && progress.spy && !progress.got.includes('spy-board-' + progress.spy))
+  if (progress.act?.done?.final && progress.spy && !progress.got.includes('spy-board-' + progress.spy))
     storyEvent('spy:end:' + progress.spy);
 }, 5000);
 // Petrov on the phone after your choice (a detained Petrov has no extension: js/ops.js)

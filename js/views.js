@@ -185,9 +185,9 @@ function missionApp() {
   const r = progress.rank,
     nx = ranks[r + 1];
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
- <div class="winbox"><div class="label">WHO YOU ARE</div><p>${esc(WHO_YOU_ARE)}${spyOut() ? ' <b>' + esc(WHO_SECRET) + '</b>' : ''} <button class="rec-link" data-person="me">Your dossier ›</button></p></div>${spyBox()}
+ <div class="winbox"><div class="label">WHO YOU ARE</div><p>${esc(WHO_YOU_ARE)}${spyOut() ? ' <b>' + esc(WHO_SECRET) + '</b>' : ''} <button class="rec-link" data-person="me">Your dossier ›</button></p></div>${actHtml()}${spyBox()}
  <div class="winbox"><div class="label">THE JOB</div><p>Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
- <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
+ <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on. Between records, Arendt sends you to a station (the <b>acts</b>, shown above): she is your second approver and will not co-sign the next record until the act is done. The last act is the 15:00Z switch-off of room 4-11.</p>
  <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>, the main ladder: it issues new apps and opens the stations. Qualifying on a station raises your <b>duty grade</b>, and read-ins at the Security Office open compartments. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
  <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
  ${nx ? `<p class="small"><b>Next: ${esc(nx.name)}.</b> ${esc(rankNeedTxt(r + 1))}</p>` : ''}<p class="muted small">${SCORE_RULE}</p>
