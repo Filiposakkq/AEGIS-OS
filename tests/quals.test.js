@@ -105,6 +105,7 @@ const { chromium } = require('playwright');
   ok(
     await p.evaluate(() => {
       progress.rank = 1;
+      Q('air').done = false;
       return qualMode('air') === 'gate' && JSON.stringify(taskList()).includes('Qualify for Air Watch');
     }),
     'the task list points at the next step'

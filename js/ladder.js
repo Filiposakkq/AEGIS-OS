@@ -28,7 +28,8 @@ function issueStyle() {
   }
   const ids = Object.keys(APP_ISSUE).filter(id => apps[id] && !appIssued(id));
   st.textContent = ids.length
-    ? ids.map(id => `.icons [data-shortcut="${id}"],#startitems [data-open="${id}"]`).join(',') + '{display:none}'
+    ? ids.map(id => `.icons [data-shortcut="${id}"],#startitems [data-open="${id}"]`).join(',') +
+      '{display:none!important}' // beats the phone grid tiles
     : '';
 }
 // announce each app the moment it is issued

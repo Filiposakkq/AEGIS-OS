@@ -104,8 +104,13 @@ const { chromium } = require('playwright');
   });
   await q.evaluate(() => document.querySelector('[data-ind="skip"]').click());
   ok(await q.evaluate(() => !IND.on && IND.skipped), 'skip takes two presses');
+  await q.evaluate(() => openApp('board'));
+  ok(await q.evaluate(() => !!windows.get('board')), 'skipped: core apps open');
   await q.evaluate(() => openApp('tapes'));
-  ok(await q.evaluate(() => !!windows.get('tapes')), 'skipped: apps open');
+  ok(
+    await q.evaluate(() => !windows.get('tapes') && active === 'mission'),
+    'apps not issued yet go to Mission Control'
+  );
   ok(!q.errs.length, 'no page errors after skip ' + q.errs.join('; '));
   await b.close();
 })();
