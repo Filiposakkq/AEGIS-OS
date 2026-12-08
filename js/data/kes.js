@@ -1,9 +1,9 @@
 // Data for js/kes.js: Survey Control, tier 5 of the facility controls. The survey ship KESTREL holds station over
 // Contact 118 (the 1984 NIGHTGLASS station, module C open to the sea) and flies the ROV SKATE-4 on a fibre tether.
 // Situations arrive; you choose one action. A dive window is judged from the sea-state forecast on the Weather tab.
-// Issued after Site Command, at case rank REFERENCE, with a KESTREL read-in (js/data/security.js).
+// Issued after Site Command, at case rank INVESTIGATOR, with a KESTREL read-in (js/data/security.js).
 
-const KES_RANK = 4; // REFERENCE
+const KES_RANK = 3; // INVESTIGATOR; Site Command and the KESTREL read-in come first
 const KES_MISS_MS = 180000;
 const KES_DEPTH = 340; // metres to the station, deep shelf (EQ-302 says "classified"; the dive station shows it)
 const KES_SEA_MAX = 3; // the highest sea state SKATE-4 is launched or flown in

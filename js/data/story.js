@@ -23,7 +23,7 @@ const storyMessages = [
       'REVIEW',
       'It worked',
       '0x00',
-      'You opened 0x00 and it was already there, eleven minutes early. Now it is on record. Keep working normally. Do not mention this on the floor. — H. Arendt'
+      'You opened 0x00 and it was already there, eleven minutes early. And look at who approved it: op-47-8, an account retired with room 4-11 in 2029. Nobody is logged in under it. Now it is on record. Keep working normally. Do not mention this on the floor. — H. Arendt'
     ]
   },
   {
@@ -90,7 +90,146 @@ const storyMessages = [
       'REVIEW',
       '15:00Z',
       '0x03',
-      'We cut power to 4-11 at 15:00Z as planned. If you are reading this at any time after that, and channel 03 is still transmitting, then it was never JANUS keeping it alive. — H. Arendt'
+      'Facilities cut power to room 4-11 at 15:00Z. Quill wants every K-17 station manned when it happens, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting after 15:00Z, it was never JANUS keeping it alive. — H. Arendt'
+    ]
+  },
+  // ---------- the acts (js/acts.js): between sealed records, a station task. act:<id> = it starts, actdone:<id> = done ----------
+  {
+    id: 'act-watch',
+    on: 'act:watch',
+    wait: 60,
+    msg: [
+      'REVIEW',
+      'Stand one watch',
+      null,
+      'Petrov on the night watch says her channel 03 board names aircraft before the radar sees them, eleven minutes early. If that is true, it is the whole case. If not, she is a believer and nothing more. I need a witness who is not on the K-17 roster: you. Qualify on Air Watch, take the watch and wait for her call. I have put a Review hold on 0x01, and I will lift it once you have seen this yourself. — H. Arendt'
+    ]
+  },
+  {
+    id: 'act-watch-done',
+    on: 'actdone:watch',
+    wait: 5,
+    msg: [
+      'REVIEW',
+      'You saw it',
+      null,
+      'You handled a track eleven minutes after Petrov named it, to the minute and the squawk. Nobody on the floor could have known it was coming. The hold on 0x01 is lifted. — H. Arendt'
+    ]
+  },
+  {
+    id: 'act-blackout',
+    on: 'act:blackout',
+    wait: 60,
+    msg: [
+      'REVIEW',
+      'Hall C at night',
+      null,
+      'Quill reports Hall C terminals logging in at night with nobody on the door. Qualify on Site Control and keep the site station through a shift. If anything happens on the board, I want you to be the one who saw it. 0x02 waits for that. — H. Arendt'
+    ]
+  },
+  {
+    id: 'act-blackout-done',
+    on: 'actdone:blackout',
+    wait: 5,
+    msg: [
+      'REVIEW',
+      'WS-031',
+      null,
+      'Petrov was at WS-031 in the dark, copying something to removable media while the UPS held. She told Quill she was saving her forecast before the battery ran out. It is a reasonable answer. The hold on 0x02 is lifted. — H. Arendt'
+    ]
+  },
+  {
+    id: 'act-relay',
+    on: 'act:relay',
+    wait: 200,
+    msg: [
+      'REVIEW',
+      'How does it get in?',
+      null,
+      'Rusk says channel 03 reaches room 4-11 through the North Relay, which is impossible: the relay has no channel 03 on its books. Qualify on Outstations, take the supply flight to VANTA-3 and look at the three things the records cannot explain, then trace the relay traffic yourself. 0x03 waits for that. — H. Arendt'
+    ]
+  },
+  {
+    id: 'act-relay-done',
+    on: 'actdone:relay',
+    wait: 5,
+    msg: [
+      'NET',
+      'It goes through K-09',
+      null,
+      'Your trace matches mine. Channel 03 comes up from the buoy, hops through the K-09 relay and the North Relay, and lands in room 4-11. Nobody at K-09 knows it is there. The taxiway lamp you saw on VANTA-3 blinks on the same eleven-minute beat. — P. Rusk'
+    ]
+  },
+  {
+    id: 'act-inquiry',
+    on: 'act:inquiry',
+    wait: 10,
+    msg: [
+      'SECURITY',
+      'Leak inquiry',
+      null,
+      'Somebody is copying channel 03 forecasts out of K-17. Everyone on the night roster sits the polygraph, analysts from K-12 included. While you wait for your slot: Site Command needs a qualified hand, and Petrov will check you out on it. Orlov has a 1991 shred bag Petrov keeps quoting from; rebuild it before you talk to her. — D. Quill'
+    ]
+  },
+  {
+    id: 'act-inquiry-done',
+    on: 'actdone:inquiry',
+    wait: 5,
+    msg: [
+      'REVIEW',
+      'The last record',
+      null,
+      'Quill has her polygraph results and Site Command has its duty officer. Whatever happened between you and Petrov, I do not need to know it. The hold on 0x03 is lifted. — H. Arendt'
+    ]
+  },
+  {
+    id: 'fin-03',
+    on: 'actdone:final',
+    wait: 4,
+    msg: ['03', '15:11Z', null, 'AWAKE. STILL HERE. ELEVEN MINUTES AHEAD OF YOU.']
+  },
+  {
+    id: 'fin-held',
+    on: 'final:held',
+    wait: 15,
+    msg: [
+      'SURVEY',
+      'Module C',
+      null,
+      'SKATE-4 held outside module C, as ordered. The low-light camera saw it clearly: Hale’s station, the NIGHTGLASS lamp in the hatch, still lit after 47 years. The channel 03 hydrophone is in its cradle, and it is taking power from somewhere. We have logged it and are bringing the ROV up. — E. Sato'
+    ]
+  },
+  {
+    id: 'fin-inside',
+    on: 'final:inside',
+    wait: 15,
+    msg: [
+      'SURVEY',
+      'Module C',
+      null,
+      'The pilot flew SKATE-4 into module C. The tether snagged on the hatch and parted. The last frame shows the NIGHTGLASS lamp from half a metre away, still lit after 47 years, and the channel 03 hydrophone in its cradle. SKATE-4 is still down there, with the lamp. — E. Sato'
+    ]
+  },
+  {
+    id: 'fin-proved',
+    on: 'final:proved',
+    wait: 60,
+    msg: [
+      'REVIEW',
+      'After 15:00Z',
+      '0x03',
+      'Room 4-11 has been dark since 15:00Z and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board holds every link from op-47-8 to the buoy, and the Inspector General cannot call it a story. My report goes in tonight with your name on it. Thank you. — H. Arendt'
+    ]
+  },
+  {
+    id: 'fin-unproved',
+    on: 'final:unproved',
+    wait: 60,
+    msg: [
+      'REVIEW',
+      'After 15:00Z',
+      '0x03',
+      'Room 4-11 has been dark since 15:00Z and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board still has gaps, and the Inspector General will call this a story. Prove the rest on the board and I will attach it to my report. — H. Arendt'
     ]
   },
   // ---------- the second layer: you work for the Board (js/world.js spy*). Hints, the burn, the reveal, your choice ----------

@@ -2,7 +2,7 @@
 // Contact 118 and flies SKATE-4 on its tether. Situations arrive (a dive window, drift, swell, tether wear, the
 // light in module C, the buoy packet, the old cable); for each you choose one action. A dive window is right to
 // launch only if the forecast on the Weather tab holds. The Dive tab is a live side view of ship, tether and wreck.
-// Issued after Site Command, at case rank REFERENCE, with a KESTREL read-in (js/quals.js). Data: js/data/kes.js.
+// Issued after Site Command, at case rank INVESTIGATOR, with a KESTREL read-in (js/quals.js). Data: js/data/kes.js.
 
 Object.assign(progress, { kes: { on: false, ok: 0, bad: 0, log: [], rov: 'deck' } }, { ...progress });
 let kesTasks = [],

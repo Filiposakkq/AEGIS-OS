@@ -74,6 +74,8 @@ const { chromium } = require('playwright');
       return t.querySelector('pre').textContent.trim().split('\n').slice(-3).join(' | ');
     }, c);
   out.chain = [];
+  // the acts (js/acts.js) are tested in world.test.js; here only the passphrase chain
+  await p.evaluate(() => Object.assign(ACT().done, { watch: true, blackout: true, relay: true, inquiry: true }));
   for (const c of [
     'audit',
     'unlock 0x01 lantern',
@@ -82,11 +84,14 @@ const { chromium } = require('playwright');
     'unlock 0x01 wrong',
     'unlock 0x01 NGS Lantern',
     'approve',
+    'answer 2',
     'unlock 0x02 4.218 kHz',
     'approve',
+    'answer 2',
     'unlock 0x03 wake',
     'unlock 0x03 awake',
     'approve',
+    'answer 3',
     'status'
   ])
     out.chain.push(c + ' => ' + (await T(c)));

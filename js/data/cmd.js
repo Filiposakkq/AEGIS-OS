@@ -1,9 +1,9 @@
 // Data for js/cmd.js: Site Command, tier 4 of the facility controls. The major actions for the whole of K-17:
 // site lockdown, evacuation, and cutting JANUS off the clocks. Situations arrive; you choose the action.
 // Lockdown and the clock cut need a second person (two-person integrity): the authenticator from today's code card.
-// Evacuation never waits for one. Issued at REFERENCE with Outstations qualified, after qualifying (js/quals.js).
+// Evacuation never waits for one. Issued at INVESTIGATOR with Outstations qualified, after qualifying (js/quals.js).
 
-const CMD_RANK = 4; // REFERENCE
+const CMD_RANK = 3; // INVESTIGATOR (the story needs it before 0x03)
 const CMD_MISS_MS = 180000; // a situation left this long is missed
 // actions: [key, button, what it does, needs the authenticator]
 const CMD_ACTS = [

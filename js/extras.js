@@ -217,6 +217,11 @@ function nextHint() {
         : ' Your case file is complete. My clock reads the same as the archive clock.')
     );
   }
+  const a = actCur();
+  if (a && (a.before === sealed[st]?.id || !a.before)) {
+    const s = a.steps[Math.max(0, actStep(a))];
+    return `AEGIS-9: ${a.name}. Next: ${s[0]}.\n${s[3]}`;
+  }
   const k = 's' + st,
     n = Math.min(progress.hints[k] || 0, 2);
   progress.hints[k] = n + 1;

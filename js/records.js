@@ -178,6 +178,7 @@ function contextHtml(f, m) {
   const access = m.comps.filter(c => !isReadIn(c));
   return `<div class="ctx-h">ABOUT THIS RECORD</div>
  <div class="ctx-type"><b>${esc(type)}</b><span>${esc(office)}</span><p>${esc(what)}</p></div>
+ ${refs.length ? `<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id => `<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>` : ''}
  <div class="ctx-sec"><small>MARKING</small>${m.tokens.map(t => (markingNotes[t] ? `<p><b>${esc(t)}</b> ${esc(markingNotes[t].split(': ').slice(1).join(': ') || markingNotes[t])}</p>` : '')).join('')}${m.comps.length ? `<p><b>${m.comps.map(esc).join(', ')}</b> compartment${m.comps.length > 1 ? 's' : ''}: only people read in may see the restricted parts.</p>` : ''}</div>
  <div class="ctx-sec"><small>YOUR ACCESS</small><p class="${access.length ? 'amber' : 'green'}">${access.length ? `Not read into ${access.map(esc).join(', ')}. Sealed annex withheld.` : 'Full access at your clearance.'}</p></div>
  ${order
@@ -194,12 +195,60 @@ function contextHtml(f, m) {
          .join('')}</div>`
    )
    .join('')}
- ${refs.length ? `<div class="ctx-sec"><small>RECORDS MENTIONED</small><p>${refs.map(id => `<button class="rec-link" data-file="${id}">${id}</button> ${esc(findFile(id).title)}`).join('<br>')}</p></div>` : ''}
  <div class="ctx-sec ctx-help"><small>HANDBOOK</small><p><button class="rec-link" data-guide="marks">Markings</button> · <button class="rec-link" data-guide="access">Clearances</button> · <button class="rec-link" data-guide="ids">Record IDs</button> · <button class="rec-link" data-guide="abbr">Abbreviations</button></p></div>`;
 }
-// Escape text and turn record IDs into links.
+// The clues that run through the case: marked in the text, listed under KEY FACTS, tap one to search for it.
+// [pattern, what to search for, why it matters]
+const CLUES = [
+  [/\b660[ -]?(?:s|seconds?|-second)\b|\beleven minutes\b|\b11 minutes\b/i, '660', 'The eleven-minute offset'],
+  [/\bop-47-8\b/i, 'op-47-8', 'The account nobody owns'],
+  [/\bchannel 03\b|\bNG-CH03\b/i, 'channel 03', 'The 1984 hydrophone channel'],
+  [/\b(?:room|door) 4-11\b/i, '4-11', 'The room left off the drawings'],
+  [/\bHOUSEKEEPER(?:-11)?\b/, 'HOUSEKEEPER', 'The scheduler job on an 11-minute beat'],
+  [/\bContact 118\b/i, 'Contact 118', 'The seabed contact']
+];
+const CLUE_RE = new RegExp(CLUES.map(c => `(?:${c[0].source})`).join('|'), 'gi');
+const clueOf = m => CLUES.find(c => c[0].test(m));
+// marks clues in text that is already HTML, leaving the tags alone
+const clueMark = h =>
+  h
+    .split(/(<[^>]+>)/)
+    .map(s =>
+      s[0] === '<'
+        ? s
+        : s.replace(CLUE_RE, m => {
+            const c = clueOf(m);
+            return c
+              ? `<mark class="clue" data-clue="${esc(c[1])}" title="${esc(c[2])}: tap to find it in other records">${m}</mark>`
+              : m;
+          })
+    )
+    .join('');
+// Escape text and turn record IDs into links (and mark the clues).
 const linkIds = s =>
-  esc(s).replace(ID_RE, (x, id) => (findFile(id) ? `<button class="rec-link" data-file="${id}">${id}</button>` : x));
+  clueMark(
+    esc(s).replace(ID_RE, (x, id) => (findFile(id) ? `<button class="rec-link" data-file="${id}">${id}</button>` : x))
+  );
+// KEY FACTS at the top of a record: the gist, what it points to, the clues in it
+function keyFacts(f, body) {
+  const why = recordWhy[f.id],
+    text = [f.title, f.subject, why, body, f.evidence, f.assessment].join(' '),
+    gist = why || (String(body).match(/^.*?[.!?](?=\s|$)/) || [body])[0],
+    refs = [...new Set([...text.matchAll(ID_RE)].map(x => x[1]))].filter(id => id !== f.id && findFile(id)),
+    clues = CLUES.filter(c => c[0].test(text));
+  return `<div class="doc-why doc-key"><b>KEY FACTS</b><ul><li><i>${why ? 'In plain words' : 'In short'}:</i> ${linkIds(gist)}</li>${
+    refs.length
+      ? `<li><i>Points to:</i> ${refs
+          .slice(0, 5)
+          .map(id => `<button class="rec-link" data-file="${id}">${id}</button>`)
+          .join(' ')}${refs.length > 5 ? ` and ${refs.length - 5} more` : ''}</li>`
+      : ''
+  }${clues.length ? `<li><i>Clues:</i> ${clues.map(c => `<button class="clue-chip" data-clue="${esc(c[1])}" title="Find it in other records">${esc(c[2])}</button>`).join(' ')}</li>` : ''}</ul></div>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-clue]');
+  if (c) setTimeout(() => runSearch(c.dataset.clue)); // after the record window has taken its own click
+});
 
 // ---------- Photos shared by many records ----------
 // The first record (or the one named here) shows a photo whole; the others show a detail crop

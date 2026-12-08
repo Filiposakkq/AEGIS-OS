@@ -36,7 +36,9 @@ function opsEvent(ev) {
 function incoming(c) {
   if (progress.callsDone.includes(c.id)) return;
   if (person(c.who)?.desk === 'DETAINED') return;
-  if (call || quietLine() || document.hidden) {
+  // during induction only Quill's call rings, so the step and the caller match
+  const inducting = progress.induct?.on && c.id !== 'c-induct';
+  if (call || quietLine() || document.hidden || inducting) {
     setTimeout(() => incoming(c), 8000);
     return;
   }

@@ -292,13 +292,20 @@ function taskList() {
   const now = [
     progress.induct?.on &&
       T('Finish your induction', `Step ${progress.induct.i + 1} of ${inductSteps.length}: ${inductCur().t}.`, 'induct'),
-    next
+    n(() => actCur() && actStep(actCur()) >= 0) &&
+      T(
+        `${actCur().name.split(' · ')[0]}: ${actCur().steps[actStep(actCur())][0]}`,
+        actCur().steps[actStep(actCur())][3],
+        actCur().steps[actStep(actCur())][2]
+      ),
+    next && !(n(() => actCur()?.before) === next.id)
       ? T(
           `Restore sealed record ${next.id}`,
           `${st} of ${sealed.length} restored. The passphrase is in the records already open to you. Stuck? Ask AEGIS-9 "What next?".`,
           'ai'
         )
-      : T('All sealed records restored', 'File your memo in Case Closure when your case is ready.', 'closure', true),
+      : !next &&
+        T('All sealed records restored', 'File your memo in Case Closure when your case is ready.', 'closure', true),
     n(() => suspended()) && T('Pass your debrief', 'Your clearance is suspended to SECRET until you do.', 'security')
   ];
   const duties = [
@@ -396,7 +403,8 @@ function taskList() {
     T('Microfiche Reader', 'Find the frame that is out of order.', 'fiche', !!progress.ficheFound),
     T('Case Closure', 'File your memo to the Review.', 'closure', !!progress.closure)
   ];
-  return { now, duties, inv };
+  // only investigations whose app you hold: the rest arrive with your rank
+  return { now, duties, inv: inv.filter(x => n(() => appIssued(x.app), true)) };
 }
 // The first hour: a short path through the core loop, shown until every step is done
 function firstHour() {
@@ -673,15 +681,18 @@ function nextChip() {
       title: 'Your next step. Tap for Mission Control.'
     });
     c.dataset.open = 'mission';
-    document.body.append(c);
   }
+  // in the taskbar on a computer, under the status strip on the phone home: it never covers a window
+  const mob = document.body.classList.contains('mobile'),
+    at = mob ? document.getElementById('phStatus') : document.querySelector('.taskbar .tray');
+  if (at && (mob ? at.nextElementSibling : at.previousElementSibling) !== c) mob ? at.after(c) : at.before(c);
   const t = taskList()
     .now.filter(Boolean)
     .find(x => !x.done);
   // on a phone an open app fills the screen: the chip would sit on its buttons
   const appUp =
     document.body.classList.contains('mobile') && [...windows.values()].some(w => !w.classList.contains('min'));
-  c.hidden = !t || appUp || !appIssued('mission');
+  c.hidden = !t || appUp || !appIssued('mission') || !!progress.induct?.on; // the induction pill says it already
   if (t) c.innerHTML = `<small>NEXT</small> ${esc(t.t)}`;
 }
 every(nextChip, 1500);

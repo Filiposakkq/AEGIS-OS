@@ -14,7 +14,8 @@ function appNeeds(id) {
   return [
     r.rank && progress.rank < r.rank && `Case rank <b>${ranks[r.rank].name}</b>`,
     r.comp && !isReadIn(r.comp) && `A <b>${r.comp}</b> read-in (Security Office)`,
-    r.stage && stage() < r.stage && 'Later in the review'
+    r.stage && stage() < r.stage && 'Later in the review',
+    r.after && stage() < r.after && `Sealed record <b>${sealed[r.after - 1].id}</b> restored`
   ].filter(Boolean);
 }
 // apps you opened before the ladder existed stay yours
@@ -47,7 +48,10 @@ function issueTick() {
     for (const id of fresh)
       APP_ISSUE[id].stage
         ? pushAlert('NEW ON YOUR DESKTOP', `${apps[id][0]} appeared. Nobody issued it.`)
-        : pushAlert('APP ISSUED', `${apps[id][0]} is now on your workstation.`);
+        : pushAlert(
+            'APP ISSUED',
+            `${apps[id][0]} is on your workstation.${typeof guideHow !== 'undefined' && guideHow[id] ? ' Try: ' + guideHow[id][1][0] : ''}`
+          );
   }
   issueStyle();
 }
@@ -149,8 +153,7 @@ function medalTick() {
   save();
   for (const id of fresh) {
     const m = MEDALS.find(x => x.id === id);
-    pushAlert('FOR YOUR DESK', `${m.name}: ${m.how}`);
-    promote('medal', m);
+    promote('medal', m); // the card says it; no toast on top of it
   }
 }
 every(medalTick, 3000);

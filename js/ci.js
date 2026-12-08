@@ -295,6 +295,39 @@ function tpiApprove(name) {
   } else {
     p = all.find(x => !tpiWhy(x, comp) && tpiAwake(x.id));
   }
+  // a person checks you read it before they sign (op-47-8 does not need to ask)
+  const quiz = TPI_QUIZ[tpiPending.id];
+  if (quiz && p.id !== 'op478') {
+    if (Date.now() < (progress.tpiNo?.[tpiPending.id] || 0))
+      return `${p.name} will not sign again yet. Try in a minute or two, or ask someone else.`;
+    tpiPending.ask = p.id;
+    toast(`SECURE LINE · ${p.name.toUpperCase()}`);
+    return `SECURE LINE · ${p.name}: "Before I sign: ${quiz[0]}"\n${quiz[1].map((o, i) => `  ${i + 1}) ${o}`).join('\n')}\nType: answer <number>`;
+  }
+  return tpiSign(p);
+}
+// the approver's question for each record, its options and the right one (index)
+const TPI_QUIZ = {
+  '0x01': [
+    'where is the station name written?',
+    ['On the tape labels', 'On the hull, in the second dive photo', "In Hale's log"],
+    1
+  ],
+  '0x02': ['what is that number?', ['A room number', "Channel 03's frequency in kHz", "Hale's staff number"], 1],
+  '0x03': ['how did you get the word?', ['From the archive index', 'Arendt told me', 'Morse code on channel 03'], 2]
+};
+function tpiAnswer(n) {
+  const t = tpiPending,
+    q = t && TPI_QUIZ[t.id];
+  if (!t?.ask || !q) return 'Nobody has asked you anything.';
+  const p = person(t.ask);
+  if (+n - 1 === q[2]) return tpiSign(p);
+  (progress.tpiNo ||= {})[t.id] = Date.now() + 120000;
+  t.ask = null;
+  save();
+  return `SECURE LINE · ${p.name}: "No. I am not signing for something you have not read." The line goes dead.\nRead the records again, then approve in two minutes.`;
+}
+function tpiSign(p) {
   const { id, pass } = tpiPending;
   tpiPending = null;
   progress.tpi[id] = p.id;

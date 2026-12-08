@@ -578,7 +578,7 @@ function openFile(id) {
   const contents = `<div class="toolbar doc-tools"><button data-action="decrypt"${locked.length ? ` data-locked="${esc(locked.join(', '))}"` : ''}>${locked.length ? '🔒 Annex withheld' : 'Decrypt annex'}</button><button data-print="${esc(f.id)}" title="Print on ${printRules.printer}">Print</button><button data-uv="${esc(f.id)}" title="Look at the paper under ultraviolet light">UV lamp</button>${progress.pins.some(p => p.id === f.id) ? '<button disabled>Pinned ✓</button>' : `<button data-xa="pin" data-id="${esc(f.id)}">Pin to board</button>`}<span class="muted">${esc(type.toUpperCase())} / ${esc(f.id)}</span></div>
  <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''} ${eraOf(f)}">${banner}
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>${esc(office.toUpperCase())} · SITE K-17</small></div></div><div class="doc-ref"><b>${esc(f.id)}</b><small>${esc(f.file)}</small></div></div>
- <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${recordWhy[f.id] ? `<div class="doc-why"><b>IN PLAIN WORDS</b> ${linkIds(recordWhy[f.id])}</div>` : ''}
+ <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${sealedFile ? '' : keyFacts(f, early.body || f.body)}
  <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
  <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(early.body || f.body) : early.body || f.body)}</div>${specs}
@@ -967,7 +967,7 @@ function term(w, cmd) {
       break;
     case 'help':
       write(
-        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase] | approve [name]\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
+        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase] | approve [name] | answer <n>\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
       );
       break;
     case 'security':
@@ -1036,6 +1036,9 @@ function term(w, cmd) {
       break;
     case 'approve':
       write(tpiApprove(args.join(' ')));
+      break;
+    case 'answer':
+      write(tpiAnswer(args[0]));
       break;
     case 'progress':
       write(

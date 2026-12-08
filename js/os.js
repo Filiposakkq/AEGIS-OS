@@ -203,19 +203,32 @@ function notesApp() {
 let lastSearch = '';
 function searchApp() {
   if (!lastSearch.trim())
-    return `<div class="pad">${header('SEARCH / LOCAL INDEX', 'Search')}<form class="search-again"><input class="address" placeholder="Search records and apps" aria-label="Search"><button class="action">Search</button></form><h3>Try</h3><div class="toolbar">${['Track 13', 'NIGHTGLASS', 'channel 03', 'K-17', 'IRON VEIL', 'JANUS'].map(t => `<button data-q="${t}">${t}</button>`).join('')}</div><p class="muted">Searches record IDs, titles, subjects and folders, plus app names. Press / anywhere to jump to the taskbar search.</p></div>`;
+    return `<div class="pad">${header('SEARCH / LOCAL INDEX', 'Search')}<form class="search-again"><input class="address" placeholder="Search records and apps" aria-label="Search"><button class="action">Search</button></form><h3>Try</h3><div class="toolbar">${['Track 13', 'NIGHTGLASS', 'channel 03', 'K-17', 'IRON VEIL', 'JANUS'].map(t => `<button data-q="${t}">${t}</button>`).join('')}</div><p class="muted">Searches the full text of every record (titles first), plus app names. Press / anywhere to jump to the taskbar search.</p></div>`;
   const q = lastSearch.toLowerCase(),
     words = q.split(/\s+/).filter(Boolean);
   const hit = s => words.every(w => s.includes(w));
-  const recs = [...data, ...openSealed()]
-    .filter(f => hit((f.id + ' ' + f.title + ' ' + f.file + ' ' + f.subject + ' ' + f.folder).toLowerCase()))
-    .slice(0, 60);
+  // full text, as the reader can see it now (bodies the story has not reached stay swapped); title hits first
+  const head = f => (f.id + ' ' + f.title + ' ' + f.file + ' ' + f.subject + ' ' + f.folder).toLowerCase(),
+    full = f => {
+      const e = (EARLY[f.id] && stage() < EARLY[f.id].at && EARLY[f.id]) || {};
+      return [e.body || f.body, f.evidence, e.assessment || f.assessment].join(' ');
+    },
+    snip = f => {
+      const t = full(f),
+        i = t.toLowerCase().indexOf(words[0]);
+      return i < 0 ? '' : (i > 40 ? '…' : '') + t.slice(Math.max(0, i - 40), i + 70) + '…';
+    };
+  const all = [...data, ...openSealed()],
+    recs = [
+      ...all.filter(f => hit(head(f))),
+      ...all.filter(f => !hit(head(f)) && hit(full(f).toLowerCase())).map(f => ({ ...f, snip: snip(f) }))
+    ].slice(0, 60);
   const appsHit = Object.entries(apps).filter(
     ([k, [n]]) => hit((k + ' ' + n).toLowerCase()) && k !== 'internal' && appIssued(k)
   );
   return `<div class="pad">${header('SEARCH / LOCAL INDEX', `Results for “${esc(lastSearch)}”`)}<form class="search-again"><input class="address" value="${esc(lastSearch)}" aria-label="Search again"><button class="action">Search</button></form>
  ${appsHit.length ? `<h3>Apps</h3><div class="toolbar">${appsHit.map(([k, [n, i]]) => `<button data-open="${k}">${img(i)} ${esc(n)}</button>`).join('')}</div>` : ''}
- <h3>Records (${recs.length}${recs.length === 60 ? '+' : ''})</h3>${recs.length ? `<div class="related-records">${recs.map(f => `<button data-file="${esc(f.id)}"><span class="related-id">${esc(f.id)}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_', ' '))}</small></button>`).join('')}</div>` : '<p class="muted">No records match.</p>'}</div>`;
+ <h3>Records (${recs.length}${recs.length === 60 ? '+' : ''})</h3>${recs.length ? `<div class="related-records">${recs.map(f => `<button data-file="${esc(f.id)}"><span class="related-id">${esc(f.id)}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_', ' '))}</small>${f.snip ? `<em class="rel-why">${esc(f.snip)}</em>` : ''}</button>`).join('')}</div>` : '<p class="muted">No records match.</p>'}</div>`;
 }
 function runSearch(q) {
   q = String(q || '').trim();
@@ -625,7 +638,7 @@ addEventListener('load', () => {
     ar(w);
     if (!w || !w.dataset.id.startsWith('file:') || w.querySelector(':scope>.wm')) return;
     const t = `A-7742-06 · ${MY_TERM} · ${zAt(Date.now())}`,
-      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="190"><text x="190" y="105" text-anchor="middle" transform="rotate(-24 190 95)" font-family="monospace" font-size="13" fill="#8a8a8a" fill-opacity=".13">${t}</text></svg>`,
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="190"><text x="190" y="105" text-anchor="middle" transform="rotate(-24 190 95)" font-family="monospace" font-size="13" fill="#8a8a8a" fill-opacity=".07">${t}</text></svg>`,
       d = w.appendChild(document.createElement('div'));
     d.className = 'wm';
     d.setAttribute('aria-hidden', 'true');

@@ -211,6 +211,8 @@ document.addEventListener(
       const w = j.closest('.window'),
         h = w.querySelector(`.body [data-wsec="${j.dataset.wjump}"]`),
         b = w.querySelector('.body');
+      const f = h?.closest('details');
+      if (f) f.open = true; // a folded section opens when you jump to it
       if (h) b.scrollTo({ top: h.offsetTop - b.offsetTop - 8, behavior: calmMotion() ? 'auto' : 'smooth' });
       w.querySelectorAll('[data-wjump]').forEach(x => x.classList.toggle('on', x === j));
       crumb(w);
