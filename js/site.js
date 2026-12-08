@@ -290,7 +290,7 @@ function siteTimeHtml() {
 function siteApp() {
   const m = siteMode();
   if (m === 'rank')
-    return `<div class="pad rd-closed">${header('K-17 / SITE CONTROL', 'Site Control')}<p>Site Control is issued at case rank <b>${ranks[SITE_RANK].name}</b>. You are ${ranks[progress.rank].name}.</p><p class="muted">Air Watch right calls, cases and theories all raise your rank. Then you qualify: simulator, read-in, check ride.</p></div>`;
+    return `<div class="pad rd-closed">${header('K-17 / SITE CONTROL', 'Site Control')}${qualClosed('site')}</div>`;
   if (m === 'gate') return qualGate('site');
   const tabs = [
     ['plan', `Plan${siteOpen().length ? ' (' + siteOpen().length + ')' : ''}`],
@@ -335,7 +335,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest(
     '[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
   );
-  if (!b || !b.closest('.site')) return;
+  if (!b || !b.closest('[data-id="site"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
   if ('sghostrep' in d) siteGhostReport();
   else if ('sghost' in d) siteSelD = siteSelD === 'ghost' ? null : 'ghost';

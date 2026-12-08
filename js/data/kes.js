@@ -1,0 +1,150 @@
+// Data for js/kes.js: Survey Control, tier 5 of the facility controls. The survey ship KESTREL holds station over
+// Contact 118 (the 1984 NIGHTGLASS station, module C open to the sea) and flies the ROV SKATE-4 on a fibre tether.
+// Situations arrive; you choose one action. A dive window is judged from the sea-state forecast on the Weather tab.
+// Issued after Site Command, at case rank REFERENCE, with a KESTREL read-in (js/data/security.js).
+
+const KES_RANK = 4; // REFERENCE
+const KES_MISS_MS = 180000;
+const KES_DEPTH = 340; // metres to the station, deep shelf (EQ-302 says "classified"; the dive desk shows it)
+const KES_SEA_MAX = 3; // the highest sea state SKATE-4 is launched or flown in
+const KES_DIVE_H = 3; // a dive with launch and recovery takes three hours of the forecast
+// actions: [key, button, what it does]
+const KES_ACTS = [
+  ['launch', 'Launch SKATE-4', 'Over the stern on the A-frame, down the tether to the station.'],
+  ['recover', 'Recover SKATE-4', 'Bring the ROV up and onto the deck.'],
+  ['repos', 'Reposition KESTREL', 'Dynamic positioning moves the ship back over Contact 118.'],
+  ['hold', 'Hold: no change', 'Keep doing what you are doing.'],
+  ['report', 'Report to the Review', 'For what is not the ship’s to decide.']
+];
+// situations: title, text, right action, why, weight, rov: 'deck' / 'down' (only then), stage: from this sealed stage.
+// 'window' has no fixed answer: launch if the forecast holds at KES_SEA_MAX or below for KES_DIVE_H hours, else hold.
+const KES_SIT = {
+  window: {
+    title: 'Dive window requested',
+    text: `Sato asks to launch SKATE-4. A dive with launch and recovery takes ${KES_DIVE_H} hours. Read the Weather tab: the sea state must stay at ${KES_SEA_MAX} or below for all of them.`,
+    w: 4,
+    rov: 'deck'
+  },
+  drift: {
+    title: 'Drifting off station',
+    text: 'Thruster 2 tripped. KESTREL is 30 m off station over Contact 118 and drifting. SKATE-4 is on deck.',
+    right: 'repos',
+    why: 'With the ROV on deck, put the ship back on station.',
+    w: 2,
+    rov: 'deck'
+  },
+  swell: {
+    title: 'Sea state rising',
+    text: 'The swell has built to sea state 5 with SKATE-4 at the station. The A-frame crew want an answer.',
+    right: 'recover',
+    why: 'Above sea state 3 the launch and recovery gets dangerous. Bring SKATE-4 up while you still can.',
+    w: 3,
+    rov: 'down'
+  },
+  tether: {
+    title: 'Tether wear',
+    text: 'The deck crew report flattened armour on the tether where it runs over the A-frame sheave.',
+    right: 'recover',
+    why: 'A worn tether can part under load. Recover the ROV and change the tether.',
+    w: 2,
+    rov: 'down'
+  },
+  dragged: {
+    title: 'Drifting with the tether out',
+    text: 'Thruster 2 tripped with SKATE-4 beside module C. The ship is drifting and the tether is pulling the ROV across the hull.',
+    right: 'recover',
+    why: 'A drifting ship drags its ROV across the wreck. Recover first, then reposition.',
+    w: 2,
+    rov: 'down'
+  },
+  light: {
+    title: 'A light in module C',
+    text: 'The low-light camera shows a light inside the open hatch of module C. The pilot wants to fly SKATE-4 inside for a closer look.',
+    right: 'hold',
+    why: 'Nobody flies a tethered ROV into a flooded hull: the tether snags and the ROV stays there. Hold outside.',
+    w: 2,
+    rov: 'down',
+    stage: 1
+  },
+  ping: {
+    title: 'The buoy packet',
+    text: 'The surface buoy’s acoustic modem has sent its packet to the seabed again, on the 660-second beat. The crew think it is a depth-sensor poll and ask to switch it off.',
+    right: 'report',
+    why: 'That buoy carries channel 03 onto the black network. Switching it off is not the ship’s decision: report it.',
+    w: 2
+  },
+  cable: {
+    title: 'The old data cable',
+    text: 'Sato: the 2014 splice still runs the station’s old data cable into the buoy. She asks whether to cut it while the ship is here.',
+    right: 'report',
+    why: 'Cutting channel 03 off the black network is for the Independent Review to decide, not the dive desk.',
+    w: 1,
+    stage: 2
+  },
+  hydro: {
+    title: 'Hydrophone check',
+    text: 'The routine 12-hourly check of the hull hydrophones is complete. All six channels are recording.',
+    right: 'hold',
+    why: 'Routine and in order. Nothing to change.',
+    w: 2
+  }
+};
+
+callScript.push(
+  {
+    id: 'c-kes-dive',
+    who: 'sato',
+    on: 'kes:dive',
+    wait: 8,
+    lines: [
+      ['them', 'Sato, on KESTREL. SKATE-4 is in the water, with you on the desk at K-17.'],
+      ['them', 'Three hundred and forty metres. Keep it outside module C, whatever the camera shows you.'],
+      ['you', 'Understood.']
+    ],
+    vm: 'Sato. SKATE-4 is in the water. Keep it outside module C.'
+  },
+  {
+    id: 'c-kes-light',
+    who: 'op478',
+    on: 'kes:light',
+    wait: 9,
+    lines: [
+      ['them', 'You saw the light in module C.'],
+      ['them', 'It has been on since 1991. Nobody went in to switch it off.']
+    ],
+    vm: 'It has been on since 1991.'
+  },
+  {
+    id: 'c-qual-kes-pass',
+    who: 'sato',
+    on: 'qual:kes:pass',
+    wait: 6,
+    lines: [
+      ['them', 'Sato. You passed. The dive desk is yours.'],
+      ['them', 'My review is in your messages. Read the weather calls twice.']
+    ],
+    vm: 'Sato. You passed. Read my review.'
+  },
+  {
+    id: 'c-qual-kes-fail',
+    who: 'sato',
+    on: 'qual:kes:fail',
+    wait: 6,
+    lines: [
+      ['them', 'Sato. Not this time.'],
+      ['them', 'The sea does not give you a second launch. The review has every call. Ten minutes.']
+    ],
+    vm: 'Sato. Not this time. Read the review.'
+  }
+);
+storyMessages.push({
+  id: 's-kes-issued',
+  on: 'kes:issued',
+  wait: 4,
+  msg: [
+    'DEEP OCEAN',
+    'Survey Control is yours',
+    '',
+    'You passed. From tonight your workstation flies the dive desk for KESTREL: the ship over Contact 118 and SKATE-4 on its tether. Three rules out here: the forecast decides the launch, the ROV comes up before the ship moves, and nothing goes inside module C. — E. Sato, Deep Ocean Operations Lead'
+  ]
+});

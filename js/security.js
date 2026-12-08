@@ -29,6 +29,10 @@ function eligibility(c) {
       : ['frozen', 'Read-ins are frozen until root audit 0x00 is restored.'];
   if (c === 'LANTERN') return ['brief', 'Sponsored by Archive Custody.'];
   if (c === 'IRON VEIL') return ['never', 'Not releasable to K-17 staff.'];
+  if (c === 'KESTREL')
+    return isReadIn('NIGHTGLASS') && dutyGrade() >= 4
+      ? ['brief', 'Offered to Duty Commanders read into NIGHTGLASS.']
+      : ['frozen', `Needs a NIGHTGLASS read-in and duty grade ${DUTY[4].name}.`];
   return ['request', 'Needs an approved access request.'];
 }
 const stateChip = s =>
@@ -197,6 +201,12 @@ function decide(r) {
       'IRON VEIL is not releasable to K-17 staff. Request forwarded to the programme and closed.'
     ];
   }
+  if (c === 'KESTREL')
+    return [
+      'DENIED',
+      'sato',
+      `KESTREL control goes to Duty Commanders read into NIGHTGLASS. Citations do not change that.`
+    ];
   if (c === 'JANUS' && stage() < 1)
     return ['DENIED', SSO, 'JANUS read-ins are frozen until root audit 0x00 is restored.'];
   if (rel >= 2)

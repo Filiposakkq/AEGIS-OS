@@ -102,7 +102,10 @@ const { chromium } = require('playwright');
     out.enhance = await p.evaluate(() => document.querySelector('.window.active .enhance-out').textContent);
   } else out.enhance = 'no button';
   // signals listen
-  await p.evaluate(() => openApp('signals'));
+  out.ch03Locked = await p.evaluate(
+    () => (openApp('signals'), !document.querySelector('.window.active [data-action="listen-ch03"]'))
+  );
+  await p.evaluate(() => (progress.briefed.push('NIGHTGLASS'), refreshApp('signals')));
   await p.click('.window.active [data-action="listen-ch03"]');
   await p.waitForTimeout(1500);
   out.lampSeen = await p.evaluate(

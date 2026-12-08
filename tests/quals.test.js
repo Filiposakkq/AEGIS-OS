@@ -22,6 +22,18 @@ const { chromium } = require('playwright');
     progress.rank = 2;
     openApp('site');
   });
+  await p.waitForTimeout(300);
+  ok(
+    await p.evaluate(
+      () => qualMode('site') === 'rank' && /Qualified on/.test(document.querySelector('.ql-need')?.textContent)
+    ),
+    'Site Control waits for the Air Watch qualification (duty ladder)'
+  );
+  await p.evaluate(() => {
+    Q('air').done = true;
+    closeWindow(windows.get('site'));
+    openApp('site');
+  });
   await p.waitForTimeout(400);
   ok(
     await p.evaluate(() => qualMode('site') === 'gate' && !!document.querySelector('.ql-gate') && !progress.site.on),

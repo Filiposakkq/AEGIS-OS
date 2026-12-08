@@ -149,7 +149,7 @@ storyMessages.push({
     'SECURITY',
     'Your induction',
     'AE-021',
-    'Induction complete. Your workstation is fully issued. Two things nobody tells new analysts: the clocks here disagree with each other, and the door to room 4-11 opens on its own. Report both if you see them. Do not go looking. — D. Quill'
+    'Induction complete. You hold the core apps; the rest come as you earn them. Two things nobody tells new analysts: the clocks here disagree with each other, and the door to room 4-11 opens on its own. Report both if you see them. Do not go looking. — D. Quill'
   ]
 });
 // Timea introduces herself once induction ends, whether it was finished or skipped.

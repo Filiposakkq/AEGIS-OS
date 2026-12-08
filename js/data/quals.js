@@ -2,6 +2,7 @@
 // 1 the training simulator (SIM right calls in a row), 2 a duty read-in with Security (briefing, rules, quiz,
 // signature), 3 a check ride: RIDE live events under a mentor, RIDE_OK of them right. A failed ride can be
 // retried after QUAL_RETRY_MS.
+// after: the desk you must be qualified on first (the duty grade ladder). comp: a read-in the desk needs.
 
 const QUAL_RETRY_MS = 10 * 60000;
 const QUALS = {
@@ -54,6 +55,7 @@ const QUALS = {
     app: 'site',
     name: 'Site Control',
     rank: SITE_RANK,
+    after: 'air',
     mentor: 'varga',
     mentorName: 'Dr. E. Varga, Systems Director',
     desk: 'DIRECTOR',
@@ -99,6 +101,7 @@ const QUALS = {
     app: 'out',
     name: 'Outstations',
     rank: OUT_RANK,
+    after: 'site',
     mentor: 'kade',
     mentorName: 'O. Kade, VANTA-3 Site Chief',
     desk: 'VANTA-3',
@@ -144,6 +147,7 @@ const QUALS = {
     app: 'cmd',
     name: 'Site Command',
     rank: CMD_RANK,
+    after: 'out',
     mentor: 'petrov',
     mentorName: 'A. Petrov, Night Watch Supervisor',
     desk: 'NIGHT WATCH',
@@ -185,6 +189,53 @@ const QUALS = {
       {
         q: 'The archive clock jumps 660 s and the change came from room 4-11. First you…',
         a: ['Cut JANUS off the clocks', 'Print the clock log', 'Reconcile the clocks'],
+        ok: 1
+      }
+    ]
+  },
+  kes: {
+    app: 'kes',
+    name: 'Survey Control',
+    rank: KES_RANK,
+    after: 'cmd',
+    comp: 'KESTREL',
+    mentor: 'sato',
+    mentorName: 'E. Sato, Deep Ocean Operations Lead',
+    desk: 'DEEP OCEAN',
+    officer: 'Security Office (Quill)',
+    sim: 5,
+    ride: 5,
+    rideOk: 4,
+    review: {
+      all: 'Five for five. The sea would have let you do every one of those.',
+      pass: 'Passed. One call below would have cost us a vehicle, or a crew member on the A-frame. Read it.',
+      fail: 'Not yet. Out here a wrong call is a lost ROV or a hurt deckhand. Every call is below, with mine.',
+      next: 'The dive desk is yours. Forecast first, ROV before ship, and nothing inside module C.'
+    },
+    brief: [
+      'Survey Control flies the NIGHTGLASS dive desk from K-17: the survey ship KESTREL holding station over Contact 118, and SKATE-4 on its fibre tether, 340 metres down.',
+      'Contact 118 is the 1984 station. Module C is open to the sea. The surface buoy beside the ship carries channel 03 onto the black network.',
+      'Situations arrive; you choose one action. A dive window is judged from the sea-state forecast on the Weather tab.'
+    ],
+    rules: [
+      `Launch only if the forecast stays at sea state ${KES_SEA_MAX} or below for the whole ${KES_DIVE_H}-hour dive.`,
+      'Recover SKATE-4 before the ship moves, and before the weather turns.',
+      'Nothing goes inside module C. The buoy and the old cable are the Review’s, not the ship’s.'
+    ],
+    q: [
+      {
+        q: 'The forecast reads 2, 3, 4 for the next three hours. Sato asks to launch. You…',
+        a: ['Launch: it starts at 2', 'Hold: the third hour is above 3', 'Launch and recover early'],
+        ok: 1
+      },
+      {
+        q: 'Thruster 2 trips with SKATE-4 beside the hull. First you…',
+        a: ['Reposition the ship', 'Recover SKATE-4', 'Hold and wait for the thruster'],
+        ok: 1
+      },
+      {
+        q: 'The crew want to switch off the buoy’s 660-second packet. You…',
+        a: ['Let them', 'Report it to the Review', 'Recover the buoy'],
         ok: 1
       }
     ]

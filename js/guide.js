@@ -10,6 +10,7 @@ const GUIDE_SECTIONS = [
   ['paper', 'Paper & kit'],
   ['casework', 'Analysis & investigation'],
   ['marks', 'Classification markings'],
+  ['ladder', 'Ranks, grades & clearance'],
   ['access', 'Clearances & read-ins'],
   ['abbr', 'Terms & abbreviations'],
   ['ids', 'Record IDs'],
@@ -91,6 +92,33 @@ function guideSection(k) {
   <p class="muted small">The level comes first, then control systems and compartments, then dissemination controls, separated by //. Several dissemination controls are joined by a single /, as in NOFORN/IMCON. A paragraph's portion mark, like <b>(TS//NF)</b>, uses the short forms.</p>
   <h3>Marking words</h3>${gTable(Object.entries(markingNotes).map(([w, t]) => gRow(w + ' ' + t, `<span><b>${esc(w)}</b></span><span>${esc(t.replace(/^[^:]+:\s*/, '').replace(/^./, c => c.toUpperCase()))}</span>`)))}`;
   }
+  if (k === 'ladder')
+    return `<p>Three things decide what this workstation lets you do. They are separate, and each one is earned in its own way.</p>
+  <div class="g-cards">${[
+    [
+      'Case rank: the main ladder',
+      `Your standing in the investigation, from TRAINEE to REFERENCE. Points come from the work itself: ${SCORE_RULE} Each rank issues new apps and opens the next facility desk.`
+    ],
+    [
+      'Duty grade: the watch ladder',
+      `What you are trusted to run. One grade for each facility desk you qualify on, always in order: Air Watch, Site Control, Outstations, Site Command, Survey Control. A desk needs its case rank and the desk before it; then you qualify with a mentor (simulator, duty read-in, check ride).`
+    ],
+    [
+      'Clearance and read-ins',
+      'Your clearance (TOP SECRET // SCI) says how secret a record may be. A read-in opens one compartment: a named programme such as NIGHTGLASS. Some apps and parts of apps need one: the Tape Deck and channel 03 need NIGHTGLASS, Survey Control needs KESTREL.'
+    ],
+    [
+      'Special access',
+      `KESTREL is not a secret programme but an authority: command of the survey ship. It is offered only to a ${DUTY[4].name} already read into NIGHTGLASS, and no access request can get round that. IRON VEIL is never offered to K-17 staff. You can hold ${READIN_CAP} read-ins at once besides SI and TK.`
+    ],
+    [
+      'New apps',
+      'You start with the core apps. The rest are issued as you rise, with a message when each arrives. Settings → Apps on your workstation can issue every app at once.'
+    ]
+  ]
+    .map(([t, x], i) => gRow(t + ' ' + x, `<b><i>${i + 1}</i>${esc(t)}</b><p>${esc(x)}</p>`, 'g-card'))
+    .join('')}</div>
+  <h3>Your ladders now</h3>${laddersHtml()}`;
   if (k === 'access')
     return `<p>A <b>clearance</b> says how secret a record you may read. A <b>read-in</b> says which compartments. You hold TOP SECRET // SCI, but a sealed annex in a compartment you are not read into stays withheld.</p>
   <h3>How you get read in</h3><div class="g-cards">${[
@@ -283,7 +311,7 @@ function taskList() {
       T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
-    ...['air', 'site', 'out', 'cmd'].map(
+    ...['air', 'site', 'out', 'cmd', 'kes'].map(
       k =>
         n(() => qualMode(k) === 'gate') &&
         T(
@@ -307,6 +335,13 @@ function taskList() {
         `${cmdOpen().length} situation${cmdOpen().length === 1 ? '' : 's'} on Site Command`,
         'Choose an action for each.',
         'cmd'
+      ),
+    n(() => kesIssued() && !progress.kes.on) && T('Survey Control is yours', 'Take the dive desk for KESTREL.', 'kes'),
+    n(() => kesIssued() && progress.kes.on && kesOpen().length) > 0 &&
+      T(
+        `${kesOpen().length} situation${kesOpen().length === 1 ? '' : 's'} on Survey Control`,
+        'Choose an action for each.',
+        'kes'
       ),
     n(() => siteIssued() && siteOpen().length) > 0 &&
       T(`${siteOpen().length} site alarm${siteOpen().length === 1 ? '' : 's'}`, 'Answer them in Site Control.', 'site'),

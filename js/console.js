@@ -14,6 +14,7 @@ const REFRESHABLE = new Set([
   'site',
   'out',
   'cmd',
+  'kes',
   'closure',
   'brief',
   'people',
