@@ -95,7 +95,7 @@ const staffExams = {
       a: 'No.',
       trace: 'spike',
       truth: true,
-      why: 'A spike, and still the truth. The countersign came from an operator slot nobody uses (AE-021). Fear reads like a lie.'
+      why: 'A spike, and still the truth. The countersign came from an operator slot nobody uses (AE-021). Nerves can look like a lie on the chart.'
     },
     {
       q: 'Have you ever entered Sublevel 4?',

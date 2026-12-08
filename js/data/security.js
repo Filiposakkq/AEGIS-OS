@@ -91,7 +91,7 @@ const compDefs = {
     brief: [
       'GATEWAY covers one optical contact, Track 13, photographed over Test Sector 09, and a fragment recovered from the same range nine days later: Sample 13B.',
       'Materials Science holds the sample under laboratory controls. The programme is held open for repeat testing.',
-      'The official position is "unresolved". A manufactured alloy or a measurement artifact are the leading explanations.'
+      'The official position is "unresolved". It is either a manufactured alloy or a measuring error.'
     ],
     rules: [
       'GATEWAY is a Special Access Programme: being TS//SCI is not enough, you are read in by name.',

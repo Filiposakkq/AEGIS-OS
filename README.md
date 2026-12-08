@@ -14,6 +14,11 @@ It is a static site: plain HTML, CSS and JavaScript, with no build step and no d
 
 On a phone (narrower than 700px) it turns into a **secure handset**: a PIN-pad lock screen (any 4 digits), a home screen with app tiles and a dock, and a phone status bar you tap for quick settings (sound, air-gap, full screen, lock). Apps open full-screen; **‹ Back** closes one and the home bar at the bottom goes back to the home screen. On wider screens you get the normal desktop: drag windows by the title bar and double-click to open files.
 
+### Where to start
+- **Mission Control** is the objectives screen: what the job is, how to win (restore the sealed records with `unlock <id> <passphrase>` in the terminal), your case rank and what the next rank opens, then your current tasking. Induction ends by opening it.
+- **First visit:** every app opens with a short *What this is* card (what it is for and how to use it). **Got it** hides it for good; **More in the Handbook** opens the app's full page. Screens with nothing to solve say they are background screens.
+- **The Vault** lists the sealed records and which are restored, with buttons to the terminal and to AEGIS-9's hints.
+
 ### Side investigations
 - **Image Compare:** flip between two frames (Blink, Slider or Difference) and tap what changed to log a finding. Seven pairs.
 - **Evidence Board:** pin records (**Pin to board** in any record, or `pin <id>` in the terminal), then tap two cards to tie them with string. The right strings answer four questions and bring new messages. Door swipes, calls, statements and radar tracks can be pinned as evidence cards. The **Case** tab lets you present an answer to H. Arendt with up to four cited cards; accepted cases raise your rank.

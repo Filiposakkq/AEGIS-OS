@@ -13942,3 +13942,26 @@ body.mobile .titlebar .controls [data-control='min'] {
   font: 500 24px var(--ui);
   color: var(--acc, #ff6d1f);
 }
+
+/* first visit to an app (js/guide.js appIntro) */
+.app-intro {
+  margin: 10px 12px 4px;
+  padding: 10px 12px;
+  border: 1px solid #4a3a2a;
+  border-left: 3px solid var(--acc, #ff6d1f);
+  background: #1a1714;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.app-intro p {
+  margin: 4px 0;
+}
+.app-intro ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.app-intro .ai-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

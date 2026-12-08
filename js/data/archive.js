@@ -69,7 +69,7 @@ const data = [
     subject: 'Predictive modeling / clock integrity',
     body: 'A research group runs JANUS, a forecasting model that predicts equipment failure and clock drift across the black network, scored at an 11-minute horizon. A recurring clock offset was flagged.',
     evidence: 'Timing traces and benchmark reports.',
-    assessment: 'A software clock synchronization defect is the leading explanation. No evidence of time travel.',
+    assessment: 'Most likely a software clock fault. Nothing here points to time travel.',
     lore: 'JANUS entered service on K-17 in April 2027. The project was placed on HOLD on 2031-01-20. The shutdown order lists the current instance only; the original instance from before the 2029 renovation is not mentioned.',
     annex: 'The drift has a period of 660 seconds. Verify against the internal audit index.'
   },
@@ -132,7 +132,7 @@ const data = [
     photos: ['ocean', 'ocean2'],
     body: 'A seabed hydrophone array recorded an unusual repeating pattern in the North Atlantic. The trace contains a gap in its acquisition clock.',
     evidence: 'Hydrophone records; incomplete recorder diagnostics.',
-    assessment: 'Natural acoustic activity and equipment interference remain plausible explanations.',
+    assessment: 'Natural sounds or equipment interference could explain it.',
     annex: 'The gap is 660 seconds. Audit record 0x00 may contain the related timing report.'
   },
   {
@@ -339,7 +339,7 @@ const data = [
     body: 'A second long-range infrared observation was captured under poor atmospheric conditions, producing bloom around the target and unstable lock behavior.',
     evidence: 'Infrared stills, operator notation, sensor gain settings.',
     assessment:
-      'Insufficient range data prevents a definitive kinematic assessment. Atmospheric bloom remains a leading explanation.',
+      'Insufficient range data prevents a definitive kinematic assessment. Atmospheric bloom is the most likely cause.',
     annex: 'Frame timing differs from Track 07 by less than one second.'
   },
   {
@@ -356,7 +356,7 @@ const data = [
     body: 'A materials imaging session recorded changing surface reflections across a thin recovered object under rotating illumination.',
     evidence: 'Imaging plates, reflectance notes, materials bench log.',
     assessment:
-      'Surface behavior suggests a structured manufactured finish. Origin remains unresolved pending comparison tests.',
+      'Surface behavior suggests a structured manufactured finish. Origin unknown until the comparison tests are done.',
     annex: 'Image plate three was catalogued under two adjacent timestamps.'
   },
   {
@@ -596,7 +596,7 @@ const data = [
     photos: ['polar'],
     body: 'The relay station recorded a short load increase followed by a period of reduced draw. The backup generator did not report a corresponding start event.',
     evidence: 'Power telemetry, generator controller export, maintenance note.',
-    assessment: 'A metering fault is the leading explanation. The event does not establish an unauthorized power draw.',
+    assessment: 'Probably a faulty meter. This alone does not prove anyone drew power without permission.',
     lore: 'The reduced-draw interval matches the timestamp gap in the polar carrier intercept.',
     annex: 'The raw controller export contains one record with a timestamp of 00:00:00.'
   },
@@ -679,8 +679,7 @@ const data = [
     photos: ['server'],
     body: 'A terminal session was opened under a valid clearance token while the associated badge was logged outside the facility perimeter.',
     evidence: 'Badge access log, terminal session record, door controller event.',
-    assessment:
-      'Credential cache synchronization remains a plausible cause. The event is not evidence of an intruder by itself.',
+    assessment: 'A stale credential cache could explain it. On its own it does not prove an intruder.',
     lore: 'The session used terminal hostname k17-sl4-11, retired during the 2029 K-17 renovation.',
     annex:
       'The retired hostname responds to a local ping despite having no assigned network address. Its physical port is in Sublevel 4.'
@@ -922,7 +921,7 @@ const data = [
     subject: 'Legacy project cross-reference / North Annex card',
     body: 'A scanned index card lists project names that were later removed from the current archive taxonomy.',
     evidence: 'Index card transcription, storage location note, catalog comparison.',
-    assessment: 'The record is likely a legacy filing artifact. Several project codes remain unresolved.',
+    assessment: 'Probably an old filing leftover. Several project codes are still unexplained.',
     lore: 'One entry reads NIGHTGLASS, years before the modern NIGHTGLASS programme existed.',
     annex:
       "The reverse side of the card is blank in the scan. Orlov's paper ledger records it as two pages: the second lists the 1984 NIGHTGLASS station.",
@@ -995,7 +994,7 @@ const data = [
     body: 'The signal analysis unit isolated a repeating burst with an interval of 660 seconds across three separate recording systems.',
     evidence: 'Spectral waterfall, hydrophone trace, relay packet header.',
     assessment:
-      'A shared scheduler or clock artifact remains plausible. The matching interval across independent systems warrants further collection.',
+      'A shared scheduler or clock fault could explain it, but three independent systems sharing one interval needs more collection.',
     lore: 'The burst appears immediately before the VANTA-3 camera timestamp gap and the NIGHTGLASS reflection event.',
     annex: 'The final burst contains a short phase reversal that is absent from all earlier captures.'
   },
@@ -1011,8 +1010,7 @@ const data = [
     subject: 'Secondary optical track / atmospheric conditions',
     body: 'A separate optical track was captured under high haze conditions. The target could not be range-resolved.',
     evidence: 'Optical still, weather estimate, sensor orientation log.',
-    assessment:
-      'Aircraft, balloon and atmospheric effects remain candidate explanations. No kinematic claim is supported.',
+    assessment: 'An aircraft, a balloon or the atmosphere could explain it. No kinematic claim is supported.',
     lore: 'The observer log contains the same short phrase used in the UAPTF-07 draft: held position against the wind.',
     annex: 'The raw optical frame has a timestamp one second earlier than the camera controller log.'
   },
@@ -1030,7 +1028,7 @@ const data = [
     body: 'The first optical contact associated with Project GATEWAY shows a dark, flattened object above the distant horizon. Range and scale are unknown.',
     evidence: 'Two low-resolution optical stills, operator annotation, radar correlation request.',
     assessment:
-      'The imagery is insufficient to identify the object. Lens artifacts, distant aircraft and sensor processing remain open hypotheses.',
+      'The imagery is insufficient to identify the object. It could be a lens artefact, a distant aircraft or image processing.',
     lore: 'The original capture is filed under a project code that was not assigned until eleven minutes after the event.',
     annex: 'The operator annotation says: do not use the word object in the public summary.'
   },
@@ -1430,7 +1428,7 @@ const data = [
     evidence:
       'Carrier metadata; packet hash; receiver diagnostics; analyst transcript. Capture window: 2031-01-28 / 03:17Z; receiver chain: POLAR-6 / K17-INGEST.',
     assessment:
-      'The token is a routing label, not a speaker. A scheduler heartbeat on a retired relay profile is the leading explanation.',
+      'The token is a routing label, not a speaker. Most likely a retired relay profile still sending its scheduled heartbeat.',
     lore: 'HOUSEKEEPER is a K-17 scheduler class. Job 11 in that class ran every 660 seconds before the 2029 renovation.',
     annex: "Recovered fragment: '...KEEP_SECOND_CLOCK=1...'. The surrounding packet is incomplete.",
     related: ['SG-206', 'SG-214', 'AR-051', 'PR-106']
@@ -1449,7 +1447,7 @@ const data = [
     body: 'A low-power carrier appears during a scheduled quiet window. The signal fades before a complete packet can be assembled.',
     evidence:
       'Carrier metadata; receiver diagnostics. Capture window: 2031-01-27 / 03:06Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'Too short to attribute. Equipment self-test remains plausible.',
+    assessment: 'Too short to attribute. It may be an equipment self-test.',
     annex: 'The carrier opens 660 seconds after the previous quiet-window carrier, to the second.',
     related: ['SG-204', 'SG-211', 'OP-013']
   },
@@ -1486,7 +1484,7 @@ const data = [
     body: 'A packet reached the secure ingest queue without a destination field. Its header is structurally valid but belongs to no registered service.',
     evidence:
       'Packet header; ingest queue log. Capture window: 2031-01-24 / 02:55Z; receiver chain: POLAR-6 / K17-INGEST.',
-    assessment: 'The header is structurally valid. A misconfigured service is the leading explanation.',
+    assessment: 'The header is well formed. Probably a misconfigured service.',
     annex: 'The service identifier in the header decodes to op-47-8.',
     related: ['AU-073', 'SG-215', 'PR-101']
   },
@@ -3374,7 +3372,7 @@ const data = [
     size: '2.4 MB',
     subject: 'Thermal anomaly / VANTA-3',
     photos: ['thermal'],
-    body: 'A silhouette-like heat pattern appears along the western hangar wall and is absent from the paired optical still. Calibration and surface reflection remain unresolved.',
+    body: 'A silhouette-like heat pattern appears along the western hangar wall and is absent from the paired optical still. Calibration or a reflection off the wall could explain it; neither is ruled out.',
     evidence: 'Thermal still; paired optical still. Anomaly reference: AN-022.',
     assessment: 'Heated equipment behind a replaced panel explains the pattern.',
     annex: 'Hangar 2 is IRON VEIL. Its activity is outside K-17 tasking.',
@@ -3409,7 +3407,7 @@ const data = [
     size: '3.8 MB',
     subject: 'Optical anomaly / UAP review',
     photos: ['uap'],
-    body: 'Two adjacent frames contain nearly identical target shapes with slightly different backgrounds. A frame duplication artifact remains the leading explanation.',
+    body: 'Two adjacent frames contain nearly identical target shapes with slightly different backgrounds. Most likely a duplicated frame.',
     evidence: 'Frame pair; ingest log. Anomaly reference: AN-024.',
     assessment: 'Frame duplication at ingest. Not a second object.',
     annex: 'The duplicate frame was ingested 660 seconds before the original.',

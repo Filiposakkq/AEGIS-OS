@@ -70,11 +70,12 @@ function briefApp() {
     return `<div class="pad">${header('COMMUNICATIONS CENTER / ROUTING', 'Cable Triage')}${tabs}${triageHtml()}</div>`;
   if (briefTab === 'brief')
     return `<div class="pad">${header('ANALYSIS DIRECTORATE / FOR THE DIRECTOR', 'AEGIS Daily Brief')}${tabs}
+  <p class="muted small">The Director's 06:00 summary of the K-17 world. The letters in brackets are each item's classification: S secret, TS top secret, SI signals intelligence, NF no foreign nationals. Sources open the record behind an item.</p>
   <div class="brief"><div class="cls-banner cls-ts">TOP SECRET//SI//TK//NOFORN</div><div class="brief-head"><b>AEGIS DAILY BRIEF</b><span>TUESDAY 28 JANUARY 2031 · ${items.length} ITEMS</span></div>
   ${items.map((b, i) => `<article class="brief-item${b.stage ? ' update' : ''}"><div class="brief-n">${i + 1}</div><div><h4><span class="portion">(${esc(b.cls)})</span> ${esc(b.head)}</h4><p>${esc(b.text)}</p>${b.recs.length ? `<p class="brief-recs">Sources: ${recButtons(b.recs)}</p>` : ''}</div></article>`).join('')}
   <div class="cls-banner cls-ts">TOP SECRET//SI//TK//NOFORN</div></div></div>`;
   const sel = cableById(cableSel) && progress.cables.find(x => x.id === cableSel);
-  return `<div class="pad">${header('COMMUNICATIONS CENTER / CABLE TRAFFIC', 'Cables')}${tabs}<div class="cable-split"><div class="cable-list">${got.map(x => `<button data-cable="${x.id}" class="${x.id === cableSel ? 'on' : ''}${x.read ? '' : ' unread'}"><span class="prec ${precCss(x.c.prec)}">${x.c.prec}</span><b>${esc(x.c.subj)}</b><small>${esc(x.c.from)} · ${zAt(x.at).slice(0, 5)} Z</small></button>`).join('') || '<p class="muted">No cables yet.</p>'}</div>
+  return `<div class="pad">${header('COMMUNICATIONS CENTER / CABLE TRAFFIC', 'Cables')}${tabs}<p class="muted small">Cables are short official messages from the stations on the network, in telegram style. The first word says how urgent it is: ROUTINE, PRIORITY, IMMEDIATE, FLASH (most urgent). FM is the sender, SUBJ the subject, BT marks where the text starts and ends. New ones arrive every few minutes; Related opens the records a cable mentions.</p><div class="cable-split"><div class="cable-list">${got.map(x => `<button data-cable="${x.id}" class="${x.id === cableSel ? 'on' : ''}${x.read ? '' : ' unread'}"><span class="prec ${precCss(x.c.prec)}">${x.c.prec}</span><b>${esc(x.c.subj)}</b><small>${esc(x.c.from)} · ${zAt(x.at).slice(0, 5)} Z</small></button>`).join('') || '<p class="muted">No cables yet.</p>'}</div>
  <div class="cable-view">${sel ? cableHtml(cableById(cableSel), sel) : '<p class="muted">Select a cable to read it.</p>'}</div></div></div>`;
 }
 function cableHtml(c, x) {

@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #49 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #51 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -44,6 +44,14 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - Badge & Door Log on the phone: help and the picked swipe sit above the plan.
 - Rewrote meta and AI-sounding lines (app intros in `js/views.js`, several call and message lines). The changed call lines have new voice clips.
 - Not yet reviewed line by line: the 225 record bodies in `js/data/archive.js` and the Handbook pages.
+
+## Clarity pass (PR #51)
+
+- **Mission Control** (`missionApp()` in `js/views.js`) is now the objectives screen: the job, the win condition, case rank and what the next rank opens, then `guideTasking()`. Induction ends by opening it.
+- **First-visit cards:** `content(id)` in `js/app.js` is `appIntro(id) + appBody(id)`. `appIntro` (end of `js/guide.js`) shows `guideHow[id]` until **Got it** adds the id to `progress.intros`. Skipped ids: `INTRO_SKIP`.
+- `guideHow` in `js/data/guide.js` was rewritten in plain words for every app (cables, desks, precedence, read-ins, squawk, guard, AOS/LOS…). Background screens say so.
+- The Vault lists the sealed records (`sealedList()` in `js/views.js`). Brief, Cables and the Watchfloor have one-line explanations.
+- More AI-sounding lines rewritten (records' "leading explanation" assessments, AEGIS-9 answers, sealed annexes). No call lines changed, so no new voice clips.
 
 ## Next (pick one)
 

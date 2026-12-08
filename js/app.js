@@ -623,7 +623,9 @@ function explorer(folder = 'Secure Drive (S:)') {
 }
 const spec = rows => rows.map(([k, v]) => `<div class="spec"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
 const header = (l, t) => `<div class="label">${l}</div><h2>${t}</h2>`;
-function content(id) {
+// every app's window body: a first-visit 'what is this' card (js/guide.js), then the app itself
+const content = id => (typeof appIntro === 'function' ? appIntro(id) : '') + appBody(id);
+function appBody(id) {
   switch (id) {
     case 'security':
       return securityApp();
@@ -835,14 +837,14 @@ function aiAnswer(q) {
   }
   if (st && /janus|clock|silent|4-11|47-8|housekeeper/.test(q))
     return st >= 3
-      ? 'AEGIS-9: JANUS is not forecasting. It transcribes input 212, channel 03, and stamps each line at the time channel 03 gives. I cannot tell you what sends channel 03.'
+      ? 'AEGIS-9: JANUS does not forecast. It writes down input 212, channel 03, and stamps each line with the time channel 03 gives. I cannot tell you what sends channel 03.'
       : 'AEGIS-9: Root audit 0x00 attributes the 660-second offset to the archive time service, which takes its time from the legacy JANUS instance in Sublevel 4, room 4-11. I cannot reach that room. I note that my own clock reads the same as the archive clock.';
   if (st >= 2 && /channel|03|undertow|awake|lantern|hale/.test(q))
     return 'AEGIS-9: Channel 03 is a 4.218 kHz carrier from beneath the 1984 station. It has been on the air since at least 1989. I would prefer not to listen to it.';
   if (/signal|anom|nightglass|uap/.test(q))
-    return 'AEGIS-9: Unusual reports share timing inconsistencies. Calibration error and clock synchronization are leading explanations. An unidentified signal is not proof of exotic technology.';
+    return 'AEGIS-9: Most odd reports here have a clock problem in common. A bad calibration or a drifting clock explains most of them. A signal nobody can name is still just a signal.';
   if (/rumor|conspir|moon|cern|haarp/.test(q))
-    return 'AEGIS-9: The rumor archive separates unsupported claims from verified observations. None of the exotic claims are established by these records.';
+    return 'AEGIS-9: The Rumors app keeps what people claim apart from what someone actually saw. None of the wilder claims is backed by a record here.';
   if (/hardware|system|spec|gpu/.test(q))
     return 'AEGIS-9: K-17 links a dual-EPYC 384-core CPU node to an eight-B200 accelerator system and a distributed NVMe storage fabric. Live load figures come from the local monitor bus.';
   if (/aegis/.test(q))
@@ -1168,19 +1170,6 @@ document.addEventListener('click', e => {
       case 'residue':
         $('#residue').classList.remove('hidden');
         break;
-      case 'run-mission': {
-        let p = w.querySelector('#missionProgress'),
-          log = w.querySelector('#missionLog');
-        if (p) {
-          p.style.width = '100%';
-          log.innerHTML =
-            '14:12:08Z — Archive imagery indexed<br>14:13:44Z — Acoustic trace received<br>14:14:00Z — Clock offset matched<br><span class="green">14:14:02Z — Correlation complete / REVIEW FLAGGED</span>';
-          b.textContent = 'Sequence complete ✓';
-          b.disabled = true;
-          toast('NIGHTGLASS CORRELATION COMPLETE');
-        }
-        break;
-      }
       case 'cooling-test': {
         let x = w.querySelector('#coolingStatus');
         if (x)

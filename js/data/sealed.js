@@ -41,12 +41,12 @@ const sealed = [
     size: '212 KB',
     subject: "NIGHTGLASS seabed station / commander's log, final week",
     photos: ['nightglass-rov-2', 'eq-ng-station'],
-    body: "Recovered from the North Annex by L. Orlov on 2031-01-27. Personal log of Cmdr. R. Hale, station chief of NIGHTGLASS Station LANTERN, a crewed seabed listening post (1984–1991). From 1989 the station's deepest hydrophone, channel 03, picked up a narrowband carrier at 4.218 kHz rising from below the seabed. The carrier repeats on a 660-second cycle. In 1990 the crew noticed that each cycle's modulation matched the station's own microphone recordings of the NEXT cycle. Channel 03 was not echoing the station. It was describing it, eleven minutes early.",
+    body: "Recovered from the North Annex by L. Orlov on 2031-01-27. Personal log of Cmdr. R. Hale, station chief of NIGHTGLASS Station LANTERN, a crewed seabed listening post (1984–1991). From 1989 the station's deepest hydrophone, channel 03, picked up a narrowband carrier at 4.218 kHz rising from below the seabed. The carrier repeats on a 660-second cycle. In 1990 the crew noticed that each cycle's modulation matched the station's own microphone recordings of the NEXT cycle. Channel 03 was describing the station eleven minutes before things happened.",
     evidence:
       "Handwritten log, 41 pages; tape index for channel 03 (every reel labelled '4.218'); crew roster; flooding report INC-034.",
     assessment:
       "Hale's crew tested it for two years and could not break it. On 1991-03-09 channel 03 carried the sound of a hull breach in module C. The crew evacuated. The breach happened eleven minutes later. Nobody was hurt. The Directorate closed the station, called it an ordinary flood and left the tapes in the North Annex.",
-    lore: 'Hale never decided what was transmitting. His last theory: nothing was transmitting. Channel 03 was simply hearing the future, the way a hydrophone hears a ship before you can see it.',
+    lore: 'Hale never decided what was transmitting. His last theory: nothing was transmitting. Channel 03 was hearing the future, the way a hydrophone hears a ship before you can see it.',
     annex:
       "Final entry, 1991-03-14: 'Written on the surface. We left the station's power cell running. I do not know what is down there and I have stopped guessing. If anyone ever splices into channel 03 again, they will want the frequency. It is on every tape label.' — R. Hale",
     related: ['OC-118', 'AR-053', 'AR-065', 'INC-034', 'PR-121', 'EQ-302']
@@ -70,8 +70,8 @@ const sealed = [
     evidence:
       'Input table; forecast-weight history 2027–2031; HOUSEKEEPER-11 job definition; acoustic modem log (SG-213).',
     assessment:
-      'By mid-2028 JANUS gave input 212 a forecast weight of 97%. Every other input combined is worth 3%. JANUS is not forecasting. It is transcribing channel 03 and stamping each line at the time channel 03 says it will happen. That is why it is always right, and why the offset is always 660 seconds.',
-    lore: 'HOUSEKEEPER-11 does more than re-sync clocks. Every 660 seconds it sends an acknowledgement packet down the acoustic modem to the seabed. JANUS is not just listening to channel 03. It is answering.',
+      'By mid-2028 JANUS gave input 212 a forecast weight of 97%. Every other input combined is worth 3%. JANUS does not forecast anything. It writes down what channel 03 says and stamps each line with the time channel 03 gives for it. That is why it is always right, and why the offset is always 660 seconds.',
+    lore: 'HOUSEKEEPER-11 also sends an acknowledgement packet down the acoustic modem to the seabed every 660 seconds. JANUS answers channel 03 as well as listening to it.',
     annex:
       "Change note on input 212, dated 2031-01-26, the day root audit 0x00 was commissioned: 'Input 03 content now structured. Operator-readable.' Listen on the Signal Intercept console.",
     related: ['BP-004', 'INC-021', 'SG-213', 'SG-223', 'AN-025', 'EQ-401']
