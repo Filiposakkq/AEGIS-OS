@@ -1,4 +1,4 @@
-// Data for js/radar.js: Range Control, the air picture over Outpost VANTA-3 and the coast.
+// Data for js/radar.js: Air Watch, the air picture over Outpost VANTA-3 and the coast.
 // The scope is a 100 × 100 box with VANTA-3 in the middle; one unit is 1.33 nautical miles.
 // Tier 1 of the facility controls; tier 2 is Site Control (js/site.js), the later tiers are listed in RADAR_TIERS and not built yet.
 
@@ -25,6 +25,7 @@ const RADAR_KINDS = {
   clutter: { name: 'Anomalous propagation off the coast (clutter)', cls: 'clutter', acts: ['log'] },
   stray: { name: 'Light aircraft, lost, no flight plan', cls: 'light', acts: ['log'], radio: true },
   drone: { name: 'Small drone heading for the airfield', cls: 'drone', acts: ['intercept'] },
+  spoof: { name: 'Drone with a copied airliner transponder', cls: 'drone', acts: ['intercept'] },
   veil: { name: 'R-4808 test vehicle (compartmented)', cls: 'test', acts: ['log'] },
   ghost: { name: 'A track filed eleven minutes before it flew', cls: 'unknown', acts: ['report'] }
 };
@@ -46,20 +47,53 @@ const RADAR_ACTS = [
   ['report', 'Report to Security', 'For what should not be possible.']
 ];
 // spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
-const RADAR_MIX = { civil: 30, mil: 14, balloon: 8, clutter: 12, stray: 11, drone: 9, veil: 12, ghost: 3 };
+const RADAR_MIX = { civil: 30, mil: 14, balloon: 8, clutter: 12, stray: 11, drone: 7, spoof: 5, veil: 12, ghost: 3 };
 const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
 const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
-const RADAR_RADIO = {
-  civil: c =>
-    `${c}, maintaining flight level ${c.length % 2 ? 'three seven zero' : 'three five zero'}, on the airway. Good day.`,
-  mil: c => `${c}, working SABLE, flight level one five zero block, will remain in the area.`,
-  stray: () => 'Cessna four-kilo-delta… sorry, I think I am lost. Turning north now, back to the coast.',
-  none: () => '(Guard frequency. No reply.)'
+// Guard frequency: what each kind of track says, and what you can say back: [you, reply, effect].
+// effect: turn = a lost pilot turns away (dealt with); lie = it has just contradicted the radar.
+const RADAR_TALK = {
+  civil: c => ({
+    open: `${c}, flight level ${c.length % 2 ? 'three seven zero' : 'three five zero'}, on J-19. Go ahead.`,
+    opts: [
+      ['Roger, continue on the airway.', 'Continuing. Good day.', ''],
+      ['Confirm your altitude.', 'Steady at our level. Good day.', '']
+    ]
+  }),
+  mil: c => ({
+    open: `${c}, working SABLE, flight level one five zero block.`,
+    opts: [
+      ['Roger, remain within SABLE.', 'Wilco.', ''],
+      ['Say intentions.', 'Forty minutes more in the area, then home to VANTA-3.', '']
+    ]
+  }),
+  stray: () => ({
+    open: 'Cessna four-kilo-delta… I am a bit lost. Somewhere over the coast, I think. Can you help?',
+    opts: [
+      [
+        'Turn left heading three three zero, follow the coast north, stay clear of R-4808.',
+        'Left three three zero, following the coast. Thank you very much.',
+        'turn'
+      ],
+      ['You are clear, continue present heading.', 'Continuing. Thanks.', ''],
+      ['Squawk 7700 and land at VANTA-3.', 'Land at… a military field? I would rather not. Continuing.', '']
+    ]
+  }),
+  spoof: c => ({
+    open: `${c}, flight level three seven zero, on J-19. Good day.`,
+    opts: [
+      ['Confirm altitude. I show you at six hundred feet.', 'Affirm. Flight level three seven zero.', 'lie'],
+      ['Roger, continue.', 'Good day.', '']
+    ]
+  })
 };
+const RADAR_NO_REPLY = '(Guard frequency. No reply.)';
+// The VANTA-3 alert pair: how fast it flies and turns, how long it can stay up (scope seconds), and how close counts
+const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4 };
 // R-4808 is hot for six minutes, cold for six
 const RADAR_HOT_MS = 360000;
 const RADAR_TIERS = [
-  ['1', 'Airspace', 'Range Control over VANTA-3 and the coast.', 1],
+  ['1', 'Airspace', 'Air Watch over VANTA-3 and the coast.', 1],
   ['2', 'K-17 site', 'Doors and lockdown, cameras, power and generator, Sublevel 4 air, the time service.', 2],
   ['3', 'Other sites', 'VANTA-3 runway and hangar doors, North Relay links, KESTREL and the SKATE-4 ROV.', 3],
   ['4', 'Major actions', 'Site-wide lockdown, evacuation, cutting JANUS off the clocks.', 4]
@@ -169,8 +203,8 @@ storyMessages.push({
   wait: 4,
   msg: [
     'VANTA-3',
-    'Range Control is yours',
+    'Air Watch is yours',
     'AE-021',
-    'K-17 watches the air over VANTA-3 for us from tonight. Most of what you see is airliners on J-19 and our trainers in SABLE. When R-4808 is hot, whatever is inside it is not your business. Anything heading for my runway is. Check the plans and the notices before you scramble anyone. — O. Kade, Site Chief'
+    'You passed the check ride. K-17 watches the air over VANTA-3 for us from tonight. Most of what you see is airliners on J-19 and our trainers in SABLE. When R-4808 is hot, whatever is inside it is not your business. Anything heading for my runway is. Check the plans and the notices before you scramble anyone. — O. Kade, Site Chief'
   ]
 });

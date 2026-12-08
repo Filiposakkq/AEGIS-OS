@@ -1,5 +1,5 @@
-// Site Control (tier 2): rank gate, taking the desk, alarms right/wrong/missed, escape routes, op-47-8 undoing
-// your lock on 4-11, the generator test, camera skew, score.
+// Site Control (tier 2): rank gate, taking the desk, alarms right/wrong/missed, escape routes, people refused at a
+// locked door, breakers, op-47-8 undoing your lock on 4-11, the generator test, camera skew, score.
 const { chromium } = require('playwright');
 (async () => {
   const [, , url, w, h, out = __dirname + '/out'] = process.argv;
@@ -30,6 +30,7 @@ const { chromium } = require('playwright');
   await p.evaluate(() => {
     closeWindow(windows.get('site'));
     progress.rank = 2;
+    Q('site').done = true;
     openApp('site');
   });
   await p.waitForTimeout(600);
@@ -43,7 +44,6 @@ const { chromium } = require('playwright');
     p.evaluate(
       ([kind, act]) => {
         const a = siteSpawn(kind);
-        siteTab = 'alarms';
         siteDraw(true);
         windows.get('site').querySelector(`[data-sal="${a.id}"][data-sact="${act}"]`).click();
         return a.res.ok;
@@ -74,6 +74,37 @@ const { chromium } = require('playwright');
     }),
     'locking an escape route is an infraction'
   );
+  // a locked door turns people back
+  ok(
+    await p.evaluate(() => {
+      const pr = sitePeople[0];
+      siteLock('D-04', true);
+      const d = doors.find(x => x.id === 'D-04');
+      Object.assign(pr, { x: d.x, y: d.y, path: [{ x: d.x, y: d.y, door: 'D-04', to: 'ARCHIVE' }] });
+      sitePeopleTick(Date.now());
+      siteLock('D-04', false);
+      return (
+        siteSwipes[0].door === 'D-04' &&
+        !siteSwipes[0].ok &&
+        pr.room !== 'ARCHIVE' &&
+        siteDoorState('D-04') === 'denied'
+      );
+    }),
+    'locked door refuses a badge'
+  );
+  // opening a vital feeder is an infraction
+  ok(
+    await p.evaluate(() => {
+      const n = progress.infractions.length;
+      siteBreaker('Archive vault');
+      const a = progress.infractions.length === n;
+      siteBreaker('Archive vault');
+      siteBreaker('Hall C (compute)');
+      siteBreaker('Hall C (compute)');
+      return a && progress.infractions.length === n + 1 && !progress.site.brk['Hall C (compute)'];
+    }),
+    'cutting Hall C is an infraction, the archive is not'
+  );
   // op-47-8 releases your lock on 4-11
   ok(
     await p.evaluate(() => {
@@ -99,7 +130,8 @@ const { chromium } = require('playwright');
   // camera skew is shown once Sublevel 4 is known, and flagging it calls Rusk
   await p.evaluate(() => {
     progress.doorFlags.push('a-voss');
-    siteTab = 'doors';
+    siteSelD = 'CAM-10';
+    siteLvl = 4;
     siteDraw(true);
   });
   ok(await p.evaluate(() => /\+660\.0 s/.test(windows.get('site').textContent)), 'CAM-10 runs 660 s ahead');
@@ -111,6 +143,13 @@ const { chromium } = require('playwright');
       siteDraw(true);
     }, t);
     ok(await p.evaluate(() => !!windows.get('site').querySelector('.st-table')), t + ' tab draws');
+    if (t === 'power') {
+      ok(
+        await p.evaluate(() => !!windows.get('site').querySelector('.sp-power [data-sbrk]')),
+        'power diagram has breakers'
+      );
+      if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-site-power.png' });
+    }
   }
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

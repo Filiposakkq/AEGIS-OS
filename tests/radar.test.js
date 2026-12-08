@@ -1,4 +1,5 @@
-// Range Control and the Evidence Board's Case tab: tracks, right and wrong calls, consequences, evidence cards.
+// Air Watch and the Evidence Board's Case tab: tracks, right and wrong calls, radio talk, the alert pair, flight strips,
+// consequences, evidence cards.
 const { chromium } = require('playwright');
 (async () => {
   const [, , url, w, h, out = __dirname + '/out'] = process.argv;
@@ -20,6 +21,7 @@ const { chromium } = require('playwright');
   await p.evaluate(() => {
     closeWindow(windows.get('radar'));
     progress.rank = 1;
+    Q('air').done = true;
     openApp('radar');
   });
   await p.waitForTimeout(1500);
@@ -34,7 +36,7 @@ const { chromium } = require('playwright');
     p.evaluate(
       ([kind, cls, act, prep]) => {
         const t = rdSpawn(kind);
-        if (prep === 'radio') rdRadio(t);
+        if (prep === 'radio') (rdRadio(t), rdTalk(t, 0));
         rdSel = t.id;
         refreshApp('radar');
         const w = windows.get('radar');
@@ -45,7 +47,29 @@ const { chromium } = require('playwright');
       [kind, cls, act, prep]
     );
   o.civil = await decide('civil', 'airliner', 'log');
-  o.drone = await decide('drone', 'drone', 'intercept');
+  // a right intercept launches the alert pair; it counts once the pair catches the drone
+  o.launch = (await decide('drone', 'drone', 'intercept')) === undefined;
+  o.drone = await p.evaluate(() => {
+    const pr = rdPair(),
+      tg = rdTracks.find(x => x.id === pr.target);
+    Object.assign(pr, { x: tg.x + 1, y: tg.y });
+    rdTick();
+    return tg.res?.ok && pr.gone;
+  });
+  o.spoof = await p.evaluate(() => {
+    const t = rdSpawn('spoof');
+    rdRadio(t);
+    rdTalk(t, 0);
+    return t.lied && t.talk.some(([w]) => w === 'note');
+  });
+  // strips: a new track sits in Pending; the arrow moves it to Watching
+  o.strip = await p.evaluate(() => {
+    const t = rdSpawn('civil');
+    refreshApp('radar');
+    const w = windows.get('radar');
+    w.querySelector(`[data-rbay="${t.id}"]`).click();
+    return t.bay === 'watch' && !!w.querySelector(`[data-bay="watch"] [data-strip="${t.id}"]`);
+  });
   o.strayRadio = await decide('stray', 'light', 'log', 'radio');
   o.strayNoRadio = !(await decide('stray', 'light', 'log'));
   const inf0 = await p.evaluate(() => progress.infractions.length);
@@ -71,7 +95,7 @@ const { chromium } = require('playwright');
     rdSel = t.id;
     refreshApp('radar');
     windows.get('radar').querySelector('[data-rradio]').click();
-    return /Good day/.test(windows.get('radar').querySelector('.rd-say')?.textContent || '');
+    return /J-19/.test(windows.get('radar').querySelector('.rd-talk')?.textContent || '');
   });
   // pin the track to the board as evidence
   await p.evaluate(() => windows.get('radar').querySelector('[data-evpin]').click());

@@ -1,0 +1,147 @@
+// Qualification for the facility desks (Air Watch, Site Control). Reaching the rank is not enough:
+// pass the training simulator, sign the duty read-in, then fly a check ride under a mentor.
+// The desks ask qualMode(k): 'rank' (not yet), 'gate' (the steps screen), 'sim', 'ride' or 'live'.
+// In 'sim' and 'ride' the desks run as normal but report each graded call to qualScore() instead of
+// counting it, and nothing they do has consequences. Data: js/data/quals.js.
+
+Object.assign(progress, { qual: {} }, { ...progress });
+const Q = k =>
+  (progress.qual[k] ||= {
+    streak: 0,
+    simOn: false,
+    sim: false,
+    read: false,
+    ans: {},
+    ride: null,
+    rideNext: 0,
+    done: false
+  });
+function qualMode(k) {
+  const d = QUALS[k],
+    q = Q(k);
+  if (progress.rank < d.rank) return 'rank';
+  if (q.done) return 'live';
+  if (q.ride) return 'ride';
+  if (q.simOn) return 'sim';
+  return 'gate';
+}
+// the desk runs (tracks move, alarms arrive) in these modes
+const qualRuns = k => ['sim', 'ride', 'live'].includes(qualMode(k));
+const qualStep = k => {
+  const q = Q(k);
+  return q.done ? 4 : !q.sim ? 1 : !q.read ? 2 : 3;
+};
+// one graded call while training or on the check ride
+function qualScore(k, ok) {
+  const d = QUALS[k],
+    q = Q(k),
+    m = qualMode(k);
+  if (m === 'sim') {
+    q.streak = ok ? q.streak + 1 : 0;
+    toast(ok ? `SIMULATOR: RIGHT · ${q.streak} of ${d.sim} in a row` : 'SIMULATOR: WRONG · streak reset');
+    if (q.streak >= d.sim) {
+      Object.assign(q, { sim: true, simOn: false, streak: 0 });
+      pushAlert('TRAINING', `${d.name} simulator passed. Next: the duty read-in.`);
+      qualReset(k);
+    }
+  } else if (m === 'ride') {
+    q.ride.n++;
+    if (ok) q.ride.ok++;
+    toast(`CHECK RIDE: ${ok ? 'RIGHT' : 'WRONG'} · ${q.ride.n} of ${d.ride}`);
+    if (q.ride.n >= d.ride) {
+      const pass = q.ride.ok >= d.rideOk;
+      logAccess('QUAL', `${d.name} check ride ${pass ? 'PASSED' : 'FAILED'} ${q.ride.ok}/${q.ride.n}`, {
+        src: d.mentorName
+      });
+      q.ride = null;
+      if (pass) {
+        q.done = true;
+        storyEvent(k === 'air' ? 'radar:issued' : 'site:issued');
+      } else {
+        q.rideNext = Date.now() + QUAL_RETRY_MS;
+        pushAlert(
+          d.mentorName.split(',')[0],
+          `Not this time: ${d.rideOk} of ${d.ride} right is the standard. Try again in ten minutes.`
+        );
+      }
+      qualReset(k);
+    }
+  }
+  save();
+}
+// clear the desk between modes so training traffic never reaches the live watch
+function qualReset(k) {
+  if (k === 'air') {
+    rdTracks = [];
+    rdSel = null;
+    RD().on = qualRuns('air');
+    if (RD().on) rdStart();
+  } else {
+    siteAlarms = [];
+    ST().on = qualRuns('site');
+    if (ST().on) siteStart();
+  }
+  refreshApp(QUALS[k].app);
+}
+function qualBanner(k) {
+  const d = QUALS[k],
+    q = Q(k),
+    m = qualMode(k);
+  if (m === 'sim')
+    return `<div class="ql-banner sim"><b>TRAINING SIMULATOR</b><span>${q.streak} of ${d.sim} right in a row. Nothing here is real.</span><button data-qstop="${k}">Leave</button></div>`;
+  if (m === 'ride')
+    return `<div class="ql-banner ride"><b>CHECK RIDE · ${esc(d.mentorName.split(',')[0])} watching</b><span>${q.ride.n} of ${d.ride} calls, ${q.ride.ok} right. ${d.rideOk} needed.</span></div>`;
+  return '';
+}
+function qualGate(k) {
+  const d = QUALS[k],
+    q = Q(k),
+    st = qualStep(k),
+    wait = Math.max(0, Math.ceil((q.rideNext - Date.now()) / 60000));
+  const step = (n, t, x) =>
+    `<li class="${st > n ? 'done' : st === n ? 'now' : ''}"><b>${st > n ? '✓' : n}. ${t}</b><small>${x}</small></li>`;
+  const quiz = d.q
+    .map(
+      (x, i) =>
+        `<div class="ql-q"><p>${esc(x.q)}</p>${x.a.map((a, j) => `<button data-qans="${k}:${i}:${j}" class="${q.ans[i] === j ? (j === x.ok ? 'ok' : 'bad') : ''}">${esc(a)}</button>`).join('')}</div>`
+    )
+    .join('');
+  const allRight = d.q.every((x, i) => q.ans[i] === x.ok);
+  const body =
+    st === 1
+      ? `<p>Fake traffic, real procedures. Get <b>${d.sim} right in a row</b>; a wrong call starts the count again.</p><button class="action" data-qsim="${k}">Start the simulator</button>`
+      : st === 2
+        ? `<div class="ql-brief"><div class="label">DUTY READ-IN · ${esc(d.officer)}</div>${d.brief.map(p => `<p>${esc(p)}</p>`).join('')}<h4>Rules</h4><ul>${d.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h4>Check your understanding</h4>${quiz}<button class="action" data-qsign="${k}" ${allRight ? '' : 'disabled'}>Sign and be read in</button></div>`
+        : `<p>${esc(d.mentorName)} watches your next <b>${d.ride} calls</b> on the live desk. ${d.rideOk} right passes. While they watch, they catch your mistakes before anyone else does.</p><button class="action" data-qride="${k}" ${wait ? 'disabled' : ''}>${wait ? `Retry in ${wait} min` : 'Start the check ride'}</button>`;
+  return `<div class="pad ql-gate">${header('QUALIFICATION', d.name)}<p>Your rank allows ${esc(d.name)}. Before it is yours:</p><ol class="ql-steps">${step(1, 'Training simulator', `${d.sim} right in a row`)}${step(2, 'Duty read-in', d.officer)}${step(3, 'Check ride', `${d.rideOk} of ${d.ride} with ${esc(d.mentorName.split(',')[0])} watching`)}</ol>${body}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qsim],[data-qstop],[data-qans],[data-qsign],[data-qride]');
+  if (!b) return;
+  const x = b.dataset,
+    k = (x.qsim || x.qstop || x.qans || x.qsign || x.qride).split(':')[0],
+    d = QUALS[k],
+    q = Q(k);
+  if (x.qsim) Object.assign(q, { simOn: true, streak: 0 });
+  else if (x.qstop) q.simOn = false;
+  else if (x.qans) {
+    const [, i, j] = x.qans.split(':').map(Number);
+    q.ans[i] = j;
+    if (j !== d.q[i].ok) toast('NOT QUITE. READ THE RULES AGAIN.');
+    save();
+    return refreshApp(d.app);
+  } else if (x.qsign) {
+    q.read = true;
+    logAccess('READ-IN', d.name + ' duty', { src: 'SECURITY OFFICE' });
+    toast('READ IN: ' + d.name.toUpperCase());
+  } else if (x.qride) {
+    if (Date.now() < q.rideNext) return;
+    q.ride = { n: 0, ok: 0 };
+    pushAlert(d.mentorName.split(',')[0], `I am watching your desk. ${d.ride} calls. Take your time.`);
+  }
+  save();
+  qualReset(k);
+});
+// saves that already held a desk before qualification existed keep it
+if (progress.radarIssued) Q('air').done = true;
+if (progress.siteIssued) Q('site').done = true;

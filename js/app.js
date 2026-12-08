@@ -192,7 +192,7 @@ const apps = {
   typelab: ['Type Lab', 'typelab'],
   ach: ['Hypothesis Matrix', 'ach'],
   induct: ['Induction', 'induct'],
-  radar: ['Range Control', 'radar'],
+  radar: ['Air Watch', 'radar'],
   site: ['Site Control', 'rack']
 };
 
@@ -241,7 +241,7 @@ const shortName = {
   typelab: 'Type Lab',
   ach: 'ACH',
   induct: 'Induction',
-  radar: 'Range',
+  radar: 'Air',
   site: 'Site'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
