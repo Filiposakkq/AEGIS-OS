@@ -8,7 +8,8 @@ Read this first in a new chat. Last updated after PR #47 (all work merged into `
 - Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Air Watch**, **Site Control** and **Outstations** (tiers 1–3 of the facility controls, each behind a qualification: simulator, read-in, check ride; Site Control has a blueprint floor plan with doors in the walls and a one-line power diagram; every diagram zooms and pans via `js/zoom.js`, and on a phone the side pane is a bottom sheet), save backup files, a hint when you are stuck, room tone per app, handbook.
 - Tests: `node tests/run.js` (Playwright, Chromium). `story` also checks every record link points to a real record.
 - Timers in `js/*.js` start with `every(fn, ms)` (in `js/sound.js`), not a top-level `setInterval`: a timer that fires before `js/app.js` has loaded crashes on its globals.
-- Live copy: the claude.ai artifact (multi-file). Publish only the changed served files (not `tests/`, `docs/`, `tools/`, `README.md`).
+- Live copy: the claude.ai artifact (multi-file), slug `ae4b5430-a806-4f61-9c35-14529e5cf347`, live version `1796724882-7208` after PR #47 (read it with `get_artifact` before publishing; read mode is owner). Publish only the changed served files (not `tests/`, `docs/`, `tools/`, `README.md`) with `publish_files` in patch mode.
+- The full test run takes several minutes: start it in the background and wait on its output file.
 
 ## Images
 
@@ -19,6 +20,14 @@ Read this first in a new chat. Last updated after PR #47 (all work merged into `
 
 Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines play the browser's speech voice until clips are made:
 `node tools/voices/collect.js > lines.json`, then `python3 tools/voices/make.py lines.json <model dir>` (setup in the header of `make.py`; get the Kokoro model from the kokoro-onnx GitHub releases, Hugging Face may be blocked). On phones every clip must go through the shared `vox` element in `js/sound.js`, or only the first line plays.
+
+## Diagrams (PR #47)
+
+- Floor plan data: `SITE_PLAN` in `js/data/site.js`, per level. Rooms are `[name, number, x, y, w, h, furniture, air zone, door, waypoints]`; doors are `[id, x, y, h|v|hatch, swing ±1, room it opens into]` and must sit on a wall line (a test checks). Drawing and walkers: `js/siteplan.js`; power one-line: `js/sitepower.js`.
+- Zoom: `zpAttrs(name, x0, y0, W, H)` on the `<svg>` plus `zpCtl(name)` after it, inside `.zp-wrap` (`js/zoom.js`). Redraw in place (update attributes) where possible so the view and CSS transitions survive; a full redraw keeps the zoom by name.
+- Taps on a zoomable diagram must be `click` handlers (a drag swallows the click); convert screen points with `zpPoint(svg, x, y)`.
+- Airfield geometry is fixed: runway x 15–145, y 40–50 (`outOnRwy` in `js/out.js`) and the vehicle paths in `OUT_VEH`. Move them together or the out tests fail.
+- Loose ends: no separate door close-up view (zoom in instead); the phone bottom sheet's fold-down handle was not tried on a real device; a few labels touch at some zoom levels (D-10 label and its camera on Sublevel 4).
 
 ## Conventions
 
@@ -32,5 +41,6 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 
 1. **Facility tier 4** (major actions: site lockdown, evacuation, cutting JANUS off the clocks). Gate it with a `QUALS` entry in `js/data/quals.js`; copy the shape of `js/out.js`. KESTREL and the SKATE-4 ROV were left out of tier 3 on purpose (the user was unsure).
 2. **Morning briefing read aloud.**
-3. The ideas in `docs/IDEAS.md`: the 15:00Z ending, the log that knows what you will do.
-4. Czech translation.
+3. **Diagram polish:** a door close-up panel (reader, swipe, bolt) when a door is selected; Badge & Door Log's floor plan in `js/intel.js` still uses the old style.
+4. The ideas in `docs/IDEAS.md`: the 15:00Z ending, the log that knows what you will do.
+5. Czech translation.
