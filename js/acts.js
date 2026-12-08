@@ -1,5 +1,5 @@
-// The acts: between sealed records the story sends you to a station, in tier order, and H. Arendt (your second
-// approver) will not co-sign the next record until the act is done. The final act is the 15:00Z switch-off of room 4-11.
+// The acts: between sealed records the story sends you to a station, in tier order, and H. Arendt keeps a Review
+// hold on the next record until the act is done. The final act is the 15:00Z switch-off of room 4-11.
 // Messages: act-* and fin-* in js/data/story.js. Shown in Mission Control (actHtml) and the NEXT chip (taskList).
 // Loaded after js/world.js: it uses the stations (radar, site, out, cmd, kes), the field trip and the Board.
 
@@ -135,11 +135,11 @@ const ACTS = [
 const actDone = a => !!ACT().done[a.id];
 const actCur = () => ACTS.find(a => isOpen(a.after) && !actDone(a));
 const actStep = a => a.steps.findIndex(s => !s[1]());
-// unlockSealed asks this: the second approver waits for the act before the record
+// unlockSealed asks this: the Review hold stays on the record until the act before it is done
 function actBlock(id) {
   const a = ACTS.find(x => x.before === id && !actDone(x) && isOpen(x.after));
   return a
-    ? `ACCESS DENIED: ${id} needs a second approver.\nH. Arendt will not co-sign until ${a.name} is done.\nNEXT: ${a.steps[Math.max(0, actStep(a))][0]}. See Mission Control.`
+    ? `ACCESS DENIED: ${id} is under an Independent Review hold.\nH. Arendt lifts it when ${a.name} is done.\nNEXT: ${a.steps[Math.max(0, actStep(a))][0]}. See Mission Control.`
     : '';
 }
 
@@ -158,7 +158,7 @@ function actHtml() {
   if (a.id === 'watch' && x.fc && !x.fcOk)
     extra = `<p class="small">Petrov’s forecast: squawk <b class="mono">${x.fc.sq}</b> at <b>${zAtMin(x.fc.at)}</b>. ${x.fc.at > Date.now() ? Math.ceil((x.fc.at - Date.now()) / 60000) + ' min to go. Stay on the watch.' : 'Due now: watch the scope.'}</p>`;
   if (a.id === 'blackout' && i === 3)
-    extra = `<p class="small">Who was at a Hall C terminal while the lights were out?</p><p>${['rusk', 'petrov', 'quill', 'orlov'].map(w => `<button data-actwho="${w}">${esc(person(w)?.name || w)}</button>`).join(' ')}</p>`;
+    extra = `<p class="small">Who was at a Hall C terminal while the lights were out?</p><p>${['rusk', 'petrov', 'quill', 'orlov'].map(w => `<button class="act-ans" data-actwho="${w}">${esc(person(w)?.name || w)}</button>`).join(' ')}</p>`;
   if (a.id === 'final' && i === 2)
     extra = `<p><button class="action" data-actgo>Start the switch-off</button> <span class="small">A five-minute countdown to 15:00Z.</span></p>`;
   if (a.id === 'final' && x.off && !x.t0)
@@ -198,6 +198,19 @@ document.addEventListener('click', e => {
   rdGrade = function (t, ...r) {
     g(t, ...r);
     if (t.fc) ACT().fcOk = true;
+  };
+}
+// Act 1: Petrov's forecast stays on the Air Watch screen until the track has come and been dealt with
+{
+  const qb = qualBanner;
+  qualBanner = k => {
+    const x = ACT();
+    return (
+      qb(k) +
+      (k === 'air' && actCur()?.id === 'watch' && x.fc && !x.fcOk
+        ? `<div class="act-fc"><b>PETROV’S FORECAST</b> squawk <span class="mono">${x.fc.sq}</span> at ${zAtMin(x.fc.at)} · ${x.fc.at > Date.now() ? Math.ceil((x.fc.at - Date.now()) / 60000) + ' min' : 'due now: watch the scope'}</div>`
+        : '')
+    );
   };
 }
 // Act 3: the unlisted line under the North Relay route table

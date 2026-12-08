@@ -75,7 +75,7 @@ Opening 0x00 is the first answer, not the last. The sealed chain 0x01–0x03 exp
 9. **2031-01-28:** Once the player reaches 0x02, channel 03 sends Morse: **AWAKE**. Room 4-11 is due to be powered down at **15:00Z**. Channel 03 has already transcribed what happens at 15:00Z, and JANUS has sealed that line.
 
 ### What stays unexplained (the crack)
-What is sending channel 03, and what happens at 15:00Z. Hale's last theory was that nothing is sending: channel 03 simply *hears* the future. Nothing in the archive should confirm or deny that. Arendt's last message makes the point: if channel 03 keeps transmitting after 4-11 loses power, JANUS was never the one keeping it alive.
+What is sending channel 03. Hale's last theory was that nothing is sending: channel 03 simply *hears* the future. Nothing in the archive confirms or denies that. The final act settles only one thing: at 15:00Z room 4-11 goes dark and **channel 03 keeps transmitting**, so JANUS was never what kept it alive; JANUS was only listening. The KESTREL dive finds Hale's station in module C with the NIGHTGLASS lamp still lit after 47 years and the hydrophone still taking power from somewhere. Who or what is on the other end stays open.
 
 ### What the staff know
 - **Lena Orlov** (archivist) keeps a **paper ledger** because JANUS can only rewrite digital timestamps. She writes notes in blue pencil.
@@ -94,6 +94,20 @@ Progress is saved in the browser. Messages arrive in Secure Comms as the player 
 | 0x01 | `unlock 0x01 lantern` | Orlov's message: the station's call sign is painted on the hull. Open the second NIGHTGLASS photo (`nightglass-rov-2`, e.g. from OC-118 or EQ-302) and press **Enhance**: "NGS LANTERN". |
 | 0x02 | `unlock 0x02 4218` | Hale's log: the frequency is on every tape label (AR-065). Also shown on Signal Intercept (4.218 kHz). Rusk's message: digits only. |
 | 0x03 | `unlock 0x03 awake` | After 0x02, **Signal Intercept → Listen to channel 03** plays Morse and flashes a lamp: AWAKE. |
+
+### The acts (js/acts.js)
+
+Between sealed records the story sends the player to a station, in tier order. Arendt keeps an **Independent Review hold** on the next record until the act is done (the Terminal says so). Mission Control shows the act's steps, the NEXT chip names the step, and AEGIS-9 points at it.
+
+| Act | Between | Station | What happens |
+|---|---|---|---|
+| 1 · The forecast | 0x00 → 0x01 | Air Watch | Petrov calls in a squawk and a time; eleven real minutes later a track with that squawk appears. Deal with it. |
+| 2 · The blackout | 0x01 → 0x02 | Site Control | Mains trip while you hold the station; put G1 on the board. The Access Log shows Petrov exporting from WS-031 in the dark. Name her. |
+| 3 · The relay | 0x02 → 0x03 | Outstations | The VANTA-3 field trip (all three places), then trace the unlisted NG-CH03 line on the North Relay: K-09 → North Relay → Hall C → room 4-11. |
+| 4 · The inquiry | 0x02 → 0x03 | Site Command | Quill's leak inquiry: qualify on Site Command (Petrov checks you out), sit the polygraph (it now asks whether you answer to anyone outside the Directorate), rebuild the 1991 shred page, and make the Petrov choice. |
+| Final · 15:00Z | after 0x03 | Survey Control | Qualify on Survey Control, put all five stations on watch, start the switch-off (five minutes). At 15:00Z room 4-11 goes dark, channel 03 keeps sending, and SKATE-4 dives to module C: hold outside (the lamp, seen clearly) or fly in (the tether parts, the ROV stays with the lamp). |
+
+The endings follow the final act: Sato on the dive, Arendt's report (her tone depends on how much of the Evidence Board you proved), channel 03 at 15:11Z, then the Board and Arendt on your Petrov choice. Site Command and Survey Control open at case rank INVESTIGATOR so the acts can be reached.
 
 Passphrases ignore case, spaces and punctuation; "NGS LANTERN" and "4.218 kHz" also work. A wrong passphrase prints the hint. 0x03 is written when it is opened, stamped from the live clock, so it always "knows" the moment the player reads it.
 

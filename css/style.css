@@ -15120,7 +15120,7 @@ button.note-item:hover {
 #nextChip {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 420px;
+  max-width: min(380px, 30vw);
   margin: 0 10px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -15225,4 +15225,27 @@ mark.clue {
   padding: 1px 8px;
   margin: 2px 2px 0 0;
   cursor: pointer;
+}
+.act-fc {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px dashed #ff6d1f;
+  font-size: 12.5px;
+}
+.act-fc b {
+  color: #ff6d1f;
+  margin-right: 6px;
+  letter-spacing: 0.06em;
+}
+.act-ans {
+  border: 1px solid #ff6d1f88;
+  background: #1b1a19;
+  color: inherit;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin: 0 6px 6px 0;
+  cursor: pointer;
+}
+.act-ans:hover {
+  border-color: #ff6d1f;
 }

@@ -7,17 +7,18 @@
 // rank: case rank index. desk: issued once that desk's qualification can start (rank, earlier desk, read-in).
 // comp: needs a read-in. stage: appears with the story (sealed records restored); never explained in advance.
 // story: also issued, whatever the rank, once this many sealed records are restored (the story needs it then).
+// after: issued only once this many sealed records are restored, so ANALYST does not hand out ten apps at once.
 const APP_ISSUE = {
   imagery: { rank: 1 },
   compare: { rank: 1 },
   signals: { rank: 1 },
-  satellite: { rank: 1 },
-  map: { rank: 1 },
-  feed: { rank: 1 },
-  doors: { rank: 1 },
-  hardware: { rank: 1 },
-  server: { rank: 1 },
-  taskman: { rank: 1 },
+  satellite: { rank: 1, after: 1 },
+  map: { rank: 1, after: 1 },
+  feed: { rank: 1, after: 1 },
+  doors: { rank: 1, after: 2 },
+  hardware: { rank: 1, after: 2 },
+  server: { rank: 1, after: 2 },
+  taskman: { rank: 1, after: 2 },
   tapes: { comp: 'NIGHTGLASS' },
   radar: { desk: 'air' },
   network: { rank: 2 },

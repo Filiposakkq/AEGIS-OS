@@ -102,7 +102,7 @@ const storyMessages = [
       'REVIEW',
       'Stand one watch',
       null,
-      'Petrov on the night watch says her channel 03 board names aircraft before the radar sees them, eleven minutes early. If that is true, it is the whole case. If not, she is a believer and nothing more. I need a witness who is not on the K-17 roster: you. Qualify on Air Watch, take the watch and wait for her call. I am your second approver for the sealed records, and I will not co-sign 0x01 until you have seen this yourself. — H. Arendt'
+      'Petrov on the night watch says her channel 03 board names aircraft before the radar sees them, eleven minutes early. If that is true, it is the whole case. If not, she is a believer and nothing more. I need a witness who is not on the K-17 roster: you. Qualify on Air Watch, take the watch and wait for her call. I have put a Review hold on 0x01, and I will lift it once you have seen this yourself. — H. Arendt'
     ]
   },
   {
@@ -113,7 +113,7 @@ const storyMessages = [
       'REVIEW',
       'You saw it',
       null,
-      'You handled a track eleven minutes after Petrov named it, to the minute and the squawk. Nobody on the floor could have known it was coming. I will co-sign 0x01. — H. Arendt'
+      'You handled a track eleven minutes after Petrov named it, to the minute and the squawk. Nobody on the floor could have known it was coming. The hold on 0x01 is lifted. — H. Arendt'
     ]
   },
   {
@@ -135,7 +135,7 @@ const storyMessages = [
       'REVIEW',
       'WS-031',
       null,
-      'Petrov was at WS-031 in the dark, copying something to removable media while the UPS held. She told Quill she was saving her forecast before the battery ran out. It is a reasonable answer. I will co-sign 0x02. — H. Arendt'
+      'Petrov was at WS-031 in the dark, copying something to removable media while the UPS held. She told Quill she was saving her forecast before the battery ran out. It is a reasonable answer. The hold on 0x02 is lifted. — H. Arendt'
     ]
   },
   {
@@ -179,7 +179,7 @@ const storyMessages = [
       'REVIEW',
       'The last record',
       null,
-      'Quill has her polygraph results and Site Command has its duty officer. Whatever happened between you and Petrov, I do not need to know it. I will co-sign 0x03. — H. Arendt'
+      'Quill has her polygraph results and Site Command has its duty officer. Whatever happened between you and Petrov, I do not need to know it. The hold on 0x03 is lifted. — H. Arendt'
     ]
   },
   {

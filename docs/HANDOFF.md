@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #63 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #65 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -108,6 +108,13 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Records:** all 206 bodies in `js/data/archive.js` rewritten in plain, fuller language (spoiler gating unchanged). Not rewritten: equipment sheets (`js/data/equipment.js`) and the sealed records.
 - **Calmer screen:** a NEXT chip shows the first open task (`nextChip` in `js/guide.js`; tap for Mission Control; hidden on a phone while an app is open); at most two toasts at once (`pushAlert`); Mission Control's desk and ladders fold (`.fold`).
 - Three new Petrov lines voiced (313 clips).
+
+## Batch 9: the acts, the final act, a playtest pass (PR #65)
+
+- **Acts** (`js/acts.js`, messages `act-*`/`fin-*` in `js/data/story.js`, table in `docs/LORE.md`): a station task between each sealed record, enforced by a Review hold in `unlockSealed` (`actBlock`). `progress.act` = `{ done, t, fc, fcOk, bo, boOk, who, trace, off, t0, dive }`. Shown in Mission Control (`actHtml`), the NEXT chip and AEGIS-9 hints. Hooks wrap `rdGrade`, `outRouteHtml`, `kesGrade` and `qualBanner`. The Board endings now wait for the final act.
+- **Final act:** five-minute countdown to 15:00Z, room 4-11 goes dark, channel 03 keeps sending, the KESTREL dive to module C. CMD_RANK and KES_RANK are now 3 (INVESTIGATOR). The polygraph asks `p-board`.
+- **Playtest fixes (PC and phone):** the NEXT chip sits in the taskbar or under the phone status strip; only newly issued apps get the dot; ANALYST's ten apps arrive over the story (`after` in `APP_ISSUE`); an issued app's toast says what to try; investigations list only issued apps; induction rings only Quill's call and says the phone way to open the Handbook and lock; Mission Control leads with stats, the act and the tasking (who you are and the job fold, the side menu opens a fold); the medal card no longer has a toast on top.
+- **Records:** KEY FACTS box (`keyFacts` in `js/records.js`: gist, what it points to, the clues), recurring clues highlighted (`CLUES`, `clueMark` inside `linkIds`) and tappable to search, related records first in the sidebar, lighter watermark. Search is full text with a snippet, title hits first.
 
 ## Next (pick one)
 

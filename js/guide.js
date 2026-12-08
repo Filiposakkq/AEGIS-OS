@@ -294,7 +294,7 @@ function taskList() {
       T('Finish your induction', `Step ${progress.induct.i + 1} of ${inductSteps.length}: ${inductCur().t}.`, 'induct'),
     n(() => actCur() && actStep(actCur()) >= 0) &&
       T(
-        `${actCur().name}: ${actCur().steps[actStep(actCur())][0]}`,
+        `${actCur().name.split(' · ')[0]}: ${actCur().steps[actStep(actCur())][0]}`,
         actCur().steps[actStep(actCur())][3],
         actCur().steps[actStep(actCur())][2]
       ),
@@ -403,7 +403,8 @@ function taskList() {
     T('Microfiche Reader', 'Find the frame that is out of order.', 'fiche', !!progress.ficheFound),
     T('Case Closure', 'File your memo to the Review.', 'closure', !!progress.closure)
   ];
-  return { now, duties, inv };
+  // only investigations whose app you hold: the rest arrive with your rank
+  return { now, duties, inv: inv.filter(x => n(() => appIssued(x.app), true)) };
 }
 // The first hour: a short path through the core loop, shown until every step is done
 function firstHour() {

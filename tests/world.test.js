@@ -192,7 +192,7 @@ const { chromium } = require('playwright');
       const w = ms => new Promise(r => setTimeout(r, ms));
       // the inquiry (act 4) waits for 0x03: the polygraph, the shreds, Site Command and the choice (made above)
       progress.act = { done: { watch: true, blackout: true, relay: true }, t: {} };
-      const blocked = unlockSealed('0x03', 'awake').includes('second approver');
+      const blocked = unlockSealed('0x03', 'awake').includes('Review hold');
       await w(1200);
       const chip = taskList().now.filter(Boolean)[0]?.t.startsWith('Act 4');
       Object.assign(Q('cmd'), { done: true });
@@ -221,7 +221,7 @@ const { chromium } = require('playwright');
       await w(1300);
       return blocked && chip && open4 && ACT().dive === 'held' && ACT().done.final;
     }),
-    'the acts: Arendt will not co-sign until the station work is done; the 15:00Z switch-off and the dive end it'
+    'the acts: a Review hold until the station work is done; the 15:00Z switch-off and the dive end it'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-world.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
