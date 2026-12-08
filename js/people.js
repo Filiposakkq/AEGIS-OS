@@ -68,6 +68,17 @@ function staffEntries(hours = 3) {
     if (h % 3 === 0) continue;
     const at = t + ((h >>> 4) % slot);
     if (at > now) continue;
+    if (spyExporting() && h % 13 === 1) {
+      out.push({
+        at,
+        u: 'petrov',
+        a: 'EXPORT',
+        o: 'FCST-' + (100 + (h % 900)),
+        src: 'K17-WS-031',
+        flag: 'Export to removable media'
+      });
+      continue;
+    }
     if (stage() >= 1 && h % 17 === 0) {
       out.push({
         at: at + 660000,
@@ -158,7 +169,8 @@ function dossier(p) {
    ...(p.self
      ? [
          ['Case rank', ranks[progress.rank].name],
-         ['Duty grade', DUTY[dutyGrade()].name]
+         ['Duty grade', DUTY[dutyGrade()].name],
+         ...(spyOut() ? [['Works for', 'The Board (on no Directorate list). Arendt does not know.']] : [])
        ]
      : []),
    ...(Object.values(QUALS).some(d => d.mentor === p.id) ? [['As your mentor', trustWord(trustOf(p.id))]] : []),

@@ -40,7 +40,7 @@ const score = () =>
   ['radar', 'site', 'out', 'cmd', 'kes'].reduce((s, k) => s + Math.min(40, (progress[k]?.ok || 0) * 2), 0);
 // the same rule in words, for the Case File and Mission Control
 const SCORE_RULE =
-  '1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted, and 2 per right call on a facility desk (up to 40 per desk).';
+  '1 point per record read, 15 per sealed record, 8 per image finding, 12 per board theory, 10 per case accepted, and 2 per right call on a station (up to 40 per station).';
 // what rank i needs: [text, met] for each requirement
 function rankNeed(i) {
   const k = ranks[i],

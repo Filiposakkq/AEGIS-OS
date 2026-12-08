@@ -131,7 +131,7 @@ document.addEventListener('click', e => {
   if (b) mySwipe(b.dataset.myswipe);
 });
 
-// ---------- the field trip: the supply flight to VANTA-3 (Outstations, live desk) ----------
+// ---------- the field trip: the supply flight to VANTA-3 (Outstations, live station) ----------
 const TRIP_FLY_MS = 60000;
 const TRIP_SPOTS = [
   {
@@ -194,3 +194,68 @@ document.addEventListener('click', e => {
   refreshApp('out');
 });
 every(() => TRIP().st === 'fly' && windows.has('out') && refreshApp('out'), 5000);
+
+// ---------- the second layer: you work for the Board (messages in js/data/story.js, spy-*) ----------
+// After the reveal (third sealed record) you choose what happens to Petrov, the leak: expose, poison or confront.
+const spyOut = () => progress.got.includes('spy-reveal');
+const SPY_CHOICES = [
+  [
+    'expose',
+    'Expose her',
+    'Tell Quill. Petrov is arrested and the leak stops for good. Quill takes over as your Site Command mentor.'
+  ],
+  [
+    'poison',
+    'Poison her leak',
+    'Say nothing. The Board swaps her exports for forecasts that never come true, so nobody can act on a real one. She keeps her job.'
+  ],
+  ['confront', 'Confront her', 'Talk to her alone on the night shift. If she stops, nobody else ever needs to know.']
+];
+function spyApply() {
+  if (progress.spy === 'expose')
+    Object.assign(QUALS.cmd, { mentor: 'quill', mentorName: 'D. Quill, Special Security Officer (acting)' });
+}
+spyApply();
+function spyBox() {
+  if (!spyOut()) return '';
+  const c = SPY_CHOICES.find(x => x[0] === progress.spy);
+  if (c)
+    return `<div class="winbox spy"><div class="label">THE BOARD · PETROV</div><p>You chose: <b>${esc(c[1])}</b>. ${esc(c[2])}</p></div>`;
+  return `<div class="winbox spy"><div class="label">THE BOARD · YOUR CALL</div><p>Petrov is leaking channel 03 forecasts to open forums, because she believes people should hear them. Timea waits for your call. It cannot be undone.</p>${SPY_CHOICES.map(([k, t, d]) => `<p><button class="action" data-spy="${k}">${t}</button> <span class="small">${esc(d)}</span></p>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-spy]');
+  if (!b || progress.spy || !spyOut()) return;
+  progress.spy = b.dataset.spy;
+  spyApply();
+  logAccess('BOARD', 'Petrov: ' + progress.spy, { src: 'A-7742-06' });
+  save();
+  storyEvent('spy:' + progress.spy);
+  refreshApp('mission');
+});
+// Petrov's night exports in the Access Log, from the third sealed record until you stop her
+const spyExporting = () => stage() >= 2 && progress.spy !== 'expose' && progress.spy !== 'confront';
+// the forum posts in the Rumour database
+const SPY_RUMORS = [
+  [
+    '“The Night Forecast” posts',
+    'Forecasts of real events, posted hours before they happen. Source unknown. Under review.',
+    'Forecasts of real events, posted hours before they happen. Since the third week of the audit every one has been wrong; the forums have moved on.'
+  ],
+  [
+    'K-17 “eleven minutes” leak',
+    'Posts claim a northern Directorate node hears the future eleven minutes early. Under review.',
+    'Posts claim a northern Directorate node hears the future eleven minutes early. Treated on the forums as a hoax since the forecasts stopped coming true.'
+  ]
+];
+const rumorList = () =>
+  stage() < 2
+    ? rumors
+    : [
+        ...rumors,
+        ...SPY_RUMORS.map(([t, a, b]) =>
+          progress.spy === 'poison'
+            ? [t, 'FALSE CLAIM', b, null]
+            : [t, progress.spy ? 'STOPPED' : 'UNVERIFIED', a, null]
+        )
+      ];

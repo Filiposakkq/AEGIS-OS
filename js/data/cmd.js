@@ -57,7 +57,7 @@ const CMD_SIT = {
   },
   veil: {
     title: 'Hangar 2 alarm at VANTA-3',
-    text: 'An intrusion alarm from Hangar 2 at VANTA-3 has been relayed to this desk. Hangar 2 is IRON VEIL.',
+    text: 'An intrusion alarm from Hangar 2 at VANTA-3 has been relayed to this station. Hangar 2 is IRON VEIL.',
     right: 'report',
     why: 'IRON VEIL is not ours. Report it; a K-17 lockdown does nothing at VANTA-3.',
     w: 2

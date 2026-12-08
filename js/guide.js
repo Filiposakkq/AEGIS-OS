@@ -97,11 +97,11 @@ function guideSection(k) {
   <div class="g-cards">${[
     [
       'Case rank: the main ladder',
-      `Your standing in the investigation, from TRAINEE to REFERENCE. Points come from the work itself: ${SCORE_RULE} Each rank issues new apps and opens the next facility desk.`
+      `Your standing in the investigation, from TRAINEE to REFERENCE. Points come from the work itself: ${SCORE_RULE} Each rank issues new apps and opens the next station.`
     ],
     [
       'Duty grade: the watch ladder',
-      `What you are trusted to run. One grade for each facility desk you qualify on, always in order: Air Watch, Site Control, Outstations, Site Command, Survey Control. A desk needs its case rank and the desk before it; then you qualify with a mentor (simulator, duty read-in, check ride).`
+      `What you are trusted to run. One grade for each station you qualify on, always in order: Air Watch, Site Control, Outstations, Site Command, Survey Control. A station needs its case rank and the station before it; then you qualify with a mentor (simulator, duty read-in, check ride).`
     ],
     [
       'Clearance and read-ins',
@@ -117,11 +117,11 @@ function guideSection(k) {
     ],
     [
       'Stood down',
-      `Higher case ranks also need sealed records restored and a board theory proven, not just points. On a desk, every infraction while you are qualified is a strike: at ${STRIKES} you are stood down, your duty grade drops, and you fly a new check ride to get the desk back.`
+      `Higher case ranks also need sealed records restored and a board theory proven, not just points. On a station, every infraction while you are qualified is a strike: at ${STRIKES} you are stood down, your duty grade drops, and you fly a new check ride to get the station back.`
     ],
     [
       'Your mentors',
-      'Kade, Varga, Petrov and Sato remember how you did. Passed check rides raise their trust, failed rides and desk infractions lower it. A mentor who trusts you halves the wait before a retry; a wary one doubles it. Their personnel files show where you stand.'
+      'Kade, Varga, Petrov and Sato remember how you did. Passed check rides raise their trust, failed rides and station infractions lower it. A mentor who trusts you halves the wait before a retry; a wary one doubles it. Their personnel files show where you stand.'
     ],
     [
       'Medals and your desk',
@@ -333,22 +333,24 @@ function taskList() {
         )
     ),
     n(() => rdIssued() && !progress.radar.on) && T('Air Watch is yours', 'Take the watch over VANTA-3.', 'radar'),
-    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site desk.', 'site'),
-    n(() => outIssued() && !progress.out.on) && T('Outstations are yours', 'Take the airfield and relay desk.', 'out'),
+    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site station.', 'site'),
+    n(() => outIssued() && !progress.out.on) &&
+      T('Outstations are yours', 'Take the airfield and relay station.', 'out'),
     n(() => outIssued() && progress.out.on && outOpen().length) > 0 &&
       T(
         `${outOpen().length} outstation task${outOpen().length === 1 ? '' : 's'}`,
         'Deal with them in Outstations.',
         'out'
       ),
-    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions desk.', 'cmd'),
+    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions station.', 'cmd'),
     n(() => cmdIssued() && progress.cmd.on && cmdOpen().length) > 0 &&
       T(
         `${cmdOpen().length} situation${cmdOpen().length === 1 ? '' : 's'} on Site Command`,
         'Choose an action for each.',
         'cmd'
       ),
-    n(() => kesIssued() && !progress.kes.on) && T('Survey Control is yours', 'Take the dive desk for KESTREL.', 'kes'),
+    n(() => kesIssued() && !progress.kes.on) &&
+      T('Survey Control is yours', 'Take the dive station for KESTREL.', 'kes'),
     n(() => kesIssued() && progress.kes.on && kesOpen().length) > 0 &&
       T(
         `${kesOpen().length} situation${kesOpen().length === 1 ? '' : 's'} on Survey Control`,

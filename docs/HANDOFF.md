@@ -88,12 +88,18 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 ## Batch 7: navigation, records, the world (PR #61)
 
 - **Voices:** `tools/voices/make.py` now voices one sentence at a time with a 0.42 s pause (0.5 s after ? and !); every clip was regenerated.
-- **Navigation:** app groups in the rail, phone home and start menu fold (tap the heading; `aegis-rail-folds` in localStorage). New group FACILITY DESKS; a group with no issued apps hides its heading. The "What this is" strip is a `<details>`: open on a first visit, one tappable line after Got it.
+- **Navigation:** app groups in the rail, phone home and start menu fold (tap the heading; `aegis-rail-folds` in localStorage). New group STATIONS; a group with no issued apps hides its heading. The "What this is" strip is a `<details>`: open on a first visit, one tappable line after Got it.
 - **Who you are:** an analyst from Node K-12 seconded at Arendt's request; reports to Arendt (outside the K-17 chain). In Mission Control (`WHO_YOU_ARE` in `js/data/ladder.js`), Arendt's first message, the Handbook and your dossier.
 - **Records:** `recordWhy` (end of `js/data/archive.js`): an IN PLAIN WORDS box for the 49 records the story leans on. Figure captions under images (`figCaps` in `js/records.js`), and a reason on every cross-reference (`linkWhy`). Fixed: a record's STATUS was unreadable on paper.
 - **Medals:** `MEDALS` in `js/data/ladder.js`, awarded by `medalTick()` in `js/ladder.js` with a promotion card; shelf in Mission Control (outlines for missing ones). Rank chevrons on your badge and the lock screen (`rankPips`, `lockRank`). Career record printout from Print & Burn or Mission Control (`printCareer`); it is SECRET paper like any other.
 - **Strikes and trust** (`js/quals.js`): every desk infraction while qualified is a strike; 3 stand you down (`deskStrike`): the desk goes back to a check ride and the duty grade drops. `progress.trust[mentor]` from −5 to 5 changes the retry wait and the review's tone; shown in the mentor's personnel file.
 - **The world** (`js/world.js`): storm fronts (`stormStart`) ground the alert pair, snow the runway and raise the sea; a strike can cause a blackout (`mainsLoss`): windows off the critical bus go dark one by one until G1 is started and closed onto the board (Site Control → Power & air). Your own badge on any door reader (`mySwipe`, rules in `MY_DOORS`). Field trip to VANTA-3 from Outstations (`fieldTripHtml`): three places tied to INC-015, INC-025 and SAT-025, pinnable as FIELD NOTE evidence. Test: `tests/world.test.js`.
+- **Notifications** open what they are about (`alertGo` in `js/app.js`: issued app, mentor's station, a regex map, or a record ID), in toasts and the Notifications list. The Access Log ⚠ badge counts only flags you have not seen (`progress.accessSeen`).
+- **Stations:** the facility posts are now *stations* (ON STATION, Take the station, the STATIONS group); "desk" is only the table with your medals. Six voiced lines changed and were regenerated.
+- **Spoilers:** `LORE_AT` and `EARLY` (end of `js/data/archive.js`) hold back marginalia and swap the body of AN-025, SG-223 and FO-046 until the story reaches them.
+- **K nodes:** K-17 north (archive, watchfloor), K-12 analysis centre south, K-09 relay; in Mission Control, the Handbook, Arendt's first message and the glossary.
+- **The Board** (spy layer): see LORE.md. `spy-*` messages in `js/data/story.js`; `spyBox`, `SPY_CHOICES`, `spyApply`, `rumorList` and Petrov's exports (`spyExporting`, in `staffEntries`) in `js/world.js`/`js/people.js`. `progress.spy` = expose | poison | confront.
+- **Desk items:** `shape: 'item'` in `MEDALS` draws `art` paths; `note` replaces `how` once earned. Keepsakes (reel, Hale's photo), mentor gifts at trust ≥ 4 (Kade, Varga, Sato; Petrov's thermos after confront), secret items (envelope, second badge, Polaroid, key to 4-11). The Outstations medal id is now `flash`.
 
 ## Next (pick one)
 

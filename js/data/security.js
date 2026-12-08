@@ -210,12 +210,12 @@ const compDefs = {
     officer: 'sato',
     covers: 'Command of the survey ship KESTREL and the SKATE-4 dives at Contact 118, from K-17.',
     brief: [
-      'KESTREL is a control compartment, not a secret programme. It gives the holder command authority over the survey ship and its ROV, from the dive desk at K-17.',
-      'It is offered only to Duty Commanders already read into NIGHTGLASS: someone who has run the K-17 desks and knows what lies at Contact 118.',
+      'KESTREL is a control compartment, not a secret programme. It gives the holder command authority over the survey ship and its ROV, from the dive station at K-17.',
+      'It is offered only to Duty Commanders already read into NIGHTGLASS: someone who has run the K-17 stations and knows what lies at Contact 118.',
       'The ship has a master and a dive supervisor (E. Sato). You give them decisions; they carry them out.'
     ],
     rules: [
-      'Decisions go to the ship through the dive desk, logged, never by personal phone.',
+      'Decisions go to the ship through the dive station, logged, never by personal phone.',
       'Positions of Contact 118 and dive footage stay on the black network.',
       'The surface buoy and the old data cable are the Independent Review’s. You do not switch them off.'
     ],
@@ -228,7 +228,7 @@ const compDefs = {
       },
       {
         q: 'The crew want to switch off the buoy. Whose decision is it?',
-        a: ['The ship’s master', 'The dive desk', 'The Independent Review'],
+        a: ['The ship’s master', 'The dive station', 'The Independent Review'],
         ok: 2,
         why: 'The buoy carries channel 03 onto the black network: the Review decides.'
       }

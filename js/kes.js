@@ -1,4 +1,4 @@
-// Survey Control (app: kes), tier 5 of the facility controls: the NIGHTGLASS dive desk. KESTREL holds station over
+// Survey Control (app: kes), tier 5 of the facility controls: the NIGHTGLASS dive station. KESTREL holds station over
 // Contact 118 and flies SKATE-4 on its tether. Situations arrive (a dive window, drift, swell, tether wear, the
 // light in module C, the buoy packet, the old cable); for each you choose one action. A dive window is right to
 // launch only if the forecast on the Weather tab holds. The Dive tab is a live side view of ship, tether and wreck.
@@ -173,9 +173,9 @@ function kesApp() {
   const side = `<aside class="st-pane"><h3>Situations</h3>${n ? kesOpen().map(kesTaskHtml).join('') : '<p class="muted small">Nothing waiting.</p>'}<h3>Rules</h3><ul class="st-notes">${QUALS.kes.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></aside>`;
   const body =
     kesTab === 'log'
-      ? `<div class="st-pane"><h3>Desk log</h3><div class="rd-log">${k.log.length ? k.log.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`
+      ? `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${k.log.length ? k.log.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`
       : `<div class="sp-split"><div class="sp-left">${kesTab === 'weather' ? kesWeatherHtml() : kesDiveSvg()}</div>${side}</div>`;
-  return `<div class="radar kesst">${qualBanner('kes')}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${m === 'sim' ? 'SIMULATOR' : k.on ? 'ON DESK' : 'OFF DESK'}</b></div>${m === 'live' ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the desk' : 'Take the desk'}</button>` : ''}</div>
+  return `<div class="radar kesst">${qualBanner('kes')}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${m === 'sim' ? 'SIMULATOR' : k.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([t, nm]) => `<button data-ktab="${t}" class="${kesTab === t ? 'on' : ''}">${nm}</button>`).join('')}</div>${body}</div>`;
 }
 function kesDraw(force) {

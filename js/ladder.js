@@ -75,7 +75,7 @@ function careerHtml() {
   return `<div class="rec-outer"><div class="rec-wrap"><article class="doc"><div class="cls-banner cls-s">SECRET//NOFORN</div>
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>INDEPENDENT REVIEW · SITE K-17</small></div></div><div class="doc-ref"><b>CAREER RECORD</b><small>A-7742-06 · printed ${esc(zNow())}</small></div></div>
  <h1>OPERATOR A-7742-06</h1><div class="doc-subject">${esc(WHO_YOU_ARE)}</div>
- <table class="doc-meta2">${row('Case rank', `${progress.rank ? rankPips() : ''} ${esc(ranks[progress.rank].name)}`)}${row('Duty grade', esc(DUTY[dutyGrade()].name))}${row('Qualified on', quals.length ? quals.map(esc).join(', ') : 'No desk yet')}${row('Read into', (progress.briefed || []).length ? progress.briefed.map(esc).join(', ') : 'None')}${row('Records read', `${progress.seen.filter(isRecord).length} / ${data.length + sealed.length}`)}${row('Sealed records restored', `${stage()} / ${sealed.length}`)}${row('Board theories proven', `${(progress.theories || []).length} / ${theories.length}`)}${row('Score', score())}</table>
+ <table class="doc-meta2">${row('Case rank', `${progress.rank ? rankPips() : ''} ${esc(ranks[progress.rank].name)}`)}${row('Duty grade', esc(DUTY[dutyGrade()].name))}${row('Qualified on', quals.length ? quals.map(esc).join(', ') : 'No station yet')}${row('Read into', (progress.briefed || []).length ? progress.briefed.map(esc).join(', ') : 'None')}${row('Records read', `${progress.seen.filter(isRecord).length} / ${data.length + sealed.length}`)}${row('Sealed records restored', `${stage()} / ${sealed.length}`)}${row('Board theories proven', `${(progress.theories || []).length} / ${theories.length}`)}${row('Score', score())}</table>
  <h3>Medals and desk items</h3>${
    got.length
      ? `<div class="medal-desk">${MEDALS.filter(m => got.includes(m.id))
@@ -114,6 +114,8 @@ function medalSvg(m, got) {
     f = c => (got ? ` fill="${c}"` : line);
   if (m.shape === 'coin')
     return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"${f(a)}/><circle cx="20" cy="20" r="11"${got ? ` fill="none" stroke="${b}" stroke-width="2"` : line}/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700"${got ? ` fill="${b}"` : ' fill="#6a6560"'}>${got ? 'K17' : '?'}</text></svg>`;
+  if (m.shape === 'item')
+    return `<svg viewBox="0 0 40 40">${m.art.map((d, i) => `<path d="${d}"${f(m.c[i % 2])}/>`).join('')}</svg>`;
   if (m.shape === 'pin')
     return `<svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" rx="2"${f(b)}/><rect x="10" y="17" width="20" height="6"${f(a)}/>${got ? '' : '<text x="20" y="34" text-anchor="middle" font-size="9" fill="#6a6560">?</text>'}</svg>`;
   return `<svg viewBox="0 0 40 40"><path d="M12 2h16l-4 16h-8z"${f(a)}/><path d="M18 2h4l-1 16h-2z"${f(b)}/><circle cx="20" cy="27" r="10"${f('#d8b24a')}/>${got ? `<path d="M20 21l1.8 3.8 4.2.5-3.1 2.8.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.8 4.2-.5z" fill="${b}"/>` : '<text x="20" y="31" text-anchor="middle" font-size="10" fill="#6a6560">?</text>'}</svg>`;
@@ -122,7 +124,7 @@ function medalsHtml() {
   const have = progress.medals || [];
   return `<div class="medal-desk">${MEDALS.map(m => {
     const got = have.includes(m.id);
-    return `<div class="md-item${got ? ' got' : ''}" tabindex="0" title="${esc(m.name + ': ' + m.how)}">${medalSvg(m, got)}<b>${esc(got ? m.name : '?')}</b><small>${esc(m.how)}</small></div>`;
+    return `<div class="md-item${got ? ' got' : ''}" tabindex="0" title="${esc(m.name + ': ' + m.how)}">${medalSvg(m, got)}<b>${esc(got ? m.name : '?')}</b><small>${esc(got && m.note ? m.note : m.how)}</small></div>`;
   }).join('')}</div>`;
 }
 // award medals as they are earned; a save from before medals gets the ones it already has, quietly
@@ -134,6 +136,9 @@ function medalTick() {
       return false;
     }
   }).map(m => m.id);
+  // 'field' was once also the Outstations medal id: drop it where the field trip was not done
+  if (progress.medals?.includes('field') && !now.includes('field'))
+    progress.medals = progress.medals.filter(id => id !== 'field');
   if (!progress.medals) {
     progress.medals = now;
     return save();
@@ -207,7 +212,7 @@ function laddersHtml() {
     .join('');
   return `<div class="ladders">
  <section class="ld main"><h4>CASE RANK <em>main ladder</em></h4><p class="muted small">Your standing in the investigation. Score ${s}: read records, restore sealed records, prove theories, win cases.</p><ol>${caseL}</ol></section>
- <section class="ld"><h4>DUTY GRADE</h4><p class="muted small">One grade for each facility desk you qualify on, in order. Each desk also needs a case rank.</p><ol>${dutyL}</ol></section>
+ <section class="ld"><h4>DUTY GRADE</h4><p class="muted small">One grade for each station you qualify on, in order. Each station also needs a case rank.</p><ol>${dutyL}</ol></section>
  <section class="ld"><h4>CLEARANCE</h4><p class="muted small">TOP SECRET // SCI is how secret. Each read-in opens one compartment: what you may see inside it.</p><ol>${clrL}<li class="ld-rung done base"><i></i><div><b>TOP SECRET // SCI</b><small>Your clearance, Level 5</small></div></li></ol></section>
 </div>`;
 }
@@ -258,7 +263,7 @@ function suspendShow(k) {
     `<div id="promo" class="promo suspend" role="status" aria-live="polite"><div class="pr-card">
  <small>DUTY GRADE · ${esc(d.name.toUpperCase())}</small>
  <b class="pr-name">STOOD DOWN</b><span class="pr-stamp" aria-hidden="true">SUSPENDED</span>
- <p>Three infractions on ${esc(d.name)}. Your duty grade is now ${esc(DUTY[dutyGrade()].name)}. Fly a new check ride with ${esc(d.mentorName.split(',')[0])} to get the desk back.</p>
+ <p>Three infractions on ${esc(d.name)}. Your duty grade is now ${esc(DUTY[dutyGrade()].name)}. Fly a new check ride with ${esc(d.mentorName.split(',')[0])} to get the station back.</p>
  <div class="pr-btns"><button data-promo="ladders">See your ladders</button><button class="action" data-promo="ok">Continue</button></div>
  </div></div>`
   );

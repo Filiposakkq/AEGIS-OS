@@ -112,7 +112,14 @@ function vaultApp() {
 }
 
 function rumorsApp() {
-  return `<div class="pad">${header('INTELLIGENCE ANALYSIS / OPEN-SOURCE RUMOR INDEX', 'Conspiracy Tracking Database')}<p class="muted">Rumours people keep asking the Directorate about. Being listed here does not make one true. Tap a subject to read the assessment.</p><table class="table"><thead><tr><th>Subject</th><th>Status</th></tr></thead><tbody>${rumors.map((r, i) => `<tr data-rumor="${i}" style="cursor:pointer"><td>${esc(r[0])}</td><td style="color:${r[1] === 'THEORETICAL' ? '#d8b772' : '#d69a88'}">[${r[1]}]</td></tr>`).join('')}</tbody></table><div class="winbox" id="rumorDetail" style="padding:10px;background:#22201f;margin-top:10px;color:#c8c6c3">Select a subject to view its assessment.</div></div>`;
+  return `<div class="pad">${header('INTELLIGENCE ANALYSIS / OPEN-SOURCE RUMOR INDEX', 'Conspiracy Tracking Database')}<p class="muted">Rumours people keep asking the Directorate about. Being listed here does not make one true. Tap a subject to read the assessment.</p><table class="table"><thead><tr><th>Subject</th><th>Status</th></tr></thead><tbody>${rumorList()
+    .map(
+      (r, i) =>
+        `<tr data-rumor="${i}" style="cursor:pointer"><td>${esc(r[0])}</td><td style="color:${r[1] === 'THEORETICAL' ? '#d8b772' : '#d69a88'}">[${r[1]}]</td></tr>`
+    )
+    .join(
+      ''
+    )}</tbody></table><div class="winbox" id="rumorDetail" style="padding:10px;background:#22201f;margin-top:10px;color:#c8c6c3">Select a subject to view its assessment.</div></div>`;
 }
 
 function feedApp() {
@@ -178,10 +185,10 @@ function missionApp() {
   const r = progress.rank,
     nx = ranks[r + 1];
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
- <div class="winbox"><div class="label">WHO YOU ARE</div><p>${esc(WHO_YOU_ARE)} <button class="rec-link" data-person="me">Your dossier ›</button></p></div>
+ <div class="winbox"><div class="label">WHO YOU ARE</div><p>${esc(WHO_YOU_ARE)} <button class="rec-link" data-person="me">Your dossier ›</button></p></div>${spyBox()}
  <div class="winbox"><div class="label">THE JOB</div><p>Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
  <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
- <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>, the main ladder: it issues new apps and opens the facility desks. Qualifying on a desk raises your <b>duty grade</b>, and read-ins at the Security Office open compartments. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
+ <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>, the main ladder: it issues new apps and opens the stations. Qualifying on a station raises your <b>duty grade</b>, and read-ins at the Security Office open compartments. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
  <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
  ${nx ? `<p class="small"><b>Next: ${esc(nx.name)}.</b> ${esc(rankNeedTxt(r + 1))}</p>` : ''}<p class="muted small">${SCORE_RULE}</p>
  <div class="g-sec">${guideTasking()}</div>

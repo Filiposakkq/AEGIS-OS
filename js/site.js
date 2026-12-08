@@ -1,4 +1,4 @@
-// Site Control (app: site), tier 2 of the facility controls: the K-17 site desk. A live plan of the site:
+// Site Control (app: site), tier 2 of the facility controls: the K-17 site station. A live plan of the site:
 // staff walk between rooms and badge through doors, doors open, close and lock, alarms flash where they
 // happen. Tap a door to lock or release it, a camera to check its clock. The power page is a one-line
 // diagram with breakers you can open; the generator test runs along its lines. Some of it answers back.
@@ -68,7 +68,7 @@ function siteInfraction(what) {
   logAccess('INFRACTION', 'Site Control', { src: 'SECURITY OFFICE', flag: what });
   storyEvent('infraction:' + progress.infractions.length);
 }
-// a wrong move with consequences on the live desk; in training it is just a wrong call
+// a wrong move with consequences on the live station; in training it is just a wrong call
 function siteFault(what, ev) {
   if (!siteIssued()) return qualScore('site', false, what + '.');
   ST().bad++;
@@ -126,7 +126,7 @@ function siteAir(zone, d) {
 // op-47-8 puts back what you took from 4-11
 function siteOverride(what) {
   siteLog(what, false, 'op-47-8');
-  logAccess('SITE', what, { src: 'K17-SL4-11', flag: 'Not from this desk' });
+  logAccess('SITE', what, { src: 'K17-SL4-11', flag: 'Not from this station' });
   pushAlert('SITE CONTROL', what + ' (account op-47-8).');
   storyEvent('site:override');
 }
@@ -277,7 +277,7 @@ function siteTimeHtml() {
  <tr><th>Archive clock</th><td>${stage() >= 1 ? 'LC-11 (k17-sl4-11)' : 'source not listed'}</td><td class="bad">+660.000 s</td></tr></table>
  <p class="muted small">Takes its time from the archive clock: record stamps, Air Watch's radar clock${sl4Known() ? ', CAM-09 and CAM-10' : ''}.</p>
  <div class="toolbar"><button data-sdisc>Discipline the archive clock from the site master</button></div><p class="muted small">${SITE_TIERS_NOTE}</p>
- <h3>Desk log</h3><div class="rd-log">${
+ <h3>Station log</h3><div class="rd-log">${
    ST().log.length
      ? ST()
          .log.map(
@@ -299,7 +299,7 @@ function siteApp() {
     ['time', 'Time & log']
   ];
   const s = ST();
-  return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${m === 'sim' ? 'SIMULATOR' : s.on ? 'ON DESK' : 'OFF DESK'}</b></div>${m === 'live' ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the desk' : 'Take the desk'}</button>` : ''}</div>
+  return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-stab="${k}" class="${siteTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
  ${{ power: sitePowerHtml, time: siteTimeHtml }[siteTab]?.() || sitePlanTab()}</div>`;
 }

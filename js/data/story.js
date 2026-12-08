@@ -92,5 +92,105 @@ const storyMessages = [
       '0x03',
       'We cut power to 4-11 at 15:00Z as planned. If you are reading this at any time after that, and channel 03 is still transmitting, then it was never JANUS keeping it alive. — H. Arendt'
     ]
+  },
+  // ---------- the second layer: you work for the Board (js/world.js spy*). Hints, the burn, the reveal, your choice ----------
+  {
+    id: 'spy-pay',
+    on: 'unlock:0x00',
+    wait: 90,
+    msg: [
+      'K-12 PAYROLL',
+      'Northern allowance approved',
+      null,
+      'Your Northern allowance for this posting has been approved and paid. Approving authority: THE BOARD, standing order 4. No action is needed. This is an automated message from K-12 Payroll.'
+    ]
+  },
+  {
+    id: 'spy-timea-1',
+    on: 'unlock:0x01',
+    wait: 60,
+    msg: [
+      'WATCHFLOOR',
+      'If anyone asks',
+      null,
+      "If anyone on the floor asks about your K-12 paperwork, send them to me first. Don't ask me why yet. And eat something. — Timea"
+    ]
+  },
+  {
+    id: 'spy-burn',
+    on: 'unlock:0x02',
+    wait: 75,
+    msg: [
+      'UNREGISTERED',
+      'We know what you are',
+      null,
+      'You are not from K-12. Nobody at K-12 has heard of you. Ask Arendt who pays your Northern allowance. People have a right to hear what channel 03 says. Stay out of the way. — a friend of channel 03'
+    ]
+  },
+  {
+    id: 'spy-reveal',
+    on: 'unlock:0x02',
+    wait: 140,
+    msg: [
+      'WATCHFLOOR',
+      'Your cover is gone',
+      null,
+      'Your cover is burned, so I will say it plainly. I work for the Board too, and I am your backup. I have been since your first day. The Board is the group above the Directorate. It is not on any list. It sent you because someone is copying channel 03 forecasts off K-17 and posting them on open forums, hours before they come true. Foreign services read those forums. The exports run at night from a Hall C terminal. It is Petrov. Nobody pays her: she believes the world has a right to hear channel 03. Look at her EXPORT lines in the Access Log and the forum posts in the Rumour database, then choose what we do in Mission Control. Your call. Arendt does not know about us. Keep it that way. — Timea'
+    ]
+  },
+  {
+    id: 'spy-expose',
+    on: 'spy:expose',
+    wait: 20,
+    msg: [
+      'SECURITY',
+      'A. Petrov',
+      null,
+      'Anja Petrov was stopped at 02:10Z at a Hall C terminal with a forecast on removable media. She did not resist. She asked me to tell you she understands. Until further notice I am your Site Command mentor. — D. Quill'
+    ]
+  },
+  {
+    id: 'spy-poison',
+    on: 'spy:poison',
+    wait: 20,
+    msg: [
+      'WATCHFLOOR',
+      'Done',
+      null,
+      'Done. From tonight her exports are swapped at the terminal for forecasts that never come true. Her readers will stop trusting the posts within a week, so nobody acts on a real one, and she keeps her job and never finds out. It is the kindest of the three. — Timea'
+    ]
+  },
+  {
+    id: 'spy-confront',
+    on: 'spy:confront',
+    wait: 30,
+    msg: [
+      'NIGHT WATCH',
+      'You could have told Quill',
+      null,
+      'You could have handed me to Quill. You did not. I have stopped. The drive went in the burn bag tonight. I still think people deserve to know what channel 03 says, but not like this, and not to whoever reads those forums. The thermos on your desk is mine. Night shifts are long. — A. Petrov'
+    ]
+  },
+  {
+    id: 'spy-board',
+    on: 'unlock:0x03',
+    wait: 70,
+    msg: [
+      'THE BOARD',
+      'Posting extended',
+      null,
+      'Agent. Your work at K-17 is noted. Your posting is extended. Channel 03 is still transmitting, and someone has to listen to it who will not sell or post what it says. That is you now. Timea stays with you. — The Board'
+    ]
+  },
+  {
+    id: 'spy-arendt',
+    on: 'unlock:0x03',
+    wait: 150,
+    msg: [
+      'REVIEW',
+      'Your file',
+      null,
+      'A small thing. Your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+    ]
   }
 ];

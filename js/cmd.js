@@ -24,7 +24,7 @@ const cmdIssued = () => cmdMode() === 'live';
 const cmdOpen = () => cmdTasks.filter(t => !t.res);
 const cmdSit = t => (t.kind === 'lockfire' ? CMD_FIRE_LOCKED : CMD_SIT[t.kind]);
 const cmdAct = k => CMD_ACTS.find(a => a[0] === k);
-// the clock cut is permanent on the live desk; in training it is pretend
+// the clock cut is permanent on the live station; in training it is pretend
 const cmdCut = () => (cmdIssued() ? CM().cut : cmdTrainCut);
 
 // ---------- the code card: 5 × 5 two-letter groups, a new card each UTC day ----------
@@ -218,7 +218,7 @@ function cmdTaskHtml(t) {
 }
 function cmdLogHtml() {
   const L = CM().log;
-  return `<div class="st-pane"><h3>Desk log</h3><div class="rd-log">${L.length ? L.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`;
+  return `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${L.length ? L.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`;
 }
 function cmdApp() {
   const m = cmdMode();
@@ -241,7 +241,7 @@ function cmdApp() {
       : cmdTab === 'card'
         ? cmdCardHtml()
         : `<div class="sp-split"><div class="sp-left">${cmdTab === 'clocks' ? cmdClockSvg() : cmdSiteSvg()}</div>${side}</div>`;
-  return `<div class="radar cmdst">${qualBanner('cmd')}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${m === 'sim' ? 'SIMULATOR' : c.on ? 'ON DESK' : 'OFF DESK'}</b></div>${m === 'live' ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the desk' : 'Take the desk'}</button>` : ''}</div>
+  return `<div class="radar cmdst">${qualBanner('cmd')}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${m === 'sim' ? 'SIMULATOR' : c.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, nm]) => `<button data-ctab="${k}" class="${cmdTab === k ? 'on' : ''}">${nm}</button>`).join('')}</div>${body}</div>`;
 }
 function cmdDraw(force) {

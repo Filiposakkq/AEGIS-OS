@@ -257,7 +257,7 @@ const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock,
 const appGroups = [
   ['INTELLIGENCE', ['brief', 'archive', 'explorer', 'imagery', 'signals', 'tapes', 'fiche', 'tech', 'rumors']],
   ['OPERATIONS', ['mission', 'watch', 'feed', 'satellite', 'map', 'doors', 'sync', 'network', 'comms', 'phone']],
-  ['FACILITY DESKS', ['radar', 'site', 'out', 'cmd', 'kes']],
+  ['STATIONS', ['radar', 'site', 'out', 'cmd', 'kes']],
   [
     'CASEWORK',
     [
@@ -404,7 +404,8 @@ function alertGo(title, msg) {
     const hit = Object.entries(apps).find(([, [n]]) => msg.startsWith(n));
     if (hit) return hit[0];
   }
-  const mentor = typeof QUALS !== 'undefined' && Object.values(QUALS).find(d => title.startsWith(d.mentorName.split(',')[0]));
+  const mentor =
+    typeof QUALS !== 'undefined' && Object.values(QUALS).find(d => title.startsWith(d.mentorName.split(',')[0]));
   if (mentor) return mentor.app;
   const g = ALERT_GO.find(([re]) => re.test(title));
   if (g) return g[1];
@@ -428,7 +429,7 @@ function pushAlert(title, msg) {
   const n = document.createElement('div'),
     go = alertGo(title, msg);
   n.className = 'mini-alert' + (go ? ' go' : '');
-  if (go) Object.assign(n.dataset, { go }), (n.title = 'Open');
+  if (go) (Object.assign(n.dataset, { go }), (n.title = 'Open'));
   n.innerHTML = `<b>${esc(title)}</b><div>${esc(msg)}</div><small>${time()}${go ? ' · tap to open' : ''}</small>`;
   f.append(n);
   setTimeout(() => n.remove(), 5200);
@@ -547,7 +548,8 @@ function openFile(id) {
         })
         .join('')}</div>`
     : '';
-  const sealedFile = !!sealedRec(f.id);
+  const sealedFile = !!sealedRec(f.id),
+    early = EARLY[f.id] && stage() < EARLY[f.id].at ? EARLY[f.id] : {}; // before the story explains it
   const filed =
     f.id === '0x00'
       ? f.date + ' / ' + new Date(Date.now() - 660000).toISOString().slice(11, 19) + ' Z'
@@ -578,10 +580,10 @@ function openFile(id) {
  <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${recordWhy[f.id] ? `<div class="doc-why"><b>IN PLAIN WORDS</b> ${linkIds(recordWhy[f.id])}</div>` : ''}
  <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
- <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(f.body) : f.body)}</div>${specs}
+ <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(early.body || f.body) : early.body || f.body)}</div>${specs}
  <h3>${n()}. Evidence index</h3><p>${ps}${linkIds(f.evidence)}</p>
- <h3>${n()}. Analyst assessment</h3><p>${pp}${linkIds(f.assessment)}</p>
- ${f.lore ? `<h3>${n()}. Analyst marginalia</h3><p>${pp}${linkIds(f.lore)}</p>` : ''}${relatedHtml}
+ <h3>${n()}. Analyst assessment</h3><p>${pp}${linkIds(early.assessment || f.assessment)}</p>
+ ${f.lore ? `<h3>${n()}. Analyst marginalia</h3><p>${pp}${stage() < (LORE_AT[f.id] || 0) ? '<i class="muted">Withheld by the Independent Review until the audit reaches this point.</i>' : linkIds(f.lore)}</p>` : ''}${relatedHtml}
  <h3>Restricted source extract</h3>${locked.length ? `<p class="withheld">WITHHELD / ${esc(locked.join(', '))} / READ-IN REQUIRED ${locked.map(c => `<button class="rec-link" data-getread="${esc(c)}" data-rec="${esc(f.id)}">Get read into ${esc(c)} ›</button>`).join(' ')}</p>` : ''}${[75, 53, 62].map((w, i) => `<span class="blackout" style="width:${w}%"><i>${esc((uvMarks[f.id] || [])[i] || '')}</i></span>`).join('<br>')}<div class="annex hidden"><b>SEALED ANNEX / LOCAL DECRYPTION</b><p>${pp}${linkIds(f.annex || '')}</p></div>
  <div class="cls-auth">Classified by: H. Arendt, Independent Review<br>Derived from: AEGIS Security Classification Guide 4<br>Declassify on: ${declass}</div>${banner}</article>
  <details class="rec-context"${isPhone() ? '' : ' open'}><summary>About this record</summary>${contextHtml(f, m)}</details></div></div>`;
@@ -926,7 +928,12 @@ function aiAnswer(q) {
   if (p) return 'AEGIS-9: ' + p.title + '. ' + p.body + '\nRelated file: ' + p.id + ' / ' + p.file;
   const f = data.find(f => q.includes(f.title.toLowerCase().replace('project ', '')));
   return f
-    ? 'AEGIS-9: ' + f.assessment + '\nRelated file: ' + f.id + ' / ' + f.file
+    ? 'AEGIS-9: ' +
+        (EARLY[f.id] && stage() < EARLY[f.id].at ? EARLY[f.id].assessment : f.assessment) +
+        '\nRelated file: ' +
+        f.id +
+        ' / ' +
+        f.file
     : 'AEGIS-9: No exact local match. Try a project name, a staff surname, equipment, anomalies, rumors, or ask what to do next.';
 }
 function term(w, cmd) {
@@ -1138,7 +1145,7 @@ document.addEventListener('click', e => {
     }
     let r = e.target.closest('[data-rumor]');
     if (r) {
-      let a = rumors[+r.dataset.rumor];
+      let a = rumorList()[+r.dataset.rumor];
       $('#rumorDetail').innerHTML =
         `<b>${esc(a[0])}</b><p>${esc(a[2])}</p>${a[3] ? `<button class="action" data-file="${a[3]}">View associated dossier</button>` : ''}`;
     }

@@ -189,8 +189,8 @@ callScript.push(
     on: 'site:missed',
     wait: 6,
     lines: [
-      ['them', 'Quill. A perimeter alarm sat on your desk for four minutes and nobody touched it.'],
-      ['them', 'If you cannot watch the board, hand the desk back.']
+      ['them', 'Quill. A perimeter alarm sat on your station for four minutes and nobody touched it.'],
+      ['them', 'If you cannot watch the board, hand the station back.']
     ],
     vm: 'Quill. You left a perimeter alarm unanswered. Call me.'
   },
@@ -255,7 +255,7 @@ storyMessages.push({
     'DIRECTOR',
     'Site Control is yours',
     'SYS-017',
-    'You passed the check ride. From tonight your workstation also holds the K-17 site desk: doors, cameras, power, air and the time service. Answer the alarms, keep the escape routes open and run the daily generator test. Tier 4 actions stay with my office. — E. Varga, Systems Director'
+    'You passed the check ride. From tonight your workstation also holds the K-17 site station: doors, cameras, power, air and the time service. Answer the alarms, keep the escape routes open and run the daily generator test. Tier 4 actions stay with my office. — E. Varga, Systems Director'
   ]
 });
 callScript.push({

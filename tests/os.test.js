@@ -145,6 +145,9 @@ const { chromium } = require('playwright');
   );
   // jargon in a record is underlined and explains itself
   await p.evaluate(() => openFile('AU-066'));
+  // scroll first: a scroll event closes the tip, so it must not happen after the tap
+  await p.locator('[data-id="file:AU-066"] .term').first().scrollIntoViewIfNeeded();
+  await p.waitForTimeout(200);
   await p.click('[data-id="file:AU-066"] .term');
   out.termTip = await p.evaluate(() => !!document.querySelector('.term-tip b')?.textContent);
   // Stuck? gives one hint per tap; Settings can hide the button

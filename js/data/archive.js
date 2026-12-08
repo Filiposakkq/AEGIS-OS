@@ -3673,7 +3673,7 @@ const recordWhy = {
   'UA-013':
     'The GATEWAY optical contact. The image proves little, but its file was given a project code eleven minutes before that code existed.',
   'OP-012':
-    'VANTA-3 perimeter: secure, except a gate that opened and closed with no vehicle. Small, but it fits the pattern of things logged before they happen.',
+    'VANTA-3 perimeter: secure, except a gate that opened and closed with no vehicle. Small, but it fits the pattern of odd logs.',
   'OP-013':
     'A North Relay status report acknowledged by a controller (LC-11) that was scrapped in 2029. Retired systems keep answering.',
   'PR-104':
@@ -3706,12 +3706,12 @@ const recordWhy = {
     'Sample 13B weighed 0.4 g less after transfer. Within tolerance. A reminder that most anomalies are ordinary.',
   'AU-070': 'A credential group in the live directory that no roster owns. Someone has accounts the site never issued.',
   'AU-073':
-    'A retired service account still had write access to the archive. Its name is op-47-8 and its owner is "JANUS (legacy instance)". Remember the name.',
+    'A retired service account, op-47-8, still had write access to the archive. Who owns an account that was retired in 2029? Keep the name in mind.',
   'LG-016':
-    'A sealed pallet with no destination, later filled in by op-47-8: Room 4-11. The old JANUS is receiving deliveries.',
+    'A sealed pallet with no destination, later filled in by op-47-8: Room 4-11. A room on no drawing is receiving deliveries.',
   'SAT-025': 'Night pass of VANTA-3: runway lights follow the schedule, except one lamp. A small airfield thread.',
   'PC-208':
-    'New clock modules carry a serial from the scrapped JANUS controller in room 4-11. The room keeps turning up.',
+    'New clock modules carry a serial from an old decommissioning report. Read which equipment it was, and where it stood.',
   'OP-016': 'The night roster has a 04:41Z slot for "47-8", filed four days before the 04:41Z gap happened.',
   'IR-022':
     'The analysis that tied all the eleven-minute oddities to one source, the archive time service. It made Arendt start the audit you are part of.',
@@ -3720,15 +3720,36 @@ const recordWhy = {
   'RT-015':
     'The control sample reproduces most of Sample 13B’s pattern: it is probably an aerospace composite. And the control came from IRON VEIL.',
   'AR-065':
-    'Orlov’s index of the 1984 station tapes. They were never digitised, so JANUS cannot have changed them. From 1989 channel 03 dominates.',
+    'Orlov’s index of the 1984 station tapes. They were never digitised, so no system can have changed them. From 1989 channel 03 dominates. Note the frequency on the labels.',
   'INC-034':
     'The 1984 station flooded in 1991, but its crew had left eleven minutes before the breach. As if they knew.',
   'PR-121':
     'Cdr. Hale ran the 1984 station and ordered the evacuation, then asked for the power to be left on "for whoever needs to listen next".',
   'SG-223':
-    'Channel 03 is still transmitting today, from below the seabed, with a burst every 660 seconds. This is the live signal.',
+    'Channel 03 is still on the air today, with a burst every 660 seconds. Whatever it is, it did not stop in 1991.',
   'AN-025':
-    'Solenne compared 400 channel 03 bursts with what happened 660 seconds later. They match far too well. Channel 03 describes events before they happen.',
+    'Solenne is testing whether channel 03 bursts line up with anything on the black network. Watch what she concludes.',
   'FO-046':
-    'Rusk found the door to room 4-11, under Sublevel 4. Equipment inside is warm, and it answers as k17-sl4-11. The ghost computer is real.'
+    'Rusk followed the SL4 service panel down a stairwell to a door with no number. Whatever is behind it is still running.'
+};
+
+// Lines that would explain the story before the sealed records do. LORE_AT: the analyst marginalia stays
+// withheld until this many sealed records are restored. EARLY: what the record says before then.
+const LORE_AT = { 'AU-073': 1, 'AU-078': 1, 'OP-019': 1, 'PC-208': 1, 'AN-025': 2, 'SG-223': 1, 'FO-046': 1 };
+const EARLY = {
+  'AN-025': {
+    at: 2,
+    body: 'M. Solenne is comparing channel 03 bursts with other black-network logs. Work in progress: the analyst has asked that the method not be circulated.',
+    assessment: 'Inconclusive so far. Solenne declined to state a result.'
+  },
+  'SG-223': {
+    at: 1,
+    body: "A live capture of the NIGHTGLASS survey buoy feed shows the old station's channel 03 still on the air: a steady 4.218 kHz carrier with a burst of modulation every 660 seconds.",
+    assessment: 'Source unresolved. The carrier does not come from the survey buoy.'
+  },
+  'FO-046': {
+    at: 1,
+    body: 'P. Rusk surveyed the service panel behind rack row C, marked SL4. A stairwell leads down to a door with no number plate. The survey stops there.',
+    assessment: 'Survey incomplete. Rusk was asked to stop until the Review says otherwise.'
+  }
 };

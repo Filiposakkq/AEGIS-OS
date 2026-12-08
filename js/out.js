@@ -173,7 +173,7 @@ function outChoose(t, act) {
       // it was only a courtesy
       setTimeout(() => {
         outGhost = true;
-        logAccess('OUTSTATIONS', 'L-0 RESTORED', { src: 'K17-SL4-11', flag: 'Not from this desk' });
+        logAccess('OUTSTATIONS', 'L-0 RESTORED', { src: 'K17-SL4-11', flag: 'Not from this station' });
         outDraw(true);
       }, 45000);
     }
@@ -386,7 +386,7 @@ function outTasksHtml(site) {
   return open.length ? open.map(outTaskHtml).join('') : '<p class="muted small">Nothing waiting here.</p>';
 }
 function outLogHtml() {
-  return `<div class="st-pane"><h3>Desk log</h3><div class="rd-log">${
+  return `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${
     OT().log.length
       ? OT()
           .log.map(
@@ -418,7 +418,7 @@ function outApp() {
         : outTab === 'relay'
           ? `<div class="sp-split"><div class="sp-left">${outRelaySvg()}${outRouteHtml()}<p class="muted small">Tap a circle to move that traffic onto that link. Secret traffic never goes over HF.</p></div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('nr')}</aside></div>`
           : `<div class="sp-split"><div class="sp-left">${outAfSvg()}${outCtrlHtml()}</div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('af')}<h3>Notices</h3><ul class="st-notes"><li>Hook landings need the arrester cables up; take-offs need them down.</li><li>The plough only drives onto a closed runway.</li><li>Hangar 2 is IRON VEIL. Not ours.</li></ul></aside></div>`;
-  return `<div class="radar outst">${qualBanner('out')}<div class="rd-top"><div><small>OUTSTATIONS / VANTA-3 · NORTH RELAY</small><b>${m === 'sim' ? 'SIMULATOR' : o.on ? 'ON DESK' : 'OFF DESK'}</b></div>${m === 'live' ? `<span class="rd-score">${o.ok} right · ${o.bad} wrong</span><button data-odesk>${o.on ? 'Hand back the desk' : 'Take the desk'}</button>` : ''}</div>
+  return `<div class="radar outst">${qualBanner('out')}<div class="rd-top"><div><small>OUTSTATIONS / VANTA-3 · NORTH RELAY</small><b>${m === 'sim' ? 'SIMULATOR' : o.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${o.ok} right · ${o.bad} wrong</span><button data-odesk>${o.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-otab="${k}" class="${outTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${body}</div>`;
 }
 // full redraw when something visible changed, otherwise move vehicles and readings in place

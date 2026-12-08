@@ -66,7 +66,7 @@ const OUT_AF_TASKS = {
   },
   hangar2: {
     title: 'Hangar 2 doors opening',
-    text: 'Hangar 2 is opening. No flight plan, no work order. Hangar 2 is IRON VEIL, not on this desk.',
+    text: 'Hangar 2 is opening. No flight plan, no work order. Hangar 2 is IRON VEIL, not on this station.',
     opts: [
       ['report', 'Report to Security', 'For what is not yours and should not be happening.'],
       ['close', 'Close the doors', 'Operate Hangar 2 from here.'],
@@ -136,7 +136,7 @@ callScript.push(
     on: 'out:veil',
     wait: 6,
     lines: [
-      ['them', 'Kade. You just tried to close Hangar 2 from your desk.'],
+      ['them', 'Kade. You just tried to close Hangar 2 from your station.'],
       ['them', 'I run that airfield and I am not allowed to touch that hangar. Neither are you.'],
       ['you', 'The doors were opening with no flight plan.'],
       ['them', 'Then you report it and let Security deal with it.']

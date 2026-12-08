@@ -5,7 +5,7 @@
 
 const KES_RANK = 4; // REFERENCE
 const KES_MISS_MS = 180000;
-const KES_DEPTH = 340; // metres to the station, deep shelf (EQ-302 says "classified"; the dive desk shows it)
+const KES_DEPTH = 340; // metres to the station, deep shelf (EQ-302 says "classified"; the dive station shows it)
 const KES_SEA_MAX = 3; // the highest sea state SKATE-4 is launched or flown in
 const KES_DIVE_H = 3; // a dive with launch and recovery takes three hours of the forecast
 // actions: [key, button, what it does]
@@ -77,7 +77,7 @@ const KES_SIT = {
     title: 'The old data cable',
     text: 'Sato: the 2014 splice still runs the station’s old data cable into the buoy. She asks whether to cut it while the ship is here.',
     right: 'report',
-    why: 'Cutting channel 03 off the black network is for the Independent Review to decide, not the dive desk.',
+    why: 'Cutting channel 03 off the black network is for the Independent Review to decide, not the dive station.',
     w: 1,
     stage: 2
   },
@@ -97,7 +97,7 @@ callScript.push(
     on: 'kes:dive',
     wait: 8,
     lines: [
-      ['them', 'Sato, on KESTREL. SKATE-4 is in the water, with you on the desk at K-17.'],
+      ['them', 'Sato, on KESTREL. SKATE-4 is in the water, with you on the station at K-17.'],
       ['them', 'Three hundred and forty metres. Keep it outside module C, whatever the camera shows you.'],
       ['you', 'Understood.']
     ],
@@ -120,7 +120,7 @@ callScript.push(
     on: 'qual:kes:pass',
     wait: 6,
     lines: [
-      ['them', 'Sato. You passed. The dive desk is yours.'],
+      ['them', 'Sato. You passed. The dive station is yours.'],
       ['them', 'My review is in your messages. Read the weather calls twice.']
     ],
     vm: 'Sato. You passed. Read my review.'
@@ -145,6 +145,6 @@ storyMessages.push({
     'DEEP OCEAN',
     'Survey Control is yours',
     '',
-    'You passed. From tonight your workstation flies the dive desk for KESTREL: the ship over Contact 118 and SKATE-4 on its tether. Three rules out here: the forecast decides the launch, the ROV comes up before the ship moves, and nothing goes inside module C. — E. Sato, Deep Ocean Operations Lead'
+    'You passed. From tonight your workstation flies the dive station for KESTREL: the ship over Contact 118 and SKATE-4 on its tether. Three rules out here: the forecast decides the launch, the ROV comes up before the ship moves, and nothing goes inside module C. — E. Sato, Deep Ocean Operations Lead'
   ]
 });

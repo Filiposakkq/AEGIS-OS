@@ -130,6 +130,50 @@ const { chromium } = require('playwright');
     }),
     'app groups fold and unfold'
   );
+  ok(
+    await p.evaluate(() => {
+      pushAlert('NEW MESSAGE / [REVIEW]', 'Test');
+      const a = [...document.querySelectorAll('[data-go]')].pop();
+      a?.click();
+      return a?.dataset.go === 'comms' && windows.has('comms');
+    }),
+    'a notification opens the thing it is about'
+  );
+  ok(
+    await p.evaluate(() => {
+      const before = stage() < 2 && EARLY['AN-025'];
+      openFile('AN-025');
+      return (
+        !!before &&
+        document.querySelector('[data-id="file:AN-025"]').textContent.includes(EARLY['AN-025'].body.slice(0, 40))
+      );
+    }),
+    'records hide what the story has not reached yet'
+  );
+  ok(
+    await p.evaluate(async () => {
+      progress.open.push(
+        ...sealed
+          .slice(0, 3)
+          .map(s => s.id)
+          .filter(id => !isOpen(id))
+      );
+      progress.got.push('spy-reveal');
+      openApp('mission');
+      refreshApp('mission');
+      const box = !!document.querySelector('[data-spy="poison"]'),
+        exp = staffEntries().some(e => e.u === 'petrov' && e.a === 'EXPORT');
+      document.querySelector('[data-spy="poison"]').click();
+      return (
+        box &&
+        exp &&
+        progress.spy === 'poison' &&
+        rumorList().at(-1)[1] === 'FALSE CLAIM' &&
+        !!document.querySelector('[data-id="mission"] .spy')
+      );
+    }),
+    'the Board reveal: Petrov exports, your choice in Mission Control, the leak poisoned'
+  );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-world.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
