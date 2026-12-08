@@ -1,11 +1,11 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #46 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #47 (all work merged into `main`; nothing open).
 
 ## State
 
 - Static game, no build step: open `index.html` (works from `file://`). Story and world: `docs/LORE.md`.
-- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Air Watch**, **Site Control** and **Outstations** (tiers 1–3 of the facility controls, each behind a qualification: simulator, read-in, check ride; Site Control has a live floor plan and a power diagram), save backup files, a hint when you are stuck, room tone per app, handbook.
+- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Air Watch**, **Site Control** and **Outstations** (tiers 1–3 of the facility controls, each behind a qualification: simulator, read-in, check ride; Site Control has a blueprint floor plan with doors in the walls and a one-line power diagram; every diagram zooms and pans via `js/zoom.js`, and on a phone the side pane is a bottom sheet), save backup files, a hint when you are stuck, room tone per app, handbook.
 - Tests: `node tests/run.js` (Playwright, Chromium). `story` also checks every record link points to a real record.
 - Timers in `js/*.js` start with `every(fn, ms)` (in `js/sound.js`), not a top-level `setInterval`: a timer that fires before `js/app.js` has loaded crashes on its globals.
 - Live copy: the claude.ai artifact (multi-file). Publish only the changed served files (not `tests/`, `docs/`, `tools/`, `README.md`).

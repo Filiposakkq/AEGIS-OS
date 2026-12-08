@@ -39,6 +39,31 @@ const { chromium } = require('playwright');
     'opening takes the desk with one alarm'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-site.png' });
+  // the plan is a drawing: every door on the desk sits in a wall, and the view zooms and resets
+  ok(
+    await p.evaluate(() => {
+      const inWall = SITE_PLAN[1].doors.every(([, x, y, o]) => {
+        const walls = [
+          ...SITE_PLAN[1].rooms.map(r => r.slice(2, 6)),
+          ...SITE_PLAN[1].corr.map(r => r.slice(1, 5)),
+          SITE_PLAN[1].outline
+        ];
+        return (
+          o === 'hatch' ||
+          walls.some(([a, b, w, h]) =>
+            o === 'h' ? (y === b || y === b + h) && x > a && x < a + w : (x === a || x === a + w) && y > b && y < b + h
+          )
+        );
+      });
+      const svg = windows.get('site').querySelector('svg[data-zp="plan1"]'),
+        v0 = svg.getAttribute('viewBox');
+      windows.get('site').querySelector('[data-zpz="plan1:1.6"]').click();
+      const zoomed = svg.getAttribute('viewBox') !== v0 && svg.dataset.zin === '1';
+      windows.get('site').querySelector('[data-zpr="plan1"]').click();
+      return inWall && zoomed && svg.getAttribute('viewBox') === v0 && !!svg.querySelector('.dr .leaf');
+    }),
+    'doors sit in walls; the plan zooms and resets'
+  );
   // answer through the UI
   const answer = (kind, act) =>
     p.evaluate(
@@ -79,8 +104,8 @@ const { chromium } = require('playwright');
     await p.evaluate(() => {
       const pr = sitePeople[0];
       siteLock('D-04', true);
-      const d = doors.find(x => x.id === 'D-04');
-      Object.assign(pr, { x: d.x, y: d.y, path: [{ x: d.x, y: d.y, door: 'D-04', to: 'ARCHIVE' }] });
+      const d = siteDoorPts('D-04').out;
+      Object.assign(pr, { x: d.x, y: d.y, room: 'WATCHFLOOR', path: [{ ...d, swipe: 'D-04', to: 'ARCHIVE' }] });
       sitePeopleTick(Date.now());
       siteLock('D-04', false);
       return (
@@ -118,7 +143,7 @@ const { chromium } = require('playwright');
       siteSelD = 'ghost';
       siteDraw(true);
       const shown =
-        !!windows.get('site').querySelector('.sp-person.ghost') &&
+        !!windows.get('site').querySelector('.sp-bp .sp-p.ghost') &&
         !!windows.get('site').querySelector('[data-sghostrep]');
       const k = progress.site.ok;
       windows.get('site').querySelector('[data-sghostrep]').click();

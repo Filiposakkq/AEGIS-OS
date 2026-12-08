@@ -74,22 +74,80 @@ const SITE_AIR = [
   ['Archive vault', 18, 35],
   ['Sublevel 4', 24, 60]
 ];
-// The live plan, in % of the plan box (the same layout as the Badge & Door Log): [name, x, y, w, h, door]
-const SITE_ROOMS = {
-  1: [
-    ['LOBBY', 2, 62, 18, 34, 'D-01'],
-    ['WATCHFLOOR', 20, 6, 24, 40, 'D-02'],
-    ['SECURITY OFFICE', 20, 62, 22, 30, 'D-03'],
-    ['ARCHIVE', 46, 6, 20, 40, 'D-04'],
-    ['INTAKE BAY', 44, 66, 18, 26, 'D-06'],
-    ['HALL C', 64, 38, 30, 42, 'D-05'],
-    ['NORTH ANNEX', 78, 2, 20, 22, 'D-07']
-  ],
-  4: [
-    ['STAIRWELL', 10, 20, 18, 40, 'D-09'],
-    ['SERVICE CORRIDOR', 28, 38, 36, 14, ''],
-    ['ROOM 4-11', 62, 20, 26, 48, 'D-10']
-  ]
+// The live plan, drawn like an architect's plan in plan units (160 × 100, one unit ≈ 0.5 m).
+// rooms: [name, number, x, y, w, h, contents, air zone, door, waypoints from the door inwards]
+// doors: [id, x, y, wall h|v, swings into +1/-1 (y for h, x for v), room it opens into]; id '' = not on the desk.
+// opens: gaps in a wall with no door. corridors: [name, x, y, w, h]. People walk the corridor along walkY.
+const SITE_PLAN = {
+  1: {
+    outline: [4, 6, 152, 88],
+    walkY: 51,
+    rooms: [
+      ['PLANT', '1.08', 4, 6, 14, 40, 'plant', '', ''],
+      ['WATCHFLOOR', '1.02', 18, 6, 40, 40, 'desks', 'Watchfloor', 'D-02'],
+      ['ARCHIVE', '1.04', 58, 6, 34, 40, 'shelves', 'Archive vault', 'D-04'],
+      [
+        'NORTH ANNEX',
+        '1.07',
+        104,
+        6,
+        52,
+        22,
+        'annex',
+        '',
+        'D-07',
+        [
+          [99, 24],
+          [108, 24]
+        ]
+      ],
+      ['LOBBY', '1.01', 4, 56, 30, 38, 'lobby', '', 'D-01'],
+      ['SECURITY OFFICE', '1.03', 34, 56, 28, 38, 'office', '', 'D-03'],
+      ['INTAKE BAY', '1.06', 62, 56, 44, 38, 'crates', '', 'D-06'],
+      ['HALL C', '1.05', 106, 56, 50, 38, 'racks', 'Hall C', 'D-05']
+    ],
+    corr: [
+      ['CORRIDOR A', 4, 46, 152, 10],
+      ['LINK', 92, 20, 12, 26],
+      ['', 104, 28, 52, 18]
+    ],
+    doors: [
+      ['', 11, 46, 'h', -1, 'PLANT'],
+      ['D-02', 38, 46, 'h', -1, 'WATCHFLOOR'],
+      ['D-04', 75, 46, 'h', -1, 'ARCHIVE'],
+      ['D-07', 98, 46, 'h', -1, 'LINK'],
+      ['D-01', 19, 56, 'h', 1, 'LOBBY'],
+      ['D-03', 48, 56, 'h', 1, 'SECURITY OFFICE'],
+      ['D-06', 84, 56, 'h', 1, 'INTAKE BAY'],
+      ['D-05', 131, 56, 'h', 1, 'HALL C'],
+      ['', 19, 94, 'h', -1, 'LOBBY'],
+      ['D-08', 150, 88, 'hatch', 0, 'HALL C']
+    ],
+    opens: [
+      [104, 20, 104, 28],
+      [76, 94, 92, 94]
+    ],
+    labels: [
+      [19, 98.5, 'MAIN ENTRANCE'],
+      [84, 98.5, 'LOADING DOCK'],
+      [130, 34, 'yard']
+    ]
+  },
+  4: {
+    outline: [10, 16, 140, 60],
+    walkY: 46,
+    rooms: [
+      ['STAIRWELL', '4.01', 10, 16, 30, 60, 'stairs', '', 'D-09'],
+      ['ROOM 4-11', '4.11', 110, 16, 40, 60, 'rack1', 'Sublevel 4', 'D-10']
+    ],
+    corr: [['SERVICE CORRIDOR', 40, 40, 70, 12]],
+    doors: [
+      ['D-09', 40, 46, 'v', 1, 'SERVICE CORRIDOR'],
+      ['D-10', 110, 46, 'v', 1, 'ROOM 4-11']
+    ],
+    opens: [],
+    labels: [[25, 80, 'up to Hall C (D-08)']]
+  }
 };
 // People who walk the plan: [person, rooms they go between]. Nobody walks Sublevel 4.
 const SITE_STAFF = [
@@ -102,38 +160,7 @@ const SITE_STAFF = [
   ['ward', ['INTAKE BAY', 'LOBBY']],
   ['fenn', ['HALL C', 'LOBBY']]
 ];
-// Corridors on the plan: [name, x, y, w, h, level]
-const SITE_CORR = [
-  ['CORRIDOR A', 2, 47, 62, 13, 1],
-  ['LINK', 66, 24, 10, 14, 1],
-  ['DOCK', 62, 82, 34, 14, 1]
-];
-// What is in each room, drawn as a pattern on the plan; the air zone it reads its temperature from
-const SITE_ROOM_KIND = {
-  LOBBY: ['lobby'],
-  WATCHFLOOR: ['desks', 'Watchfloor'],
-  'SECURITY OFFICE': ['office'],
-  ARCHIVE: ['shelves', 'Archive vault'],
-  'INTAKE BAY': ['crates'],
-  'HALL C': ['racks', 'Hall C'],
-  'NORTH ANNEX': ['office'],
-  STAIRWELL: ['stairs'],
-  'SERVICE CORRIDOR': ['plain'],
-  'ROOM 4-11': ['rack1', 'Sublevel 4']
-};
-// Sublevel 4, from stage 2: someone with no badge walks this route now and then. Doors open for them with no swipe.
-const SITE_GHOST_PATH = [
-  ['STAIRWELL'],
-  ['D-09'],
-  ['SERVICE CORRIDOR'],
-  ['D-10'],
-  ['ROOM 4-11'],
-  ['ROOM 4-11'],
-  ['D-10'],
-  ['SERVICE CORRIDOR'],
-  ['D-09'],
-  ['STAIRWELL']
-];
+// Sublevel 4, from stage 2: someone with no badge walks stairwell → room 4-11 → back, now and then.
 const SITE_GHOST_EVERY = [180, 360]; // seconds between walks
 // Power one-line diagram: feeders you can switch, and the ones you must not
 const SITE_VITAL = ['Hall C (compute)', 'Watchfloor'];

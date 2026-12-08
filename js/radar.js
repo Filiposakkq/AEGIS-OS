@@ -371,9 +371,12 @@ function rdTrackSvg(t) {
   const B = RADAR_MAP.base,
     sel = rdSel === t.id,
     db2 = (t.alt ? String(Math.round(t.alt / 100)).padStart(3, '0') : '---') + ' ' + Math.round(t.spd / 10);
-  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}<g class="rd-tk ${c}${sel ? ' sel' : ''}" data-rtk="${t.id}">${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
+  // the echo brightens as the sweep passes its bearing, then fades until the next turn
+  const paint = `animation-delay:-${Math.round((Date.now() - (rdBearing(B, t) / 360) * RD_SWEEP + RD_SWEEP * 10) % RD_SWEEP)}ms`;
+  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}<g class="rd-tk ${c}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
+const RD_SWEEP = 4000; // one turn of the antenna, ms
 function rdScope() {
   const M = RADAR_MAP,
     r = M.range,
@@ -387,9 +390,13 @@ function rdScope() {
     );
     return `<line class="tick" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}"/>${i % 3 ? '' : `<text class="brg" x="${(50 + Math.sin(a) * 44.6).toFixed(2)}" y="${(50.8 - Math.cos(a) * 44.6).toFixed(2)}">${i ? String(i * 10).padStart(3, '0') : 'N'}</text>`}`;
   }).join('');
-  return `<svg class="rd-scope${rdPair() ? ' steer' : ''}" viewBox="0 0 100 100" aria-label="Radar scope">
+  return `<div class="zp-wrap rd-zp"><svg class="rd-scope${rdPair() ? ' steer' : ''}" ${zpAttrs('scope', 0, 0, 100, 100)} aria-label="Radar scope">
  <defs><radialGradient id="rd-wxg"><stop offset="0" stop-color="#3b8f5a" stop-opacity=".45"/><stop offset=".6" stop-color="#2a6b44" stop-opacity=".22"/><stop offset="1" stop-color="#2a6b44" stop-opacity="0"/></radialGradient>
  <pattern id="rd-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8705a" stroke-width=".35" stroke-opacity=".45"/></pattern></defs>
+ <path class="land" d="${M.coast} L100 100 L100 0 Z"/>
+ <g class="terr">${[0, 1, 2, 3].map(i => `<ellipse cx="78" cy="24" rx="${16 - i * 4}" ry="${9 - i * 2.2}" transform="rotate(-28 78 24)"/>`).join('')}${[0, 1, 2].map(i => `<ellipse cx="74" cy="82" rx="${11 - i * 3.5}" ry="${6 - i * 1.8}" transform="rotate(15 74 82)"/>`).join('')}</g>
+ <text class="lbl terr-l" x="80" y="13">KARST RIDGE 1240 m</text><path class="riv" d="M100 63 C88 60 82 66 72 62 S58 56 52 52"/>
+ <path class="road" d="M50 50 L36 46 L24 44 M50 50 L58 70 L62 100"/><rect class="town" x="22" y="42.6" width="3" height="2.6"/><text class="lbl" x="22" y="41.6">ASKE</text>
  <g class="rd-wx">${rdWxSvg()}</g>
  <circle class="ring" cx="50" cy="50" r="15"/><circle class="ring" cx="50" cy="50" r="30"/><circle class="ring" cx="50" cy="50" r="45"/>
  ${[15, 30, 45].map((r, i) => `<text class="rng" x="${(50 + r * 0.72).toFixed(1)}" y="${(50 + r * 0.72).toFixed(1)}">${(i + 1) * 20}${i === 2 ? ' NM' : ''}</text>`).join('')}${ticks}
@@ -398,9 +405,9 @@ function rdScope() {
  <rect class="moa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}"/><text class="lbl" x="${m.x + 1}" y="${m.y + 3}">${m.name}</text>
  <circle class="range${rdHot() ? ' hot' : ''}" cx="${r.x}" cy="${r.y}" r="${r.r}"/><text class="lbl" x="${r.x - 5}" y="${r.y + r.r - 2}">${r.name} ${rdHot() ? 'HOT' : 'COLD'}</text>
  <circle class="met" cx="${M.met.x}" cy="${M.met.y}" r="0.8"/><text class="lbl" x="${M.met.x + 1.5}" y="${M.met.y + 1}">MET</text>
- <path class="base" d="M48 51.5l4-3"/><text class="lbl base" x="52.5" y="53">VANTA-3</text>
- <g class="rd-sweep"><line x1="50" y1="50" x2="50" y2="5"/></g>
- <g class="rd-tracks">${rdAll().map(rdTrackSvg).join('')}</g></svg>`;
+ <path class="base" d="M48 51.5l4-3"/><circle class="base-r" cx="50" cy="50" r="2.4"/><text class="lbl base" x="52.5" y="53">VANTA-3</text>
+ <g class="rd-sweep" style="animation-delay:-${Date.now() % RD_SWEEP}ms"><path class="glow" d="M50 50 L50 1.5 A48.5 48.5 0 0 0 33.4 4.5 Z"/><line x1="50" y1="50" x2="50" y2="1.5"/></g>
+ <g class="rd-tracks">${rdAll().map(rdTrackSvg).join('')}</g></svg>${zpCtl('scope')}</div>`;
 }
 const rdWxSvg = () =>
   rdWx.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y}" r="${c.r}" fill="url(#rd-wxg)"/>`).join('');
@@ -559,12 +566,12 @@ function rdMoveBay(id, bay) {
 }
 
 // steer the alert pair: a tap on the scope (not on a track) points them at that spot
-document.addEventListener('pointerdown', e => {
+document.addEventListener('click', e => {
   const s = e.target.closest?.('.rd-scope'),
     p = s && !e.target.closest('[data-rtk]') && rdPair();
   if (!p) return;
-  const r = s.getBoundingClientRect(),
-    at = { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+  const q = zpPoint(s, e.clientX, e.clientY),
+    at = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
   p.want = rdBearing(p, at);
   p.aim = at;
   rdDraw();
