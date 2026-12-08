@@ -89,7 +89,7 @@ function triageHtml() {
   triAt = Date.now();
   return `<div class="triage"><div class="tri-head"><span>CABLE ${t.done.length + 1} OF ${list.length}</span><span>${right} routed right · best ${t.best}</span></div>
  <pre class="cable">${esc(`ROUTINE\nFM ${c.from}\nTO K-17 COMMCEN\nBT\nSUBJ: ${c.subj}\n1. ${c.text}\nBT`)}</pre>
- <p class="muted">Which desk owns this cable?</p><div class="tri-desks">${triageDesks.map(d => `<button data-triage="${d}">${d}</button>`).join('')}</div></div>`;
+ <p class="muted">Which desk owns this cable? Read the subject and the first line, then pick the desk whose work it is.</p><div class="tri-desks">${triageDeskInfo.map(([d, what]) => `<button data-triage="${d}">${d}<small>${esc(what)}</small></button>`).join('')}</div></div>`;
 }
 function triageRoute(d) {
   const t = progress.triage;
@@ -102,7 +102,7 @@ function triageRoute(d) {
     if (!c) return;
     const ok = d === c.desk;
     t.done.push({ desk: d, ok, secs: Math.min(60, (Date.now() - triAt) / 1000) });
-    toast(ok ? `ROUTED TO ${d}` : `WRONG DESK: ${c.desk} OWNS THAT`);
+    toast(ok ? `ROUTED TO ${d}` : `WRONG DESK: ${c.desk} owns it (${triageDeskInfo.find(x => x[0] === c.desk)[1]})`);
     if (c.odd && ok) {
       logAccess('FINDING', 'Cable from K17-SL4-11 routed to SECURITY');
       storyEvent('triage:odd');

@@ -12,7 +12,18 @@ const SPOT_SECS = 20,
 // Each batch is TRIAGE_N routine cables. Route each to the desk that owns it. {n} is a random number.
 // The odd one out comes from the unregistered terminal: it goes to SECURITY.
 const TRIAGE_N = 6;
-const triageDesks = ['ACOUSTIC', 'ORBITAL', 'DEEP OCEAN', 'IMINT', 'SIGINT', 'NET', 'LOGISTICS', 'SECURITY'];
+// [desk, what it owns]: shown under each button so the player can work out the owner from the cable text
+const triageDeskInfo = [
+  ['ACOUSTIC', 'Sound in the water: hydrophones, sonar arrays, tones in Hz'],
+  ['ORBITAL', 'Satellite schedules: passes, taskings, downlink times (AOS/LOS)'],
+  ['DEEP OCEAN', 'Ships and ROVs at sea: dives, tethers, station keeping'],
+  ['IMINT', 'What the pictures show: lights, vehicles, cloud, coverage'],
+  ['SIGINT', 'Radio we hear: call signs, bursts on a carrier, voices'],
+  ['NET', 'Our own network: links, ports, certificates, errors'],
+  ['LOGISTICS', 'Supplies: fuel, spares, flights, heaters'],
+  ['SECURITY', 'Badges, doors, guards, and any sender that is not a real station']
+];
+const triageDesks = triageDeskInfo.map(d => d[0]);
 const triageCables = [
   [
     'ACOUSTIC',
@@ -105,7 +116,7 @@ storyMessages.push(
       'NET',
       'Your time-sync peer',
       'AU-069',
-      'Saw your slew request bounce off 10.17.4.11. It is not drifting. Every other clock drifts. It is a reference, and it is eleven minutes ahead of everything it serves. — Rusk'
+      'Saw your slew request bounce off 10.17.4.11. It does not drift like the others. It is a reference clock, and it is eleven minutes ahead of everything it serves. — Rusk'
     ]
   }
 );

@@ -139,7 +139,7 @@ callScript.push(
       ['them', 'Kade. You just tried to close Hangar 2 from your desk.'],
       ['them', 'I run that airfield and I am not allowed to touch that hangar. Neither are you.'],
       ['you', 'The doors were opening with no flight plan.'],
-      ['them', 'Then you report it, and you let Security lose sleep over it. Not you. Not me.']
+      ['them', 'Then you report it and let Security deal with it.']
     ],
     vm: 'Kade. Hangar 2 is not ours. Do not touch it again.'
   },
@@ -175,6 +175,6 @@ storyMessages.push({
     'VANTA-3',
     'Outstations are yours',
     '',
-    'You passed the check ride. From tonight this workstation also runs the VANTA-3 airfield and the North Relay links. Keep the runway ready for the alert pairs and the traffic moving when a link fails. Hangar 2 is not ours, and never will be. — O. Kade, VANTA-3 Site Chief'
+    'You passed the check ride. From tonight this workstation also runs the VANTA-3 airfield and the North Relay links. Keep the runway ready for the alert pairs and the traffic moving when a link fails. Hangar 2 is not ours. — O. Kade, VANTA-3 Site Chief'
   ]
 });

@@ -131,6 +131,10 @@ const { chromium } = require('playwright');
   });
   await p.click('[data-set="motion"][data-val="calm"]');
   out.calm = await p.evaluate(() => document.body.classList.contains('calm'));
+  // minimise hides every kind of window (the brief is a console window with its own grid layout), on both layouts
+  await p.evaluate(() => openApp('brief'));
+  await p.click('[data-id="brief"] [data-control="min"]');
+  out.minHides = await p.evaluate(() => getComputedStyle(windows.get('brief')).display === 'none');
   out.overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   out.errs = errs;
   console.log(JSON.stringify(out));

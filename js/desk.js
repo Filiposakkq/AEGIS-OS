@@ -161,7 +161,7 @@ function redactApp() {
     .join('');
   return `<div class="pad rd-pad">${header('REVIEW / RELEASE TO THE INDEPENDENT REVIEW', 'Redaction Desk')}
  <div class="toolbar">${list}</div>
- <p class="muted small">Tap text to black it out. Remove <b>sources, methods and names</b>; leave the <b>facts</b> the Review needs. Releasing classified text is an infraction. Blacking out a fact hides evidence.</p>
+ <p class="muted small">Tap text to black it out. Black out <b>how we know</b>: who found it, their name and desk, and the key, database, firmware, buoy or receiver it came through. Keep <b>what we know</b>: what happened, where, when, and the conclusion. Releasing classified text is an infraction; blacking out a fact hides evidence.</p>
  <div class="rd-doc"><div class="cls-banner cls-s">SECRET//NOFORN · RELEASE COPY · ${r.id} · FROM <button class="rec-link" data-file="${r.rec}">${r.rec}</button></div><h3>${esc(r.title)}</h3>
  <p>${segs.map((s, i) => `<span class="rd-seg${m.has(i) ? ' rd-on' : ''}${done ? ' rd-' + (s.k === 'x' && !done.marks.includes(i) ? 'miss' : s.k === 'e' && done.marks.includes(i) ? 'over' : 'ok') : ''}" data-rseg="${i}">${esc(s.t)}</span>`).join(' ')}</p></div>
  ${done ? `<p class="${done.under ? 'red' : done.over ? 'amber' : 'green'}">${done.under ? `Released with ${done.under} classified passage${done.under > 1 ? 's' : ''} showing. Infraction logged.` : done.over ? `Released, but ${done.over} fact${done.over > 1 ? 's' : ''} blacked out. The Review cannot see that evidence.` : 'Clean release. The Review has what it needs and nothing it should not.'}</p><button class="action" data-relact="again">Redact again</button>` : `<button class="action" data-relact="send">Release to the Review</button>`}</div>`;

@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #47 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #49 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -36,6 +36,14 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - Prettier on JS, CSS and tests only, never on `index.html`.
 - One small test for new logic; add new test files to the plan in `tests/run.js`.
 - Workflow per batch: test, commit, push the working branch, PR into `main`, merge, publish changed files.
+
+## Audit pass (PR #49)
+
+- Minimise works again on the desktop (`.window.min` needs `!important`: console windows set their own `display: grid`) and has a visible − button on the phone (‹ Back still closes).
+- Triage buttons say what each desk owns (`triageDeskInfo` in `js/data/shift.js`); a wrong route says why.
+- Badge & Door Log on the phone: help and the picked swipe sit above the plan.
+- Rewrote meta and AI-sounding lines (app intros in `js/views.js`, several call and message lines). The changed call lines have new voice clips.
+- Not yet reviewed line by line: the 225 record bodies in `js/data/archive.js` and the Handbook pages.
 
 ## Next (pick one)
 

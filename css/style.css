@@ -425,7 +425,7 @@ button {
   resize: both;
 }
 .window.min {
-  display: none;
+  display: none !important; /* beats the grid layouts that windows get by type */
 }
 .window.max {
   inset: 0 !important;
@@ -10370,6 +10370,10 @@ body.mobile .dl-grid,
 body.mobile .td-grid {
   grid-template-columns: 1fr;
 }
+body.mobile .dl-side,
+.window.narrow .dl-side {
+  order: -1; /* help and the picked swipe above the plan, not under 90 rows */
+}
 body.mobile .dl-plan {
   aspect-ratio: 4/3;
   max-height: none;
@@ -11147,7 +11151,7 @@ body.mobile #spotCheck {
 }
 .tri-desks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 6px;
 }
 .tri-desks button {
@@ -11158,6 +11162,13 @@ body.mobile #spotCheck {
   font: 700 11px var(--mono);
   letter-spacing: 0.08em;
   cursor: pointer;
+}
+.tri-desks button small {
+  display: block;
+  margin-top: 4px;
+  font: 400 11px/1.3 var(--ui);
+  letter-spacing: 0;
+  color: #a9a5a0;
 }
 .tri-desks button:hover {
   border-color: var(--acc);
@@ -13915,4 +13926,19 @@ body.mobile.sheet-min .sp-split > aside,
 body.mobile.sheet-min .rd-split > aside {
   max-height: 46px;
   overflow: hidden;
+}
+
+/* phone: a visible minimise button (‹ Back closes; this keeps the app running in the switcher) */
+body.mobile .titlebar .controls {
+  visibility: visible;
+  display: flex;
+  justify-content: flex-end;
+}
+body.mobile .titlebar .controls [data-control='min'] {
+  display: block;
+  width: 52px;
+  border: 0;
+  background: none;
+  font: 500 24px var(--ui);
+  color: var(--acc, #ff6d1f);
 }

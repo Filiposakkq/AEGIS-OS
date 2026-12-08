@@ -157,7 +157,7 @@ storyMessages.push(
       'ACOUSTIC',
       'Since 1989',
       'SG-223',
-      'Tape index, hydrophone sheet, live capture. The same carrier on every reel since 1989, and it is still on the air today. It was talking long before we started listening. — M. Solenne'
+      'Tape index, hydrophone sheet, live capture. The same carrier on every reel since 1989, and it is still on the air today. — M. Solenne'
     ]
   }
 );
@@ -192,7 +192,7 @@ const ranks = [
   {
     name: 'ANALYST',
     at: 25,
-    memo: 'Reference session A-7742-06 is reading widely and behaving like an ordinary analyst. That is exactly what the audit needs. — H.A.'
+    memo: 'Reference session A-7742-06 is reading widely and behaving like an ordinary analyst, which is what the audit needs. — H.A.'
   },
   {
     name: 'SENIOR ANALYST',
@@ -281,6 +281,6 @@ storyMessages.push({
     'INDEPENDENT REVIEW',
     'Stop guessing',
     'IR-022',
-    'Three wrong answers to the same question. Every attempt goes in the review file, and so does the pattern. Bring me records, not a lottery ticket. — H. Arendt'
+    'Three wrong answers to the same question. Every attempt goes in the review file, and so does the pattern. Come back when you have records that prove it. — H. Arendt'
   ]
 });
