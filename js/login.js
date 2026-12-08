@@ -269,6 +269,6 @@ function twoPerson(id) {
     save();
   }
   return who === 'op478'
-    ? `TWO-PERSON INTEGRITY: approval requested.\nAPPROVED BY op-47-8 (slot 47-8). No second operator is logged in.`
+    ? `TWO-PERSON INTEGRITY: approval requested.\nAPPROVED BY op-47-8 (slot 47-8). No second operator is logged in.\nop-47-8 is the JANUS service account, retired with room 4-11 in 2029. Nobody uses it.`
     : `TWO-PERSON INTEGRITY: approval requested.\nAPPROVED BY ${name.toUpperCase()}.`;
 }

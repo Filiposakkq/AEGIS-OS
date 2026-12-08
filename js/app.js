@@ -967,7 +967,7 @@ function term(w, cmd) {
       break;
     case 'help':
       write(
-        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase] | approve [name]\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
+        'help | status | ls [folder] | open <id> | audit | unlock <id> [passphrase] | approve [name] | answer <n>\nisolate on/off | whoami | date | clock | listen | passes | log | who <name> | progress | pin <id> | guide | security | reset | clear | exit\nNew here? Type guide for the Operator Handbook (markings, clearances, abbreviations).'
       );
       break;
     case 'security':
@@ -1036,6 +1036,9 @@ function term(w, cmd) {
       break;
     case 'approve':
       write(tpiApprove(args.join(' ')));
+      break;
+    case 'answer':
+      write(tpiAnswer(args[0]));
       break;
     case 'progress':
       write(

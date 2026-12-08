@@ -114,6 +114,31 @@ const { chromium } = require('playwright');
     );
   });
   ok(tpi, 'two-person integrity');
+  // the approver asks one question about the record before signing; a wrong answer means a wait
+  const quiz = await p.evaluate(() => {
+    ACT().done.watch = true;
+    progress.open = progress.open.filter(id => !['0x01', '0x02', '0x03'].includes(id));
+    delete progress.tpi['0x01'];
+    const pick = () => tpiPeople().find(x => x.id !== 'op478' && !tpiWhy(x, 'NIGHTGLASS') && tpiAwake(x.id))?.id;
+    const gate = unlockSealed('0x01', 'lantern'),
+      who = pick();
+    if (!who || !tpiPending) return 'no approval asked: ' + who + ' ' + gate;
+    const ask = tpiApprove(who),
+      no = tpiAnswer('1'),
+      again = tpiApprove(who);
+    (progress.tpiNo ||= {})['0x01'] = 0;
+    tpiApprove(who);
+    const yes = tpiAnswer('2');
+    return (
+      (/Before I sign/.test(ask) &&
+        /not signing/.test(no) &&
+        /will not sign again/.test(again) &&
+        /GRANTED/.test(yes) &&
+        isOpen('0x01')) ||
+      [ask, no, again, yes].join(' | ')
+    );
+  });
+  ok(quiz === true, 'two-person approver asks about the record ' + (quiz === true ? '' : quiz));
   await p.screenshot({ path: `tests/out/ci-${mob ? 'm' : 'd'}.png` });
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

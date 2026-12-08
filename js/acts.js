@@ -78,6 +78,12 @@ const ACTS = [
         () => !!ACT().trace,
         'out',
         'Outstations → North Relay: an unlisted line sits under the route table. Trace it.'
+      ],
+      [
+        'Present your case: who or what is op-47-8?',
+        () => progress.cases?.['k-478']?.ok === 'yes',
+        'board',
+        'Evidence Board → Case: pick the answer and cite the records that prove it.'
       ]
     ]
   },

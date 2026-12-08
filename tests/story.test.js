@@ -84,11 +84,14 @@ const { chromium } = require('playwright');
     'unlock 0x01 wrong',
     'unlock 0x01 NGS Lantern',
     'approve',
+    'answer 2',
     'unlock 0x02 4.218 kHz',
     'approve',
+    'answer 2',
     'unlock 0x03 wake',
     'unlock 0x03 awake',
     'approve',
+    'answer 3',
     'status'
   ])
     out.chain.push(c + ' => ' + (await T(c)));

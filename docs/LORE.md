@@ -313,7 +313,7 @@ These are open threads that a future update could use. None of them should resol
 ## Counterintelligence (js/ci.js, js/data/ci.js)
 - **Hypothesis Matrix:** fault, intruder, insider, "channel 03 hears ahead". Only the last has no inconsistent rows in the Review's marking; the others fail on the rows where something knew first (logs 660 s early, Morse "K17" in 1990, the +660 s clock). Arendt: it is the one nobody will sign.
 - **Staff examinations:** Voss tells the truth throughout (her countersign answer spikes from fear). Rusk lies once: he has discussed Sublevel 4 with you. Petrov lies once: she keeps carbons.
-- **Two-person integrity:** sealed records need an approver on site, on shift and read in (0x00 JANUS, 0x01 and 0x02 NIGHTGLASS, 0x03 LANTERN). Nobody at K-17 holds LANTERN, and at night nobody on Petrov's crew holds JANUS or NIGHTGLASS: only op-47-8 answers, at any hour. Its approval is a contact.
+- **Two-person integrity:** sealed records need an approver on site, on shift and read in (0x00 JANUS, 0x01 and 0x02 NIGHTGLASS, 0x03 LANTERN). Nobody at K-17 holds LANTERN, and at night nobody on Petrov's crew holds JANUS or NIGHTGLASS: only op-47-8 answers, at any hour. Its approval is a contact. op-47-8 is the JANUS service account, retired with room 4-11 in 2029: nobody logs in under it, which is the point. A real approver asks one question about the record first (0x01 the hull name, 0x02 the channel 03 frequency, 0x03 the Morse) and hangs up for two minutes on a wrong answer.
 - **Need to know:** op-47-8 sometimes calls the need-to-know line asking how long you were in room 4-11 ("we counted eleven minutes").
 
 
