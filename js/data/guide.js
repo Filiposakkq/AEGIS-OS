@@ -394,6 +394,10 @@ const guideApps = [
     'cmd',
     'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank REFERENCE, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
   ],
+  [
+    'kes',
+    'Survey Control: tier 5, the NIGHTGLASS dive desk. The survey ship KESTREL over Contact 118 and the ROV SKATE-4 on its tether. Qualify on Site Command first, get a KESTREL read-in, then qualify with Sato. Judge dive windows from the sea-state forecast; recover the ROV before the ship moves or the weather turns.'
+  ],
   ['compare', 'Find what changed between two photos.'],
   ['people', 'Staff dossiers and the org chart.'],
   ['accesslog', 'The audit trail: who opened what, and from which terminal.'],
@@ -804,6 +808,7 @@ const guideHow = {
   signals: [
     'Intercepted signals. The one that matters is channel 03: a hydrophone (underwater microphone) left on the seabed in 1984 that still sends something every 660 seconds.',
     [
+      'Channel 03 is NIGHTGLASS: get read in at the Security Office first (one briefing, part of your billet).',
       'Listen to channel 03. The lamp flashes when it carries a pattern.',
       'Use the Morse pad to decode what you hear: tap · for short, − for long, and Chart shows the alphabet.',
       'Open the linked reports for the background.'
@@ -964,6 +969,17 @@ const guideHow = {
       'Lockdown and the clock cut (🔑) need a second person: read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
       'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
       'The Clocks tab shows where the archive time service takes its time from. All clear puts the site back to normal.'
+    ],
+    'A situation left three minutes is missed.'
+  ],
+  kes: [
+    'The NIGHTGLASS dive desk: the survey ship KESTREL holding station over Contact 118, and the ROV SKATE-4 on its tether, 340 m down. Issued after Site Command, with a KESTREL read-in, after a qualification with Sato.',
+    [
+      'Opening it takes the desk. The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
+      'Situations arrive: a dive window, drift, rising swell, tether wear, the light in module C, the buoy packet, the old cable. Pick one action for each.',
+      'A dive window comes with a forecast (Weather tab). Launch only if the sea state stays at 3 or below for all three hours of the dive; otherwise hold.',
+      'With the ROV down, recover it before anything else: before the ship repositions, before the weather. Nothing goes inside module C.',
+      'The buoy and the old data cable belong to the Independent Review: report, never switch off or cut.'
     ],
     'A situation left three minutes is missed.'
   ],
@@ -1161,6 +1177,7 @@ const puzzleHints = {
     'Band keeps only the tone, so Morse on it shows up in your notes. One message sits under the tone and was recorded backwards: Notch on, then play it in reverse.'
   ],
   signals: [
+    'No Listen button? Channel 03 needs a NIGHTGLASS read-in: Security Office, Read-ins.',
     'Listen until the lamp flashes: that is a pattern on the carrier.',
     'Short flashes are dots, long ones dashes. Tap them on the Morse pad and press next letter after each letter.',
     'Chart shows the alphabet. The LANTERN Tape Deck has recordings of the same carrier you can slow down.'

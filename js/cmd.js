@@ -222,7 +222,7 @@ function cmdLogHtml() {
 function cmdApp() {
   const m = cmdMode();
   if (m === 'rank')
-    return `<div class="pad rd-closed">${header('SITE COMMAND', 'Site Command')}<p>Site Command is issued at case rank <b>${ranks[CMD_RANK].name}</b>: ${ranks[CMD_RANK].at} points and all ${sealed.length} sealed records restored. You are ${ranks[progress.rank].name}.</p><p class="muted">Then you qualify: simulator, read-in, check ride.</p></div>`;
+    return `<div class="pad rd-closed">${header('SITE COMMAND', 'Site Command')}${qualClosed('cmd')}</div>`;
   if (m === 'gate') return qualGate('cmd');
   const c = CM(),
     n = cmdOpen().length,
@@ -257,7 +257,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest(
     '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear]'
   );
-  if (!b || !b.closest('.cmdst')) return;
+  if (!b || !b.closest('[data-id="cmd"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset,
     task = id => cmdOpen().find(x => x.id === id);
   if (d.ctab) cmdTab = d.ctab;

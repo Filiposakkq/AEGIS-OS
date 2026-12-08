@@ -1,0 +1,106 @@
+// Survey Control (tier 5): the duty ladder and the KESTREL read-in gate, dive windows judged from the forecast,
+// recovery before anything else, the diagram; then the app issue for a fresh player and the ladders view.
+const { chromium } = require('playwright');
+(async () => {
+  const [, , url, w, h, out = __dirname + '/out'] = process.argv;
+  const b = await chromium.launch();
+  const mob = +w < 700;
+  const p = await b.newPage({ viewport: { width: +w, height: +h }, isMobile: mob, hasTouch: mob });
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto(url);
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => (document.querySelector('#lockscreen').style.display = 'none'));
+  const ok = (c, m) => {
+    console.log((c ? 'PASS ' : 'FAIL ') + m);
+    if (!c) process.exitCode = 1;
+  };
+  await p.evaluate(() => {
+    progress.rank = 4;
+    ['air', 'site', 'out'].forEach(k => (Q(k).done = true));
+    openApp('kes');
+  });
+  await p.waitForTimeout(300);
+  ok(
+    await p.evaluate(() => kesMode() === 'rank' && document.querySelectorAll('.ql-need li.no').length === 2),
+    'locked without Site Command and the KESTREL read-in'
+  );
+  ok(
+    await p.evaluate(() => {
+      Q('cmd').done = true;
+      const before = eligibility('KESTREL')[0];
+      progress.briefed.push('NIGHTGLASS');
+      return before === 'frozen' && eligibility('KESTREL')[0] === 'brief' && dutyGrade() === 4;
+    }),
+    'KESTREL is offered to a Duty Commander read into NIGHTGLASS'
+  );
+  await p.evaluate(() => {
+    progress.briefed.push('KESTREL');
+    closeWindow(windows.get('kes'));
+    openApp('kes');
+  });
+  await p.waitForTimeout(400);
+  ok(await p.evaluate(() => kesMode() === 'gate' && !!document.querySelector('.ql-gate')), 'then the qualification');
+  await p.evaluate(() => {
+    Q('kes').done = true;
+    closeWindow(windows.get('kes'));
+    openApp('kes');
+  });
+  await p.waitForTimeout(600);
+  ok(
+    await p.evaluate(() => progress.kes.on && kesOpen()[0]?.kind === 'window' && !!document.querySelector('.ks-dive')),
+    'opening takes the desk with a dive window'
+  );
+  ok(
+    await p.evaluate(() => {
+      const good = kesSpawn('window'),
+        bad = kesSpawn('window');
+      good.fc = [2, 3, 3, 5, 6, 6, 5, 4];
+      bad.fc = [2, 3, 4, 3, 2, 2, 2, 2];
+      kesDo(bad, 'launch');
+      kesDo(good, 'launch');
+      return !bad.res.ok && good.res.ok && progress.kes.rov === 'down';
+    }),
+    'launch only when the whole dive is within the limit'
+  );
+  ok(
+    await p.evaluate(() => {
+      const t = kesSpawn('dragged');
+      kesDo(t, 'repos');
+      const u = kesSpawn('swell');
+      kesDo(u, 'recover');
+      return !t.res.ok && u.res.ok && progress.kes.rov === 'deck';
+    }),
+    'with the ROV down, recover before the ship moves'
+  );
+  await p.click('.window[data-id="kes"] [data-ktab="weather"]');
+  await p.waitForTimeout(200);
+  ok(
+    await p.evaluate(() => document.querySelectorAll('.ks-fc .dive').length === 3),
+    'the Weather tab (side nav in the console layout) marks the dive hours'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-kes.png' });
+  // a fresh player: apps are issued as they rise, and Mission Control shows the ladders
+  ok(
+    await p.evaluate(() => {
+      settings.issue = 'rank';
+      progress.rank = 0;
+      progress.apps = [];
+      progress.issued = null;
+      issueTick();
+      const hidden = getComputedStyle(document.querySelector('.icons [data-shortcut="imagery"]')).display === 'none';
+      openApp('imagery');
+      const redirected = active === 'mission' && !!document.querySelector('.ladders .ld-rung.cur');
+      progress.rank = 1;
+      issueTick();
+      return hidden && redirected && appIssued('imagery') && progress.issued.includes('imagery');
+    }),
+    'apps are hidden until issued, and issued with the rank'
+  );
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+  ok(!errs.length, 'no page errors ' + errs.join('; '));
+  await b.close();
+})();

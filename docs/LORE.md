@@ -332,6 +332,13 @@ These are open threads that a future update could use. None of them should resol
 - The site meter reads 41 kW more than the listed feeders; from stage 2 the unlisted feeder below Hall C is shown. The daily generator test shows that load never drops (own supply); Varga calls it "archive cooling" and asks to be told first next time.
 - The time service: site master SR-11 optical clock (strontium, EQ-402), archive clock +660 s (LC-11 from stage 1). Changing the archive clock's source is a tier 4 action: Site Command's clock cut.
 
+## Progression and the dive desk
+
+- Three ladders. **Case rank** (the investigation) is the main one. **Duty grade** counts the facility desks you are qualified on, in order: Observer, Watchstander (Air Watch), Watch Officer (Site Control), Senior Watch Officer (Outstations), Duty Commander (Site Command), Survey Controller (Survey Control). **Clearance**: TOP SECRET // SCI plus read-ins.
+- **KESTREL** is a special read-in: an operational control compartment (command authority over the ship), not a secret programme. Officer Sato. Offered only to a Duty Commander read into NIGHTGLASS; access requests are always denied.
+- **Survey Control** (tier 5). Contact 118 lies at 340 m on the deep shelf (EQ-302 lists the depth as classified; the dive desk shows it). Modules A–D, module C open with a light inside from stage 1 (op-47-8: "It has been on since 1991"). The buoy pings every 660 s; the 2014 splice runs the station's old data cable into it. The buoy and cable are the Review's decision, never the ship's.
+- Dive rule: launch only if the forecast stays at sea state 3 or below for the whole three-hour dive. With the ROV down, recover before the ship repositions or the weather turns.
+
 ## Present your case (Evidence Board → Case)
 
 Four questions put to H. Arendt (`boardCases` in js/data/extras.js): who op-47-8 is, why the clocks are 660 s apart, what Contact 118 is, and (from stage 2) why JANUS is always right. An answer is accepted only with at least two cited cards that support it. Three wrong answers to one question bring Arendt's "Stop guessing" message.

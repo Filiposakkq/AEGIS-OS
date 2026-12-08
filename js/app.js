@@ -37,6 +37,7 @@ const iconArt = {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="25" rx="1.5" fill="#1b1a18" stroke="#c9c2b6"/><path d="M10 10h12M10 14h12M10 18h8" stroke="#8f887e"/><path d="M10 24l2.5 2.5L18 21" fill="none" stroke="#57c878" stroke-width="1.8"/><rect x="12" y="2" width="8" height="4" rx="1" fill="#ff6d1f"/></svg>',
   ach: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="1.5" fill="#141a22" stroke="#8aa4c8"/><path d="M3 11h26M12 5v22M18 5v22M24 5v22" stroke="#8aa4c8" stroke-width=".8"/><path d="M13.5 15l3 3M16.5 15l-3 3" stroke="#ef5a5f" stroke-width="1.5"/><path d="M19.5 22l1.5 1.5 2.5-3" fill="none" stroke="#57c878" stroke-width="1.5"/><path d="M25 15h3" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
   cmd: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="17" rx="2" fill="#101820" stroke="#ff6d1f" stroke-width="1.6"/><path d="M10 9V7a6 6 0 0112 0v2" fill="none" stroke="#f2f2f1" stroke-width="1.6"/><circle cx="16" cy="16" r="2.4" fill="#ff6d1f"/><path d="M16 18v4" stroke="#ff6d1f" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  kes: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="14" width="28" height="16" fill="#0c1a26"/><path d="M2 14q3.5-2 7 0t7 0 7 0 7 0" fill="none" stroke="#6ea0ff" stroke-width="1.4"/><path d="M6 10h16l-3 4H9z" fill="#f2f2f1"/><path d="M20 10l2-5" stroke="#f2f2f1" stroke-width="1.2"/><path d="M21 6q2 9-1 18" fill="none" stroke="#ff6d1f" stroke-width="1" stroke-dasharray="1.5 1"/><rect x="17" y="23" width="6" height="3.5" rx=".8" fill="#ff6d1f"/></svg>',
   sync: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#101820" stroke="#6ea0ff" stroke-width="1.6"/><path d="M16 8v8l6 4" fill="none" stroke="#f2f2f1" stroke-width="1.8" stroke-linecap="round"/><path d="M27 9l1-5M27 9l-5-1" stroke="#ff6d1f" stroke-width="1.6" stroke-linecap="round"/></svg>',
   typelab:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="14" width="24" height="12" rx="2" fill="#2a2724" stroke="#a9a5a0"/><path d="M8 4h16v10H8z" fill="#ece5d3" stroke="#68635e"/><path d="M11 8h10M11 11h7" stroke="#68635e"/><path d="M8 18h2M12 18h2M16 18h2M20 18h2M10 22h12" stroke="#ece5d3" stroke-width="1.6"/><circle cx="25" cy="7" r="4" fill="none" stroke="#ff6d1f" stroke-width="1.6"/></svg>',
@@ -196,7 +197,8 @@ const apps = {
   radar: ['Air Watch', 'radar'],
   site: ['Site Control', 'rack'],
   out: ['Outstations', 'sat'],
-  cmd: ['Site Command', 'cmd']
+  cmd: ['Site Command', 'cmd'],
+  kes: ['Survey Control', 'kes']
 };
 
 // Short labels for the phone home screen
@@ -247,7 +249,8 @@ const shortName = {
   radar: 'Air',
   site: 'Site',
   out: 'Outst.',
-  cmd: 'Command'
+  cmd: 'Command',
+  kes: 'Survey'
 };
 // Apps grouped by what they are for: the desktop app rail, the phone home screen and the start menu use the same groups.
 const PHONE_DOCK = ['comms', 'terminal', 'archive', 'ai']; // on the phone dock, so not repeated on the home screen
@@ -265,6 +268,7 @@ const appGroups = [
       'site',
       'out',
       'cmd',
+      'kes',
       'doors',
       'sync',
       'network',
@@ -643,6 +647,8 @@ function appBody(id) {
       return radarApp();
     case 'site':
       return siteApp();
+    case 'kes':
+      return kesApp();
     case 'cmd':
       return cmdApp();
     case 'out':
@@ -796,7 +802,7 @@ function openApp(id) {
   if (id === 'doors') opts = { width: 1120, height: 700 };
   if (id === 'radar') opts = { width: 1180, height: 760 };
   if (id === 'site') opts = { width: 980, height: 720 };
-  if (id === 'out' || id === 'cmd') opts = { width: 1100, height: 740 };
+  if (id === 'out' || id === 'cmd' || id === 'kes') opts = { width: 1100, height: 740 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
   if (id === 'closure') opts = { width: 820, height: 700 };

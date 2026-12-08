@@ -47,7 +47,18 @@ const settings = (() => {
     s = JSON.parse(localStorage.getItem(SET_KEY)) || {};
   } catch (e) {}
   return Object.assign(
-    { wall: 'aegis', accent: 'signal', motion: 'full', text: 100, live: 'on', voice: 'on', scale: 'auto', help: 'on' },
+    {
+      wall: 'aegis',
+      accent: 'signal',
+      motion: 'full',
+      text: 100,
+      live: 'on',
+      voice: 'on',
+      scale: 'auto',
+      help: 'on',
+      // tests set aegis-induct to skip and expect every app
+      issue: localStorage.getItem('aegis-induct') === 'skip' ? 'all' : 'rank'
+    },
     s
   );
 })();
@@ -142,6 +153,7 @@ function settingsApp() {
    .join('')}</div>
  <h3>Motion</h3><div class="toolbar set-row">${opt('motion', { full: 'Full animation', calm: 'Reduced motion' })}</div>
  <h3>Help in apps</h3><div class="toolbar set-row">${opt('help', { on: 'All help', nohints: 'No hints', off: 'Off' })}</div><p class="muted small">All help: a Stuck? hint button in puzzle apps, a short card the first time you open an app, and tap-to-define on underlined terms. No hints hides the Stuck? buttons. Off hides all three. The Handbook and AEGIS-9 always help.</p>
+ <h3>Apps on your workstation</h3><div class="toolbar set-row">${opt('issue', { rank: 'Issued as you rise', all: 'Every app now' })}</div><p class="muted small">Issued as you rise: you start with the core apps and get more with case rank, duty grade and read-ins (Mission Control shows the ladders). Every app now: all of them at once.</p>
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
  <h3>Interface size</h3><div class="toolbar set-row">${opt('scale', { auto: 'Auto (' + Math.round(uiScale() * 100) + '%)', 100: '100%', 115: '115%', 130: '130%', 150: '150%' })}</div><p class="muted small">Everything on a computer screen: menus, panels and windows. Auto grows with large monitors.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
@@ -198,7 +210,9 @@ function searchApp() {
   const recs = [...data, ...openSealed()]
     .filter(f => hit((f.id + ' ' + f.title + ' ' + f.file + ' ' + f.subject + ' ' + f.folder).toLowerCase()))
     .slice(0, 60);
-  const appsHit = Object.entries(apps).filter(([k, [n]]) => hit((k + ' ' + n).toLowerCase()) && k !== 'internal');
+  const appsHit = Object.entries(apps).filter(
+    ([k, [n]]) => hit((k + ' ' + n).toLowerCase()) && k !== 'internal' && appIssued(k)
+  );
   return `<div class="pad">${header('SEARCH / LOCAL INDEX', `Results for “${esc(lastSearch)}”`)}<form class="search-again"><input class="address" value="${esc(lastSearch)}" aria-label="Search again"><button class="action">Search</button></form>
  ${appsHit.length ? `<h3>Apps</h3><div class="toolbar">${appsHit.map(([k, [n, i]]) => `<button data-open="${k}">${img(i)} ${esc(n)}</button>`).join('')}</div>` : ''}
  <h3>Records (${recs.length}${recs.length === 60 ? '+' : ''})</h3>${recs.length ? `<div class="related-records">${recs.map(f => `<button data-file="${esc(f.id)}"><span class="related-id">${esc(f.id)}</span><span>${esc(f.title)}</span><small>${esc(f.folder.replaceAll('_', ' '))}</small></button>`).join('')}</div>` : '<p class="muted">No records match.</p>'}</div>`;
@@ -384,6 +398,7 @@ document.addEventListener('click', e => {
     const v = b.dataset.val;
     settings[b.dataset.set] = b.dataset.set === 'text' ? +v : v;
     saveSettings();
+    if (b.dataset.set === 'issue') issueTick();
     return;
   }
   if (b.dataset.q) {

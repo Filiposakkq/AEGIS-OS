@@ -70,7 +70,18 @@ Object.assign(progress, { readins: [], requests: [] }, { ...progress });
 // SI and TK come with your billet. Every other compartment needs a read-in briefing at the Security Office
 // (js/security.js); progress.briefed lists the ones you have completed. IRON VEIL can also be inferred.
 const BASE_READINS = ['SI', 'TK'];
-const ALL_COMPS = ['SI', 'TK', 'NIGHTGLASS', 'BLUEBOOK', 'GATEWAY', 'JANUS', 'CROWN', 'LANTERN', 'IRON VEIL'];
+const ALL_COMPS = [
+  'SI',
+  'TK',
+  'NIGHTGLASS',
+  'BLUEBOOK',
+  'GATEWAY',
+  'JANUS',
+  'CROWN',
+  'LANTERN',
+  'KESTREL',
+  'IRON VEIL'
+];
 // saves from before briefings existed keep what they had
 if (!Array.isArray(progress.briefed))
   progress.briefed =

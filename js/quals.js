@@ -19,11 +19,41 @@ const Q = k =>
 function qualMode(k) {
   const d = QUALS[k],
     q = Q(k);
-  if (progress.rank < d.rank) return 'rank';
   if (q.done) return 'live';
+  if (!qualOpen(k)) return 'rank';
   if (q.ride) return 'ride';
   if (q.simOn) return 'sim';
   return 'gate';
+}
+// rank, the desk before it, and the read-in; a desk already started keeps going (saves from before the duty ladder)
+const qualMissing = k => {
+  const d = QUALS[k];
+  return [
+    progress.rank < d.rank && `Case rank <b>${ranks[d.rank].name}</b> (you are ${ranks[progress.rank].name})`,
+    d.after &&
+      !Q(d.after).done &&
+      `Qualified on <b>${QUALS[d.after].name}</b> first: duty grade ${DUTY[DUTY_DESKS.indexOf(d.after) + 1].name}`,
+    d.comp && !isReadIn(d.comp) && `A <b>${d.comp}</b> read-in from the Security Office`
+  ];
+};
+const qualOpen = k => {
+  const q = Q(k);
+  return !qualMissing(k).some(Boolean) || (progress.rank >= QUALS[k].rank && (q.sim || q.simOn || !!q.ride));
+};
+// the closed desk: what it needs, ticked off
+function qualClosed(k) {
+  const d = QUALS[k],
+    m = qualMissing(k),
+    need = [
+      `Case rank ${ranks[d.rank].name}`,
+      d.after && `Qualified on ${QUALS[d.after].name}`,
+      d.comp && `${d.comp} read-in`
+    ];
+  return `<p>${esc(d.name)} is issued when you have all of these:</p><ul class="ql-need">${need
+    .map((t, i) => (t ? `<li class="${m[i] ? 'no' : 'ok'}">${m[i] || esc(t)}</li>` : ''))
+    .join(
+      ''
+    )}</ul><p class="muted">Then you qualify: simulator, read-in, check ride. Mission Control shows your ladders.</p>`;
 }
 // the desk runs (tracks move, alarms arrive) in these modes
 const qualRuns = k => ['sim', 'ride', 'live'].includes(qualMode(k));
@@ -59,7 +89,9 @@ function qualScore(k, ok, what = '') {
       storyEvent(`qual:${k}:${pass ? 'pass' : 'fail'}`);
       if (pass) {
         q.done = true;
-        storyEvent({ air: 'radar:issued', site: 'site:issued', out: 'out:issued', cmd: 'cmd:issued' }[k]);
+        storyEvent(
+          { air: 'radar:issued', site: 'site:issued', out: 'out:issued', cmd: 'cmd:issued', kes: 'kes:issued' }[k]
+        );
       } else {
         q.rideNext = Date.now() + QUAL_RETRY_MS;
         pushAlert(
@@ -113,6 +145,11 @@ function qualReset(k) {
     cmdTrainCut = false;
     Object.assign(CM(), { lock: false, evac: false, on: qualRuns('cmd') });
     if (CM().on) cmdStart();
+  } else if (k === 'kes') {
+    kesTasks = [];
+    kesTrainRov = 'deck';
+    KS().on = qualRuns('kes');
+    if (KS().on) kesStart();
   } else {
     outTasks = [];
     outVeh = [];

@@ -176,20 +176,15 @@ function imageryApp() {
 
 function missionApp() {
   const r = rankNow(),
-    nx = ranks[r + 1],
-    earns = {
-      ANALYST: 'Air Watch',
-      'SENIOR ANALYST': 'Site Control',
-      INVESTIGATOR: 'Outstations',
-      REFERENCE: 'Site Command'
-    };
+    nx = ranks[r + 1];
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
  <div class="winbox"><div class="label">THE JOB</div><p>You are a new analyst at Site K-17. Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
  <p><b>Main goal:</b> read records until you find the passphrase for the next sealed record, then restore it in the Secure Terminal with <span class="mono">unlock &lt;id&gt; &lt;passphrase&gt;</span>. Each one moves the story on.</p>
- <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>. Each rank issues a new desk. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
- <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>${nx ? 'NEXT RANK AT' : 'SCORE'}</small><b>${nx ? nx.at + ' pts' : score()}</b></div></div>
- <p class="muted small">Score ${score()}: ${SCORE_RULE}${nx && earns[nx.name] ? ` ${esc(nx.name)} issues ${earns[nx.name]}.` : ''}</p>
- <div class="g-sec">${guideTasking()}</div></div>`;
+ <p><b>Along the way:</b> reading records, the side investigations below and the Evidence Board raise your <b>case rank</b>, the main ladder: it issues new apps and opens the facility desks. Qualifying on a desk raises your <b>duty grade</b>, and read-ins at the Security Office open compartments. Your duties (cables, paper, clocks) keep you out of trouble with Security.</p></div>
+ <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>${nx ? 'NEXT RANK AT' : 'SCORE'}</small><b>${nx ? nx.at + ' pts' : score()}</b></div></div>
+ <p class="muted small">Score ${score()}: ${SCORE_RULE}</p>
+ <div class="g-sec">${guideTasking()}</div>
+ <h3>Your ladders</h3><p class="muted small">Where you stand, what comes next, and the apps each step issues. Greyed apps are not issued yet.</p>${laddersHtml()}</div>`;
 }
 
 function serverApp() {
@@ -214,7 +209,7 @@ function signalsApp() {
       ['Acquisition gap', '660 seconds'],
       ['Classification', 'UNRESOLVED / UNVERIFIED']
     ]
-  )}<div class="winbox"><div class="label">INTERCEPT ANALYSIS</div><p id="signalStatus" class="muted">No match yet. It could be the sea, or the hydrophone picking up its own equipment.</p><button class="action" data-action="signal-capture">Capture signal sample</button><button class="action" data-file="AN-019">Open NIGHTGLASS report</button></div><div class="winbox ch03"><div class="label">CHANNEL 03 / NG-CH03 / 4.218 KHZ / LEGACY SEABED FEED</div><p class="muted">Live buoy feed from the 1984 station hydrophone. Plays through your speakers; the lamp flashes with any structured content. On a phone it also vibrates.</p><span class="ch03-lamp" aria-hidden="true"></span><button class="action" data-action="listen-ch03">▶ Listen to channel 03</button><button class="action" data-file="SG-223">Open SG-223</button></div>${morsePad()}</div>`;
+  )}<div class="winbox"><div class="label">INTERCEPT ANALYSIS</div><p id="signalStatus" class="muted">No match yet. It could be the sea, or the hydrophone picking up its own equipment.</p><button class="action" data-action="signal-capture">Capture signal sample</button><button class="action" data-file="AN-019">Open NIGHTGLASS report</button></div><div class="winbox ch03"><div class="label">CHANNEL 03 / NG-CH03 / 4.218 KHZ / LEGACY SEABED FEED</div><p class="muted">Live buoy feed from the 1984 station hydrophone. Plays through your speakers; the lamp flashes with any structured content. On a phone it also vibrates.</p><span class="ch03-lamp" aria-hidden="true"></span>${isReadIn('NIGHTGLASS') ? '<button class="action" data-action="listen-ch03">▶ Listen to channel 03</button>' : '<button class="action" data-open="security">🔒 Channel 03 is NIGHTGLASS: get read in at the Security Office</button>'}<button class="action" data-file="SG-223">Open SG-223</button></div>${morsePad()}</div>`;
 }
 
 const sealedList = () =>

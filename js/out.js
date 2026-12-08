@@ -399,7 +399,7 @@ function outLogHtml() {
 function outApp() {
   const m = outMode();
   if (m === 'rank')
-    return `<div class="pad rd-closed">${header('OUTSTATIONS', 'Outstations')}<p>Outstations are issued at case rank <b>${ranks[OUT_RANK].name}</b>. You are ${ranks[progress.rank].name}.</p><p class="muted">Then you qualify: simulator, read-in, check ride.</p></div>`;
+    return `<div class="pad rd-closed">${header('OUTSTATIONS', 'Outstations')}${qualClosed('out')}</div>`;
   if (m === 'gate') return qualGate('out');
   const n = s => outOpen().filter(t => t.site === s).length,
     tabs = [
@@ -459,7 +459,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest(
     '[data-otab],[data-odesk],[data-oset],[data-oplough],[data-ofuel],[data-oroute],[data-oconf],[data-oopt]'
   );
-  if (!b || !b.closest('.outst')) return;
+  if (!b || !b.closest('[data-id="out"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
   if (d.otab) outTab = d.otab;
   else if ('odesk' in d) {

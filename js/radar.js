@@ -505,12 +505,12 @@ function rdLogHtml() {
   return `<div class="rd-log">${L.length ? L.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> <b>${esc(e.tk)}</b> ${esc(e.cs || '')} · ${esc(e.act)} ${e.ok ? '✓' : '✗'}<span class="muted"> ${esc(e.note)}</span></div>`).join('') : '<p class="muted small">Nothing logged this watch.</p>'}</div>`;
 }
 function rdTiers() {
-  return `<div class="rd-tiers"><p class="muted small">Facility controls are issued to this workstation by case rank, then by qualification.</p>${RADAR_TIERS.map(
-    ([n, name, what, r]) => {
-      const has = progress.rank >= r,
-        app = { 1: 'radar', 2: 'site', 3: 'out', 4: 'cmd' }[n],
-        q = { 1: 'air', 2: 'site', 3: 'out', 4: 'cmd' }[n];
-      return `<div class="rd-tier${app && has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${app ? (has ? `${qualMode(q) === 'live' ? 'Issued' : 'Qualify'}: <button class="rec-link" data-open="${app}">${apps[app][0]} →</button>` : 'Issued at ' + ranks[r].name) : has ? 'Your rank allows it. Not installed on this workstation yet.' : 'Needs case rank ' + ranks[r].name}</small></div>`;
+  return `<div class="rd-tiers"><p class="muted small">Facility controls are issued in order: each tier needs a case rank and the tier before it, then a qualification.</p>${RADAR_TIERS.map(
+    ([n, name, what]) => {
+      const app = { 1: 'radar', 2: 'site', 3: 'out', 4: 'cmd', 5: 'kes' }[n],
+        q = { 1: 'air', 2: 'site', 3: 'out', 4: 'cmd', 5: 'kes' }[n],
+        has = qualOpen(q);
+      return `<div class="rd-tier${has ? ' on' : ''}"><b>Tier ${n} · ${esc(name)}</b><p>${esc(what)}</p><small>${has ? `${qualMode(q) === 'live' ? 'Issued' : 'Qualify'}: <button class="rec-link" data-open="${app}">${apps[app][0]} →</button>` : 'Needs: ' + qualMissing(q).filter(Boolean).join(' · ')}</small></div>`;
     }
   ).join('')}</div>`;
 }
@@ -519,7 +519,7 @@ const rdSteerTxt = p =>
 function radarApp() {
   const m = rdMode();
   if (m === 'rank')
-    return `<div class="pad rd-closed">${header('VANTA-3 / AIR WATCH', 'Air Watch')}<p>Air Watch is issued at case rank <b>${ranks[RADAR_RANK].name}</b>. You are ${ranks[progress.rank].name}.</p><p class="muted">Read records, confirm theories on the Evidence Board and present cases to raise your rank. Then you qualify: simulator, read-in, check ride.</p>${rdTiers()}</div>`;
+    return `<div class="pad rd-closed">${header('VANTA-3 / AIR WATCH', 'Air Watch')}${qualClosed('air')}${rdTiers()}</div>`;
   if (m === 'gate') return qualGate('air');
   const tabs = [
     ['scope', 'Scope'],

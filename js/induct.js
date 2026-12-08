@@ -50,7 +50,10 @@ function inductEnd(skipped) {
   inductPill();
   refreshApp('induct');
   if (!skipped) {
-    pushAlert('INDUCTION COMPLETE', 'Your workstation is fully issued. Mission Control has your tasking.');
+    pushAlert(
+      'INDUCTION COMPLETE',
+      'You hold the core apps. More are issued as you rise: Mission Control has your tasking and your ladders.'
+    );
     storyEvent('induct:done');
     setTimeout(() => isLocked() || openApp('mission'), 1200); // hand the new analyst their job
   }
@@ -99,7 +102,7 @@ const ndaHtml = () =>
 function inductApp() {
   const n = inductSteps.length;
   if (!IND.on)
-    return `<div class="induct pad"><div class="ind-done"><b>${IND.skipped ? 'INDUCTION SKIPPED' : 'INDUCTION COMPLETE'}</b><p>${IND.skipped ? 'You skipped induction. Every app is issued. Each one has a ? in its title bar that opens its page in the Handbook.' : 'Your workstation is fully issued. Each app has a ? in its title bar that opens its page in the Handbook.'}</p><p>Every step is still here if you want to read it again.</p><p><b>Next:</b> Mission Control explains the job and lists what to do next.</p><div class="ind-btns"><button class="action" data-ind-go="mission">Open Mission Control</button><button data-ind-go="guide:start">Open the Handbook</button><button data-ind="replay">Replay induction</button></div></div>${inductSteps.map((s, i) => `<details class="ind-step ok"><summary><i>✓</i>${esc(s.t)}</summary>${inductBody(s)}</details>`).join('')}</div>`;
+    return `<div class="induct pad"><div class="ind-done"><b>${IND.skipped ? 'INDUCTION SKIPPED' : 'INDUCTION COMPLETE'}</b><p>${IND.skipped ? 'You skipped induction. You hold the core apps; more are issued as your case rank, duty grade and read-ins grow. Each app has a ? in its title bar that opens its page in the Handbook.' : 'You hold the core apps; more are issued as your case rank, duty grade and read-ins grow. Each app has a ? in its title bar that opens its page in the Handbook.'}</p><p>Every step is still here if you want to read it again.</p><p><b>Next:</b> Mission Control explains the job and lists what to do next.</p><div class="ind-btns"><button class="action" data-ind-go="mission">Open Mission Control</button><button data-ind-go="guide:start">Open the Handbook</button><button data-ind="replay">Replay induction</button></div></div>${inductSteps.map((s, i) => `<details class="ind-step ok"><summary><i>✓</i>${esc(s.t)}</summary>${inductBody(s)}</details>`).join('')}</div>`;
   return `<div class="induct pad"><div class="ind-top"><div><small>INDUCTION · FIRST SHIFT · SITE K-17</small><b>Welcome, ${esc(opName().toUpperCase())}</b><span class="muted">Your Security Officer is D. Quill. Each step issues the apps it needs.</span></div><div class="ind-meter"><b>${IND.i}/${n}</b><i><i style="width:${(IND.i / n) * 100}%"></i></i></div></div>
   ${inductSteps.map((s, i) => (i === IND.i ? `<section class="ind-step on"><h3><i>${i + 1}</i>${esc(s.t)}</h3>${inductBody(s)}${s.id === 'nda' ? ndaHtml() : ''}</section>` : `<div class="ind-step ${i < IND.i ? 'ok' : 'todo'}"><i>${i < IND.i ? '✓' : i + 1}</i>${esc(s.t)}</div>`)).join('')}
   <p class="ind-skip muted small">Been here before? <button data-ind="skip">${IND.skipAsk ? 'Press again to skip induction' : 'Skip induction'}</button></p></div>`;

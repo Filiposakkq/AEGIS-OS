@@ -106,7 +106,7 @@ const { chromium } = require('playwright');
     await p.evaluate(t => document.querySelector(`[data-rtab="${t}"]`).click(), t);
     await p.waitForTimeout(150);
   }
-  o.tabs = await p.evaluate(() => document.querySelectorAll('.rd-tier').length === 4);
+  o.tabs = await p.evaluate(() => document.querySelectorAll('.rd-tier').length === RADAR_TIERS.length);
   // the board's Case tab: a wrong answer, then the right one with the right cards
   await p.evaluate(() => {
     for (const id of ['FO-033', 'OP-016']) pinRecord(id, true);

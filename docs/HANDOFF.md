@@ -1,11 +1,11 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #55 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #57 (all work merged into `main`; nothing open).
 
 ## State
 
 - Static game, no build step: open `index.html` (works from `file://`). Story and world: `docs/LORE.md`.
-- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Air Watch**, **Site Control**, **Outstations** and **Site Command** (tiers 1–4 of the facility controls, each behind a qualification: simulator, read-in, check ride; Site Control has a blueprint floor plan with doors in the walls and a one-line power diagram; every diagram zooms and pans via `js/zoom.js`, and on a phone the side pane is a bottom sheet), save backup files, a hint when you are stuck, room tone per app, handbook.
+- Built and merged: console and phone UI, archive and records, clearance and read-ins, secure phone with voiced calls, Print & Burn, shift work, induction day, Personnel Directory with dossiers and badge photos, Evidence Board with evidence cards and the **Case** tab, **Air Watch**, **Site Control**, **Outstations** and **Site Command** and **Survey Control** (tiers 1–5 of the facility controls, each behind a qualification: simulator, read-in, check ride; Site Control has a blueprint floor plan with doors in the walls and a one-line power diagram; every diagram zooms and pans via `js/zoom.js`, and on a phone the side pane is a bottom sheet), save backup files, a hint when you are stuck, room tone per app, handbook.
 - Tests: `node tests/run.js` (Playwright, Chromium). `story` also checks every record link points to a real record.
 - Timers in `js/*.js` start with `every(fn, ms)` (in `js/sound.js`), not a top-level `setInterval`: a timer that fires before `js/app.js` has loaded crashes on its globals.
 - Live copy: the claude.ai artifact (multi-file), slug `ae4b5430-a806-4f61-9c35-14529e5cf347`, live version `1796746874-8b63` after PR #55 (read it with `get_artifact` before publishing; read mode is owner). Publish only the changed served files (not `tests/`, `docs/`, `tools/`, `README.md`) with `publish_files` in patch mode.
@@ -70,9 +70,17 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - Fixed in the audit: wrong Stuck? hints (sync, tapes, access log), SR-11 is a strontium optical clock (not caesium), channel 03 carrier dates from 1989, tier text no longer says tier 2 does lockdowns. SR-11 is a module type: JANUS has them too, so the trusted clock is called "the site master".
 - Still not read line by line: record bodies (only scanned for dates, ids, names and numbers).
 
+## Progression and tier 5 (PR #57)
+
+- **Apps issued as you rise:** `APP_ISSUE` in `js/data/ladder.js` (unlisted apps are core). `appIssued(id)` in `js/ladder.js`; unissued apps are hidden from the rail, phone home and start menu by a style element (`issueStyle`), dropped from search, and opening one shows why and goes to Mission Control. `issueTick` (every 2 s) announces new apps. Apps already opened stay issued (old saves). `settings.issue` = `rank` or `all`; tests get `all` because they set `aegis-induct` to `skip`.
+- **Duty grade:** `dutyGrade()` = desks qualified in order (`DUTY_DESKS`, names in `DUTY`). Each `QUALS` entry may have `after` (the desk before) and `comp` (a read-in); `qualMissing(k)` lists what is missing and `qualClosed(k)` draws it on every closed desk. A desk already started keeps going.
+- **Ladders view:** `laddersHtml()` in Mission Control and the Handbook section **Ranks, grades & clearance**.
+- **Clearance gates:** Tape Deck needs NIGHTGLASS; Signal Intercept's channel 03 needs NIGHTGLASS (the 0x03 hint says so); Survey Control needs **KESTREL**, a new compartment in `compDefs` offered only to a Duty Commander read into NIGHTGLASS (`eligibility`, `decide` in `js/security.js`).
+- **Survey Control** (`js/kes.js`, data `js/data/kes.js`, `QUALS.kes`, mentor Sato). Side view, Weather tab with the forecast, situations with one right action. Test: `tests/kes.test.js`.
+- Fixed: desk tabs moved into the console side nav did nothing for Site Control, Outstations and Site Command (handlers checked the app's own container; now the window).
+
 ## Next (pick one)
 
 1. **Morning briefing read aloud.**
 2. The ideas in `docs/IDEAS.md`: the 15:00Z ending, the log that knows what you will do.
-3. KESTREL and the SKATE-4 ROV (left out of tier 3 on purpose; the user was unsure).
-4. Czech translation.
+3. Czech translation.

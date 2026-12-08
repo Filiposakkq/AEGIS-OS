@@ -1318,7 +1318,7 @@ button {
 }
 .mission-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 7px;
   margin: 9px 0;
 }
@@ -14331,4 +14331,347 @@ body.no-help .term {
 }
 .dc .lb.dim {
   fill: #6f8592;
+}
+
+/* ---------- progression: ladders (js/ladder.js) ---------- */
+.ladders {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.window.narrow .ladders,
+body.mobile .ladders {
+  grid-template-columns: 1fr;
+}
+.ld {
+  background: #171615;
+  border: 1px solid #3a3835;
+  padding: 10px 10px 4px;
+}
+.ld.main {
+  border-color: color-mix(in srgb, var(--acc) 55%, #3a3835);
+}
+.ld h4 {
+  margin: 0 0 3px;
+  font:
+    600 11px Consolas,
+    monospace;
+  letter-spacing: 0.1em;
+}
+.ld h4 em {
+  font-style: normal;
+  color: var(--acc);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.ld ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  position: relative;
+}
+.ld-rung {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.ld-rung::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background: #3a3835;
+}
+.ld-rung:last-child::before {
+  display: none;
+}
+.ld-rung.done::before {
+  background: var(--acc);
+}
+.ld-rung > i {
+  width: 14px;
+  height: 14px;
+  margin: 1px 0 0 1px;
+  border-radius: 50%;
+  border: 2px solid #55524e;
+  background: #111;
+  z-index: 1;
+}
+.ld-rung.done > i {
+  background: var(--acc);
+  border-color: var(--acc);
+}
+.ld-rung.cur > i {
+  border-color: var(--acc);
+  background: #111;
+  box-shadow: 0 0 0 0 var(--acc);
+  animation: ld-pulse 2s ease-out infinite;
+}
+.ld-rung.next > i {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--acc) 60%, #55524e);
+}
+.ld-rung b {
+  display: block;
+  font:
+    600 11px Consolas,
+    monospace;
+  letter-spacing: 0.05em;
+}
+.ld-rung.far b,
+.ld-rung.far small {
+  opacity: 0.55;
+}
+.ld-rung.cur b {
+  color: var(--acc);
+}
+.ld-rung small {
+  display: block;
+  color: #938d87;
+  font-size: 11px;
+  margin-top: 1px;
+}
+.ld-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.ld-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  border: 1px solid #403e3b;
+  background: #1d1c1b;
+  font-size: 10px;
+}
+.ld-app svg,
+.ld-app img {
+  width: 14px;
+  height: 14px;
+}
+.ld-app.off {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+@keyframes ld-pulse {
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+body.calm .ld-rung.cur > i {
+  animation: none;
+}
+/* the requirements on a closed facility desk */
+.ql-need {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.ql-need li {
+  padding: 3px 0 3px 22px;
+  position: relative;
+}
+.ql-need li::before {
+  position: absolute;
+  left: 2px;
+  font-weight: 700;
+}
+.ql-need li.ok::before {
+  content: '✓';
+  color: #6ee69a;
+}
+.ql-need li.no::before {
+  content: '✗';
+  color: #ef7a7a;
+}
+
+/* ---------- Survey Control (js/kes.js): side view of ship, tether and wreck ---------- */
+.ks-dive,
+.ks-fc {
+  width: 100%;
+  max-height: 460px;
+  font-family: var(--mono);
+  background: #0b0f12;
+  border: 1px solid #22313a;
+}
+.ks-dive .lb,
+.ks-fc .lb {
+  font-size: 2.6px;
+  fill: #c9d4db;
+}
+.ks-fc .lb {
+  font-size: 3.4px;
+}
+.ks-dive .lb.dim,
+.ks-fc .lb.dim {
+  fill: #6f8592;
+}
+.ks-dive .lb.ok,
+.ks-fc .lb.ok {
+  fill: #5fd39a;
+}
+.ks-dive .lb.red {
+  fill: #e8705a;
+}
+.ks-dive .sky {
+  fill: #0e141a;
+}
+.ks-dive .sea {
+  fill: #0a1c2a;
+}
+.ks-dive .dg {
+  stroke: #17303f;
+  stroke-width: 0.25;
+  stroke-dasharray: 1 1.5;
+}
+.ks-waves {
+  animation: ks-wave 3.2s linear infinite;
+}
+.ks-dive.rough .ks-waves {
+  animation-duration: 1.6s;
+}
+.ks-dive .wv {
+  fill: none;
+  stroke: #6ea0ff;
+  stroke-width: 0.6;
+}
+.ks-ship {
+  animation: ks-bob 3.2s ease-in-out infinite;
+}
+.ks-dive.rough .ks-ship {
+  animation-duration: 1.6s;
+}
+.ks-ship .hull {
+  fill: #2b3640;
+  stroke: #9fb3c0;
+  stroke-width: 0.4;
+}
+.ks-ship .hs {
+  fill: #d8dee2;
+}
+.ks-ship .af {
+  fill: none;
+  stroke: #d8dee2;
+  stroke-width: 0.6;
+}
+.ks-teth {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 0.45;
+  stroke-dasharray: 1.2 0.8;
+  transition: d 4s ease-in-out;
+}
+.ks-rov {
+  transition: transform 4s ease-in-out;
+}
+.ks-rov rect {
+  fill: var(--acc);
+}
+.ks-rov .lt {
+  fill: #fff6c8;
+  opacity: 0;
+}
+.ks-dive.down .ks-rov .lt {
+  opacity: 1;
+}
+.ks-buoy rect {
+  fill: #f0c24a;
+}
+.ks-buoy path {
+  stroke: #f0c24a;
+  stroke-width: 0.4;
+}
+.ks-buoy .ping {
+  fill: none;
+  stroke: #f0c24a;
+  stroke-width: 0.3;
+  transform-origin: 119.5px 24px;
+  animation: ks-ping 4s ease-out infinite;
+}
+.ks-cable {
+  fill: none;
+  stroke: #e8705a;
+  stroke-width: 0.35;
+  stroke-dasharray: 0.6 1.2;
+  opacity: 0.8;
+}
+.ks-bed {
+  fill: #1b1712;
+  stroke: #3a3126;
+  stroke-width: 0.4;
+}
+.ks-stn rect {
+  fill: #2a2622;
+  stroke: #6f6252;
+  stroke-width: 0.35;
+}
+.ks-stn rect.c {
+  fill: #2f2721;
+}
+.ks-stn rect.hatch {
+  fill: #050505;
+  stroke: #8a7a66;
+}
+.ks-stn .glow {
+  fill: #fff2b0;
+  animation: ks-glow 2.6s ease-in-out infinite;
+}
+.ks-stn .bore {
+  stroke: #e8705a;
+  stroke-width: 0.6;
+}
+.ks-fc rect {
+  fill: #2f6f9a;
+}
+.ks-fc .hi rect {
+  fill: #c2533f;
+}
+.ks-fc .dive-bg {
+  fill: #12202a;
+}
+.ks-fc .lim {
+  stroke: #5fd39a;
+  stroke-width: 0.4;
+  stroke-dasharray: 1.5 1;
+}
+@keyframes ks-wave {
+  to {
+    transform: translateX(-20px);
+  }
+}
+@keyframes ks-bob {
+  50% {
+    transform: translateY(0.8px) rotate(0.4deg);
+  }
+}
+@keyframes ks-ping {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+@keyframes ks-glow {
+  50% {
+    opacity: 0.25;
+  }
+}
+body.calm .ks-waves,
+body.calm .ks-ship,
+body.calm .ks-buoy .ping,
+body.calm .ks-stn .glow {
+  animation: none;
 }

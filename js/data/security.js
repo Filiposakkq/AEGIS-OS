@@ -204,6 +204,36 @@ const compDefs = {
       }
     ]
   },
+  KESTREL: {
+    kind: 'Operational control',
+    billet: 'KS-0118',
+    officer: 'sato',
+    covers: 'Command of the survey ship KESTREL and the SKATE-4 dives at Contact 118, from K-17.',
+    brief: [
+      'KESTREL is a control compartment, not a secret programme. It gives the holder command authority over the survey ship and its ROV, from the dive desk at K-17.',
+      'It is offered only to Duty Commanders already read into NIGHTGLASS: someone who has run the K-17 desks and knows what lies at Contact 118.',
+      'The ship has a master and a dive supervisor (E. Sato). You give them decisions; they carry them out.'
+    ],
+    rules: [
+      'Decisions go to the ship through the dive desk, logged, never by personal phone.',
+      'Positions of Contact 118 and dive footage stay on the black network.',
+      'The surface buoy and the old data cable are the Independent Review’s. You do not switch them off.'
+    ],
+    q: [
+      {
+        q: 'Who may be read into KESTREL?',
+        a: ['Any analyst read into NIGHTGLASS', 'A Duty Commander read into NIGHTGLASS', 'The crew of KESTREL'],
+        ok: 1,
+        why: 'Duty Commanders with a NIGHTGLASS read-in.'
+      },
+      {
+        q: 'The crew want to switch off the buoy. Whose decision is it?',
+        a: ['The ship’s master', 'The dive desk', 'The Independent Review'],
+        ok: 2,
+        why: 'The buoy carries channel 03 onto the black network: the Review decides.'
+      }
+    ]
+  },
   'IRON VEIL': {
     kind: 'SAP (external)',
     billet: '—',
