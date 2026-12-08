@@ -13,6 +13,7 @@ const REFRESHABLE = new Set([
   'radar',
   'site',
   'out',
+  'cmd',
   'closure',
   'brief',
   'people',

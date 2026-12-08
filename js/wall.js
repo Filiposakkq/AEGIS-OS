@@ -131,6 +131,12 @@ function wallReason(a, b) {
 }
 
 // ---------- pin and unpin ----------
+// empty board: the first record of each open question, then what you read last
+function boardStarters() {
+  const open = theories.filter(t => !progress.theories.includes(t.id)).map(t => t.links[0][0]),
+    recent = progress.seen.slice(-3).reverse();
+  return [...new Set([...open, ...recent])].filter(id => findFile(id)).slice(0, 5);
+}
 function pinItem(id, quiet) {
   if (progress.pins.some(p => p.id === id)) {
     if (!quiet) toast('Already on the board.');
@@ -311,7 +317,13 @@ function boardApp() {
     at = Object.fromEntries(items.map(([it, xy]) => [it.id, xy]));
   const S = stringsHtml(at);
   const tools = `<div class="wall-tools"><form class="board-add"><input class="address" placeholder="Pin a record ID, e.g. UA-013" aria-label="Record ID to pin"><button class="action">Pin</button></form><button data-wall="note">＋ Note</button><button data-wall="tidy" title="Arrange the cards in a grid">Tidy</button><label class="wall-chk"><input type="checkbox" data-wall="hints"${wallHints ? ' checked' : ''}> Suggest strings</label><span class="wall-sp"></span><span class="muted">${items.length}/${WALL_MAX} cards · ${progress.links.length} strings · ${progress.theories.length}/${theories.length} theories</span></div>`;
-  const wall = `<div class="board${boardSel ? ' picking' : ''}"${L.h ? ` style="height:${L.h}px"` : ''}>${S.svg}${items.map(([it, xy]) => cardHtml(it, xy)).join('')}${S.tags}${items.length ? '' : '<p class="board-empty"><span>The board is empty.<br>Pin records with <b>Pin to board</b>, or add people, places, photos and notes from <b>Add</b>.</span></p>'}${wallMenu ? tagMenu() : ''}</div>`;
+  const wall = `<div class="board${boardSel ? ' picking' : ''}"${L.h ? ` style="height:${L.h}px"` : ''}>${S.svg}${items.map(([it, xy]) => cardHtml(it, xy)).join('')}${S.tags}${
+    items.length
+      ? ''
+      : `<p class="board-empty"><span>The board is empty.<br>Pin records with <b>Pin to board</b>, or add people, places, photos and notes from <b>Add</b>.<br><br>Good first cards:<span class="be-picks">${boardStarters()
+          .map(id => `<button data-wpin="${id}">${id} <small>${esc(findFile(id).title)}</small></button>`)
+          .join('')}</span></span></p>`
+  }${wallMenu ? tagMenu() : ''}</div>`;
   requestAnimationFrame(fixStrings);
   return `<div class="wall-app"><div class="wall-main">${tools}${wall}${timelineHtml(items)}</div><aside class="wall-side">${pickedHtml()}<div class="wall-tabs">${[
     ['questions', 'Questions'],

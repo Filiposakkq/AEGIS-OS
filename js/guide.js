@@ -283,7 +283,7 @@ function taskList() {
       T('Briefings ready', 'Take them in Security Office → Read-ins.', 'security'),
     n(() => progress.vm.filter(v => !v.heard).length) > 0 &&
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
-    ...['air', 'site', 'out'].map(
+    ...['air', 'site', 'out', 'cmd'].map(
       k =>
         n(() => qualMode(k) === 'gate') &&
         T(
@@ -300,6 +300,13 @@ function taskList() {
         `${outOpen().length} outstation task${outOpen().length === 1 ? '' : 's'}`,
         'Deal with them in Outstations.',
         'out'
+      ),
+    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions desk.', 'cmd'),
+    n(() => cmdIssued() && progress.cmd.on && cmdOpen().length) > 0 &&
+      T(
+        `${cmdOpen().length} situation${cmdOpen().length === 1 ? '' : 's'} on Site Command`,
+        'Choose an action for each.',
+        'cmd'
       ),
     n(() => siteIssued() && siteOpen().length) > 0 &&
       T(`${siteOpen().length} site alarm${siteOpen().length === 1 ? '' : 's'}`, 'Answer them in Site Control.', 'site'),
