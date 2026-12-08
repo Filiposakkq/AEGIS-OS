@@ -680,15 +680,18 @@ function nextChip() {
       title: 'Your next step. Tap for Mission Control.'
     });
     c.dataset.open = 'mission';
-    document.body.append(c);
   }
+  // in the taskbar on a computer, under the status strip on the phone home: it never covers a window
+  const mob = document.body.classList.contains('mobile'),
+    at = mob ? document.getElementById('phStatus') : document.querySelector('.taskbar .tray');
+  if (at && (mob ? at.nextElementSibling : at.previousElementSibling) !== c) mob ? at.after(c) : at.before(c);
   const t = taskList()
     .now.filter(Boolean)
     .find(x => !x.done);
   // on a phone an open app fills the screen: the chip would sit on its buttons
   const appUp =
     document.body.classList.contains('mobile') && [...windows.values()].some(w => !w.classList.contains('min'));
-  c.hidden = !t || appUp || !appIssued('mission');
+  c.hidden = !t || appUp || !appIssued('mission') || !!progress.induct?.on; // the induction pill says it already
   if (t) c.innerHTML = `<small>NEXT</small> ${esc(t.t)}`;
 }
 every(nextChip, 1500);

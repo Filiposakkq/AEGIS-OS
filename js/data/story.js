@@ -179,7 +179,7 @@ const storyMessages = [
       'REVIEW',
       'The last record',
       null,
-      'Quill has his polygraph results and Site Command has its duty officer. Whatever happened between you and Petrov, I do not need to know it. I will co-sign 0x03. — H. Arendt'
+      'Quill has her polygraph results and Site Command has its duty officer. Whatever happened between you and Petrov, I do not need to know it. I will co-sign 0x03. — H. Arendt'
     ]
   },
   {

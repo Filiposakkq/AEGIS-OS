@@ -42,7 +42,7 @@ const inductSteps = [
     t: 'Read the conduct rules',
     why: 'Most infractions at K-17 are made in the first week, by people who had not read the rules yet.',
     how: [
-      'Open the Operator Handbook (the ? in the top bar, or F1).',
+      'Open the Operator Handbook: the ? in the top bar or F1 on a computer, Handbook on the phone home screen.',
       'Go to Security & conduct.',
       'Read what is automatic, what is logged and what is an infraction.'
     ],
@@ -101,7 +101,7 @@ const inductSteps = [
     t: 'Lock your workstation',
     why: 'An unlocked, unattended workstation is an infraction, even for a minute. Lock it every time you stand up.',
     how: [
-      'Press ⏻ in the top bar (or Lock in the Start menu).',
+      'On a computer press ⏻ in the top bar (or Lock in the Start menu). On the phone, pull down the status bar and tap Lock.',
       'Unlock again with your PIN: after the first sign-in, any phrase works on desktop, any 4 digits on the phone.'
     ],
     issue: []

@@ -98,7 +98,8 @@ function railMeta() {
   if (typeof windows !== 'undefined')
     document.querySelectorAll('.icons .shortcut').forEach(b => {
       b.classList.toggle('running', windows.has(b.dataset.shortcut));
-      b.classList.toggle('unseen', !progress.apps.includes(b.dataset.shortcut));
+      // only apps issued as you rise are new: the core apps you start with carry no dot
+      b.classList.toggle('unseen', !progress.apps.includes(b.dataset.shortcut) && b.dataset.shortcut in APP_ISSUE);
     });
   document.querySelectorAll('.rail-meta').forEach(el => {
     const v = m[el.dataset.meta];
