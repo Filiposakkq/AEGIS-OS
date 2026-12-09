@@ -24,6 +24,16 @@ const opName = () => {
 let authStep = authed() ? 'done' : opName() ? 'consent' : 'enrol';
 const AUTH_STEPS = ['consent', 'card', 'pin', 'token', 'scan'],
   AUTH_NAMES = ['Consent', 'Card', 'PIN', 'Token', 'Print'];
+// quick sign-in, once you have signed in in full on this browser: consent, card and print (no PIN, no token)
+const QUICK_KEY = 'aegis-signed';
+let authQuick = false;
+const quickOk = () => {
+  try {
+    return !!localStorage.getItem(QUICK_KEY);
+  } catch (e) {
+    return false;
+  }
+};
 // token code: six digits from the current 30-second window, the same on every device
 const tokenWindow = () => Math.floor(Date.now() / 30000);
 const tokenCode = (w = tokenWindow()) => String(hash('aegis-token' + w) % 1000000).padStart(6, '0');
@@ -43,7 +53,8 @@ function authUI() {
   }
   const i = AUTH_STEPS.indexOf(authStep),
     phone = isPhone();
-  const dots = `<ol class="auth-dots">${AUTH_NAMES.map((n, k) => `<li class="${k < i ? 'ok' : k === i ? 'on' : ''}"><i>${k < i ? '✓' : k + 1}</i>${n}</li>`).join('')}</ol>`;
+  const skip = k => authQuick && (k === 2 || k === 3);
+  const dots = `<ol class="auth-dots">${AUTH_NAMES.map((n, k) => (skip(k) ? '' : `<li class="${k < i ? 'ok' : k === i ? 'on' : ''}"><i>${k < i ? '✓' : k + 1 - (authQuick && k > 3 ? 2 : 0)}</i>${n}</li>`)).join('')}</ol>`;
   const go = t => `<button id="authGo" class="action auth-go">${t}</button>`;
   if (authStep === 'enrol') {
     s.innerHTML = `<div class="auth-head"><b>NEW OPERATOR ENROLMENT</b><small>Personnel office · Site K-17 · 28 JAN 2031</small></div>
@@ -53,7 +64,7 @@ function authUI() {
   } else if (authStep === 'consent') {
     s.innerHTML = `${dots}<div class="auth-head"><b>SYSTEM USE NOTICE</b><small>Read before you sign in</small></div>
       <ul class="auth-notice"><li>This is an AEGIS Directorate system, cleared to TOP SECRET.</li><li>Everything you open, print, copy or say on it is recorded in your access log.</li><li>The Security Office reads that log, and can lock your workstation.</li><li>Unauthorised use is a crime. Signing in means you consent to all of this.</li></ul>
-      ${go('I understand and consent')}`;
+      ${go('I understand and consent')}${quickOk() ? '<button id="authQuick" class="auth-go">Consent, then quick sign-in (card and print)</button>' : ''}`;
   } else if (authStep === 'card') {
     s.innerHTML = phone
       ? `${dots}<button id="authCard" class="auth-card nfc"><i class="nfc-rings"><i></i><i></i><i></i></i><b>Hold your access card to the handset</b><small>${esc(opName().toUpperCase())} · A-7742-06 · tap to scan</small></button>`
@@ -130,7 +141,7 @@ function authAdvance() {
     const c = document.getElementById('authCard');
     if (c) c.classList.add('in');
     document.querySelector('#authStep .reader')?.classList.add('ok');
-    setTimeout(() => authTo('pin'), 650);
+    setTimeout(() => authTo(authQuick ? 'scan' : 'pin'), 650);
     return false;
   }
   if (authStep === 'pin') {
@@ -171,8 +182,10 @@ function authScanned() {
     `<b class="auth-welcome">IDENTITY VERIFIED · WELCOME, ${esc(opName().toUpperCase())}</b>`;
   try {
     sessionStorage.setItem(AUTH_KEY, '1');
+    localStorage.setItem(QUICK_KEY, '1');
   } catch (e) {}
-  if (typeof logAccess === 'function') logAccess('LOGIN', 'CARD + PIN + TOKEN + PRINT');
+  if (typeof logAccess === 'function')
+    logAccess('LOGIN', authQuick ? 'CARD + PRINT (QUICK)' : 'CARD + PIN + TOKEN + PRINT');
   setTimeout(() => {
     authStep = 'done';
     authUI();
@@ -203,8 +216,9 @@ document.addEventListener('pointercancel', scanLift);
 document.addEventListener(
   'click',
   e => {
-    const b = e.target.closest('#unlockScreen,#authCard,#authGo,#authScan,[data-key]');
+    const b = e.target.closest('#unlockScreen,#authCard,#authGo,#authQuick,#authScan,[data-key]');
     if (!b || authStep === 'done') return;
+    authQuick = b.id === 'authQuick' || (authQuick && b.id !== 'authGo');
     if (b.id === 'authScan') {
       if (e.detail === 0) authScanned();
       return;

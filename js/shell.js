@@ -95,6 +95,20 @@ function railMeta() {
     m.security = rd ? [rd + ' BRIEF', 'hot'] : pq ? [pq + ' PENDING', 'warn'] : [readInRules().length + ' RI', 'dim'];
   }
   if (typeof readInRules === 'function') m.casefile = [readInRules().length + ' RI', 'dim'];
+  // stations on watch: how many alarms wait (quiet alerts send them here instead of a pop-up)
+  if (typeof kesOpen === 'function') {
+    const wait = {
+      radar: () => rdLive().filter(t => !t.res),
+      site: siteOpen,
+      out: outOpen,
+      cmd: cmdOpen,
+      kes: kesOpen
+    };
+    for (const [k, f] of Object.entries(wait)) {
+      const n = progress[k]?.on ? f().length : 0;
+      if (n) m[k] = [n + ' WAIT', n > 2 ? 'hot' : 'warn'];
+    }
+  }
   if (typeof windows !== 'undefined')
     document.querySelectorAll('.icons .shortcut').forEach(b => {
       b.classList.toggle('running', windows.has(b.dataset.shortcut));

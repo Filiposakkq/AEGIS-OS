@@ -476,6 +476,35 @@ function focus(w) {
   active = w.dataset.id;
   renderTasks();
 }
+// Tidy: the open windows side by side (up to four, newest first) beside the app list; older ones are minimised
+function tidyWindows() {
+  const open = [...windows.values()]
+      .filter(w => !w.classList.contains('min'))
+      .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0)),
+    show = open.slice(0, 4),
+    x0 = $('.icons')?.getBoundingClientRect().width || 0,
+    W = desk.clientWidth - x0,
+    H = desk.clientHeight - 6,
+    cols = Math.min(show.length, Math.max(1, Math.floor(W / 480))),
+    rows = Math.ceil(show.length / cols);
+  open.slice(4).forEach(w => (w.classList.add('min'), w.classList.remove('active')));
+  show.forEach((w, i) => {
+    w.classList.remove('max');
+    Object.assign(w.style, {
+      left: x0 + (i % cols) * (W / cols) + 'px',
+      top: Math.floor(i / cols) * (H / rows) + 'px',
+      width: W / cols - 4 + 'px',
+      height: H / rows - 4 + 'px'
+    });
+  });
+  renderTasks();
+}
+// a Go button that sends you to the next step hides the other windows, so the app it opens is not buried
+function focusOnly(id) {
+  if (document.body.classList.contains('mobile')) return;
+  for (const [k, w] of windows) if (k !== id.split(':')[0]) (w.classList.add('min'), w.classList.remove('active'));
+  renderTasks();
+}
 function renderTasks() {
   $('#running').innerHTML = [...windows]
     .map(
@@ -1175,6 +1204,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.dataset.open) {
+    if ('focus' in b.dataset) focusOnly(b.dataset.open);
     openApp(b.dataset.open);
     return;
   }
@@ -1313,6 +1343,9 @@ document.addEventListener('click', e => {
   switch (b.id) {
     case 'start':
       $('#startmenu').style.display = $('#startmenu').style.display === 'block' ? 'none' : 'block';
+      break;
+    case 'tidyWin':
+      tidyWindows();
       break;
     case 'showDesktop':
       showingDesktop = !showingDesktop;

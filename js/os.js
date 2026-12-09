@@ -54,6 +54,7 @@ const settings = (() => {
       text: 100,
       live: 'on',
       voice: 'on',
+      alerts: 'quiet', // pop-ups: all, quiet (routine station alarms only on the bell), off (do not disturb)
       scale: 'auto',
       help: 'on',
       // tests set aegis-induct to skip and expect every app
@@ -157,6 +158,7 @@ function settingsApp() {
  <h3>Live operations</h3><div class="toolbar set-row">${opt('live', { on: 'On', quiet: 'Quiet (no pop-ups)', off: 'Paused' })}</div><p class="muted small">Satellite passes, network traffic, staff chatter and alarms keep running on the Watchfloor while you work.</p>
  <h3>Interface size</h3><div class="toolbar set-row">${opt('scale', { auto: 'Auto (' + Math.round(uiScale() * 100) + '%)', 100: '100%', 115: '115%', 130: '130%', 150: '150%' })}</div><p class="muted small">Everything on a computer screen: menus, panels and windows. Auto grows with large monitors.</p>
  <h3>Text size in windows</h3><div class="toolbar set-row">${opt('text', { 100: '100%', 112: '112%', 125: '125%' })}</div>
+ <h3>Pop-up alerts</h3><div class="toolbar set-row">${opt('alerts', { all: 'All', quiet: 'Quiet stations', off: 'Do not disturb' })}</div><p class="muted small">Quiet stations: routine station alarms skip the pop-up and wait on the bell 🔔 and the station's count in the app list. Do not disturb: no pop-ups at all (calls still ring). Everything is kept in Notifications.</p>
  <h3>Call voices</h3><div class="toolbar set-row">${opt('voice', { on: 'Spoken', off: 'Captions only' })}</div><p class="muted small">Every call has a recorded voice. Lines without one use your browser's English voices.</p>
  <h3>Sound</h3><div class="toolbar set-row"><button data-xa="snd" class="${audioOn ? 'on' : ''}">${audioOn ? 'Ambient sound on' : 'Ambient sound off'}</button></div>
  <h3>Move your progress</h3><p class="muted">Copy this code on one device and paste it on another to carry on where you left off, or keep a backup file.</p>
@@ -186,6 +188,10 @@ function logNote(title, msg) {
   badge();
   refreshApp('notifications');
 }
+// a routine station alarm: a station title and a task id first ("AL-2200: …", "TK4104: …"); story alerts have none
+const routineAlarm = (t, m) =>
+  ['AIR WATCH', 'SITE CONTROL', 'OUTSTATIONS', 'SITE COMMAND', 'SURVEY CONTROL'].includes(t) &&
+  /^[A-Z]{2}-?\d{3,4}:/.test(m);
 function badge() {
   const b = $('#bell');
   if (b) {
@@ -196,7 +202,7 @@ function badge() {
 function notesApp() {
   unseenNotes = 0;
   setTimeout(badge);
-  return `<div class="pad">${header('WORKSTATION / ALERT HISTORY', 'Notifications')}${notes.length ? `<div class="toolbar"><button data-xa="notes-clear">Clear all</button></div><div class="note-list">${notes.map(n => (n.go ? `<button class="note-item go" data-go="${esc(n.go)}">` : '<div class="note-item">') + `<b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}${n.go ? ' · open ›' : ''}</small>` + (n.go ? '</button>' : '</div>')).join('')}</div>` : '<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`;
+  return `<div class="pad">${header('WORKSTATION / ALERT HISTORY', 'Notifications')}${`<div class="toolbar"><button data-set="alerts" data-val="${settings.alerts === 'off' ? 'quiet' : 'off'}" class="${settings.alerts === 'off' ? 'on' : ''}">${settings.alerts === 'off' ? '🔕 Do not disturb is on' : '🔕 Do not disturb'}</button>${notes.length ? '<button data-xa="notes-clear">Clear all</button>' : ''}</div>`}${notes.length ? `<div class="note-list">${notes.map(n => (n.go ? `<button class="note-item go" data-go="${esc(n.go)}">` : '<div class="note-item">') + `<b>${esc(n.t)}</b><span>${esc(n.m)}</span><small>${esc(n.at)}${n.go ? ' · open ›' : ''}</small>` + (n.go ? '</button>' : '</div>')).join('')}</div>` : '<p class="muted">No notifications yet. Alerts, messages and promotions appear here.</p>'}</div>`;
 }
 
 // ---------- Search results ----------
@@ -412,6 +418,7 @@ document.addEventListener('click', e => {
     settings[b.dataset.set] = b.dataset.set === 'text' ? +v : v;
     saveSettings();
     if (b.dataset.set === 'issue') issueTick();
+    if (b.dataset.set === 'alerts') refreshApp('notifications');
     return;
   }
   if (b.dataset.q) {
@@ -490,6 +497,7 @@ addEventListener('load', () => {
   const show = pushAlert;
   pushAlert = function (t, m, quiet) {
     if (!quiet) logNote(t, m);
+    if (settings.alerts === 'off' || (settings.alerts !== 'all' && routineAlarm(t, m))) return badge();
     return show(t, m);
   };
   badge();

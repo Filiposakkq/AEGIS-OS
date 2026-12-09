@@ -352,6 +352,9 @@ button {
     monospace;
   white-space: nowrap;
 }
+body.mobile #tidyWin {
+  display: none;
+}
 .tray button {
   font-size: 15px;
   min-width: 25px;
@@ -15325,4 +15328,30 @@ mark.clue {
   margin: 2px 6px 2px 0;
   color: #6fcf8a;
   font-size: 13px;
+}
+/* several medals at once share one card (medalShow in js/ladder.js) */
+.pr-many {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  max-height: 46vh;
+  overflow: auto;
+  text-align: left;
+}
+.pr-many > div {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+.pr-many svg {
+  width: 40px;
+  height: 40px;
+  grid-row: span 2;
+}
+.pr-many span {
+  grid-row: span 2;
+}
+.pr-many small {
+  color: #a9a5a0;
 }

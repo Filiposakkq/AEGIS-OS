@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #67 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #69 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -122,6 +122,13 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Debug panel** (`js/debug.js`): open the game with `?debug` (`?debug=0` turns it off). A DBG button shows the live state, jumps (before each sealed record, with the acts, rank and induction that go with it), shortcuts (finish this act, qualify all stations, rank +1, issue all apps, reset) and **data checks**: broken record links and photos, record ids in texts that do not exist, story messages waiting for an event nothing fires, unknown apps in `APP_ISSUE`/acts/links/`guideHow`, act apps not issued in time, images that do not load, page errors. `tests/debug.test.js` fails on any check.
 - **Fixed in the playthrough:** Act 2's Access Log Go button opened nothing (`access` → `accesslog`); Petrov's forecast banner only showed after a redraw, and stayed after the track was dealt with; every reload logged UNSEAL again for each open record (`storyEvent(ev, again)` skips the audit); the final act said "15:00Z in 300 s" against the real clock (now "brought forward to HH:MMZ"; the act is "The switch-off"); the final dive had no "fly in" button (any wrong order flew in, and ignoring it for 3 minutes did too); Survey Control redrew every second in the final act; the 0x03 approval question could never be asked (nobody holds LANTERN), removed.
 - **QoL:** act Go buttons open the right tab (`openApp('out:trip')`, `out:relay`, `board:case`); the final act lists the five stations with a button for each one not on watch; the Petrov decision asks for a second tap; Mission Control opens larger with the act at the top; the taskbar NEXT chip shrinks before the window buttons do and ends in an ellipsis.
+
+## Batch 11: easier on eyes and hands (PR #69)
+
+- **Quieter alerts** (`settings.alerts`: `all`, `quiet` default, `off` = Do not disturb; switch in Settings and in Notifications): a routine station alarm (`routineAlarm` in `js/os.js`: a station title and a task id first) skips the pop-up and waits on the bell and as "N WAIT" on the station in the app list (`railMeta`). Story alerts still pop up. Calls still ring.
+- **Tidy windows:** the ⊞ taskbar button (`tidyWindows` in `js/app.js`) lays up to four open windows side by side beside the app list and minimises older ones. Go and Open buttons with `data-focus` (act steps, tasking) hide the other windows first (`focusOnly`). PC only.
+- **Fewer pop-ups:** medals that arrive together share one card ("3 NEW", `medalShow`). After one full sign-in on a browser (`aegis-signed`), the consent step offers a quick sign-in: card and print, no PIN or token.
+- Test: `tests/ux.test.js`.
 
 ## Next (pick one)
 
