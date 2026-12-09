@@ -9,7 +9,7 @@ const SPOT_SECS = 20,
   SPOT_MAX = 20;
 
 // ---------- Cable triage (Daily Brief → Triage) ----------
-// Each batch is TRIAGE_N routine cables. Route each to the desk that owns it. {n} is a random number.
+// Each batch is TRIAGE_N routine cables. Route each to the desk that owns it. {n} is a random number, {h} the last hour, {H} the next, {now} the minute you read it.
 // The odd one out comes from the unregistered terminal: it goes to SECURITY.
 const TRIAGE_N = 6;
 // [desk, what it owns]: shown under each button so the player can work out the owner from the cable text
@@ -36,14 +36,14 @@ const triageCables = [
     'ORBITAL',
     'GROUND STATION 2',
     'PASS CONFLICT AEGIS-SAT {n}',
-    'TWO TASKINGS ON ONE PASS AT {n}:40Z. REQUEST PRIORITY DECISION.'
+    'TWO TASKINGS ON ONE PASS AT {H}:40Z. REQUEST PRIORITY DECISION.'
   ],
-  ['ORBITAL', 'NORTH RELAY', 'DOWNLINK WINDOW', 'NEXT AOS {n}:12Z. LOS {n}:21Z. ELEVATION 34 DEG. ANTENNA READY.'],
-  ['DEEP OCEAN', 'KESTREL', 'ROV TETHER', 'ROV-2 TETHER WEAR AT {n} M. DIVE POSTPONED. SEA STATE 4.'],
+  ['ORBITAL', 'NORTH RELAY', 'DOWNLINK WINDOW', 'NEXT AOS {H}:12Z. LOS {H}:21Z. ELEVATION 34 DEG. ANTENNA READY.'],
+  ['DEEP OCEAN', 'KESTREL', 'ROV TETHER', 'SKATE-4 TETHER WEAR AT {n} M. DIVE POSTPONED. SEA STATE 4.'],
   ['DEEP OCEAN', 'KESTREL', 'STATION KEEPING', 'HOLDING OVER CONTACT 118. DRIFT {n} M PER HOUR. FUEL 61 PCT.'],
-  ['IMINT', 'VANTA-3', 'HANGAR 2 LIGHTS', 'HANGAR 2 LIT AGAIN FROM {n}:05Z. REQUEST COVERAGE NEXT PASS.'],
+  ['IMINT', 'VANTA-3', 'HANGAR 2 LIGHTS', 'HANGAR 2 LIT AGAIN FROM {h}:05Z. REQUEST COVERAGE NEXT PASS.'],
   ['IMINT', 'GROUND STATION 2', 'CLOUD COVER', 'SCENE {n} OF TODAYS COLLECTION 90 PCT CLOUD. RETASK OR DISCARD.'],
-  ['SIGINT', 'NORTH RELAY', 'CARRIER BURSTS', 'BURST ON RELAY CARRIER AT {n}:03Z AND {n}:14Z. SPACING 660 S.'],
+  ['SIGINT', 'NORTH RELAY', 'CARRIER BURSTS', 'BURST ON RELAY CARRIER AT {h}:03Z AND {h}:14Z. SPACING 660 S.'],
   ['SIGINT', 'VANTA-3', 'CALL SIGN', 'UNLISTED CALL SIGN HEARD ON CHANNEL {n}. TWO WORDS. LOGGED.'],
   ['NET', 'K-17 NOC', 'LINK FLAP', 'LINK K17-NR FLAPPED {n} TIMES OVERNIGHT. CRC ERRORS ON PORT 3.'],
   ['NET', 'K-17 NOC', 'CERTIFICATE EXPIRY', 'BLACK NETWORK CERTIFICATE ON GATEWAY {n} EXPIRES IN 6 DAYS.'],
@@ -56,7 +56,7 @@ const triageOdd = [
   'SECURITY',
   'K17-SL4-11',
   'REFERENCE SESSION',
-  'OPERATOR A-7742-06 WILL OPEN THIS CABLE AT {n}:{n}Z. THIS CABLE WAS SENT 660 S BEFORE THAT.'
+  'OPERATOR A-7742-06 WILL OPEN THIS CABLE AT {now}. THIS CABLE WAS SENT 660 S BEFORE THAT.'
 ];
 
 // ---------- Time sync (app: Time Sync) ----------

@@ -216,6 +216,7 @@ const { chromium } = require('playwright');
         kesTasks.find(t => t.fin),
         'launch'
       );
+      progress.callsDone.push('c-kes-dive'); // Sato's warning rang and ended: the light comes after it
       await w(1300);
       // the call at module C: two plain choices, and it waits for you
       const light = kesTasks.find(t => t.fin && t.kind === 'light');

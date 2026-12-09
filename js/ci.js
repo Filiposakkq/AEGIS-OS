@@ -276,7 +276,7 @@ function tpiGate(id, pass) {
   const comp = tpiComp[id] || 'JANUS',
     ok = tpiPeople().filter(p => !tpiWhy(p, comp));
   tpiPending = { id, pass };
-  return `PASSPHRASE ACCEPTED. TWO-PERSON INTEGRITY REQUIRED.\nA second approver must be on site, on shift and read in to ${comp}.\nEligible now: ${ok.map(p => (p.id === 'op478' ? 'op-47-8' : p.id)).join(', ')}\nType: approve <name>   (or approve, for the first who answers)`;
+  return `${pass ? 'PASSPHRASE ACCEPTED' : 'NO PASSPHRASE SET'}. TWO-PERSON INTEGRITY REQUIRED.\nA second approver must be on site, on shift and read in to ${comp}.\nEligible now: ${ok.map(p => (p.id === 'op478' ? 'op-47-8' : p.id)).join(', ')}\nType: approve <name>   (or approve, for the first who answers)`;
 }
 function tpiApprove(name) {
   if (!tpiPending) return 'Nothing is waiting for a second approver.';
@@ -298,8 +298,9 @@ function tpiApprove(name) {
   // a person checks you read it before they sign (op-47-8 does not need to ask)
   const quiz = TPI_QUIZ[tpiPending.id];
   if (quiz && p.id !== 'op478') {
-    if (Date.now() < (progress.tpiNo?.[tpiPending.id] || 0))
-      return `${p.name} will not sign again yet. Try in a minute or two, or ask someone else.`;
+    const wait = Math.ceil(((progress.tpiNo?.[tpiPending.id] || 0) - Date.now()) / 1000);
+    if (wait > 0)
+      return `${p.name} heard about your last answer and will not sign for ${tpiPending.id} yet. Read the records again and try in ${wait} s.`;
     tpiPending.ask = p.id;
     toast(`SECURE LINE · ${p.name.toUpperCase()}`);
     return `SECURE LINE · ${p.name}: "Before I sign: ${quiz[0]}"\n${quiz[1].map((o, i) => `  ${i + 1}) ${o}`).join('\n')}\nType: answer <number>`;

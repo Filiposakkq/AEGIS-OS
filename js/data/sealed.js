@@ -81,7 +81,7 @@ const sealed = [
     id: '0x03',
     key: 'AWAKE',
     after: '0x02',
-    hint: 'Passphrase = the word channel 03 is sending. Open Signal Intercept and listen to channel 03 (it needs a NIGHTGLASS read-in from the Security Office) (watch the lamp if your sound is off). Morse code.',
+    hint: 'Passphrase = the word channel 03 is sending, in Morse code. Open Signal Intercept (it needs a NIGHTGLASS read-in from the Security Office) and listen to channel 03. Sound off? Watch the lamp.',
     title: 'INPUT 03 / LIVE TRANSCRIPT',
     file: '0x03_Input03_Transcript.txt',
     folder: 'Internal',

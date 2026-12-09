@@ -132,7 +132,7 @@ const { chromium } = require('playwright');
     return (
       (/Before I sign/.test(ask) &&
         /not signing/.test(no) &&
-        /will not sign again/.test(again) &&
+        /will not sign for/.test(again) &&
         /GRANTED/.test(yes) &&
         isOpen('0x01')) ||
       [ask, no, again, yes].join(' | ')

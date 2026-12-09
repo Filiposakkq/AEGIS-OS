@@ -89,7 +89,7 @@ function caseSoFar() {
     ])
     .filter(x => x[1]);
   return `<h3>The case so far</h3><div class="case-sofar">${done.length ? done.map(t => `<div class="cs-item"><b>✓ ${esc(t.name)}</b><small>${esc(t.ask)} · ${t.links.map(([a, b]) => esc(a) + ' ↔ ' + esc(b)).join(', ')}</small></div>`).join('') : '<p class="muted small">No theory confirmed yet. Tie records together on the Evidence Board.</p>'}
- <div class="cs-wall"><span>${n ? `${n} cards on the board (${kinds.map(([k, c]) => c + ' ' + (k === 'ev' ? 'evidence' : c > 1 ? (k === 'person' ? 'people' : k + 's') : k)).join(', ')}) · ${progress.links.length} strings` : 'The Evidence Board is empty.'}</span><button class="action" data-open="board">Open the board</button></div></div>`;
+ <div class="cs-wall"><span>${n ? `${n} cards on the board (${kinds.map(([k, c]) => c + ' ' + (k === 'ev' ? 'evidence' : c > 1 ? (k === 'person' ? 'people' : k + 's') : k)).join(', ')}) · ${progress.links.length} string${progress.links.length === 1 ? '' : 's'}` : 'The Evidence Board is empty.'}</span><button class="action" data-open="board">Open the board</button></div></div>`;
 }
 function caseApp() {
   const r = progress.rank,
@@ -211,7 +211,7 @@ function nextHint() {
   // the act comes first: after the last sealed record the final act is still to do
   if (a && (a.before === sealed[st]?.id || !a.before)) {
     const s = a.steps[Math.max(0, actStep(a))];
-    return `AEGIS-9: ${a.name}. Next: ${s[0]}.\n${s[3]}`;
+    return `AEGIS-9: ${a.name}. Next: ${s[0]}.\n${actHow(s)}`;
   }
   if (st >= sealed.length) {
     const f = comparePairs.length - progress.finds.length,

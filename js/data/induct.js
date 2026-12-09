@@ -32,7 +32,7 @@ const inductSteps = [
     how: [
       'The Secure Phone rings within a few seconds. Press Answer.',
       'The crypto key is in your handset, so the call goes secure. Wait for the green SECURE light.',
-      'Listen to the end. Missed it? The voicemail is in the Secure Phone.'
+      'Listen to the end. Missed or declined it? Play the voicemail in the Secure Phone, Voicemail tab.'
     ],
     go: [['Open Secure Phone', 'phone']],
     issue: ['phone']

@@ -295,7 +295,7 @@ function taskList() {
     n(() => actCur() && actStep(actCur()) >= 0) &&
       T(
         `${actCur().name.split(' · ')[0]}: ${actCur().steps[actStep(actCur())][0]}`,
-        actCur().steps[actStep(actCur())][3],
+        actHow(actCur().steps[actStep(actCur())]),
         actCur().steps[actStep(actCur())][2]
       ),
     next && !(n(() => actCur()?.before) === next.id)
@@ -406,7 +406,7 @@ function taskList() {
   // only investigations whose app you hold: the rest arrive with your rank
   return { now, duties, inv: inv.filter(x => n(() => appIssued(x.app), true)) };
 }
-// The first hour: a short path through the core loop, shown until every step is done
+// The first hour: a short path through the core loop, shown until every step is done or 0x01 is behind you
 function firstHour() {
   const T = (t, x, app, done) => ({ t, x, app, done: !!done });
   return [
@@ -447,7 +447,7 @@ function guideTasking() {
       `<span class="g-task-dot">${x.done ? '✓' : '•'}</span><span><b>${esc(x.t)}</b><small>${esc(x.x)}</small></span><span>${apps[(x.app || '').split(':')[0]] ? `<button class="rec-link" data-open="${x.app}" data-focus>Open →</button>` : ''}</span>`,
       'g-task' + (x.done ? ' done' : '')
     );
-  return `<p>Your tasking, from your own record. It updates as you work.</p>${fh.some(x => !x.done) ? `<h3>Your first hour</h3><div class="g-meter"><p><b>${fh.filter(x => x.done).length} of ${fh.length}</b> done. Each step teaches one part of the job.</p></div>${gTable(fh.map(row))}` : ''}<h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;
+  return `<p>Your tasking, from your own record. It updates as you work.</p>${fh.some(x => !x.done) && stage() < 2 ? `<h3>Your first hour</h3><div class="g-meter"><p><b>${fh.filter(x => x.done).length} of ${fh.length}</b> done. Each step teaches one part of the job.</p></div>${gTable(fh.map(row))}` : ''}<h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;
 }
 function openGuide(sec) {
   const app = sec && sec.startsWith('app:') && sec.slice(4);
@@ -692,7 +692,26 @@ function nextChip() {
   // on a phone an open app fills the screen: the chip would sit on its buttons
   const appUp =
     document.body.classList.contains('mobile') && [...windows.values()].some(w => !w.classList.contains('min'));
-  c.hidden = !t || appUp || !appIssued('mission') || !!progress.induct?.on; // the induction pill says it already
+  const off = !t || !appIssued('mission') || !!progress.induct?.on; // the induction pill says it already
+  c.hidden = off || appUp;
   if (t) c.innerHTML = `<small>NEXT</small> ${esc(t.t)}`;
+  // phone with an app open: the next step rides in the front window's title bar instead
+  const front = appUp
+    ? [...windows.values()]
+        .filter(w => !w.classList.contains('min'))
+        .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0]
+    : null;
+  document.querySelectorAll('.tb-next').forEach(x => x.closest('.window') !== front && x.remove());
+  if (front && !off && front.dataset.id !== 'mission') {
+    const tt = front.querySelector('.titlebar .title');
+    let n = tt.querySelector('.tb-next');
+    if (!n) {
+      n = Object.assign(document.createElement('button'), { className: 'tb-next', title: 'Your next step' });
+      n.dataset.open = 'mission';
+      tt.append(n);
+    }
+    const txt = 'NEXT · ' + t.t;
+    if (n.textContent !== txt) n.textContent = txt;
+  } else front?.querySelector('.tb-next')?.remove();
 }
 every(nextChip, 1500);

@@ -80,7 +80,7 @@ function briefApp() {
 }
 function cableHtml(c, x) {
   return `<pre class="cable">${esc(`${c.prec}
-${c.id} ${zAt(x.at)
+${c.id} 28${zAt(x.at)
     .replace(/:\d\d Z/, 'Z')
     .replace(':', '')} JAN 31
 FM ${c.from}

@@ -316,7 +316,7 @@ function boardApp() {
     items = progress.pins.map((p, i) => [wallItem(p.id), L.pos[i]]).filter(([it]) => it),
     at = Object.fromEntries(items.map(([it, xy]) => [it.id, xy]));
   const S = stringsHtml(at);
-  const tools = `<div class="wall-tools"><form class="board-add"><input class="address" placeholder="Pin a record ID, e.g. UA-013" aria-label="Record ID to pin"><button class="action">Pin</button></form><button data-wall="note">＋ Note</button><button data-wall="tidy" title="Arrange the cards in a grid">Tidy</button><label class="wall-chk"><input type="checkbox" data-wall="hints"${wallHints ? ' checked' : ''}> Suggest strings</label><span class="wall-sp"></span><span class="muted">${items.length}/${WALL_MAX} cards · ${progress.links.length} strings · ${progress.theories.length}/${theories.length} theories</span></div>`;
+  const tools = `<div class="wall-tools"><form class="board-add"><input class="address" placeholder="Pin a record ID, e.g. UA-013" aria-label="Record ID to pin"><button class="action">Pin</button></form><button data-wall="note">＋ Note</button><button data-wall="tidy" title="Arrange the cards in a grid">Tidy</button><label class="wall-chk"><input type="checkbox" data-wall="hints"${wallHints ? ' checked' : ''}> Suggest strings</label><span class="wall-sp"></span><span class="muted">${items.length}/${WALL_MAX} cards · ${progress.links.length} string${progress.links.length === 1 ? '' : 's'} · ${progress.theories.length}/${theories.length} theories</span></div>`;
   const wall = `<div class="board${boardSel ? ' picking' : ''}"${L.h ? ` style="height:${L.h}px"` : ''}>${S.svg}${items.map(([it, xy]) => cardHtml(it, xy)).join('')}${S.tags}${
     items.length
       ? ''

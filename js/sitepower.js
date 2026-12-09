@@ -13,7 +13,7 @@ function sitePw(t = Date.now()) {
       ph === 'gen' ? Math.min(1500, (s - 4) * 750) : ph === 'back' ? Math.max(0, 1500 - (s - 14) * 300) : 0
     ),
     load = Math.round(listed + SITE_UNLISTED[1] + Math.sin(t / 900) * 2);
-  return {
+  const o = {
     freq: (ph === 'ups' ? 0 : 50 + Math.sin(t / 1300) * 0.02).toFixed(2) + ' Hz',
     bat:
       (ph === 'ups' ? 100 - s * 0.8 : ph === 'gen' ? 96.8 : ph === 'back' ? 96.8 + (s - 14) * 0.5 : 100).toFixed(1) +
@@ -29,6 +29,22 @@ function sitePw(t = Date.now()) {
     meter: (ph === 'ups' ? 0 : load) + ' kW',
     listed
   };
+  if (mainsOff) {
+    // the Act 2 blackout (js/world.js): no mains, UPS-1 draining, G1 started by hand
+    const b = (t - mainsOff) / 1000,
+      r = g1 === 'run' ? 1500 : g1 === 'start' ? 600 : 0;
+    Object.assign(o, {
+      freq: '0.00 Hz',
+      meter: '0 kW',
+      bat: Math.max(10, 100 - b * 0.3).toFixed(1) + '%',
+      rpm: r + ' rpm',
+      gst: { '': 'STOPPED', start: 'CRANKING', run: 'AT SPEED' }[g1 || ''],
+      ghz: (r / 30).toFixed(1) + ' Hz',
+      gv: Math.round(r * 0.27) + ' V',
+      ups: Math.round(b) + ' s'
+    });
+  }
+  return o;
 }
 const siteAmps = kw => Math.round((kw * 1000) / (400 * 1.732 * 0.92)) + ' A';
 // a breaker: two contacts and a blade; vertical (v) or horizontal; open blades swing off their contact

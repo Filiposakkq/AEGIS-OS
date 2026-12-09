@@ -820,8 +820,8 @@ every(() => {
 // ================= hooks =================
 {
   const se = storyEvent;
-  storyEvent = function (ev) {
-    se(ev);
+  storyEvent = function (ev, again) {
+    se(ev, again); // again: a replay after reload, not logged twice
     try {
       opsEvent(ev);
     } catch (e) {}

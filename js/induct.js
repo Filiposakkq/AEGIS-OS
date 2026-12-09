@@ -10,7 +10,11 @@ const inductIssued = () => new Set([...INDUCT_BASE, ...inductSteps.slice(0, IND.
 const inductLocked = id => IND.on && !!apps[id] && !inductIssued().has(id.split(':')[0]);
 const inductDone = {
   nda: () => !!IND.nda,
-  call: () => progress.callsDone.includes('c-induct') && call?.c?.id !== 'c-induct',
+  // answered, or the voicemail played after a missed or declined ring
+  call: () =>
+    progress.callsDone.includes('c-induct') &&
+    call?.c?.id !== 'c-induct' &&
+    !progress.vm.some(v => v.id === 'c-induct' && !v.heard),
   handbook: () => !!IND.read,
   brief: () => progress.cables.some(c => c.read),
   triage: () => (progress.triage?.done || []).some(x => x.ok) || progress.triage?.best > 0,
@@ -91,6 +95,7 @@ function inductGo(a) {
     briefTab = a.slice(6);
     if (windows.get('brief')) refreshApp('brief');
   }
+  if (a === 'phone' && progress.vm.some(v => !v.heard)) ((phoneTab = 'vm'), refreshApp('phone')); // missed the call
   openApp(a.split(':')[0]);
 }
 const ndaHtml = () =>

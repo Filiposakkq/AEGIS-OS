@@ -87,6 +87,20 @@ const { chromium } = require('playwright');
   await p.evaluate(id => runFile(id), ts);
   await p.waitForTimeout(500);
   ok(failed && (await p.evaluate(id => !suspended() && !!windows.get('file:' + id), ts)), 'debrief');
+  // six infractions crossed two thresholds: one passed debrief clears both
+  const twice = await p.evaluate(() => {
+    const keep = [progress.infractions, progress.debriefs];
+    progress.infractions = Array.from({ length: 6 }, () => ({ at: '00:00Z', what: 'test' }));
+    progress.debriefs = 0;
+    debrief = null;
+    debriefHtml();
+    debrief.qs.forEach((q, i) => (debrief.ans[i] = q.yes ? 0 : 1));
+    finishDebrief();
+    const r = !suspended();
+    [progress.infractions, progress.debriefs] = keep;
+    return r;
+  });
+  ok(twice, 'one debrief clears six infractions');
   // escort
   await p.evaluate(() => runFile('INC-022'));
   const refused = await p.evaluate(() => !windows.get('file:INC-022') && secTab === 'escort');

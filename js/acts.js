@@ -27,7 +27,7 @@ const ACTS = [
         'Take the watch and get Petrov’s forecast',
         () => !!ACT().fc,
         'radar',
-        'Open Air Watch: that takes the watch. Petrov calls in a forecast.'
+        'Open Air Watch: that takes the watch. Petrov sends you her forecast.'
       ],
       [
         'Deal with the forecast track when it shows',
@@ -146,6 +146,15 @@ const ACTS = [
 const actDone = a => !!ACT().done[a.id];
 const actCur = () => ACTS.find(a => isOpen(a.after) && !actDone(a));
 const actStep = a => a.steps.findIndex(s => !s[1]());
+// a step whose app is not issued yet says what earns it, in place of a dead Go
+const actLock = app =>
+  apps[app.split(':')[0]] && !appIssued(app)
+    ? appNeeds(app)
+        .join(' · ')
+        .replace(/<[^>]+>/g, '')
+    : '';
+const actHow = s =>
+  actLock(s[2]) ? `${s[3]} Not issued yet: ${actLock(s[2])}. Mission Control → Your ladders shows how to rise.` : s[3];
 // unlockSealed asks this: the Review hold stays on the record until the act before it is done
 function actBlock(id) {
   const a = ACTS.find(x => x.before === id && !actDone(x) && isOpen(x.after));
@@ -155,14 +164,18 @@ function actBlock(id) {
 }
 
 function actHtml() {
-  const a = actCur();
+  const a = actCur(),
+    x0 = ACT();
+  // after the last act: what happened, and what is still open
+  if (!a && x0.done.final)
+    return `<div class="winbox act"><div class="label">The switch-off · done</div><p>Room 4-11 went dark at ${zAtMin(x0.t0)}. ${x0.dive === 'inside' ? 'SKATE-4 flew into module C and is still down there, with the lamp.' : 'SKATE-4 held outside module C and saw the lamp, still lit.'} Channel 03 is still transmitting.</p><p class="small">Still open: your memo in Case Closure, and any theory left unproved on the Evidence Board.</p></div>`;
   if (!a) return '';
   const i = actStep(a),
     x = ACT();
   const steps = a.steps
     .map(
-      ([t, ok, app, how], k) =>
-        `<li class="${ok() ? 'ok' : k === i ? 'cur' : ''}"><b>${esc(t)}</b>${k === i ? `<span class="small">${esc(how)}</span>${app !== 'mission' ? ` <button class="rec-link" data-open="${app}" data-focus>Go ›</button>` : ''}` : ''}</li>`
+      ([t, ok, app], k) =>
+        `<li class="${ok() ? 'ok' : k === i ? 'cur' : ''}"><b>${esc(t)}</b>${k === i ? `<span class="small">${esc(actHow(a.steps[k]))}</span>${app !== 'mission' && !actLock(app) ? ` <button class="rec-link" data-open="${app}" data-focus>Go ›</button>` : ''}` : ''}</li>`
     )
     .join('');
   let extra = '';
@@ -247,6 +260,7 @@ document.addEventListener('click', e => {
     g(t, ok, what);
     if (t.fin && t.kind === 'light' && !ACT().dive) {
       ACT().dive = ok ? 'held' : 'inside';
+      if (!ok) kesSetRov('lost'); // the tether parted: SKATE-4 stays in module C
       storyEvent('final:' + ACT().dive);
       save();
     }
@@ -259,8 +273,16 @@ every(() => {
     a = actCur(),
     now = Date.now();
   for (const d of ACTS) if (x.done[d.id]) storyEvent('actdone:' + d.id, true); // re-armed after a reload
+  // the unproved ending asks for the board: proving it afterwards sends the proved one too
+  if (
+    x.done.final &&
+    !progress.got.includes('fin-proved') &&
+    (progress.theories || []).length >= Math.ceil(theories.length / 2)
+  )
+    storyEvent('final:proved', true);
   if (!a) return;
-  const key = a.id + ':' + actStep(a); // a step done anywhere redraws Mission Control, or it shows the old step
+  // a step done (or its app issued) anywhere redraws Mission Control, or it shows the old step
+  const key = a.id + ':' + actStep(a) + ':' + actLock(a.steps[Math.max(0, actStep(a))][2]);
   if (key !== actKey) ((actKey = key), refreshApp('mission'), typeof nextChip === 'function' && nextChip());
   if (!x.t[a.id]) ((x.t[a.id] = now), save());
   storyEvent('act:' + a.id, true);
@@ -317,7 +339,9 @@ every(() => {
       Object.assign(kesSpawn('window'), { fc: [2, 2, 2, 2, 3, 3, 3, 3], fin: true });
       added = true;
     }
-    if (kesRov() === 'down' && !kesTasks.some(t => t.fin && t.kind === 'light' && !t.res)) {
+    // the light waits for Sato's call (keep it outside module C) to have rung and ended
+    const warned = progress.callsDone.includes('c-kes-dive') && !call;
+    if (warned && kesRov() === 'down' && !kesTasks.some(t => t.fin && t.kind === 'light' && !t.res)) {
       Object.assign(kesSpawn('light'), { fin: true });
       added = true;
     }
@@ -333,5 +357,10 @@ every(() => {
     refreshApp('mission');
   }
   // the countdowns in Mission Control, every five seconds so a tap is not lost to a redraw
-  if (windows.has('mission') && now % 5000 < 1000 && (x.off || x.fc)) refreshApp('mission');
+  if (
+    windows.has('mission') &&
+    now % 5000 < 1000 &&
+    ((a.id === 'final' && x.off && !x.t0) || (a.id === 'watch' && x.fc))
+  )
+    refreshApp('mission');
 }, 1000);

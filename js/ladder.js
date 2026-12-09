@@ -65,7 +65,7 @@ function lockRank() {
   let el = c.querySelector('.lk-rank');
   if (!el) (el = document.createElement('div')).className = 'lk-rank';
   c.querySelector('h2')?.after(el);
-  const html = `${rankPips()}<span>A-7742-06 · ${esc(ranks[progress.rank].name)} · ${esc(DUTY[dutyGrade()].name)}</span>`;
+  const html = `${progress.rank ? rankPips() : ''}<span>A-7742-06 · ${esc(ranks[progress.rank].name)} · ${esc(DUTY[dutyGrade()].name)}</span>`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 every(lockRank, 2000);
