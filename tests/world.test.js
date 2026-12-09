@@ -177,7 +177,10 @@ const { chromium } = require('playwright');
       const box = !!document.querySelector('[data-spy="poison"]'),
         exp = staffEntries().some(e => e.u === 'petrov' && e.a === 'EXPORT');
       document.querySelector('[data-spy="poison"]').click();
+      const asked = !progress.spy && /confirm/.test(document.querySelector('[data-spy="poison"]').textContent);
+      document.querySelector('[data-spy="poison"]').click();
       return (
+        asked &&
         box &&
         exp &&
         progress.spy === 'poison' &&
@@ -214,14 +217,27 @@ const { chromium } = require('playwright');
         'launch'
       );
       await w(1300);
-      kesDo(
-        kesTasks.find(t => t.fin && t.kind === 'light'),
-        'hold'
-      );
+      // the call at module C: two plain choices, and it waits for you
+      const light = kesTasks.find(t => t.fin && t.kind === 'light');
+      openApp('kes');
+      refreshApp('kes');
+      const two = [...document.querySelectorAll(`[data-kact^="${light.id}:"]`)].map(b => b.textContent).join('|');
+      light.born -= KES_MISS_MS + 1000;
+      kesTick();
+      const waits = !light.res;
+      kesDo(light, 'hold');
       await w(1300);
-      return blocked && chip && open4 && ACT().dive === 'held' && ACT().done.final;
+      return (
+        blocked &&
+        chip &&
+        open4 &&
+        two === 'Hold outside|Fly inside' &&
+        waits &&
+        ACT().dive === 'held' &&
+        ACT().done.final
+      );
     }),
-    'the acts: a Review hold until the station work is done; the 15:00Z switch-off and the dive end it'
+    'the acts: a Review hold until the station work is done; the switch-off and the dive end it'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-world.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');

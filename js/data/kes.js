@@ -14,7 +14,8 @@ const KES_ACTS = [
   ['recover', 'Recover SKATE-4', 'Bring the ROV up and onto the deck.'],
   ['repos', 'Reposition KESTREL', 'Dynamic positioning moves the ship back over Contact 118.'],
   ['hold', 'Hold: no change', 'Keep doing what you are doing.'],
-  ['report', 'Report to the Review', 'For what is not the ship’s to decide.']
+  ['report', 'Report to the Review', 'For what is not the ship’s to decide.'],
+  ['inside', 'Fly inside', 'Let the pilot take SKATE-4 in through the hatch.'] // only offered at the final dive (js/acts.js)
 ];
 // situations: title, text, right action, why, weight, rov: 'deck' / 'down' (only then), stage: from this sealed stage.
 // 'window' has no fixed answer: launch if the forecast holds at KES_SEA_MAX or below for KES_DIVE_H hours, else hold.

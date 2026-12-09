@@ -313,9 +313,8 @@ const TPI_QUIZ = {
     ['On the tape labels', 'On the hull, in the second dive photo', "In Hale's log"],
     1
   ],
-  '0x02': ['what is that number?', ['A room number', "Channel 03's frequency in kHz", "Hale's staff number"], 1],
-  '0x03': ['how did you get the word?', ['From the archive index', 'Arendt told me', 'Morse code on channel 03'], 2]
-};
+  '0x02': ['what is that number?', ['A room number', "Channel 03's frequency in kHz", "Hale's staff number"], 1]
+}; // 0x03 has none: nobody at K-17 holds LANTERN, so only op-47-8 ever approves it
 function tpiAnswer(n) {
   const t = tpiPending,
     q = t && TPI_QUIZ[t.id];

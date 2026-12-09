@@ -444,7 +444,7 @@ function guideTasking() {
   const row = x =>
     gRow(
       x.t + ' ' + x.x,
-      `<span class="g-task-dot">${x.done ? '✓' : '•'}</span><span><b>${esc(x.t)}</b><small>${esc(x.x)}</small></span><span>${apps[x.app] ? `<button class="rec-link" data-open="${x.app}">Open →</button>` : ''}</span>`,
+      `<span class="g-task-dot">${x.done ? '✓' : '•'}</span><span><b>${esc(x.t)}</b><small>${esc(x.x)}</small></span><span>${apps[(x.app || '').split(':')[0]] ? `<button class="rec-link" data-open="${x.app}">Open →</button>` : ''}</span>`,
       'g-task' + (x.done ? ' done' : '')
     );
   return `<p>Your tasking, from your own record. It updates as you work.</p>${fh.some(x => !x.done) ? `<h3>Your first hour</h3><div class="g-meter"><p><b>${fh.filter(x => x.done).length} of ${fh.length}</b> done. Each step teaches one part of the job.</p></div>${gTable(fh.map(row))}` : ''}<h3>Now</h3>${gTable(now.filter(Boolean).map(row))}<h3>Standing duties</h3>${duties.length ? gTable(duties.map(row)) : '<p class="muted">Nothing due. Keep it that way.</p>'}<h3>Open investigations</h3><div class="g-meter"><p><b>${inv.filter(x => x.done).length} of ${inv.length}</b> side investigations closed.</p></div>${gTable(inv.map(row))}`;

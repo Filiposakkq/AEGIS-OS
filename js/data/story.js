@@ -90,7 +90,7 @@ const storyMessages = [
       'REVIEW',
       '15:00Z',
       '0x03',
-      'Facilities cut power to room 4-11 at 15:00Z. Quill wants every K-17 station manned when it happens, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting after 15:00Z, it was never JANUS keeping it alive. — H. Arendt'
+      'Facilities cut power to room 4-11 at 15:00Z. Quill will bring it forward the moment every K-17 station is manned, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting once the room is dark, it was never JANUS keeping it alive. — H. Arendt'
     ]
   },
   // ---------- the acts (js/acts.js): between sealed records, a station task. act:<id> = it starts, actdone:<id> = done ----------
@@ -216,9 +216,9 @@ const storyMessages = [
     wait: 60,
     msg: [
       'REVIEW',
-      'After 15:00Z',
+      'After the switch-off',
       '0x03',
-      'Room 4-11 has been dark since 15:00Z and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board holds every link from op-47-8 to the buoy, and the Inspector General cannot call it a story. My report goes in tonight with your name on it. Thank you. — H. Arendt'
+      'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board holds every link from op-47-8 to the buoy, and the Inspector General cannot call it a story. My report goes in tonight with your name on it. Thank you. — H. Arendt'
     ]
   },
   {
@@ -227,9 +227,9 @@ const storyMessages = [
     wait: 60,
     msg: [
       'REVIEW',
-      'After 15:00Z',
+      'After the switch-off',
       '0x03',
-      'Room 4-11 has been dark since 15:00Z and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board still has gaps, and the Inspector General will call this a story. Prove the rest on the board and I will attach it to my report. — H. Arendt'
+      'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board still has gaps, and the Inspector General will call this a story. Prove the rest on the board and I will attach it to my report. — H. Arendt'
     ]
   },
   // ---------- the second layer: you work for the Board (js/world.js spy*). Hints, the burn, the reveal, your choice ----------

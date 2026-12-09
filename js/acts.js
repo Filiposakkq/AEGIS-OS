@@ -1,5 +1,6 @@
 // The acts: between sealed records the story sends you to a station, in tier order, and H. Arendt keeps a Review
-// hold on the next record until the act is done. The final act is the 15:00Z switch-off of room 4-11.
+// hold on the next record until the act is done. The final act is the switch-off of room 4-11 (booked for 15:00Z;
+// the game clock is the real one, so it happens five minutes after the player starts it, and the text gives that time).
 // Messages: act-* and fin-* in js/data/story.js. Shown in Mission Control (actHtml) and the NEXT chip (taskList).
 // Loaded after js/world.js: it uses the stations (radar, site, out, cmd, kes), the field trip and the Board.
 
@@ -26,7 +27,7 @@ const ACTS = [
         'Take the watch and get Petrov’s forecast',
         () => !!ACT().fc,
         'radar',
-        'In Air Watch press Take the watch. Petrov calls in a forecast.'
+        'Open Air Watch: that takes the watch. Petrov calls in a forecast.'
       ],
       [
         'Deal with the forecast track when it shows',
@@ -44,7 +45,7 @@ const ACTS = [
     why: 'Hall C terminals log in at night with nobody on the door. Keep the site station and see what happens.',
     steps: [
       ['Qualify on Site Control', () => Q('site').done, 'site', 'Site Control: simulator, read-in, check ride.'],
-      ['Keep the site station', () => !!ACT().bo, 'site', 'In Site Control press Take the station and stay on it.'],
+      ['Keep the site station', () => !!ACT().bo, 'site', 'Open Site Control: that takes the station. Stay on it.'],
       [
         'Get G1 onto the board',
         () => !!ACT().boOk,
@@ -54,7 +55,7 @@ const ACTS = [
       [
         'Find who used a Hall C terminal in the dark',
         () => !!ACT().who,
-        'access',
+        'accesslog',
         'The Access Log shows who did what during the blackout. Answer in Mission Control.'
       ]
     ]
@@ -70,19 +71,19 @@ const ACTS = [
       [
         'See all three places on VANTA-3',
         () => TRIP().seen.length >= 3,
-        'out',
+        'out:trip',
         'Outstations → Field trip: take the supply flight and look at all three.'
       ],
       [
         'Trace the unlisted relay traffic',
         () => !!ACT().trace,
-        'out',
+        'out:relay',
         'Outstations → North Relay: an unlisted line sits under the route table. Trace it.'
       ],
       [
         'Present your case: who or what is op-47-8?',
         () => progress.cases?.['k-478']?.ok === 'yes',
-        'board',
+        'board:case',
         'Evidence Board → Case: pick the answer and cite the records that prove it.'
       ]
     ]
@@ -118,22 +119,22 @@ const ACTS = [
   {
     id: 'final',
     after: '0x03',
-    name: 'Final act · 15:00Z',
-    why: 'Room 4-11 is switched off at 15:00Z. Every station is manned, and KESTREL is over Contact 118.',
+    name: 'Final act · The switch-off',
+    why: 'Room 4-11 was booked to go dark at 15:00Z. Quill brings it forward the moment every station is manned and KESTREL is over Contact 118.',
     steps: [
       ['Qualify on Survey Control', () => Q('kes').done, 'kes', 'Survey Control: KESTREL read-in, then qualify.'],
       [
         'Put all five stations on watch',
         () => !!ACT().off || ACT_STATIONS.every(([k]) => progress[k]?.on),
         'mission',
-        'Take the station in Air Watch, Site Control, Outstations, Site Command and Survey Control.'
+        'Open each station below: opening one takes it.'
       ],
       ['Start the switch-off', () => !!ACT().off, 'mission', 'Press Start the switch-off in Mission Control.'],
       [
-        'Fly SKATE-4 to module C at 15:00Z',
+        'Fly SKATE-4 to module C once the room is dark',
         () => !!ACT().dive,
         'kes',
-        'At 15:00Z Survey Control gets a dive window. Launch, then make the call at module C.'
+        'When the room goes dark Survey Control gets a dive window. Launch, then decide at module C: hold outside or fly in.'
       ]
     ]
   }
@@ -165,10 +166,12 @@ function actHtml() {
     extra = `<p class="small">Petrov’s forecast: squawk <b class="mono">${x.fc.sq}</b> at <b>${zAtMin(x.fc.at)}</b>. ${x.fc.at > Date.now() ? Math.ceil((x.fc.at - Date.now()) / 60000) + ' min to go. Stay on the watch.' : 'Due now: watch the scope.'}</p>`;
   if (a.id === 'blackout' && i === 3)
     extra = `<p class="small">Who was at a Hall C terminal while the lights were out?</p><p>${['rusk', 'petrov', 'quill', 'orlov'].map(w => `<button class="act-ans" data-actwho="${w}">${esc(person(w)?.name || w)}</button>`).join(' ')}</p>`;
+  if (a.id === 'final' && i === 1)
+    extra = `<p>${ACT_STATIONS.map(([k, n]) => (progress[k]?.on ? `<span class="act-on">✓ ${n}</span>` : `<button class="act-ans" data-open="${k}">${n}</button>`)).join(' ')}</p>`;
   if (a.id === 'final' && i === 2)
-    extra = `<p><button class="action" data-actgo>Start the switch-off</button> <span class="small">A five-minute countdown to 15:00Z.</span></p>`;
+    extra = `<p><button class="action" data-actgo>Start the switch-off</button> <span class="small">Five minutes, then the room goes dark.</span></p>`;
   if (a.id === 'final' && x.off && !x.t0)
-    extra = `<p class="small">15:00Z in <b>${Math.max(0, Math.ceil((x.off - Date.now()) / 1000))} s</b>. Stay on your stations.</p>`;
+    extra = `<p class="small">Room 4-11 goes dark at ${zAtMin(x.off)}: <b>${Math.max(0, Math.ceil((x.off - Date.now()) / 1000))} s</b>. Stay on your stations.</p>`;
   return `<div class="winbox act"><div class="label">${esc(a.name)}</div><p>${esc(a.why)}</p><ol class="act-steps">${steps}</ol>${extra}</div>`;
 }
 
@@ -183,7 +186,10 @@ document.addEventListener('click', e => {
   if (g && !ACT().off) {
     ACT().off = Date.now() + 300000;
     logAccess('POWER', 'Room 4-11 switch-off started', { src: 'SITE COMMAND' });
-    pushAlert('SITE COMMAND', 'Switch-off of room 4-11 at 15:00Z. Five minutes. All stations, stand by.');
+    pushAlert(
+      'SITE COMMAND',
+      `Switch-off of room 4-11 brought forward to ${zAtMin(ACT().off)}. Five minutes. All stations, stand by.`
+    );
   }
   if (tr) {
     ACT().trace = true;
@@ -203,7 +209,7 @@ document.addEventListener('click', e => {
   const g = rdGrade;
   rdGrade = function (t, ...r) {
     g(t, ...r);
-    if (t.fc) ACT().fcOk = true;
+    if (t.fc) ((ACT().fcOk = true), refreshApp('radar'));
   };
 }
 // Act 1: Petrov's forecast stays on the Air Watch screen until the track has come and been dealt with
@@ -230,7 +236,7 @@ document.addEventListener('click', e => {
       : r();
   };
 }
-// Final act: the dive at 15:00Z ends it, whichever call you make at module C
+// Final act: the dive after the switch-off ends it, whichever call you make at module C
 {
   const g = kesGrade;
   kesGrade = function (t, ok, what) {
@@ -247,10 +253,10 @@ every(() => {
   const x = ACT(),
     a = actCur(),
     now = Date.now();
-  for (const d of ACTS) if (x.done[d.id]) storyEvent('actdone:' + d.id); // re-armed after a reload
+  for (const d of ACTS) if (x.done[d.id]) storyEvent('actdone:' + d.id, true); // re-armed after a reload
   if (!a) return;
   if (!x.t[a.id]) ((x.t[a.id] = now), save());
-  storyEvent('act:' + a.id);
+  storyEvent('act:' + a.id, true);
   if (a.id === 'watch' && Q('air').done && RD().on && !isLocked()) {
     if (!x.fc) {
       x.fc = { at: now + 660000, sq: '6' + rdOct(3) };
@@ -259,14 +265,17 @@ every(() => {
         `Write this down: squawk ${x.fc.sq}, at ${zAtMin(x.fc.at)}. Eleven minutes. Then tell me channel 03 is noise.`
       );
       save();
+      refreshApp('radar'); // the forecast banner
     } else if (!x.fc.on && now >= x.fc.at) {
       const t = rdSpawn('ghost');
       Object.assign(t, { sq: x.fc.sq, fc: true });
       x.fc.on = true;
       save();
+      refreshApp('radar');
     } else if (x.fc.on && !x.fcOk && !rdTracks.some(t => t.fc && !t.gone)) {
       x.fc = null; // it left the scope with nobody dealing with it: she calls another
       toast('THE FORECAST TRACK LEFT THE SCOPE');
+      refreshApp('radar');
     }
   }
   if (a.id === 'blackout' && Q('site').done && progress.site.on && !x.bo) {
@@ -290,19 +299,22 @@ every(() => {
   if (a.id === 'final' && x.off && now >= x.off && !x.t0) {
     x.t0 = now;
     logAccess('POWER', 'Room 4-11 switched off', { src: 'SITE MASTER', flag: 'SL4 feeder opened' });
-    pushAlert('SITE CONTROL', '15:00Z. SL4 feeder open. Room 4-11 is dark.');
+    pushAlert('SITE CONTROL', `${zAtMin(now)}. SL4 feeder open. Room 4-11 is dark.`);
     setTimeout(() => pushAlert('SIGNALS', 'Channel 03 is still transmitting.'), 6000);
     save();
   }
   if (a.id === 'final' && x.t0 && !x.dive && kesIssued()) {
     const mine = kesTasks.filter(t => t.fin && !t.res);
+    let added = false; // redraw only when a task arrives: a redraw every second would eat taps
     if (!mine.length && kesRov() === 'deck' && !kesOpen().some(t => t.kind === 'window')) {
-      const t = kesSpawn('window');
-      Object.assign(t, { fc: [2, 2, 2, 2, 3, 3, 3, 3], fin: true });
+      Object.assign(kesSpawn('window'), { fc: [2, 2, 2, 2, 3, 3, 3, 3], fin: true });
+      added = true;
     }
-    if (kesRov() === 'down' && !kesTasks.some(t => t.fin && t.kind === 'light' && !t.res))
+    if (kesRov() === 'down' && !kesTasks.some(t => t.fin && t.kind === 'light' && !t.res)) {
       Object.assign(kesSpawn('light'), { fin: true });
-    if (windows.has('kes')) refreshApp('kes');
+      added = true;
+    }
+    if (added && windows.has('kes')) refreshApp('kes');
   }
   if (actStep(a) < 0) {
     x.done[a.id] = true;

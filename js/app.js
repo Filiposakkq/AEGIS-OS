@@ -814,6 +814,15 @@ function openApp(id) {
   hideMenus();
   if (id === 'explorer') return explorer();
   if (id.startsWith('explorer:')) return explorer(id.slice(9));
+  // app:<tab> opens an app on that tab (the acts point at the field trip, the relay and the Case tab)
+  const [base, tab] = id.split(':'),
+    setTab = { out: t => (outTab = t), board: t => (wallTab = t) }[base];
+  if (tab && setTab) {
+    setTab(tab);
+    const r = openApp(base);
+    refreshApp(base);
+    return r;
+  }
   if (!apps[id]) return;
   if (!progress.apps.includes(id)) {
     progress.apps.push(id); // unopened apps carry a dot in the rail and on the home screen (railMeta)
@@ -828,7 +837,6 @@ function openApp(id) {
   if (id === 'feed') opts = { width: 880, height: 650 };
   if (id === 'explorer') opts = { width: 860, height: 570 };
   if (id === 'imagery') opts = { width: 820, height: 620 };
-  if (id === 'mission') opts = { width: 740, height: 580 };
   if (id === 'server') opts = { width: 700, height: 560 };
   if (id === 'signals') opts = { width: 700, height: 540 };
   if (id === 'tech') opts = { width: 860, height: 620 };
@@ -854,7 +862,7 @@ function openApp(id) {
   if (id === 'out' || id === 'cmd' || id === 'kes') opts = { width: 1100, height: 740 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
-  if (id === 'closure') opts = { width: 820, height: 700 };
+  if (id === 'closure' || id === 'mission') opts = { width: 820, height: 700 };
   if (id === 'sl4') opts = { width: 640, height: 400 };
   if (id === 'redact') opts = { width: 820, height: 620 };
   if (id === 'shreds') opts = { width: 760, height: 560 };
