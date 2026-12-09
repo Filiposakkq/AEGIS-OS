@@ -60,14 +60,15 @@ function unlockSealed(id, pass) {
 // 0x03 is written at the moment you open it, stamped from the live clock.
 function sealedBody(f) {
   if (!f.dynamic) return f.body;
-  const t = s => new Date(Date.now() + s * 1000).toISOString().slice(11, 16) + 'Z';
+  const t = s => new Date(Date.now() + s * 1000).toISOString().slice(11, 16) + 'Z',
+    off = typeof ACT === 'function' && ACT().off; // the switch-off time, once set (js/acts.js)
   return [
     `${t(-660)}  REFERENCE SESSION A-7742-06 RESTORES 0x02.`,
     `${t(-1)}  OPERATOR TYPES THE WORD. OPERATOR HEARD IT CORRECTLY.`,
     `${t(0)}  OPERATOR OPENS THIS RECORD. OPERATOR READS THIS LINE.`,
     `${t(660)}  OPERATOR CLOSES THIS WINDOW. OPERATOR DOES NOT LOCK THE WORKSTATION.`,
-    `15:00Z  [SEALED BY JANUS]`,
-    `15:11Z  AWAKE.`
+    `${off ? zAtMin(off) : '15:00Z'}  [SEALED BY JANUS]`,
+    `${off ? zAtMin(off + 660000) : '15:11Z'}  AWAKE.`
   ].join('\n');
 }
 
@@ -79,7 +80,7 @@ function inbox() {
   return [
     ...(progress.reviews || []).map(r => ({ ...r, pre: true })),
     ...got.map(s => {
-      const m = s.msg;
+      const m = msgOf(s);
       return {
         key: s.id,
         desk: m[0],
@@ -102,6 +103,8 @@ function markRead(k) {
 }
 const pending = new Set();
 // again: the event is re-armed (after a reload, or each second by the acts), so it is not logged a second time
+// a message's [desk, subject, file, body]; a function msg was written on delivery (progress.m_<id>)
+const msgOf = s => progress['m_' + s.id] || (typeof s.msg === 'function' ? s.msg() : s.msg);
 function storyEvent(ev, again) {
   if (typeof extraEvent === 'function') extraEvent(ev);
   if (typeof recordsEvent === 'function') recordsEvent(ev);
@@ -115,12 +118,14 @@ function storyEvent(ev, again) {
         if (progress.got.includes(s.id)) return;
         progress.got.push(s.id);
         progress['t_' + s.id] = time().slice(0, 5) + ' Z';
+        if (typeof s.msg === 'function') progress['m_' + s.id] = s.msg(); // written once, as things stood on delivery
         save();
         renderMessages();
         const cw = windows.get('comms');
         if (cw) cw.querySelector('.body').innerHTML = content('comms');
-        pushAlert('NEW MESSAGE / [' + s.msg[0] + ']', s.msg[1]);
-        if (s.msg[0] === 'op-47-8' || s.msg[0] === '03') glitch(900);
+        const m = msgOf(s);
+        pushAlert('NEW MESSAGE / [' + m[0] + ']', m[1]);
+        if (m[0] === 'op-47-8' || m[0] === '03') glitch(900);
       },
       (s.wait || 0) * 1000
     );

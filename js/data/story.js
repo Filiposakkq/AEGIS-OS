@@ -19,12 +19,20 @@ const storyMessages = [
     id: 's-arendt-1',
     on: 'unlock:0x00',
     wait: 4,
-    msg: [
-      'REVIEW',
-      'It worked',
-      '0x00',
-      'You opened 0x00 and it was already there, eleven minutes early. And look at who approved it: op-47-8, an account retired with room 4-11 in 2029. Nobody is logged in under it. Now it is on record. Keep working normally. Do not mention this on the floor. — H. Arendt'
-    ]
+    // written on delivery: who countersigned is the player's choice (approve <name>, js/ci.js)
+    msg: () => {
+      const who = progress.tpi?.['0x00'],
+        signed =
+          !who || who === 'op478'
+            ? 'And look at who approved it: op-47-8'
+            : `${who === 'arendt' ? 'I countersigned it' : (person(who)?.name || who) + ' countersigned it'}, but look at who filed it: op-47-8`;
+      return [
+        'REVIEW',
+        'It worked',
+        '0x00',
+        `You opened 0x00 and it was already there, eleven minutes early. ${signed}, an account retired with room 4-11 in 2029. Nobody is logged in under it. Now it is on record. Keep working normally. Do not mention this on the floor. — H. Arendt`
+      ];
+    }
   },
   {
     id: 's-orlov-1',
@@ -90,7 +98,7 @@ const storyMessages = [
       'REVIEW',
       '15:00Z',
       '0x03',
-      'Facilities cut power to room 4-11 at 15:00Z. Quill will bring it forward the moment every K-17 station is manned, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting once the room is dark, it was never JANUS keeping it alive. — H. Arendt'
+      'Facilities cut power to room 4-11 at 15:00Z. Quill will not wait for the booking: she runs the switch-off the moment every K-17 station is manned, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting once the room is dark, it was never JANUS keeping it alive. — H. Arendt'
     ]
   },
   // ---------- the acts (js/acts.js): between sealed records, a station task. act:<id> = it starts, actdone:<id> = done ----------
@@ -155,20 +163,23 @@ const storyMessages = [
     wait: 5,
     msg: [
       'NET',
-      'It goes through K-09',
+      'It comes in on HF',
       null,
-      'Your trace matches mine. Channel 03 comes up from the buoy, hops through the K-09 relay and the North Relay, and lands in room 4-11. Nobody at K-09 knows it is there. The taxiway lamp you saw on VANTA-3 blinks on the same eleven-minute beat. — P. Rusk'
+      'Your trace matches mine. Channel 03 comes up from the buoy, rides the North Relay’s HF link, and lands in room 4-11. Nobody at the North Relay knows it is there. The taxiway lamp you saw on VANTA-3 blinks on the same eleven-minute beat. — P. Rusk'
     ]
   },
   {
     id: 'act-inquiry',
     on: 'act:inquiry',
     wait: 10,
-    msg: [
+    // written on delivery: Petrov may already be detained (spy:expose) by the time the act starts
+    msg: () => [
       'SECURITY',
       'Leak inquiry',
       null,
-      'Somebody is copying channel 03 forecasts out of K-17. Everyone on the night roster sits the polygraph, analysts from K-12 included. While you wait for your slot: Site Command needs a qualified hand, and Petrov will check you out on it. Orlov has a 1991 shred bag Petrov keeps quoting from; rebuild it before you talk to her. — D. Quill'
+      progress.spy === 'expose'
+        ? 'Petrov is detained, but I close an inquiry properly. Everyone on the night roster sits the polygraph, analysts from K-12 included. While you wait for your slot: Site Command needs a qualified hand, and with Petrov gone I will check you out on it myself. Orlov has a 1991 shred bag from the Annex, page 3 of Hale’s exit interview. Petrov believes every word of it. Rebuild it, so we know what she was acting on. — D. Quill'
+        : 'Somebody is copying channel 03 forecasts out of K-17. Everyone on the night roster sits the polygraph, analysts from K-12 included. While you wait for your slot: Site Command needs a qualified hand, and Petrov will check you out on it. Orlov has a 1991 shred bag from the Annex, page 3 of Hale’s exit interview. Petrov believes every word of it. Rebuild it before you talk to her. — D. Quill'
     ]
   },
   {
@@ -186,7 +197,12 @@ const storyMessages = [
     id: 'fin-03',
     on: 'actdone:final',
     wait: 4,
-    msg: ['03', '15:11Z', null, 'AWAKE. STILL HERE. ELEVEN MINUTES AHEAD OF YOU.']
+    msg: () => [
+      '03',
+      ACT().t0 ? zAtMin(ACT().t0 + 660000) : '15:11Z',
+      null,
+      'AWAKE. STILL HERE. ELEVEN MINUTES AHEAD OF YOU.'
+    ]
   },
   {
     id: 'fin-held',
@@ -196,7 +212,7 @@ const storyMessages = [
       'SURVEY',
       'Module C',
       null,
-      'SKATE-4 held outside module C, as ordered. The low-light camera saw it clearly: Hale’s station, the NIGHTGLASS lamp in the hatch, still lit after 47 years. The channel 03 hydrophone is in its cradle, and it is taking power from somewhere. We have logged it and are bringing the ROV up. — E. Sato'
+      'SKATE-4 held outside module C, as ordered. The low-light camera saw it clearly: Hale’s station, the NIGHTGLASS lamp in the hatch, still lit forty years after his crew left. The channel 03 hydrophone is in its cradle, still drawing power. We have logged it and are bringing the ROV up. — E. Sato'
     ]
   },
   {
@@ -207,7 +223,7 @@ const storyMessages = [
       'SURVEY',
       'Module C',
       null,
-      'The pilot flew SKATE-4 into module C. The tether snagged on the hatch and parted. The last frame shows the NIGHTGLASS lamp from half a metre away, still lit after 47 years, and the channel 03 hydrophone in its cradle. SKATE-4 is still down there, with the lamp. — E. Sato'
+      'The pilot flew SKATE-4 into module C. The tether snagged on the hatch and parted. The last frame shows the NIGHTGLASS lamp from half a metre away, still lit forty years after Hale’s crew left, and the channel 03 hydrophone in its cradle. SKATE-4 is still down there, with the lamp. — E. Sato'
     ]
   },
   {
@@ -285,7 +301,7 @@ const storyMessages = [
       'SECURITY',
       'A. Petrov',
       null,
-      'Anja Petrov was stopped at 02:10Z at a Hall C terminal with a forecast on removable media. She did not resist. She asked me to tell you she understands. Until further notice I am your Site Command mentor. — D. Quill'
+      'Anja Petrov was stopped at a Hall C terminal with a forecast on removable media. She did not resist. She asked me to tell you she understands. Until further notice I am your Site Command mentor. — D. Quill'
     ]
   },
   {
@@ -296,7 +312,7 @@ const storyMessages = [
       'WATCHFLOOR',
       'Done',
       null,
-      'Done. From tonight her exports are swapped at the terminal for forecasts that never come true. Her readers will stop trusting the posts within a week, so nobody acts on a real one, and she keeps her job and never finds out. It is the kindest of the three. — Timea'
+      'Done. From now on her exports are swapped at the terminal for forecasts that never come true. Her readers will soon stop trusting the posts, so nobody acts on a real one, and she keeps her job and never finds out. It is the kindest of the three. — Timea'
     ]
   },
   {
@@ -307,7 +323,7 @@ const storyMessages = [
       'NIGHT WATCH',
       'You could have told Quill',
       null,
-      'You could have handed me to Quill. You did not. I have stopped. The drive went in the burn bag tonight. I still think people deserve to know what channel 03 says, but not like this, and not to whoever reads those forums. The thermos on your desk is mine. Night shifts are long. — A. Petrov'
+      'You could have handed me to Quill. You did not. I have stopped. The drive is in a burn bag. I still think people deserve to know what channel 03 says, but not like this, and not to whoever reads those forums. The thermos on your desk is mine. Night shifts are long. — A. Petrov'
     ]
   },
   // endings: fired by js/world.js once all four sealed records are open AND you have chosen
@@ -330,7 +346,7 @@ const storyMessages = [
       'THE BOARD',
       'Posting extended',
       null,
-      'Agent. The forums have decided the Night Forecast was a hoax. Nobody will believe a real forecast now, which keeps everyone safe from them. Petrov does not know, and she is still at her desk. You will have to watch her, and live with that. Your posting is extended: someone has to listen to channel 03 who will not sell or post what it says. Timea stays with you. — The Board'
+      'Agent. The forums have started calling the Night Forecast a hoax. Soon nobody will believe a real forecast, which keeps everyone safe from them. Petrov does not know, and she is still at her desk. You will have to watch her, and live with that. Your posting is extended: someone has to listen to channel 03 who will not sell or post what it says. Timea stays with you. — The Board'
     ]
   },
   {
@@ -352,7 +368,7 @@ const storyMessages = [
       'REVIEW',
       'Your file',
       null,
-      'A small thing. Security detained our night supervisor this morning, and nobody told the Review why. And your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
+      'A small thing. Security detained our night supervisor today, and nobody told the Review why. And your K-12 file is very clean. Too clean: no sick days, no complaints, one reference, and the referee has retired. I am not asking. I am telling you I noticed. The audit was good work. — H. Arendt'
     ]
   },
   {
@@ -385,7 +401,7 @@ const storyMessages = [
       'NIGHT WATCH',
       'They stopped coming true',
       null,
-      'My forecasts stopped coming true. Every one, since the night you were burned. Either channel 03 has started lying, or someone is in my terminal. I would rather it was someone. — A. Petrov'
+      'My forecasts have stopped coming true. Every one I have sent since we last spoke. Either channel 03 has started lying, or someone is in my terminal. I would rather it was someone. — A. Petrov'
     ]
   }
 ];

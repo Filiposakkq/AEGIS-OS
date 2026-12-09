@@ -67,15 +67,15 @@ function hardwareApp() {
 // The black network as a live map: packets run along each link unless the air-gap is on
 function netMap() {
   const nodes = {
-    'K-17': [200, 80],
-    'K-12': [60, 30],
-    'VANTA-3': [340, 30],
-    'N. RELAY': [340, 140],
-    'K-09': [60, 140]
+    'K-17': [200, 70],
+    'N. RELAY': [310, 26],
+    'K-12': [60, 140],
+    'K-09': [150, 138],
+    'VANTA-3': [340, 140]
   };
   const link = (a, b, cls = '') =>
     `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" class="nm-line ${cls}"/><line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" class="nm-pkt ${cls}"/>`;
-  return `<svg class="netmap${isolated ? ' iso' : ''}" viewBox="0 0 400 170" role="img" aria-label="Black network map">${link('K-17', 'K-12')}${link('K-17', 'VANTA-3')}${link('K-17', 'N. RELAY', 'slow')}${link('K-17', 'K-09', 'down')}${Object.entries(
+  return `<svg class="netmap${isolated ? ' iso' : ''}" viewBox="0 0 400 170" role="img" aria-label="Black network map">${link('K-17', 'K-12')}${link('K-17', 'VANTA-3')}${link('K-17', 'N. RELAY', 'slow')}${link('K-17', 'K-09', 'down')}${link('K-09', 'K-12', 'down')}${Object.entries(
     nodes
   )
     .map(

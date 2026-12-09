@@ -173,7 +173,11 @@ function fieldTripHtml() {
         return `<div class="trip-spot${seen ? ' seen' : ''}"><img src="${pic(s.img)}" alt=""><b>${esc(s.t)}</b>${seen ? `<p>${esc(s.note)}</p><div class="toolbar">${evPinBtn('field', s.t, s.note, '2031-01-28', s.ref)}<button class="rec-link" data-file="${s.ref}">${s.ref}</button></div>` : `<button class="action" data-trip="look:${s.id}">Look here</button>`}</div>`;
       }
     ).join('')}</div><div class="toolbar"><button data-trip="home">Fly back to K-17</button></div></div>`;
-  const why = stormOn() ? 'Grounded: storm over VANTA-3.' : snow ? 'The runway has snow on it. Plough it first.' : '';
+  const why = stormOn()
+    ? 'Grounded: storm over VANTA-3.'
+    : snow
+      ? 'Snow on the runway. Airfield tab: close the runway, send the plough, then open it.'
+      : '';
   return `<div class="pad trip"><h3>Field trip: VANTA-3</h3><p>Three records point at things on the airfield that no camera explains: a vehicle (INC-015), a warm wall (INC-025) and a lamp (SAT-025). The supply flight has a seat. Go and look.</p><p class="muted small">The flight takes a minute each way. Lock your workstation if you leave paper out.</p>${t.seen.length ? `<p class="small">Already seen: ${t.seen.map(id => esc(TRIP_SPOTS.find(s => s.id === id).t)).join(', ')}.</p>` : ''}<div class="toolbar"><button class="action" data-trip="go" ${why ? 'disabled' : ''}>Take the supply flight</button>${why ? `<span class="bad">${why}</span>` : ''}</div></div>`;
 }
 document.addEventListener('click', e => {
@@ -213,7 +217,12 @@ const SPY_CHOICES = [
 ];
 function spyApply() {
   if (progress.spy === 'expose')
-    Object.assign(QUALS.cmd, { mentor: 'quill', mentorName: 'D. Quill, Special Security Officer (acting)' });
+    Object.assign(QUALS.cmd, {
+      mentor: 'quill',
+      mentorName: 'D. Quill, Special Security Officer (acting)',
+      desk: 'SECURITY',
+      review: { ...QUALS.cmd.review, all: 'Five for five. I would have signed every one of those myself.' }
+    });
 }
 spyApply();
 function spyBox() {
@@ -252,7 +261,7 @@ const SPY_RUMORS = [
   [
     '“The Night Forecast” posts',
     'Anonymous posts that describe ordinary events (a substation trip, a ferry’s radar going dark, a cable fault) eleven minutes before they happen. Every one so far has come true. Source unknown. Under review.',
-    'Anonymous posts that describe ordinary events eleven minutes before they happen. Since 28 January every one has been wrong, and the forums now treat the whole thing as a hoax.'
+    'Anonymous posts that describe ordinary events eleven minutes before they happen. The latest ones have all been wrong, and the forums are starting to call the whole thing a hoax.'
   ],
   [
     'K-17 “eleven minutes” leak',

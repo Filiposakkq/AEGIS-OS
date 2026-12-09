@@ -156,7 +156,7 @@ const QUALS = {
     ride: 5,
     rideOk: 4,
     review: {
-      all: 'Five for five. I have stood this watch for nine years and I would sign every one of those.',
+      all: 'Five for five. I have stood night watches for eight years and I would sign every one of those.',
       pass: 'Passed. One of these below would have cost us on a real night. Read it twice.',
       fail: 'Not yet. These are the calls you make once, in the dark. Every one is below, with what I would have done.',
       next: 'The major actions are yours. People first, then the building, then the secrets.'

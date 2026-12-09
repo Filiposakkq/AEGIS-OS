@@ -206,7 +206,13 @@ function morseKey(box, k) {
 
 // ---------- AEGIS-9 hints: vague first, clearer each time you ask ----------
 function nextHint() {
-  const st = stage();
+  const st = stage(),
+    a = actCur();
+  // the act comes first: after the last sealed record the final act is still to do
+  if (a && (a.before === sealed[st]?.id || !a.before)) {
+    const s = a.steps[Math.max(0, actStep(a))];
+    return `AEGIS-9: ${a.name}. Next: ${s[0]}.\n${s[3]}`;
+  }
   if (st >= sealed.length) {
     const f = comparePairs.length - progress.finds.length,
       t = theories.length - progress.theories.length;
@@ -216,11 +222,6 @@ function nextHint() {
         ? `\nStill open: ${f} finding${f === 1 ? '' : 's'} in Image Compare, ${t} question${t === 1 ? '' : 's'} on the Evidence Board. Your Case File tracks the rest.`
         : ' Your case file is complete. My clock reads the same as the archive clock.')
     );
-  }
-  const a = actCur();
-  if (a && (a.before === sealed[st]?.id || !a.before)) {
-    const s = a.steps[Math.max(0, actStep(a))];
-    return `AEGIS-9: ${a.name}. Next: ${s[0]}.\n${s[3]}`;
   }
   const k = 's' + st,
     n = Math.min(progress.hints[k] || 0, 2);

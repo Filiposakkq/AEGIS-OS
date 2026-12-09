@@ -93,7 +93,11 @@ const ACTS = [
     after: '0x02',
     before: '0x03',
     name: 'Act 4 · The inquiry',
-    why: 'Quill is hunting the leak. Petrov checks you out on Site Command while you decide what to do about her.',
+    get why() {
+      return progress.spy === 'expose'
+        ? 'Quill is closing the leak inquiry. With Petrov detained, Quill checks you out on Site Command herself.'
+        : 'Quill is hunting the leak. Petrov checks you out on Site Command while you decide what to do about her.';
+    },
     steps: [
       ['Qualify on Site Command', () => Q('cmd').done, 'cmd', 'Site Command: simulator, read-in, check ride.'],
       [
@@ -103,7 +107,7 @@ const ACTS = [
         'Polygraph Suite: begin the examination and answer every question.'
       ],
       [
-        'Rebuild the 1991 page Petrov quotes',
+        'Rebuild Hale’s 1991 page',
         () => !!progress.shredDone,
         'shreds',
         'Shred Bag 1991: swap strips until the letters line up.'
@@ -120,7 +124,7 @@ const ACTS = [
     id: 'final',
     after: '0x03',
     name: 'Final act · The switch-off',
-    why: 'Room 4-11 was booked to go dark at 15:00Z. Quill brings it forward the moment every station is manned and KESTREL is over Contact 118.',
+    why: 'Room 4-11 was booked to go dark at 15:00Z. Quill will not wait for the booking: she runs the switch-off the moment every station is manned and KESTREL is over Contact 118.',
     steps: [
       ['Qualify on Survey Control', () => Q('kes').done, 'kes', 'Survey Control: KESTREL read-in, then qualify.'],
       [
@@ -188,16 +192,16 @@ document.addEventListener('click', e => {
     logAccess('POWER', 'Room 4-11 switch-off started', { src: 'SITE COMMAND' });
     pushAlert(
       'SITE COMMAND',
-      `Switch-off of room 4-11 brought forward to ${zAtMin(ACT().off)}. Five minutes. All stations, stand by.`
+      `Switch-off of room 4-11 set for ${zAtMin(ACT().off)}. Five minutes. All stations, stand by.`
     );
   }
   if (tr) {
     ACT().trace = true;
-    logAccess('OUTSTATIONS', 'NG-CH03 traced: K-09 → North Relay HF → Hall C → k17-sl4-11', {
+    logAccess('OUTSTATIONS', 'NG-CH03 traced: survey buoy → North Relay HF → Hall C → k17-sl4-11', {
       src: 'NORTH RELAY',
       flag: 'Unlisted traffic'
     });
-    pushAlert('NORTH RELAY', 'NG-CH03: K-09 relay → North Relay → Hall C → k17-sl4-11. Added 2027-03-30 by op-47-8.');
+    pushAlert('NORTH RELAY', 'NG-CH03: survey buoy → North Relay → Hall C → k17-sl4-11. Added 2027-03-30 by op-47-8.');
     refreshApp('out');
   }
   if (w || g || tr) (save(), refreshApp('mission'));
@@ -232,7 +236,7 @@ document.addEventListener('click', e => {
     const a = actCur();
     return a?.id === 'relay' && Q('out').done
       ? r() +
-          `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF, no owner ${ACT().trace ? '· traced: K-09 → North Relay → Hall C → k17-sl4-11' : '<button data-acttrace>Trace it</button>'}</p>`
+          `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF, no owner ${ACT().trace ? '· traced: survey buoy → North Relay → Hall C → k17-sl4-11' : '<button data-acttrace>Trace it</button>'}</p>`
       : r();
   };
 }
@@ -249,12 +253,15 @@ document.addEventListener('click', e => {
   };
 }
 
+let actKey = '';
 every(() => {
   const x = ACT(),
     a = actCur(),
     now = Date.now();
   for (const d of ACTS) if (x.done[d.id]) storyEvent('actdone:' + d.id, true); // re-armed after a reload
   if (!a) return;
+  const key = a.id + ':' + actStep(a); // a step done anywhere redraws Mission Control, or it shows the old step
+  if (key !== actKey) ((actKey = key), refreshApp('mission'), typeof nextChip === 'function' && nextChip());
   if (!x.t[a.id]) ((x.t[a.id] = now), save());
   storyEvent('act:' + a.id, true);
   if (a.id === 'watch' && Q('air').done && RD().on && !isLocked()) {
