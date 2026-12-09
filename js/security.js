@@ -32,9 +32,17 @@ function eligibility(c) {
   if (c === 'KESTREL')
     return isReadIn('NIGHTGLASS') && dutyGrade() >= 4
       ? ['brief', 'Offered to Duty Commanders read into NIGHTGLASS.']
-      : ['frozen', `Needs a NIGHTGLASS read-in and duty grade ${DUTY[4].name}.`];
+      : ['frozen', `Needs a NIGHTGLASS read-in and duty grade ${DUTY[4].name}.${kesBlock()}`];
   return ['request', 'Needs an approved access request.'];
 }
+// what keeps your duty grade under DUTY COMMANDER: the first station not held, often one that stood you down
+const kesBlock = () => {
+  const g = dutyGrade(),
+    k = DUTY_DESKS[g];
+  if (g >= 4 || !k) return '';
+  const n = QUALS[k].name;
+  return ` You are ${DUTY[g].name}: ${Q(k).suspended ? `${n} stood you down, so fly its check ride again` : `qualify on ${n}`}.`;
+};
 const stateChip = s =>
   ({
     in: '<i class="sec-chip in">✓ READ IN</i>',
@@ -446,7 +454,7 @@ function suspended() {
 const escortNow = () => progress.escorts.find(x => Date.now() >= x.from && Date.now() < x.to);
 const escortNext = () => progress.escorts.find(x => Date.now() < x.to);
 const mins = ms => Math.max(0, Math.ceil(ms / 60000)) + ' min';
-// Records are refused while suspended (TOP SECRET) or outside an escort (Sublevel 4).
+// Records are refused while suspended (TOP SECRET) or outside an escort (Sublevel 4), whichever way they are opened.
 function gate(f) {
   if (suspended() && marking(f).lv === 'TS')
     return ['debrief', 'CLEARANCE SUSPENDED. TOP SECRET RECORDS ARE CLOSED UNTIL YOUR DEBRIEF.'];
@@ -454,11 +462,12 @@ function gate(f) {
     return ['escort', 'THIS RECORD IS KEPT IN ROOM 4-11. BOOK AN ESCORT AT THE SECURITY OFFICE.'];
 }
 addEventListener('load', () => {
-  const rf = runFile;
-  runFile = function (id) {
+  // openFile, not runFile: the terminal, search, alerts and the induction open records directly
+  const of = openFile;
+  openFile = function (id) {
     const f = findFile(id),
       g = f && gate(f);
-    if (!g) return rf.apply(this, arguments);
+    if (!g) return of.apply(this, arguments);
     toast(g[1]);
     logAccess('DENIED', f.id, { flag: g[0] === 'debrief' ? 'Clearance suspended' : 'No escort' });
     secTab = g[0];

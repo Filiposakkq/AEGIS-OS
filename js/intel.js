@@ -396,7 +396,7 @@ const POLY_RES = {
 };
 const traceBuf = [[], [], [], []];
 function polyStart() {
-  const rest = polyQs.filter(q => !q.control);
+  const rest = polyQs.filter(q => !q.control && !q.act);
   const pick = rest
     .map(q => [hash(q.id + Date.now()), q])
     .sort((a, b) => a[0] - b[0])
@@ -404,6 +404,7 @@ function polyStart() {
     .slice(0, 6);
   const qs = [polyQs.find(q => q.id === 'p-name'), ...pick];
   if (stage() >= 3) qs.push(polyQs.find(q => q.id === 'p-alone'));
+  qs.push(...polyQs.filter(q => q.act && q.act === actCur()?.id));
   poly = { qs, i: 0, ans: [], phase: 'calm', left: polyTime, spike: 0, aux: 0 };
   traceBuf.forEach(b => (b.length = 0));
   logAccess('POLY', 'Examination started');
@@ -508,7 +509,7 @@ function polygraphApp() {
   <table class="table pg-table"><thead><tr><th>Question</th><th>Answer</th><th>Reading</th></tr></thead><tbody>${poly.ans.map(a => `<tr><td>${esc(polyQs.find(q => q.id === a.id).q)}</td><td>${a.late ? '—' : a.v ? 'Yes' : 'No'}</td><td>${a.late ? '<span class="amber">No response</span>' : a.lie ? '<span class="red">Significant response</span>' : 'Consistent'}</td></tr>`).join('')}</tbody></table>
   <button class="action" data-pg="close">Done</button>`;
   } else
-    body = `<p>A full-scope polygraph checks the questions on your clearance. Answer each question <b>yes</b> or <b>no</b> before the bar runs out. The instrument knows what you have done in this session.</p>
+    body = `${actCur()?.id === 'inquiry' ? '<p class="amber"><b>Leak inquiry.</b> Quill is examining everyone with channel 03 access. One question is about the leak.</p>' : ''}<p>A full-scope polygraph checks the questions on your clearance. Answer each question <b>yes</b> or <b>no</b> before the bar runs out. The instrument knows what you have done in this session.</p>
   ${spec([
     ['Examiner', 'Security Office (D. Quill)'],
     ['Format', 'Full scope · ' + polyTime + ' s per question'],

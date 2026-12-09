@@ -396,7 +396,7 @@ const guideApps = [
   ],
   [
     'cmd',
-    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank INVESTIGATOR and qualify on Outstations first, then qualify with Petrov. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
+    'Site Command: tier 4, the major actions for the whole of K-17: lockdown, evacuation and cutting JANUS off the clocks. Reach case rank INVESTIGATOR and qualify on Outstations first, then qualify: simulator, read-in and check ride. Situations arrive; choose one action each. Lockdown and the clock cut need the authenticator from today’s code card.'
   ],
   [
     'kes',
@@ -605,14 +605,14 @@ guideConduct.push(
     'At your desk',
     'Spot checks',
     'infraction',
-    `The Security Office turns up unannounced. You get ${SPOT_SECS} seconds: every page in a closed container, the safe shut. Fail and it is an infraction. At night Petrov does the rounds.`,
+    `The Security Office turns up unannounced. You get ${SPOT_SECS} seconds: every page in a closed container, the safe shut. Fail and it is an infraction. At night the night watch supervisor does the rounds.`,
     'printer'
   ],
   [
     'At your desk',
     'After hours',
     'tip',
-    "From 20:00 to 06:00 on your own clock, Petrov's skeleton crew has the watchfloor. Most offices go to voicemail, and room 4-11 opens on its own every eleven minutes."
+    "From 20:00 to 06:00 on your own clock, the night watch's skeleton crew has the watchfloor. Most offices go to voicemail, and room 4-11 opens on its own every eleven minutes."
   ],
   [
     'Your clearance',
@@ -968,7 +968,7 @@ const guideHow = {
     'A task left three minutes is missed. A storm front snows over the runway.'
   ],
   cmd: [
-    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank INVESTIGATOR once you are qualified on Outstations, after a qualification with Petrov.',
+    'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank INVESTIGATOR once you are qualified on Outstations, after a qualification: simulator, read-in and check ride.',
     [
       'Opening it takes the station (or press Take the station after a hand-over). Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',

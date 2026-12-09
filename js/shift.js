@@ -12,7 +12,7 @@ Object.assign(
 let spot = null; // {end, who}
 function spotCheck() {
   if (spot || isLocked()) return;
-  spot = { end: Date.now() + SPOT_SECS * 1000, who: nightShift() ? 'A. Petrov' : 'D. Quill' };
+  spot = { end: Date.now() + SPOT_SECS * 1000, who: nightShift() ? nightLead() : 'D. Quill' };
   logAccess('SPOT', 'Container check', { src: 'SECURITY OFFICE' });
   pushAlert('SPOT CHECK', `${spot.who} is at your desk. ${SPOT_SECS} seconds: every page in a container, safe shut.`);
   spotDraw();
@@ -94,7 +94,11 @@ function triageHtml() {
   const c = list[t.done.length];
   triAt = Date.now();
   return `<div class="triage"><div class="tri-head"><span>CABLE ${t.done.length + 1} OF ${list.length}</span><span>${right} routed right · best ${t.best}</span></div>
- <pre class="cable">${esc(`ROUTINE\nFM ${c.from}\nTO K-17 COMMCEN\nBT\nSUBJ: ${c.subj}\n1. ${c.text}\nBT`)}</pre>
+ <pre class="cable">${esc(
+   `ROUTINE\nTR-${t.seed}${String(t.done.length + 1).padStart(2, '0')} 28${zAt(Date.now())
+     .replace(/:\d\d Z/, 'Z')
+     .replace(':', '')} JAN 31\nFM ${c.from}\nTO K-17 COMMCEN\nBT\nSECRET //NOFORN\nSUBJ: ${c.subj}\n1. ${c.text}\nBT`
+ )}</pre>
  <p class="muted">Which desk owns this cable? A desk is a team of analysts with one subject. Read the subject and the first line, then pick the desk whose subject it is. Six cables a batch; your best score is kept.</p><div class="tri-desks">${triageDeskInfo.map(([d, what]) => `<button data-triage="${d}">${d}<small>${esc(what)}</small></button>`).join('')}</div></div>`;
 }
 function triageRoute(d) {
@@ -273,7 +277,7 @@ addEventListener('load', () => {
     start();
     // always ask about the trail, in place of the last relevant question
     if (poly && polyTrail && !poly.qs.some(q => q.id === 'p-trail')) {
-      const i = poly.qs.findLastIndex(q => !q.control);
+      const i = poly.qs.findLastIndex(q => !q.control && !q.act);
       poly.qs[i] = polyQs.find(q => q.id === 'p-trail');
     }
   };
@@ -282,14 +286,14 @@ addEventListener('load', () => {
 // ================= Night shift: after hours =================
 for (const [id, line] of Object.entries(afterHours)) {
   const day = callBack[id];
-  callBack[id] = s => (nightShift() ? [line] : day(s));
+  callBack[id] = s => (nightShift() ? [line.replace('A. Petrov', nightLead())] : day(s));
 }
 let nightDoorAt = Date.now();
 every(() => {
   if (!nightShift() || !simOn() || isLocked() || Date.now() - nightDoorAt < NIGHT_DOOR * 60000) return;
   nightDoorAt = Date.now();
   pushAlert('DOOR D-10', 'Room 4-11 opened. No badge presented. It closed again 4 s later.');
-  simLog('NIGHT WATCH', 'D-10 again. Eleven minutes since the last one. Writing it down. — Petrov');
+  simLog('NIGHT WATCH', 'D-10 again. Eleven minutes since the last one. Writing it down. — ' + nightLead().slice(3));
 }, 20000);
 
 // ================= input =================

@@ -1,0 +1,107 @@
+# QA audit
+
+A map of the game, so a QA pass can cover all of it, and the findings ledger for the batch 14 audit.
+
+## Map
+
+### Apps (51)
+
+- **Always:** explorer, archive, terminal, ai, comms, mission, internal, recycle, settings, notifications, search, casefile, board, watch, brief, people, accesslog, guide, security, phone, printer, vault.
+- **Case rank (`APP_ISSUE` in `js/data/ladder.js`):**
+  - ANALYST: imagery, compare, signals.
+  - ANALYST plus a sealed record: satellite, map and feed (after 0x00); doors, hardware, server and taskman (after 0x01).
+  - SENIOR ANALYST: network, tech, ach, redact, fiche.
+  - INVESTIGATOR: typelab, polygraph, shreds, rumors; closure also needs all four sealed records.
+- **Read-in:** tapes (NIGHTGLASS).
+- **Story:** sl4 (after 0x01).
+- **Stations (qualification in `js/quals.js`, each needs the one before):** radar (air), site, out, cmd, kes. kes also needs INVESTIGATOR and a KESTREL read-in, which needs duty grade DUTY COMMANDER.
+- **Once:** induct.
+
+### State (all in `progress`, saved to localStorage)
+
+- **Story:**
+  - `open` (sealed records restored); `stage()` is how many are restored.
+  - `acts` via `ACT()`: `done`, `t`, `fc`, `bo`, `boOk`, `who`, `trace`, `off`, `t0`, `dive`.
+  - `spy` (Petrov choice), `got` (story messages), `callsDone`, `vm`.
+- **Ladders:**
+  - `rank` and `score()`; duty grade = how many of `DUTY_DESKS` are qualified in order.
+  - `quals[k]`: `sim`, `read`, `ride`, `done`, `suspended`, `strikes`.
+- **Security:** `briefed` and `readins`, `infractions`, `debriefs`, `debriefFail`, `contacts`, `escorts`, `requests`.
+- **Stations:** `radar`, `site`, `out`, `cmd`, `kes`, each with `on`, `ok`, `bad`, `log`; kes also has `rov` (deck, down or lost) and `seq`.
+- **Casework:** `seen`, `finds`, `theories`, `links`, `cases`, `closure`, `poly`, `shredDone`, `hints`.
+
+### Events
+
+- Story messages and calls fire on `storyEvent(ev)` (`js/story.js`).
+- Every `on:` in `js/data` has an emitter. The ones built at runtime are `final:`, `actdone:`, `act:`, `open:`, `infraction:`, `doors:`, `poly:`, `radar:`, `unlock:`, `spy:`, `theory:`, `case:` and `qual:`.
+
+### Timers that redraw
+
+- **acts:** `js/acts.js`, every 1 s. It redraws Mission Control only during Act 1 and the switch-off countdown.
+- **nextChip:** every 1.5 s. **liveScreens:** every 1.5 s. **lockRank:** every 2 s. **issueTick:** every 2 s. **medalTick:** every 3 s.
+- **Station ticks:** in shift, world, ops, security, kit and people.
+- **Fast ticks:** the tape deck every 100 ms, the polygraph every 150 ms.
+
+### Stage matrix (cells a pass must visit)
+
+- **Before the first sealed record:** fresh, during induction, after induction.
+- **Per sealed record:** after 0x00, after Act 1, after 0x01, after Act 2, after 0x02, after Act 3, during Act 4, after the Petrov choice (×3), after 0x03.
+- **Final act:** final act steps 1–4, both dive endings, proved or unproved.
+- **Cross-cutting, at any stage:** suspended, a station stood down, reload, lock, phone.
+
+## Ledger
+
+Fields: id · category (1 bug, 2 inconsistency, 3 nonsense, 4 confusing, 5 text, 6 visual, 7 touch/a11y, 8 robustness) · severity · repro → expected / actual · cause · status
+
+Severity: blocker, major, minor, polish. Every item below was found by playing, on a 1366×800 desktop and a 390×844 phone.
+
+| id | cat | sev | what was wrong | fix | status |
+| --- | --- | --- | --- | --- | --- |
+| F01 | 6 | polish | The lock-screen wallpaper's wordmark showed on either side of the enrolment card. | The lock screen darkens the middle of the wallpaper. | fixed |
+| F02 | 2 | minor | Terminal and System info called LEVEL 5 a clearance; the clearance is TS//SCI, and level 5 is the access level. | Both say access level 5. | fixed |
+| F03 | 3 | major | With Petrov detained, the night still named her: spot checks, the after-hours voicemail, the D-10 log, the Handbook. | `nightLead()` names M. Voss once she is gone; the Handbook says "the night watch supervisor". | fixed |
+| F04 | 2 | polish | The Handbook section "Desks" looked like the stations. | It is "Desks (teams)": desks are teams, stations are consoles. | fixed |
+| F05 | 3 | minor | Cable C-0122 promised the next key rotation at 18:00Z, though cable times follow the real clock. | "Keys rotate every 12 hours." | fixed |
+| F06 | 2 | polish | Triage cables had no number, date-time group or classification line. | They carry all three. | fixed |
+| F07 | 3 | minor | The induction had a trainee print AE-021, marked IRON VEIL, a compartment K-17 staff never hold. | The induction prints OP-010. | fixed |
+| F08 | 2 | minor | `whoami` said "unassigned operator". | It prints the operator's surname. | fixed |
+| F09 | 6 | polish | Done qualification steps showed "✓.". | "✓". | fixed |
+| F10 | 5 | polish | "O. Kade, VANTA-3 Site Chief watches…" had no closing comma. | Comma added. | fixed |
+| F11 | 4 | major | Air Watch: tapping the drone selected it instead of steering the alert pair, so the pair missed. | Tapping the pair's target steers too; the pair launches aimed at it. | fixed, test |
+| F12 | 7 | blocker | Phone: the induction pill covered the last button of a window ("I have read the briefing", Collect, Request access) and nothing scrolled clear of it. | Windows get room under the pill; the pill hides while the Induction window is open. | fixed, test |
+| F14 | 5 | minor | The induction said the PIN unlocks, then that any phrase does. | "Unlock again with your PIN (local mode accepts any phrase). Never type your PIN backwards." | fixed |
+| F15 | 2 | minor | Mission Control said 0x00 needs a passphrase; it needs two-person approval. | Text says so. | fixed |
+| F16 | 2 | polish | Restored sealed records still read SEALED. | They read RESTORED. | fixed |
+| F17 | 3 | minor | Pre-2006 records showed "declassify on" dates already past in 2031. | Those show 25X1 (exempt). | fixed |
+| F18 | 3 | major | Expose Petrov before Site Command: the "Site Command is yours" message, the code card and the countersign still named her. | The message is from Quill (Security); the card and countersign name the night lead. | fixed, test |
+| F19 | 1 | major | Suspended to SECRET, TOP SECRET records still opened from the terminal, search, notifications and the induction. | The gate wraps `openFile`, which every path uses. | fixed, test |
+| F20 | 4 | major | Stations keep running in other apps; one absence piled up three infractions, a suspension and a stand-down. | A miss while you are in another app hands that station back (one strike, not three). Act messages say to hand stations back. | fixed, test |
+| F21 | 8 | minor | Track, alarm and situation ids restarted after a reload, so logs repeated ids. | The sequences are saved. | fixed, test |
+| F22 | 2 | polish | The field trip said the flight takes a minute each way; the flight back is instant. | "The flight out takes a minute." | fixed |
+| F23 | 4 | minor | Mission Control listed the act's qualification twice; "X is yours" duties pushed you onto stations with no warning. | The duty hides while the act step says it; duties say "when you can stay on it". | fixed |
+| F24 | 3 | major | On the VANTA-3 field trip you stayed on station at K-17, and its tasks expired into infractions. | Taking the flight hands back every station. | fixed, test |
+| F25 | 5 | minor | Act 4 says "Sit Quill's leak polygraph"; the exam never mentioned the leak. | During Act 4 the exam says it is the leak inquiry and asks about channel 03 forecasts. | fixed |
+| F26 | 3 | polish | Petrov's staff exam asked "Do you lead the night watch?" (true) after her arrest. | "Did you lead the night watch this week?" | fixed |
+| F27 | 1 | major | Blackout while qualified on Site Control but off station: mains never came back and windows went dark one by one. | The electricians come after two minutes whenever nobody is on Site Control; the dark overlay points to Site Control → Power. | fixed, test |
+| F29 | 2 | minor | Approving 0x03 said nobody had used slot 47-8 since 2029; the records show it signing all week. | "No person has signed in to it since." | fixed |
+| F30 | 4 | major | Stood down on a station, your duty grade drops and the KESTREL read-in only said "needs DUTY COMMANDER". | The refusal names the station that stood you down. | fixed, test |
+| F31 | 4 | major | The blackout alert sends you to Site Control → Power; opening it silently took the station, and leaving it cost an infraction. | No auto-take during a blackout. | fixed, test |
+| F32 | 2 | minor | The closure question on room 4-11 had "still running" as its right answer; by the memo the room is dark. | "Never decommissioned". | fixed |
+
+## Open story questions
+
+- Q1: The app is named "LANTERN Tape Deck", which gives away the 0x01 passphrase. Rename it?
+- Q2: The clock is real UTC, but the final act and many texts name a fixed 15:00Z booking, already past for anyone playing after 15:00 UTC.
+- Q3: Confirm M. Voss as night lead, and Quill as the Site Command mentor after the expose.
+
+## Seen, not changed
+
+- Morse on channel 03 plays with sound off.
+- Field-trip pins count toward no case.
+- "Fly inside" at module C shows the toast "WRONG CALL"; by design it loses SKATE-4, but it is an ending choice.
+
+## Not covered
+
+- Poison and confront branches of the Petrov choice were not replayed this round.
+- A proved closure (all theories proved) was not filed; only the unproved one.
+- The final act and closure on the phone.

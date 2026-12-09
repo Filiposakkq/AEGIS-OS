@@ -599,7 +599,9 @@ function openFile(id) {
     pp = `<span class="portion">${m.portion}</span> `,
     ps = '<span class="portion">(S//NF)</span> ';
   const fd = f.date || '2031-01-28',
-    declass = +fd.slice(0, 4) + 25 + fd.slice(5, 7) + fd.slice(8, 10);
+    // 25 years from filing; a record still held past that is exempt (25X1), not overdue
+    declass = +fd.slice(0, 4) + 25 > 2031 ? +fd.slice(0, 4) + 25 + fd.slice(5, 7) + fd.slice(8, 10) : '25X1',
+    status = f.status === 'SEALED' && isOpen(f.id) ? 'RESTORED' : f.status;
   const banner = `<div class="cls-banner cls-${m.css}">${esc(m.banner)}</div>`;
   const n = (
     k => () =>
@@ -609,7 +611,7 @@ function openFile(id) {
  <div class="rec-outer"><div class="rec-wrap"><article class="doc${f.dynamic ? ' live' : ''} ${eraOf(f)}">${banner}
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>${esc(office.toUpperCase())} · SITE K-17</small></div></div><div class="doc-ref"><b>${esc(f.id)}</b><small>${esc(f.file)}</small></div></div>
  <h1>${esc(f.title.toUpperCase())}</h1><div class="doc-subject">${esc(f.subject)}</div>${sealedFile ? '' : keyFacts(f, early.body || f.body)}
- <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(f.status.toLowerCase().split(/\W/)[0])}">${esc(f.status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
+ <table class="doc-meta2"><tr><th>Document</th><td>${esc(type)}</td><th>Status</th><td><b class="st st-${esc(status.toLowerCase().split(/\W/)[0])}">${esc(status)}</b></td></tr><tr><th>Office</th><td>${esc(office)}</td><th>Filed</th><td>${esc(filed)}</td></tr><tr><th>Compartments</th><td>${m.comps.length ? m.comps.map(c => `<span class="comp${isReadIn(c) ? '' : ' no'}">${esc(c)}</span>`).join(' ') : 'None'}</td><th>Size</th><td>${esc(f.size)}</td></tr></table>
  ${imgHtml}${audio}
  <h3>${n()}. Overview</h3><div class="${f.dynamic ? 'transcript' : ''}">${pp}${linkIds(sealedFile ? sealedBody(f) : eraOf(f) === 'era-type' ? typo(early.body || f.body) : early.body || f.body)}</div>${specs}
  <h3>${n()}. Evidence index</h3><p>${ps}${linkIds(f.evidence)}</p>
@@ -1114,7 +1116,7 @@ function term(w, cmd) {
       break;
     case 'whoami':
       write(
-        'A-7742-06 / UNASSIGNED OPERATOR / LEVEL 5\nCLEARANCE: TOP SECRET // SCI / NOFORN\nREAD-INS: ' +
+        `A-7742-06 / ${(opName() || 'unassigned').toUpperCase()} / ACCESS LEVEL 5\nCLEARANCE: TOP SECRET // SCI / NOFORN\nREAD-INS: ` +
           readInRules().join(', ') +
           (stage() ? '\nROLE: REFERENCE SESSION / ROOT AUDIT 0x00' : '')
       );

@@ -15,7 +15,7 @@ const GUIDE_SECTIONS = [
   ['abbr', 'Terms & abbreviations'],
   ['ids', 'Record IDs'],
   ['names', 'Programmes, places & people'],
-  ['desks', 'Desks'],
+  ['desks', 'Desks (teams)'],
   ['apps', 'Apps'],
   ['terminal', 'Terminal & keys']
 ];
@@ -301,7 +301,7 @@ function taskList() {
     next && !(n(() => actCur()?.before) === next.id)
       ? T(
           `Restore sealed record ${next.id}`,
-          `${st} of ${sealed.length} restored. The passphrase is in the records already open to you. Stuck? Ask AEGIS-9 "What next?".`,
+          `${st} of ${sealed.length} restored. ${next.key ? 'The passphrase is in the records already open to you.' : 'It has no passphrase: unlock it in the Secure Terminal and a second person approves.'} Stuck? Ask AEGIS-9 "What next?".`,
           'ai'
         )
       : !next &&
@@ -332,24 +332,28 @@ function taskList() {
       T('Voicemail waiting', 'Listen in the Secure Phone.', 'phone'),
     ...['air', 'site', 'out', 'cmd', 'kes'].map(
       k =>
-        n(() => qualMode(k) === 'gate') &&
+        // the current act step already says it
+        n(() => qualMode(k) === 'gate' && actCur()?.steps[actStep(actCur())]?.[2] !== QUALS[k].app) &&
         T(
           `Qualify for ${QUALS[k].name}: step ${qualStep(k)} of 3`,
           'Your rank allows it. Finish the qualification.',
           QUALS[k].app
         )
     ),
-    n(() => rdIssued() && !progress.radar.on) && T('Air Watch is yours', 'Take the watch over VANTA-3.', 'radar'),
-    n(() => siteIssued() && !progress.site.on) && T('Site Control is yours', 'Take the K-17 site station.', 'site'),
+    n(() => rdIssued() && !progress.radar.on) &&
+      T('Air Watch is yours', 'Take the watch when you can stay on it.', 'radar'),
+    n(() => siteIssued() && !progress.site.on) &&
+      T('Site Control is yours', 'Take the site station when you can stay on it.', 'site'),
     n(() => outIssued() && !progress.out.on) &&
-      T('Outstations are yours', 'Take the airfield and relay station.', 'out'),
+      T('Outstations are yours', 'Take the airfield and relay when you can stay on them.', 'out'),
     n(() => outIssued() && progress.out.on && outOpen().length) > 0 &&
       T(
         `${outOpen().length} outstation task${outOpen().length === 1 ? '' : 's'}`,
         'Deal with them in Outstations.',
         'out'
       ),
-    n(() => cmdIssued() && !progress.cmd.on) && T('Site Command is yours', 'Take the major-actions station.', 'cmd'),
+    n(() => cmdIssued() && !progress.cmd.on) &&
+      T('Site Command is yours', 'Take the major actions when you can stay on them.', 'cmd'),
     n(() => cmdIssued() && progress.cmd.on && cmdOpen().length) > 0 &&
       T(
         `${cmdOpen().length} situation${cmdOpen().length === 1 ? '' : 's'} on Site Command`,
@@ -357,7 +361,7 @@ function taskList() {
         'cmd'
       ),
     n(() => kesIssued() && !progress.kes.on) &&
-      T('Survey Control is yours', 'Take the dive station for KESTREL.', 'kes'),
+      T('Survey Control is yours', 'Take the dive station when you can stay on it.', 'kes'),
     n(() => kesIssued() && progress.kes.on && kesOpen().length) > 0 &&
       T(
         `${kesOpen().length} situation${kesOpen().length === 1 ? '' : 's'} on Survey Control`,
@@ -432,7 +436,7 @@ function firstHour() {
     T('Ask AEGIS-9 for a hint', 'Tap What next? in AEGIS-9.', 'ai', Object.keys(progress.hints || {}).length),
     T(
       'Restore your first sealed record',
-      'Terminal: unlock <id> <passphrase>. The hint tells you where to look.',
+      'Terminal: type audit, then unlock 0x00 and approve. Later records also need a passphrase.',
       'terminal',
       stage()
     )

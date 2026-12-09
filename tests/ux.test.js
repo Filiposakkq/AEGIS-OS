@@ -89,6 +89,15 @@ const { chromium } = require('playwright');
     return detained && before && a === 'Qualify on Air Watch' && cur() !== a;
   });
   ok(story, 'messages follow the Petrov choice; Mission Control shows the current act step');
+  // with Petrov detained, nobody quotes her as mentor, countersigner or night lead
+  const gone = await p.evaluate(() => {
+    progress.spy = 'expose';
+    spyApply();
+    spyRipple();
+    const m = storyMessages.find(x => x.id === 's-cmd-issued').msg()[3];
+    return QUALS.cmd.mentor === 'quill' && /Quill/.test(m) && !/Petrov/.test(m + nightLead() + cmdCardHtml());
+  });
+  ok(gone, 'Petrov detained: Quill mentors Site Command, Voss leads the night');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();
   process.exit(fail ? 1 : 0);

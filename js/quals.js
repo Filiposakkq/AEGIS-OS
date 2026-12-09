@@ -139,10 +139,14 @@ function deskStrike(k) {
   if (!q.done) return;
   mentorTrust(k, -1);
   q.strikes = (q.strikes || 0) + 1;
+  // a miss while you are in another app: the station is handed back, so one absence costs one strike, not three
+  const st = { air: RD, site: ST, out: OT, cmd: CM, kes: KS }[k](),
+    away = st.on && active !== d.app;
+  if (away) st.on = false;
   if (q.strikes < STRIKES) {
     pushAlert(
       d.mentorName.split(',')[0],
-      `Strike ${q.strikes} of ${STRIKES} on ${d.name}. At ${STRIKES} you are stood down until you fly a new check ride.`
+      `Strike ${q.strikes} of ${STRIKES} on ${d.name}. At ${STRIKES} you are stood down until you fly a new check ride.${away ? ` You were not at the station, so I have taken it back. Take it again when you can stay on it.` : ''}`
     );
     return save();
   }
@@ -227,7 +231,7 @@ function qualGate(k) {
     st = qualStep(k),
     wait = Math.max(0, Math.ceil((q.rideNext - Date.now()) / 60000));
   const step = (n, t, x) =>
-    `<li class="${st > n ? 'done' : st === n ? 'now' : ''}"><b>${st > n ? '✓' : n}. ${t}</b><small>${x}</small></li>`;
+    `<li class="${st > n ? 'done' : st === n ? 'now' : ''}"><b>${st > n ? '✓' : n + '.'} ${t}</b><small>${x}</small></li>`;
   const quiz = d.q
     .map(
       (x, i) =>
@@ -240,7 +244,7 @@ function qualGate(k) {
       ? `<p>Fake traffic, real procedures. Get <b>${d.sim} right in a row</b>; a wrong call starts the count again.</p><button class="action" data-qsim="${k}">Start the simulator</button>`
       : st === 2
         ? `<div class="ql-brief"><div class="label">DUTY READ-IN · ${esc(d.officer)}</div>${d.brief.map(p => `<p>${esc(p)}</p>`).join('')}<h4>Rules</h4><ul>${d.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h4>Check your understanding</h4>${quiz}<button class="action" data-qsign="${k}" ${allRight ? '' : 'disabled'}>Sign and be read in</button></div>`
-        : `<p>${esc(d.mentorName)} watches your next <b>${d.ride} calls</b> on the live station. ${d.rideOk} right passes. While they watch, they catch your mistakes before anyone else does.</p><button class="action" data-qride="${k}" ${wait ? 'disabled' : ''}>${wait ? `Retry in ${wait} min` : 'Start the check ride'}</button>`;
+        : `<p>${esc(d.mentorName)}, watches your next <b>${d.ride} calls</b> on the live station. ${d.rideOk} right passes. While they watch, they catch your mistakes before anyone else does.</p><button class="action" data-qride="${k}" ${wait ? 'disabled' : ''}>${wait ? `Retry in ${wait} min` : 'Start the check ride'}</button>`;
   return `<div class="pad ql-gate">${header('QUALIFICATION', d.name)}${q.suspended ? `<p class="ql-down"><b>STOOD DOWN.</b> Three infractions on this station. Your simulator and read-in still count: fly a new check ride with ${esc(d.mentorName.split(',')[0])} to get it back.</p>` : `<p>Your rank allows ${esc(d.name)}. Before it is yours:</p>`}<ol class="ql-steps">${step(1, 'Training simulator', `${d.sim} right in a row`)}${step(2, 'Duty read-in', d.officer)}${step(3, 'Check ride', `${d.rideOk} of ${d.ride} with ${esc(d.mentorName.split(',')[0])} watching`)}</ol>${body}</div>`;
 }
 document.addEventListener('click', e => {

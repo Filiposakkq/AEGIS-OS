@@ -130,7 +130,7 @@ const staffExams = {
     }
   ],
   petrov: [
-    { q: 'Do you lead the night watch?', a: 'Yes.', trace: 'calm', truth: true, why: 'Control question.' },
+    { q: 'Did you lead the night watch this week?', a: 'Yes.', trace: 'calm', truth: true, why: 'Control question.' },
     {
       q: 'Do you keep copies of the shift log outside the system?',
       a: 'No.',

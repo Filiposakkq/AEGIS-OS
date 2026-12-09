@@ -106,7 +106,7 @@ const cables = [
     from: 'K-12',
     to: 'K-17 NET',
     subj: 'KEY ROTATION',
-    text: 'K-12 LINK KEYS ROTATED 06:00Z. NO ERRORS. NEXT ROTATION 18:00Z.',
+    text: 'K-12 LINK KEYS ROTATED 06:00Z. NO ERRORS. KEYS ROTATE EVERY 12 HOURS.',
     recs: []
   },
   {

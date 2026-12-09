@@ -62,6 +62,26 @@ const { chromium } = require('playwright');
     rdTalk(t, 0);
     return t.lied && t.talk.some(([w]) => w === 'note');
   });
+  // track numbers carry on after a reload (kept in the save)
+  o.seq = await p.evaluate(() => rdSpawn('civil').id === 'TK' + (4100 + progress.radar.seq - 1));
+  // the alert pair takes off towards its target, and a tap on the target itself steers it
+  o.steer = await p.evaluate(() => {
+    const t = Object.assign(rdSpawn('drone'), { x: 20, y: 80 });
+    rdLaunch(t);
+    refreshApp('radar');
+    const pr = rdPair(),
+      aimed = Math.abs(pr.hdg - rdBearing(RADAR_MAP.base, t)) < 1;
+    pr.want = 0;
+    const el = windows.get('radar').querySelector(`.rd-scope [data-rtk="${t.id}"]`),
+      r = el.getBoundingClientRect();
+    el.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })
+    );
+    const ok = aimed && pr.want !== 0;
+    pr.gone = true;
+    t.gone = true;
+    return ok;
+  });
   // strips: a new track sits in Pending; the arrow moves it to Watching
   o.strip = await p.evaluate(() => {
     const t = rdSpawn('civil');

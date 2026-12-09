@@ -4591,6 +4591,7 @@ header.top {
 }
 .st-active,
 .st-nominal,
+.st-restored,
 .st-closed {
   color: #2d6b3c;
 }
@@ -6429,6 +6430,7 @@ body.mobile .lockscreen {
 }
 .lockscreen {
   background:
+    radial-gradient(ellipse 40% 32% at 50% 62%, #0b0b0a 55%, #0b0b0a00),
     linear-gradient(#0b0b0ad9, #0b0b0af2),
     url(../img/wallpaper-graphite.jpg) center/cover;
 }
@@ -11852,6 +11854,9 @@ details.ind-step[open] {
   font-style: normal;
   color: var(--acc, #ff6d1f);
 }
+body.mobile.has-pill .window .body {
+  padding-bottom: 72px; /* scroll the last buttons clear of the induction pill */
+}
 body.mobile .induct-pill {
   left: 12px;
   right: 12px;
@@ -15056,7 +15061,7 @@ body.calm.storm #desktop::after {
   pointer-events: none;
 }
 .window.dark::after {
-  content: 'NO POWER · SECTION B · WAITING FOR MAINS';
+  content: 'NO POWER · SECTION B · SITE CONTROL → POWER';
   position: absolute;
   inset: 40% 10% auto;
   text-align: center;

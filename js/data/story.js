@@ -121,7 +121,7 @@ const storyMessages = [
       'REVIEW',
       'You saw it',
       null,
-      'You handled a track eleven minutes after Petrov named it, to the minute and the squawk. Nobody on the floor could have known it was coming. The hold on 0x01 is lifted. — H. Arendt'
+      'You handled a track eleven minutes after Petrov named it, to the minute and the squawk. Nobody on the floor could have known it was coming. The hold on 0x01 is lifted. Hand the watch back in Air Watch when you leave it: a station left on keeps running, and its misses go on your record. — H. Arendt'
     ]
   },
   {
@@ -143,7 +143,7 @@ const storyMessages = [
       'REVIEW',
       'WS-031',
       null,
-      'Petrov was at WS-031 in the dark, copying something to removable media while the UPS held. She told Quill she was saving her forecast before the battery ran out. It is a reasonable answer. The hold on 0x02 is lifted. — H. Arendt'
+      'Petrov was at WS-031 in the dark, copying something to removable media while the UPS held. She told Quill she was saving her forecast before the battery ran out. It is a reasonable answer. The hold on 0x02 is lifted. Hand the site station back when you go: its alarms do not wait for you. — H. Arendt'
     ]
   },
   {
