@@ -79,7 +79,7 @@ every(() => {
 // the Site Control power page during a blackout
 function blackoutHtml() {
   if (!mainsOff) return '';
-  return `<div class="st-alarm bo"><div class="label">MAINS LOST · ${Math.round((Date.now() - mainsOff) / 1000)} s ON UPS-1</div><b>Section B is dark</b><p>UPS-1 holds the watchfloor and Hall C for a few minutes. Start the generator, wait for it to run up, then close QG to put it on the board.</p><div class="st-acts"><button data-g1="start" ${g1 ? 'disabled' : ''}>1. Start G1</button><button data-g1="close" ${g1 === 'run' ? '' : 'disabled'}>2. Close QG: G1 onto the board</button></div></div>`;
+  return `<div class="st-alarm bo"><div class="label">MAINS LOST · <span data-pw="ups">${Math.round((Date.now() - mainsOff) / 1000)} s</span> ON UPS-1</div><b>Section B is dark</b><p>UPS-1 holds the watchfloor and Hall C for a few minutes. Start the generator, wait for it to run up, then close QG to put it on the board.</p><div class="st-acts"><button data-g1="start" ${g1 ? 'disabled' : ''}>1. Start G1</button><button data-g1="close" ${g1 === 'run' ? '' : 'disabled'}>2. Close QG: G1 onto the board</button></div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-g1]');
@@ -90,7 +90,7 @@ document.addEventListener('click', e => {
     setTimeout(() => mainsOff && ((g1 = 'run'), refreshApp('site'), toast('G1 AT SPEED · CLOSE QG')), 6000);
   } else {
     progress.mainsFixed = true;
-    mainsBack('G1 is on the board. Section B is back on the generator.');
+    mainsBack('G1 took the board until the grid came back. Section B is lit again.');
   }
   refreshApp('site');
 });
@@ -225,26 +225,20 @@ function spyApply() {
     });
 }
 spyApply();
+let spyArmed = null;
 function spyBox() {
   if (!spyOut()) return '';
   const c = SPY_CHOICES.find(x => x[0] === progress.spy);
   if (c)
     return `<div class="winbox spy"><div class="label">THE BOARD · PETROV</div><p>You chose: <b>${esc(c[1])}</b>. ${esc(c[2])}</p></div>`;
-  return `<div class="winbox spy"><div class="label">THE BOARD · YOUR CALL</div><p>Petrov is leaking channel 03 forecasts to open forums, because she believes people should hear them. Timea waits for your call. It cannot be undone.</p>${SPY_CHOICES.map(([k, t, d]) => `<p><button class="action" data-spy="${k}">${t}</button> <span class="small">${esc(d)}</span></p>`).join('')}</div>`;
+  return `<div class="winbox spy"><div class="label">THE BOARD · YOUR CALL</div><p>Petrov is leaking channel 03 forecasts to open forums, because she believes people should hear them. Timea waits for your call. It cannot be undone.</p>${SPY_CHOICES.map(([k, t, d]) => `<p><button class="action" data-spy="${k}">${spyArmed === k ? 'Tap again to confirm' : t}</button> <span class="small">${esc(d)}</span></p>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-spy]');
   if (!b || progress.spy || !spyOut()) return;
   // it cannot be undone, so the first tap only asks
-  if (!b.dataset.armed) {
-    document
-      .querySelectorAll('[data-spy][data-armed]')
-      .forEach(x => (delete x.dataset.armed, (x.textContent = x.dataset.t)));
-    b.dataset.t = b.textContent;
-    b.dataset.armed = '1';
-    b.textContent = 'Tap again to confirm';
-    return;
-  }
+  // kept outside the button, so a redraw of Mission Control does not forget the first tap
+  if (spyArmed !== b.dataset.spy) return ((spyArmed = b.dataset.spy), refreshApp('mission'));
   progress.spy = b.dataset.spy;
   spyApply();
   spyRipple();

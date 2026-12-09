@@ -469,6 +469,7 @@ function toast(s) {
 }
 function focus(w) {
   if (!w) return;
+  focus.t = performance.now();
   for (const x of windows.values()) x.classList.remove('active');
   w.classList.remove('min');
   w.classList.add('active');
@@ -1047,6 +1048,10 @@ function term(w, cmd) {
         write('Usage: open <id>');
         break;
       }
+      if (/^0x/i.test(a) && !isOpen(a.toLowerCase())) {
+        write(`${a.toLowerCase()} is still sealed. Restore it first: unlock ${a.toLowerCase()} <passphrase>.`);
+        break;
+      }
       openFile(/^0x/i.test(a) ? a.toLowerCase() : a.toUpperCase());
       break;
     case 'audit': {
@@ -1170,7 +1175,8 @@ document.addEventListener('click', e => {
     w = e.target.closest('.window');
   if (e.target.closest('#startmenu,#context,#quick,#phoneBar,#phSearch')) {
   } else if (!e.target.closest('#start')) hideMenus();
-  if (w && !w.classList.contains('active')) focus(w);
+  // not when the click itself just brought another window up (an Open button inside this one)
+  if (w && !w.classList.contains('active') && performance.now() - (focus.t || 0) > 50) focus(w);
   if (!b) {
     let row = e.target.closest('tr[data-file]');
     if (row) {
@@ -1371,6 +1377,7 @@ document.addEventListener('click', e => {
       break;
     case 'unlockScreen':
       $('#lockscreen').style.display = 'none';
+      setTimeout(() => ($('#loginPass').value = '')); // after every unlock listener has read it
       ping(880, 0.06, 0.02);
       break;
   }

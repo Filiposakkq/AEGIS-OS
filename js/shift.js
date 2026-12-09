@@ -71,7 +71,13 @@ function triageBatch(seed) {
   if (odd) list.splice(hash('o' + seed) % TRIAGE_N, 0, triageOdd);
   return list.map(([desk, from, subj, text], i) => {
     let k = 0;
-    const n = s => s.replace(/\{n\}/g, () => String(10 + (hash(`${seed}:${i}:${k++}`) % 13)));
+    const hr = d => String((new Date().getUTCHours() + 24 + d) % 24).padStart(2, '0'),
+      n = s =>
+        s
+          .replace(/\{n\}/g, () => String(10 + (hash(`${seed}:${i}:${k++}`) % 13)))
+          .replace(/\{h\}/g, hr(-1))
+          .replace(/\{H\}/g, hr(1))
+          .replace('{now}', zNow());
     return { desk, from, subj: n(subj), text: n(text), odd: from === triageOdd[1] };
   });
 }

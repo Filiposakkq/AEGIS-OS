@@ -138,6 +138,25 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Story consistency:** if you expose Petrov before Act 4, the act and Quill's message say Quill checks you out, and Quill's ride review no longer speaks as Petrov; the switch-off is "set for" a time (it can be after 15:00Z on the real clock) and the 0x03 transcript follows it; channel 03 comes in buoy → North Relay HF → Hall C → room 4-11 (K-09 dropped; maps now put K-12 south and K-09 between K-12 and K-17); the lamp is lit "forty years after the crew left" and the hydrophone is "still drawing power"; no fixed hours or "tonight"/"within a week" in the spy messages (the game is one day); the 1991 shred page is Hale's own words, not something Petrov quotes; Petrov's eight years of night watches; Voss took the 04:30Z handover and went to her car; the dive brief no longer says "next week".
 - Not changed: the lock screen repeats the consent notice under the card step; op-47-8's approval text still names the service account the Board case asks about; the phone NEXT chip hides while an app is open.
 
+## Batch 13: QA run, fresh start to both dive endings, PC and phone (PR #73)
+
+- **Played through:** sign-in, induction, every act, all four sealed records, debrief, read-ins, all three Petrov choices, Survey Control qualification, the switch-off, both module C choices; key steps again on phone.
+- **Fixed bugs:**
+  - Passing one debrief with 6+ infractions left you still suspended (`progress.debriefs` now jumps to `floor(infractions / 3)`).
+  - The Petrov confirm tap was forgotten every 5 s, because Mission Control kept redrawing for an old Act 1 timer (now only during Act 1 and the switch-off countdown; the armed choice lives in `spyArmed`).
+  - The light in module C appeared before Sato's "keep it outside" call (it now waits for that call to ring and end).
+  - Flying into module C left SKATE-4 drawn on its tether (new ROV state `lost`).
+  - Proving the board after the unproved ending sent nothing (it now sends Arendt's proved message).
+  - Station task ids (SV-, OS-) restarted after a reload (the counter is saved).
+  - Open buttons inside a window opened the app behind it; the induction call step passed without the call; a missed call step and Act 1 Go was dead without ANALYST.
+  - Smaller fixes: lock-screen Tab escape, toast over alerts, cable DTG days, triage hours, FO-032 photo, terminal `open` of a sealed record, live UPS seconds, UNSEAL re-logged on reload, relay labels on a failed link.
+- **Clearer:**
+  - Signal Intercept and Survey Control say what blocks a read-in (debrief first, duty grade for KESTREL).
+  - The header counts read-ins the way the Security Office does (SI and TK left out).
+  - The first-hour list hides after 0x01.
+  - Mission Control shows a closing line after the dive.
+- **Open question:** Case Closure's room 4-11 recommendation still offers "power down at 15:00Z" after the room is already dark.
+
 ## Next (pick one)
 
 1. **Morning briefing read aloud.**

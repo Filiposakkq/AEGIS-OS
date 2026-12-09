@@ -6001,9 +6001,14 @@ body:not(.mobile) .startmenu {
   bottom: calc(var(--clsh) + var(--tbh) + 2px);
   left: 6px;
 }
+/* centred in the work area, clear of the alert cards on the right */
 body:not(.mobile) .toast {
-  bottom: calc(var(--clsh) + var(--tbh) + 12px);
-  right: calc(var(--statw) + 12px);
+  bottom: calc(var(--clsh) + var(--tbh) + 48px); /* above the ticker */
+  left: var(--railw);
+  right: var(--statw);
+  width: fit-content;
+  max-width: 480px;
+  margin: 0 auto;
 }
 body:not(.mobile) .alertfeed {
   bottom: calc(var(--clsh) + var(--tbh) + 12px);
@@ -15383,4 +15388,37 @@ body.mobile .tabbar button {
 }
 .wt-crumb small {
   font-size: 9.5px;
+}
+/* phone: the next step under the app name in the title bar (nextChip in js/guide.js) */
+.tb-next {
+  display: none;
+}
+body.mobile .titlebar .title:has(.tb-next) {
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+body.mobile .tb-next {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* big-title apps hide the bar title until scrolled; keep the NEXT line, drop the name */
+body.mobile .window.bigtitle:not(.scrolled) .titlebar .title:has(.tb-next) {
+  opacity: 1;
+}
+body.mobile .window.bigtitle:not(.scrolled) .titlebar .title:has(.tb-next) > :not(.tb-next) {
+  display: none;
+}
+/* sign-in: the consent step already shows the notice; do not repeat it under the later steps */
+#lockscreen[data-auth]:not([data-auth='done']) .consent {
+  display: none;
 }

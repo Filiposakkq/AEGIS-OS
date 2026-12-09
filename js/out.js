@@ -13,7 +13,7 @@ Object.assign(
   { ...progress }
 );
 let outTasks = [],
-  outSeq = 0,
+  outSeq = progress.out.seq || 0, // kept in the save so a reload does not reuse task numbers
   outNext = 0,
   outTab = 'air',
   outSnow = 0, // snow on the runway, 0–100
@@ -50,7 +50,7 @@ const outReady = t => outNeed(t).every(n => outMet(t, n));
 // ---------- tasks ----------
 function outSpawn(kind) {
   const t = {
-    id: 'OS-' + (3100 + outSeq++),
+    id: 'OS-' + (3100 + (progress.out.seq = ++outSeq) - 1),
     kind,
     born: Date.now(),
     site: kind === 'fade' || kind === 'ghost' ? 'nr' : 'af'
@@ -336,7 +336,7 @@ function outRelaySvg() {
     flow = id =>
       outLoad(id) && outUp(id) ? ` flow" style="--d:${Math.max(0.4, 3 - outLoad(id) / 8).toFixed(2)}s` : '',
     lab = (id, x, y) =>
-      `<text class="lq ${st(id)}" x="${x}" y="${y}" data-lq="${id}">${id} ${outQ[id]}% · ${outLoad(id)}/${OUT_LINKS.find(l => l[0] === id)[2]} Mb</text>`;
+      `<text class="lq ${st(id)}" x="${x}" y="${y}" data-lq="${id}">${id} ${outQ[id]}% · ${outLoad(id)}/${outCap(id)} Mb</text>`;
   // a map: K-17 on the coast bottom left, North Relay inland top right, the ridge between them
   const km = [
     [44, 85.2, 5],
@@ -456,7 +456,7 @@ function outDraw(force) {
   if (sn) sn.style.opacity = (outSnow / 100).toFixed(2);
   w.querySelectorAll('[data-lq]').forEach(el => {
     const id = el.dataset.lq;
-    el.textContent = `${id} ${outQ[id]}% · ${outLoad(id)}/${OUT_LINKS.find(l => l[0] === id)[2]} Mb`;
+    el.textContent = `${id} ${outQ[id]}% · ${outLoad(id)}/${outCap(id)} Mb`;
   });
 }
 document.addEventListener('click', e => {

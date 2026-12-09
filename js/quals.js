@@ -33,8 +33,13 @@ const qualMissing = k => {
     d.after &&
       !Q(d.after).done &&
       `Qualified on <b>${QUALS[d.after].name}</b> first: duty grade ${DUTY[DUTY_DESKS.indexOf(d.after) + 1].name}`,
-    d.comp && !isReadIn(d.comp) && `A <b>${d.comp}</b> read-in from the Security Office`
+    d.comp && !isReadIn(d.comp) && `A <b>${d.comp}</b> read-in from the Security Office${qualFrozen(d.comp)}`
   ];
+};
+// a read-in the Security Office will not offer yet says why, e.g. KESTREL wants duty grade DUTY COMMANDER
+const qualFrozen = c => {
+  const e = eligibility(c);
+  return e[0] === 'frozen' ? ` (${e[1][0].toLowerCase()}${e[1].slice(1, -1)})` : '';
 };
 const qualOpen = k => {
   const q = Q(k);

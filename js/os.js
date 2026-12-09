@@ -509,6 +509,14 @@ const IDLE_LOCK = 600, // s of no input before the workstation locks itself
 let idleAt = Date.now(),
   awayAt = 0;
 const isLocked = () => $('#lockscreen').style.display !== 'none';
+// keep keyboard focus on the lock screen (or a ringing call) while locked
+addEventListener(
+  'focusin',
+  e =>
+    isLocked() &&
+    !e.target.closest('#lockscreen, #callUI') &&
+    [...$('#lockscreen').querySelectorAll('input, button')].find(x => x.offsetParent)?.focus()
+);
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t =>
   addEventListener(
     t,

@@ -6,7 +6,7 @@
 
 Object.assign(progress, { kes: { on: false, ok: 0, bad: 0, log: [], rov: 'deck' } }, { ...progress });
 let kesTasks = [],
-  kesSeq = 0,
+  kesSeq = progress.kes.seq || 0, // kept in the save so a reload does not reuse task numbers
   kesNext = 0,
   kesTab = 'dive',
   kesSig = '',
@@ -42,7 +42,7 @@ const kesSea = () => kesTasks.find(t => t.fc)?.fc[0] ?? 2;
 
 // ---------- situations ----------
 function kesSpawn(kind) {
-  const t = { id: 'SV-' + (1180 + kesSeq++), kind, born: Date.now() };
+  const t = { id: 'SV-' + (1180 + (progress.kes.seq = ++kesSeq) - 1), kind, born: Date.now() };
   if (kind === 'window') t.fc = kesForecast();
   kesTasks.unshift(t);
   kesTasks.length = Math.min(kesTasks.length, 30);
@@ -86,7 +86,7 @@ function kesDo(t, act) {
     kesSetRov('down');
     if (kesIssued()) storyEvent('kes:dive');
   }
-  if (act === 'recover') kesSetRov('deck');
+  if (act === 'recover' && kesRov() === 'down') kesSetRov('deck'); // a lost ROV stays lost
   if (ok && t.kind === 'light' && kesIssued()) storyEvent('kes:light');
   logAccess('SURVEY CONTROL', name.toUpperCase(), { src: 'KESTREL' });
   kesGrade(t, ok, `${KES_SIT[t.kind].title}: ${name}.${ok ? '' : ` Right: ${kesAct(right)[1]}. ${why}`}`);
@@ -107,7 +107,9 @@ function kesTick(t = Date.now()) {
 // side view, 160 × 100: sea surface at y 22, the station at KES_DEPTH on the seabed near y 86
 const kesY = m => 22 + (m / KES_DEPTH) * 60;
 function kesDiveSvg() {
-  const down = kesRov() === 'down',
+  // lost: flown into module C in the final act, its tether parted (js/acts.js)
+  const lost = kesRov() === 'lost',
+    down = kesRov() === 'down' || lost,
     sea = kesSea(),
     rough = sea > KES_SEA_MAX,
     amp = 0.6 + sea * 0.45,
@@ -121,8 +123,8 @@ function kesDiveSvg() {
  ${[0, 100, 200, 300].map(m => `<path class="dg" d="M0 ${kesY(m)} H160"/><text class="lb dim" x="1.5" y="${kesY(m) - 0.8}">${m} m</text>`).join('')}
  <g class="ks-waves"><path class="wv" d="${wave}"/></g>
  <g class="ks-ship"><path class="hull" d="M28 20 H72 L68 25 H33 Z"/><rect class="hs" x="34" y="14" width="14" height="6"/><path class="af" d="M66 20 L70 11 L74 13"/><text class="lb" x="35" y="12">KESTREL</text></g>
- <path class="ks-teth" d="M72 12 C76 ${down ? 40 : 14} 70 ${down ? 70 : 15} 74 ${rovY}"/>
- <g class="ks-rov" style="transform:translateY(${rovY - 15.5}px)"><rect x="71" y="14" width="7" height="4" rx="0.8"/><circle class="lt" cx="78.5" cy="16" r="0.8"/><text class="lb" x="70" y="17" text-anchor="end">SKATE-4</text></g>
+ <path class="ks-teth" d="${lost ? 'M72 12 C76 30 70 40 73 48' : `M72 12 C76 ${down ? 40 : 14} 70 ${down ? 70 : 15} 74 ${rovY}`}"/>
+ <g class="ks-rov" style="transform:translate(${lost ? 26 : 0}px, ${rovY - 15.5 - (lost ? 8 : 0)}px)"><rect x="71" y="14" width="7" height="4" rx="0.8"/><circle class="lt" cx="78.5" cy="16" r="0.8"/><text class="lb" x="70" y="17" text-anchor="end">SKATE-4</text></g>
  <g class="ks-buoy"><rect x="118" y="19" width="3" height="4"/><path d="M119.5 19 V15"/><circle class="ping" cx="119.5" cy="24" r="2"/><text class="lb" x="123" y="18">buoy · 660 s</text></g>
  <path class="ks-cable" d="M119.5 23 C124 50 118 70 114 ${kesY(334)}"/>
  <path class="ks-bed" d="M0 ${kesY(348)} L60 ${kesY(342)} L82 ${bed} H120 L160 ${kesY(336)} V100 H0 Z"/>
@@ -135,9 +137,9 @@ function kesDiveSvg() {
      ''
    )}<rect class="hatch" x="101.5" y="${bed - 8.5}" width="3" height="3"/>${stage() >= 1 ? `<circle class="glow" cx="103" cy="${bed - 7}" r="1"/>` : ''}
  <path class="bore" d="M118 ${bed} V96"/><text class="lb dim" x="119.5" y="95">borehole · ch 03</text></g>
- <text class="lb" x="84" y="${bed - 12}">Contact 118 · the 1984 station · ${KES_DEPTH} m</text>
+ <text class="lb" x="84" y="${bed - (lost ? 18 : 12)}">Contact 118 · the 1984 station · ${KES_DEPTH} m</text>
  <text class="lb ${rough ? 'red' : 'ok'}" x="100" y="6">SEA STATE ${sea}${rough ? ' · NO LAUNCH' : ''}</text>
- <text class="lb dim" x="100" y="10.5">ROV ${down ? 'AT THE STATION' : 'ON DECK'}</text>
+ <text class="lb dim" x="100" y="10.5">ROV ${lost ? 'LOST IN MODULE C' : down ? 'AT THE STATION' : 'ON DECK'}</text>
  </svg>${zpCtl('kes')}</div>`;
 }
 function kesWeatherHtml() {

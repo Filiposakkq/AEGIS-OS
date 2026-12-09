@@ -525,7 +525,8 @@ function finishDebrief() {
     logAccess('DEBRIEF', 'Failed: answers did not match the trail', { src: 'SECURITY OFFICE', flag: 'Debrief failed' });
     return refreshApp('security');
   }
-  progress.debriefs++;
+  // one pass clears every infraction so far, however many thresholds they crossed
+  progress.debriefs = Math.floor(progress.infractions.length / 3);
   save();
   logAccess('DEBRIEF', 'Passed: TOP SECRET restored', { src: 'SECURITY OFFICE' });
   pushAlert(

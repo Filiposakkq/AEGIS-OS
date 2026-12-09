@@ -266,7 +266,11 @@ function photoHome(k) {
     const keep = new Set((typeof comparePairs !== 'undefined' ? comparePairs : []).map(c => c.file));
     for (const r of data)
       for (const p of r.photos || []) {
-        (photoUse[p] = photoUse[p] || { n: 0, home: PHOTO_HOME[p] || r.id, keep: new Set() }).n++;
+        (photoUse[p] ||= {
+          n: 0,
+          home: PHOTO_HOME[(pic(p) || '').replace(/^img\/|\.\w+$/g, '')] || PHOTO_HOME[p] || r.id,
+          keep: new Set()
+        }).n++; // records use short keys (ocean2) or file names
         if (keep.has(r.id)) photoUse[p].keep.add(r.id);
       }
   }

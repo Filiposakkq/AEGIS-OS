@@ -59,8 +59,11 @@ function shellTick() {
   set('tbSess', hms(Date.now() - SESSION_T0));
   if (typeof localTime === 'function')
     set('tbLocal', localTime() + ' ' + (typeof localZone === 'string' ? localZone : ''));
-  if (typeof readInRules === 'function')
-    set('tbClr', suspended() ? 'SECRET · TS SUSPENDED' : `TS//SCI · ${readInRules().length} READ-INS`);
+  if (typeof readInRules === 'function') {
+    // SI and TK come with the billet; the Security Office does not count them either
+    const ri = readInRules().filter(c => c !== 'SI' && c !== 'TK').length;
+    set('tbClr', suspended() ? 'SECRET · TS SUSPENDED' : `TS//SCI · ${ri} READ-IN${ri === 1 ? '' : 'S'}`);
+  }
   if (typeof isolated !== 'undefined') set('tbNet', isolated ? 'AIR-GAP' : 'BLACK', isolated ? 'red' : 'green');
   let c = [4, 'NORMAL'];
   if (typeof condition === 'function') c = condition();
