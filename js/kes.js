@@ -94,7 +94,7 @@ function kesDo(t, act) {
 function kesTick(t = Date.now()) {
   if (!KS().on || !qualRuns('kes') || isLocked()) return;
   for (const k of kesOpen())
-    if (t - k.born > KES_MISS_MS) kesGrade(k, false, `${KES_SIT[k.kind].title}: left for three minutes.`);
+    if (!k.fin && t - k.born > KES_MISS_MS) kesGrade(k, false, `${KES_SIT[k.kind].title}: left for three minutes.`);
   if (t > kesNext && kesOpen().length < 3) {
     const k = kesNext && kesPickKind();
     if (k) kesSpawn(k);
@@ -156,7 +156,14 @@ function kesWeatherHtml() {
 function kesTaskHtml(t) {
   const s = KES_SIT[t.kind],
     age = Math.round((Date.now() - t.born) / 60000);
-  return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${t.fc ? `<div class="st-acts"><button data-ktab="weather">Weather tab ›</button></div>` : ''}<div class="st-acts">${KES_ACTS.map(([k, n, why]) => `<button data-kact="${t.id}:${k}" title="${esc(why)}">${n}</button>`).join('')}</div></div>`;
+  return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${t.fc ? `<div class="st-acts"><button data-ktab="weather">Weather tab ›</button></div>` : ''}<div class="st-acts">${KES_ACTS.filter(
+    ([k]) => (t.fin && t.kind === 'light' ? k === 'hold' || k === 'inside' : k !== 'inside')
+  )
+    .map(
+      ([k, n, why]) =>
+        `<button data-kact="${t.id}:${k}" title="${esc(why)}">${t.fin && k === 'hold' ? 'Hold outside' : n}</button>`
+    )
+    .join('')}</div></div>`;
 }
 function kesApp() {
   const m = kesMode();

@@ -226,6 +226,16 @@ function spyBox() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-spy]');
   if (!b || progress.spy || !spyOut()) return;
+  // it cannot be undone, so the first tap only asks
+  if (!b.dataset.armed) {
+    document
+      .querySelectorAll('[data-spy][data-armed]')
+      .forEach(x => (delete x.dataset.armed, (x.textContent = x.dataset.t)));
+    b.dataset.t = b.textContent;
+    b.dataset.armed = '1';
+    b.textContent = 'Tap again to confirm';
+    return;
+  }
   progress.spy = b.dataset.spy;
   spyApply();
   spyRipple();

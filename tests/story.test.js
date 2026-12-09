@@ -91,7 +91,6 @@ const { chromium } = require('playwright');
     'unlock 0x03 wake',
     'unlock 0x03 awake',
     'approve',
-    'answer 3',
     'status'
   ])
     out.chain.push(c + ' => ' + (await T(c)));

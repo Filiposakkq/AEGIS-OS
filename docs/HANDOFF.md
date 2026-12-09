@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #65 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #67 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -116,6 +116,12 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Playtest fixes (PC and phone):** the NEXT chip sits in the taskbar or under the phone status strip; only newly issued apps get the dot; ANALYST's ten apps arrive over the story (`after` in `APP_ISSUE`); an issued app's toast says what to try; investigations list only issued apps; induction rings only Quill's call and says the phone way to open the Handbook and lock; Mission Control leads with stats, the act and the tasking (who you are and the job fold, the side menu opens a fold); the medal card no longer has a toast on top.
 - **Approvals:** a real approver asks one question about the record before signing (`TPI_QUIZ` in `js/ci.js`, terminal `answer <n>`); a wrong answer means a two-minute wait (`progress.tpiNo`). op-47-8 never asks; its approval text says it is the JANUS service account retired with 4-11 in 2029. Act 3 needs the Evidence Board case `k-478`.
 - **Records:** KEY FACTS box (`keyFacts` in `js/records.js`: gist, what it points to, the clues), recurring clues highlighted (`CLUES`, `clueMark` inside `linkIds`) and tappable to search, related records first in the sidebar, lighter watermark. Search is full text with a snippet, title hits first.
+
+## Batch 10: debug panel and a full playthrough (PR #67)
+
+- **Debug panel** (`js/debug.js`): open the game with `?debug` (`?debug=0` turns it off). A DBG button shows the live state, jumps (before each sealed record, with the acts, rank and induction that go with it), shortcuts (finish this act, qualify all stations, rank +1, issue all apps, reset) and **data checks**: broken record links and photos, record ids in texts that do not exist, story messages waiting for an event nothing fires, unknown apps in `APP_ISSUE`/acts/links/`guideHow`, act apps not issued in time, images that do not load, page errors. `tests/debug.test.js` fails on any check.
+- **Fixed in the playthrough:** Act 2's Access Log Go button opened nothing (`access` → `accesslog`); Petrov's forecast banner only showed after a redraw, and stayed after the track was dealt with; every reload logged UNSEAL again for each open record (`storyEvent(ev, again)` skips the audit); the final act said "15:00Z in 300 s" against the real clock (now "brought forward to HH:MMZ"; the act is "The switch-off"); the final dive had no "fly in" button (any wrong order flew in, and ignoring it for 3 minutes did too); Survey Control redrew every second in the final act; the 0x03 approval question could never be asked (nobody holds LANTERN), removed.
+- **QoL:** act Go buttons open the right tab (`openApp('out:trip')`, `out:relay`, `board:case`); the final act lists the five stations with a button for each one not on watch; the Petrov decision asks for a second tap; Mission Control opens larger with the act at the top; the taskbar NEXT chip shrinks before the window buttons do and ends in an ellipsis.
 
 ## Next (pick one)
 

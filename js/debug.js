@@ -70,7 +70,8 @@ function debugChecks(src = dbgSrc()) {
   }
   // apps
   for (const k of Object.keys(APP_ISSUE)) apps[k] || bad('APP_ISSUE names an unknown app', k);
-  for (const a of ACTS) for (const st of a.steps) apps[st[2]] || bad(`${a.name} step needs an unknown app`, st[2]);
+  for (const a of ACTS)
+    for (const st of a.steps) apps[st[2].split(':')[0]] || bad(`${a.name} step needs an unknown app`, st[2]);
   Object.keys(guideHow).forEach(k => apps[k] || bad('guideHow names an unknown app', k));
   for (const m of src.matchAll(/data-open=\\?["']([a-z0-9]+)|openApp\(\s*'([a-z0-9]+)'/g))
     apps[m[1] || m[2]] || bad('a link opens an unknown app', m[1] || m[2]);
@@ -79,9 +80,10 @@ function debugChecks(src = dbgSrc()) {
     const open = a.after ? sealed.findIndex(s => s.id === a.after) + 1 : sealed.length,
       maxRank = ranks.reduce((r, k, i) => ((k.sealed || 0) <= open ? i : r), 0);
     for (const st of a.steps) {
-      const need = APP_ISSUE[st[2]];
-      if (need?.rank > maxRank) bad(`${a.name}: ${apps[st[2]][0]} needs rank ${ranks[need.rank].name}`, st[0]);
-      if (need?.after > open) bad(`${a.name}: ${apps[st[2]][0]} comes after more records`, st[0]);
+      const need = APP_ISSUE[st[2].split(':')[0]];
+      if (need?.rank > maxRank)
+        bad(`${a.name}: ${apps[st[2].split(':')[0]][0]} needs rank ${ranks[need.rank].name}`, st[0]);
+      if (need?.after > open) bad(`${a.name}: ${apps[st[2].split(':')[0]][0]} comes after more records`, st[0]);
     }
   }
   // people named in rosters exist

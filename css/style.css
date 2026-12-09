@@ -327,7 +327,7 @@ button {
   display: flex;
   gap: 3px;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto; /* its buttons count, so the NEXT chip shrinks first */
   overflow: auto;
   scrollbar-width: none;
 }
@@ -15121,6 +15121,9 @@ button.note-item:hover {
   flex: 0 6 auto; /* gives way to the running windows before they get cut */
   min-width: 140px;
   max-width: min(340px, 25vw);
+  display: block; /* not flex like the other taskbar buttons: a flex row clips both ends and shows no ellipsis */
+  line-height: 22px;
+  text-align: left;
   margin: 0 10px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -15316,4 +15319,10 @@ mark.clue {
   background: #000;
   max-height: 30vh;
   overflow: auto;
+}
+.act-on {
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+  color: #6fcf8a;
+  font-size: 13px;
 }

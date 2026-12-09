@@ -101,10 +101,11 @@ function markRead(k) {
   }
 }
 const pending = new Set();
-function storyEvent(ev) {
+// again: the event is re-armed (after a reload, or each second by the acts), so it is not logged a second time
+function storyEvent(ev, again) {
   if (typeof extraEvent === 'function') extraEvent(ev);
   if (typeof recordsEvent === 'function') recordsEvent(ev);
-  if (typeof auditEvent === 'function') auditEvent(ev);
+  if (typeof auditEvent === 'function' && !again) auditEvent(ev);
   for (const s of storyMessages) {
     if (s.on !== ev || progress.got.includes(s.id) || pending.has(s.id)) continue;
     pending.add(s.id);
@@ -161,8 +162,8 @@ function storyStart() {
   storyEvent('start');
   applyAtmosphere();
   // anything already triggered but not delivered (e.g. reload during the wait) is re-armed
-  for (const id of progress.open) storyEvent('unlock:' + id);
-  if (progress.spy) storyEvent('spy:' + progress.spy);
+  for (const id of progress.open) storyEvent('unlock:' + id, true);
+  if (progress.spy) storyEvent('spy:' + progress.spy, true);
 }
 
 // ---------- Technical Programs app ----------

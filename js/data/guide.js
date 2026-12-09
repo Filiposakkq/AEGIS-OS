@@ -935,7 +935,7 @@ const guideHow = {
   radar: [
     'Air traffic watch over the VANTA-3 airfield and the coast. Issued at case rank ANALYST, after a qualification: simulator, a Security briefing and a check ride with Kade.',
     [
-      'Press Take the watch: planes appear and move even when the window is closed. Hand over the watch to stop.',
+      'Opening it takes the watch (or press Take the watch after a hand-over): planes appear and move even when the window is closed. Hand over the watch to stop.',
       'Each plane (track) gets a flight strip. Move it from New to Watching or Done.',
       'Pick a track and compare its squawk (transponder code), height, speed and heading with Plans & notices.',
       'No flight plan and squawk 7000? Call it on guard (the emergency radio channel) and pick what you say. Lost pilots turn away.',
@@ -948,7 +948,7 @@ const guideHow = {
   site: [
     'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST once you are qualified on Air Watch, after a qualification with Varga.',
     [
-      'Press Take the station. Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
+      'Opening it takes the station (or press Take the station after a hand-over). Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
       'Held-open door: close and secure. Two people on one swipe: report to Security. Hot air inlet: raise airflow. Dead camera: send a technician. Scheduled tests and short power dips: log them.',
       'Plan: dots are people. Tap a door to lock or release it. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
       'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day.'
@@ -958,7 +958,7 @@ const guideHow = {
   out: [
     'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR once you are qualified on Site Control, after a qualification with Kade.',
     [
-      'Press Take the station. Tasks arrive for the airfield and the relay; each tab shows how many wait.',
+      'Opening it takes the station (or press Take the station after a hand-over). Tasks arrive for the airfield and the relay; each tab shows how many wait.',
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
       'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
       'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
@@ -970,7 +970,7 @@ const guideHow = {
   cmd: [
     'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank INVESTIGATOR once you are qualified on Outstations, after a qualification with Petrov.',
     [
-      'Press Take the station. Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
+      'Opening it takes the station (or press Take the station after a hand-over). Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',
       'Lockdown and the clock cut (🔑) need a second person: read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
       'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
@@ -981,7 +981,7 @@ const guideHow = {
   kes: [
     'The NIGHTGLASS dive station: the survey ship KESTREL holding station over Contact 118, and the ROV SKATE-4 on its tether, 340 m down. Issued after Site Command, with a KESTREL read-in, after a qualification with Sato.',
     [
-      'Press Take the station. The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
+      'Opening it takes the station (or press Take the station after a hand-over). The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
       'Situations arrive: a dive window, drift, rising swell, tether wear, the light in module C, the buoy packet, the old cable. Pick one action for each.',
       'A dive window comes with a forecast (Weather tab). Launch only if the sea state stays at 3 or below for all three hours of the dive; otherwise hold.',
       'With the ROV down, recover it before anything else: before the ship repositions, before the weather. Nothing goes inside module C.',
