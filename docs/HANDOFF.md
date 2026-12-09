@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Read this first in a new chat. Last updated after PR #69 (all work merged into `main`; nothing open).
+Read this first in a new chat. Last updated after PR #71 (all work merged into `main`; nothing open).
 
 ## State
 
@@ -129,6 +129,14 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
 - **Tidy windows:** the ⊞ taskbar button (`tidyWindows` in `js/app.js`) lays up to four open windows side by side beside the app list and minimises older ones. Go and Open buttons with `data-focus` (act steps, tasking) hide the other windows first (`focusOnly`). PC only.
 - **Fewer pop-ups:** medals that arrive together share one card ("3 NEW", `medalShow`). After one full sign-in on a browser (`aegis-signed`), the consent step offers a quick sign-in: card and print, no PIN or token.
 - Test: `tests/ux.test.js`.
+
+## Batch 12: bug and consistency run, PC and phone (PR #71)
+
+- **Sweeps:** every app opened on both layouts (overflow, clipped text, tap sizes) and every button pressed in every app (no page errors). Scripts live only in the scratchpad; the debug panel's data checks still pass.
+- **Fixed bugs:** Mission Control kept showing a finished act step until Refresh (the act tick now redraws it when the step changes); AEGIS-9's What next? said "all done" during the final act; the phone page could be scrolled up under the status bar (scroll guard in `js/phone.js`); phone tab labels lost both ends (they wrap now); small phone targets (station hand-back, archive ids, Slew, radar arrows, board checkboxes, map pins, terminal ↵); read-in alerts did not say which compartment; lock-screen message alerts showed only the desk.
+- **Messages written on delivery:** a story message's `msg` may be a function; it runs once when the message arrives and the result is kept in `progress['m_' + id]` (`msgOf` in `js/story.js`). Used for: Arendt's first message (names whoever you chose as 0x00's second approver), Quill's leak-inquiry message (Petrov may already be detained), channel 03's last message (eleven minutes after the room went dark).
+- **Story consistency:** if you expose Petrov before Act 4, the act and Quill's message say Quill checks you out, and Quill's ride review no longer speaks as Petrov; the switch-off is "set for" a time (it can be after 15:00Z on the real clock) and the 0x03 transcript follows it; channel 03 comes in buoy → North Relay HF → Hall C → room 4-11 (K-09 dropped; maps now put K-12 south and K-09 between K-12 and K-17); the lamp is lit "forty years after the crew left" and the hydrophone is "still drawing power"; no fixed hours or "tonight"/"within a week" in the spy messages (the game is one day); the 1991 shred page is Hale's own words, not something Petrov quotes; Petrov's eight years of night watches; Voss took the 04:30Z handover and went to her car; the dive brief no longer says "next week".
+- Not changed: the lock screen repeats the consent notice under the card step; op-47-8's approval text still names the service account the Board case asks about; the phone NEXT chip hides while an app is open.
 
 ## Next (pick one)
 

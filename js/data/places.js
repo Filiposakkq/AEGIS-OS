@@ -71,8 +71,8 @@ const places = [
     id: 'K-12',
     name: 'Node K-12',
     type: 'Node',
-    x: 72,
-    y: 30,
+    x: 49,
+    y: 46,
     desc: 'Linked black-network node. No files at this clearance.',
     links: [],
     records: []
@@ -81,9 +81,9 @@ const places = [
     id: 'K-09',
     name: 'Node K-09',
     type: 'Node',
-    x: 24,
-    y: 62,
-    desc: 'Node in maintenance. No files at this clearance.',
+    x: 48,
+    y: 35,
+    desc: 'Small relay between K-12 and K-17, in maintenance. No files at this clearance.',
     links: [],
     records: []
   }

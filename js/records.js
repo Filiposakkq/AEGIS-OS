@@ -116,7 +116,7 @@ function checkReadIns(quiet) {
       toast('READ-IN AVAILABLE: ' + c);
       if (typeof logNote === 'function')
         logNote(
-          'SECURITY OFFICE / READ-IN AVAILABLE',
+          'SECURITY OFFICE / READ-IN AVAILABLE: ' + c,
           `You are eligible for ${c}. Open the Security Office for your briefing.`
         );
     }

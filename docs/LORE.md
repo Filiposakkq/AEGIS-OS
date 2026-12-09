@@ -31,7 +31,7 @@ New records should follow the same rule. Give anything strange an ordinary expla
 | **NIGHTGLASS survey area** | A deep-water site in the North Atlantic, surveyed by the SKATE-4 ROV from the ship KESTREL. Contact 118 lies here. |
 | **Station LANTERN** | The 1984 crewed NIGHTGLASS seabed station (call sign **LANTERN**, painted on the hull of module C). Flooded and abandoned in 1991. Its power cell still runs, and so does its deepest hydrophone, **channel 03**. |
 | **Test Sector 09** | The range where the GATEWAY optical contact was recorded. |
-| Nodes **K-12** and **K-09** | Directorate nodes. K-12 is the analysis centre in the south (the player's cover posting); K-09 is a small relay between K-12 and K-17. |
+| Nodes **K-12** and **K-09** | Directorate nodes. K-12 is the analysis centre in the south (the player's cover posting); K-09 is a small relay between K-12 and K-17, down for maintenance. Channel 03 does not pass through either: it comes in from the buoy over the North Relay's HF link. |
 
 ### Projects
 
@@ -75,7 +75,7 @@ Opening 0x00 is the first answer, not the last. The sealed chain 0x01–0x03 exp
 9. **2031-01-28:** Once the player reaches 0x02, channel 03 sends Morse: **AWAKE**. Room 4-11 is due to be powered down at **15:00Z**. Channel 03 has already transcribed what happens at 15:00Z, and JANUS has sealed that line.
 
 ### What stays unexplained (the crack)
-What is sending channel 03. Hale's last theory was that nothing is sending: channel 03 simply *hears* the future. Nothing in the archive confirms or denies that. The final act settles only one thing: at 15:00Z room 4-11 goes dark and **channel 03 keeps transmitting**, so JANUS was never what kept it alive; JANUS was only listening. The KESTREL dive finds Hale's station in module C with the NIGHTGLASS lamp still lit after 47 years and the hydrophone still taking power from somewhere. Who or what is on the other end stays open.
+What is sending channel 03. Hale's last theory was that nothing is sending: channel 03 simply *hears* the future. Nothing in the archive confirms or denies that. The final act settles only one thing: at 15:00Z room 4-11 goes dark and **channel 03 keeps transmitting**, so JANUS was never what kept it alive; JANUS was only listening. The KESTREL dive finds Hale's station in module C with the NIGHTGLASS lamp still lit forty years after the crew left and the hydrophone still drawing power. Who or what is on the other end stays open.
 
 ### What the staff know
 - **Lena Orlov** (archivist) keeps a **paper ledger** because JANUS can only rewrite digital timestamps. She writes notes in blue pencil.
@@ -103,11 +103,11 @@ Between sealed records the story sends the player to a station, in tier order. A
 |---|---|---|---|
 | 1 · The forecast | 0x00 → 0x01 | Air Watch | Petrov calls in a squawk and a time; eleven real minutes later a track with that squawk appears. Deal with it. |
 | 2 · The blackout | 0x01 → 0x02 | Site Control | Mains trip while you hold the station; put G1 on the board. The Access Log shows Petrov exporting from WS-031 in the dark. Name her. |
-| 3 · The relay | 0x02 → 0x03 | Outstations | The VANTA-3 field trip (all three places), then trace the unlisted NG-CH03 line on the North Relay: K-09 → North Relay → Hall C → room 4-11. |
+| 3 · The relay | 0x02 → 0x03 | Outstations | The VANTA-3 field trip (all three places), then trace the unlisted NG-CH03 line on the North Relay: survey buoy → North Relay (HF) → Hall C → room 4-11. |
 | 4 · The inquiry | 0x02 → 0x03 | Site Command | Quill's leak inquiry: qualify on Site Command (Petrov checks you out), sit the polygraph (it now asks whether you answer to anyone outside the Directorate), rebuild the 1991 shred page, and make the Petrov choice. |
-| Final · the switch-off | after 0x03 | Survey Control | Qualify on Survey Control, put all five stations on watch, start the switch-off. Quill brings the 15:00Z power-down forward to five minutes later (the game clock is the real one, so the text shows that time, not 15:00Z). Then room 4-11 goes dark, channel 03 keeps sending, and SKATE-4 dives to module C: hold outside (the lamp, seen clearly) or fly in (the tether parts, the ROV stays with the lamp). |
+| Final · the switch-off | after 0x03 | Survey Control | Qualify on Survey Control, put all five stations on watch, start the switch-off. Quill does not wait for the 15:00Z booking: the switch-off runs five minutes later (the game clock is the real one, so the text shows that time, not 15:00Z, and the 0x03 transcript and channel 03's last message follow it). Then room 4-11 goes dark, channel 03 keeps sending, and SKATE-4 dives to module C: hold outside (the lamp, seen clearly) or fly in (the tether parts, the ROV stays with the lamp). |
 
-The endings follow the final act: Sato on the dive, Arendt's report (her tone depends on how much of the Evidence Board you proved), channel 03 at 15:11Z, then the Board and Arendt on your Petrov choice. Site Command and Survey Control open at case rank INVESTIGATOR so the acts can be reached.
+The endings follow the final act: Sato on the dive, Arendt's report (her tone depends on how much of the Evidence Board you proved), channel 03 eleven minutes after the room goes dark, then the Board and Arendt on your Petrov choice. Site Command and Survey Control open at case rank INVESTIGATOR so the acts can be reached.
 
 Passphrases ignore case, spaces and punctuation; "NGS LANTERN" and "4.218 kHz" also work. A wrong passphrase prints the hint. 0x03 is written when it is opened, stamped from the live clock, so it always "knows" the moment the player reads it.
 
@@ -325,7 +325,7 @@ These are open threads that a future update could use. None of them should resol
 - What flies in a hot R-4808 is the IRON VEIL test vehicle. The player is not read in; the notice says to leave it alone. Intercepting it is an infraction and a call from Kade.
 - Lost light aircraft (squawk 7000) turn away when called on guard; if one crosses the hot range, Quill writes up a compromise. Drones heading for the runway must be intercepted; one that overflies it is an infraction.
 - From sealed stage 1, a **ghost track** can appear: its first-seen time is 660 s ahead of the radar clock, because the radar clock follows the archive clock, which follows JANUS. Reporting it brings op-47-8 on the phone, and eleven minutes later the real aircraft flies the same line.
-- Facility tiers by case rank: 1 Airspace (ANALYST, built), 2 K-17 site (SENIOR ANALYST, built: Site Control), 3 other sites (INVESTIGATOR), 4 major actions (REFERENCE). Tiers 3–4 are planned.
+- Facility tiers: 1 Air Watch, 2 Site Control, 3 Outstations, 4 Site Command, 5 Survey Control (see Progression).
 
 ## Outstations, tier 3 (js/out.js, js/data/out.js)
 

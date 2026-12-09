@@ -72,6 +72,23 @@ const { chromium } = require('playwright');
     });
     ok(tidy, 'Tidy lays windows side by side; Go hides the others');
   }
+  // a message written on delivery follows the Petrov choice; Mission Control redraws when an act step is done
+  const story = await p.evaluate(async () => {
+    const s = storyMessages.find(m => m.id === 'act-inquiry');
+    progress.spy = 'expose';
+    const detained = /detained/.test(s.msg()[3]);
+    progress.spy = undefined;
+    const before = /Petrov will check you out/.test(s.msg()[3]);
+    progress.open = ['0x00'];
+    openApp('mission');
+    await new Promise(r => setTimeout(r, 1300));
+    const cur = () => document.querySelector('.winbox.act li.cur b')?.textContent;
+    const a = cur();
+    Q('air').done = true;
+    await new Promise(r => setTimeout(r, 1300));
+    return detained && before && a === 'Qualify on Air Watch' && cur() !== a;
+  });
+  ok(story, 'messages follow the Petrov choice; Mission Control shows the current act step');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();
   process.exit(fail ? 1 : 0);

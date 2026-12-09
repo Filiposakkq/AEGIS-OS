@@ -264,10 +264,12 @@ function lockNotes() {
   if (!box) return;
   const list = (typeof notes !== 'undefined' ? notes : []).slice(0, 3);
   const html = list
-    .map(
-      n =>
-        `<div class="lk-note"><div><b>${esc(n.t.split(' / ')[0])}</b><small>${esc(n.at)}</small></div><p>${esc(n.t.split(' / ').slice(1).join(' / ') || n.m)}</p></div>`
-    )
+    .map(n => {
+      const rest = n.t.split(' / ').slice(1).join(' / '),
+        // a short title like "[REVIEW]" says nothing alone: add the subject
+        line = rest && n.m && rest.length < 16 ? rest + ' · ' + n.m : rest || n.m;
+      return `<div class="lk-note"><div><b>${esc(n.t.split(' / ')[0])}</b><small>${esc(n.at)}</small></div><p>${esc(line)}</p></div>`;
+    })
     .join('');
   if (box.dataset.h !== html) {
     box.dataset.h = html;
@@ -328,3 +330,6 @@ window.addEventListener('load', () => {
   }
   for (const w of windows.values()) afterRender(w);
 });
+
+// Nothing should scroll the page itself (focus or scrollIntoView can on phones): it hides the status bar until a reload.
+addEventListener('scroll', () => scrollY && isPhone() && scrollTo(0, 0));

@@ -15355,3 +15355,32 @@ mark.clue {
 .pr-many small {
   color: #a9a5a0;
 }
+/* ===== Phone: finger-sized targets, readable tab labels (batch 12) ===== */
+body.mobile .rd-top button,
+body.mobile .archive-id,
+body.mobile .sync-row button,
+body.mobile .terminal form button {
+  min-height: 34px;
+  min-width: 34px;
+}
+body.mobile .rd-mv {
+  width: 34px;
+  height: 34px;
+}
+body.mobile .wall-chk input,
+body.mobile .case-cite input {
+  width: 20px;
+  height: 20px;
+}
+body.mobile .pin {
+  padding: 8px;
+}
+/* long tab names wrap to two lines instead of losing both ends */
+body.mobile .tabbar button {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+.wt-crumb small {
+  font-size: 9.5px;
+}

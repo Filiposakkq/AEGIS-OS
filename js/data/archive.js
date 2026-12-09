@@ -1153,7 +1153,7 @@ const data = [
       'Service chronology; compartment access history; handover record; signed supervisor review. Previous posting: VANTA-3 night desk (2024–2028); last review: 2031-01-28.',
     assessment:
       'The service record supports the stated assignment. The missing countersignature is a records discrepancy, not evidence of misconduct.',
-    lore: 'Voss states that she handed over at 04:30Z and that the board was already showing a 04:41Z entry she had not written.',
+    lore: 'Voss states that she took the handover at 04:30Z, went out to her car for her bag, and came back to a board already showing a 04:41Z entry she had not written.',
     annex: 'The handover she refused to countersign carries the signature of operator 47-8.',
     related: ['FO-033', 'AE-021', 'OP-014', 'PR-120']
   },

@@ -16,8 +16,8 @@ const briefItems = [
   },
   {
     cls: 'TS//NF',
-    head: 'NIGHTGLASS: dive window opens next week',
-    text: 'KESTREL holds station over Contact 118. A third ROV dive is planned once the sea state drops below 3.',
+    head: 'NIGHTGLASS: KESTREL waits for a dive window',
+    text: 'KESTREL holds station over Contact 118. A third ROV dive goes ahead once the forecast holds at sea state 3 or below.',
     recs: ['FO-036', 'OC-118']
   },
   {

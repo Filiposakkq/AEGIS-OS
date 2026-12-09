@@ -66,7 +66,8 @@ function debugChecks(src = dbgSrc()) {
     const ok =
       fired.some(f => f === s.on || (f.endsWith('*') && s.on.startsWith(f.slice(0, -1)))) || src.includes(`'${s.on}'`);
     if (!ok) bad(`story message ${s.id} waits for an event nothing fires`, s.on);
-    if (!Array.isArray(s.msg) || s.msg.length < 4) bad(`story message ${s.id} is malformed`);
+    const m = typeof s.msg === 'function' ? s.msg() : s.msg;
+    if (!Array.isArray(m) || m.length < 4) bad(`story message ${s.id} is malformed`);
   }
   // apps
   for (const k of Object.keys(APP_ISSUE)) apps[k] || bad('APP_ISSUE names an unknown app', k);

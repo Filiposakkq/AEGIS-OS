@@ -198,7 +198,12 @@ const glossary = [
     'Node K-12',
     'The Directorate analysis centre in the south. You were an analyst there before this posting.'
   ],
-  ['K-09', 'PLACE', 'Node K-09', 'A small Directorate relay between K-12 and K-17. Mostly cables and one night clerk.'],
+  [
+    'K-09',
+    'PLACE',
+    'Node K-09',
+    'A small Directorate relay between K-12 and K-17. Mostly cables and one night clerk; down for maintenance this week.'
+  ],
   ['Hall C', 'PLACE', 'Hall C', 'The K-17 compute hall. Rack row C runs to the end wall.'],
   ['Sublevel 4', 'PLACE', 'Sublevel 4', 'A level below Hall C. Missing from the post-2029 drawings.'],
   ['VANTA-3', 'PLACE', 'Outpost VANTA-3', 'A remote desert airfield with a runway, two hangars and a watch tower.'],
