@@ -155,7 +155,7 @@ Clips in `audio/voice/`, manifest `js/data/voices.js`. New or changed call lines
   - The header counts read-ins the way the Security Office does (SI and TK left out).
   - The first-hour list hides after 0x01.
   - Mission Control shows a closing line after the dive.
-- **Open question:** Case Closure's room 4-11 recommendation still offers "power down at 15:00Z" after the room is already dark.
+- **Follow-up (PR #75):** once the room is dark, Case Closure offers new room 4-11 options (`closureRecText`). The final act also holds the op-47-8 contact-report clock (`contactHeld` in `js/security.js`).
 
 ## Next (pick one)
 
