@@ -543,7 +543,7 @@ function contact(how) {
   save();
   pushAlert(
     'SECURITY OFFICE',
-    `Contact with op-47-8 (${how}). File a contact report within ${CONTACT_MINUTES} minutes.`
+    `Contact with op-47-8 (${how}). File a contact report within ${CONTACT_MINUTES} minutes${contactHeld() ? ' after the final act' : ''}.`
   );
   refreshApp('security');
 }
@@ -612,11 +612,17 @@ function readoutHtml() {
 }
 
 // ---------- ticks, clicks and forms ----------
-let escortWas = false;
+let escortWas = false,
+  contactT = Date.now();
+// the final act holds the contact-report clock: nobody files paperwork during the switch-off
+const contactHeld = () => typeof actCur === 'function' && actCur()?.id === 'final';
 every(() => {
   let ch = false;
+  const now = Date.now(),
+    held = contactHeld();
   for (const x of progress.contacts)
-    if (x.st === 'due' && Date.now() > x.at + CONTACT_MINUTES * 60000) {
+    if (x.st === 'due' && held) x.at += now - contactT;
+    else if (x.st === 'due' && now > x.at + CONTACT_MINUTES * 60000) {
       x.st = 'late';
       ch = true;
       progress.infractions.unshift({ at: zNow(), what: `Unreported contact with op-47-8 (${x.id})` });
@@ -624,6 +630,7 @@ every(() => {
       pushAlert('SECURITY OFFICE', `${x.id}: contact with op-47-8 not reported. Infraction logged.`);
       storyEvent('infraction:' + progress.infractions.length);
     }
+  contactT = now;
   const on = !!escortNow();
   if (on !== escortWas) {
     escortWas = on;

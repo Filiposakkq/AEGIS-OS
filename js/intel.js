@@ -608,7 +608,7 @@ function closureMemo(c) {
  ])}
  <h4>Findings</h4><ol class="cc-find">${s.rows.map(r => `<li><b>${esc(r.q.q)}</b><span>${r.v === undefined ? '—' : esc(r.q.a[r.v])}</span><i class="cc-st ${ST_TXT[r.st][1]}">${ST_TXT[r.st][0]}</i>${r.st === 'asserted' ? `<small>To prove it: ${esc(r.q.how)}</small>` : ''}</li>`).join('')}</ol>
  <h4>Conduct</h4><div class="cc-cond">${s.conduct.map(([n, v]) => `<div><span>${n}</span><b class="${v < 0 ? 'red' : ''}">${v > 0 ? '+' : ''}${v}</b></div>`).join('')}</div>
- <h4>Recommendation</h4><p>${rec ? esc(rec[1]) : 'None given.'}</p><p class="cc-verdict"><b>Review grade ${s.grade}.</b> ${esc(s.verdict)}</p></article>`;
+ <h4>Recommendation</h4><p>${rec ? esc(closureRecText(rec)) : 'None given.'}</p><p class="cc-verdict"><b>Review grade ${s.grade}.</b> ${esc(s.verdict)}</p></article>`;
 }
 function closureApp() {
   const c = progress.closure,
@@ -628,7 +628,7 @@ function closureApp() {
     .join('')}</div></div>`;
    })
    .join('')}
- <div class="cc-q"><div class="cc-qh"><b>Recommendation on room 4-11</b><small class="muted">Not scored. The Review reads it.</small></div><div class="cc-opts">${closureRecs.map(([k, t]) => `<button data-ccr="${k}" class="${d.rec === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div></div>
+ <div class="cc-q"><div class="cc-qh"><b>Recommendation on room 4-11</b><small class="muted">Not scored. The Review reads it.</small></div><div class="cc-opts">${closureRecs.map(r => `<button data-ccr="${r[0]}" class="${d.rec === r[0] ? 'on' : ''}">${esc(closureRecText(r))}</button>`).join('')}</div></div>
  <div class="toolbar"><button class="action" data-cc="file"${Object.keys(d.a).length ? '' : ' disabled'}>File the closure memo</button>${c ? '<button class="action" data-cc="cancel">Cancel</button>' : ''}<span class="muted">You can revise and refile later.</span></div></div>`;
 }
 document.addEventListener(

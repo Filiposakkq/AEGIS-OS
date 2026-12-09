@@ -217,7 +217,15 @@ const { chromium } = require('playwright');
         'launch'
       );
       progress.callsDone.push('c-kes-dive'); // Sato's warning rang and ended: the light comes after it
+      // an overdue contact report waits while the final act runs
+      progress.contacts.unshift({
+        id: 'CR-TEST',
+        how: 'test',
+        at: Date.now() - CONTACT_MINUTES * 60000 + 500,
+        st: 'due'
+      });
       await w(1300);
+      const held = progress.contacts[0].st === 'due';
       // the call at module C: two plain choices, and it waits for you
       const light = kesTasks.find(t => t.fin && t.kind === 'light');
       openApp('kes');
@@ -234,6 +242,7 @@ const { chromium } = require('playwright');
         open4 &&
         two === 'Hold outside|Fly inside' &&
         waits &&
+        held &&
         ACT().dive === 'held' &&
         ACT().done.final
       );

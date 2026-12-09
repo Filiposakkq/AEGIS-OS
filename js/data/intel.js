@@ -307,11 +307,21 @@ const closureQs = [
     how: 'Restore 0x02, the JANUS input manifest.'
   }
 ];
+// key, before the switch-off, after it (room 4-11 is already dark: js/acts.js)
 const closureRecs = [
-  ['hold', 'Do not power down room 4-11 at 15:00Z. Refer everything to the Independent Review.'],
-  ['down', 'Power down room 4-11 at 15:00Z as scheduled.'],
-  ['listen', 'Keep 4-11 running and put an analyst on channel 03 full time.']
+  [
+    'hold',
+    'Do not power down room 4-11 at 15:00Z. Refer everything to the Independent Review.',
+    'Keep room 4-11 dark and untouched. Refer everything to the Independent Review.'
+  ],
+  ['down', 'Power down room 4-11 at 15:00Z as scheduled.', 'Strip room 4-11 and close it for good.'],
+  [
+    'listen',
+    'Keep 4-11 running and put an analyst on channel 03 full time.',
+    'Power room 4-11 back up and put an analyst on channel 03 full time.'
+  ]
 ];
+const closureRecText = r => r[ACT().t0 ? 2 : 1];
 const closureGrades = [
   [90, 'A', 'Proved. The Review can act on this memo as written.'],
   [75, 'B', 'Mostly proved. Two or three points rest on your word.'],
