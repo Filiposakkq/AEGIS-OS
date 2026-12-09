@@ -86,3 +86,22 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F29 | 2 | minor | Approving 0x03 said nobody had used slot 47-8 since 2029; the records show it signing all week. | "No person has signed in to it since." | fixed |
 | F30 | 4 | major | Stood down on a station, your duty grade drops and the KESTREL read-in only said "needs DUTY COMMANDER". | The refusal names the station that stood you down. | fixed, test |
 | F31 | 4 | major | The blackout alert sends you to Site Control → Power; opening it silently took the station, and leaving it cost an infraction. | No auto-take during a blackout. | fixed, test |
+| F32 | 2 | minor | The closure question on room 4-11 had "still running" as its right answer; by the memo the room is dark. | "Never decommissioned". | fixed |
+
+## Open story questions
+
+- Q1: The app is named "LANTERN Tape Deck", which gives away the 0x01 passphrase. Rename it?
+- Q2: The clock is real UTC, but the final act and many texts name a fixed 15:00Z booking, already past for anyone playing after 15:00 UTC.
+- Q3: Confirm M. Voss as night lead, and Quill as the Site Command mentor after the expose.
+
+## Seen, not changed
+
+- Morse on channel 03 plays with sound off.
+- Field-trip pins count toward no case.
+- "Fly inside" at module C shows the toast "WRONG CALL"; by design it loses SKATE-4, but it is an ending choice.
+
+## Not covered
+
+- Poison and confront branches of the Petrov choice were not replayed this round.
+- A proved closure (all theories proved) was not filed; only the unproved one.
+- The final act and closure on the phone.

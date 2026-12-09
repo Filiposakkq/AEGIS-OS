@@ -265,7 +265,7 @@ const closureQs = [
   {
     id: 'q-room',
     q: 'Where is the terminal k17-sl4-11?',
-    a: ['Room 4-11 in Sublevel 4, still running', 'It was decommissioned in 2029', 'At VANTA-3'],
+    a: ['Room 4-11 in Sublevel 4, never decommissioned', 'It was decommissioned in 2029', 'At VANTA-3'],
     ok: 0,
     proof: () =>
       progress.theories.includes('t-room') ||
