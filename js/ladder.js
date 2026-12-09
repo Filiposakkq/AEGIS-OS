@@ -224,11 +224,14 @@ function laddersHtml() {
 const promoQ = [];
 function promote(kind, i) {
   promoQ.push([kind, i]);
-  if (promoQ.length === 1) promoShow();
+  // a medal that arrives while a medal card is up joins that card instead of queueing another
+  const merge = kind === 'medal' && promoQ[0][0] === 'medal' && document.getElementById('promo');
+  if (promoQ.length === 1 || merge) promoShow();
 }
 function promoShow() {
   const [kind, i] = promoQ[0] || [];
   if (kind === undefined) return;
+  promoShow.n = 1; // cards this one stands for (medalShow sets more)
   if (kind === 'medal') return medalShow(i);
   if (kind === 'suspend') return suspendShow(i);
   if (!(kind === 'rank' ? ranks : DUTY)[i]) return promoDone();
@@ -273,12 +276,25 @@ function suspendShow(k) {
   clearTimeout(promoShow.t);
   promoShow.t = setTimeout(promoDone, 9000);
 }
-// a medal or desk item: the same card, with the item instead of chevrons
+// a medal or desk item: the same card, with the item instead of chevrons; several at once share one card
 function medalShow(m) {
+  const ms = [];
+  for (const [k, x] of promoQ) {
+    if (k !== 'medal') break;
+    ms.push(x);
+  }
+  promoShow.n = ms.length;
   document.getElementById('promo')?.remove();
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<div id="promo" class="promo medal" role="status" aria-live="polite"><div class="pr-card">
+    ms.length > 1
+      ? `<div id="promo" class="promo medal" role="status" aria-live="polite"><div class="pr-card">
+ <small>FOR YOUR DESK · ${ms.length} NEW</small>
+ <div class="pr-many">${ms.map(x => `<div><span aria-hidden="true">${medalSvg(x, true)}</span><b>${esc(x.name)}</b><small>${esc(x.how)}</small></div>`).join('')}</div>
+ <span class="pr-stamp" aria-hidden="true">AWARDED</span>
+ <div class="pr-btns"><button data-promo="ladders">See your desk</button><button class="action" data-promo="ok">Continue</button></div>
+ </div></div>`
+      : `<div id="promo" class="promo medal" role="status" aria-live="polite"><div class="pr-card">
  <small>FOR YOUR DESK · ${esc(m.shape === 'medal' ? 'MEDAL' : m.shape === 'coin' ? 'CHALLENGE COIN' : 'PIN')}</small>
  <div class="pr-medal" aria-hidden="true">${medalSvg(m, true)}</div>
  <b class="pr-name">${esc(m.name)}</b><span class="pr-stamp" aria-hidden="true">AWARDED</span>
@@ -292,7 +308,8 @@ function medalShow(m) {
 }
 function promoDone() {
   document.getElementById('promo')?.remove();
-  promoQ.shift();
+  promoQ.splice(0, promoShow.n || 1);
+  promoShow.n = 0;
   if (promoQ.length) setTimeout(promoShow, 400);
 }
 document.addEventListener('click', e => {

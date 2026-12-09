@@ -158,7 +158,7 @@ function actHtml() {
   const steps = a.steps
     .map(
       ([t, ok, app, how], k) =>
-        `<li class="${ok() ? 'ok' : k === i ? 'cur' : ''}"><b>${esc(t)}</b>${k === i ? `<span class="small">${esc(how)}</span>${app !== 'mission' ? ` <button class="rec-link" data-open="${app}">Go ›</button>` : ''}` : ''}</li>`
+        `<li class="${ok() ? 'ok' : k === i ? 'cur' : ''}"><b>${esc(t)}</b>${k === i ? `<span class="small">${esc(how)}</span>${app !== 'mission' ? ` <button class="rec-link" data-open="${app}" data-focus>Go ›</button>` : ''}` : ''}</li>`
     )
     .join('');
   let extra = '';
