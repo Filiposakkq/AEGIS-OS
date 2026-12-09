@@ -183,7 +183,7 @@ const apps = {
   phone: ['Secure Phone', 'phone'],
   printer: ['Print & Burn', 'printer'],
   doors: ['Badge & Door Log', 'badge'],
-  tapes: ['LANTERN Tape Deck', 'reel'],
+  tapes: ['Annex Tape Deck', 'reel'],
   polygraph: ['Polygraph Suite', 'poly'],
   closure: ['Case Closure', 'seal'],
   sl4: ['k17-sl4-11', 'sl4'],

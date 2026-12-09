@@ -1,4 +1,4 @@
-// Data for js/intel.js: the K-17 door log, the LANTERN tape deck, the polygraph and case closure.
+// Data for js/intel.js: the K-17 door log, the Annex Tape Deck, the polygraph and case closure.
 // stage = sealed records restored (0..4). Times are Z, today.
 
 // ---------- Badge & Door Log ----------
@@ -96,7 +96,7 @@ const badgeOf = id =>
         ? '— (no badge)'
         : 'K17-' + String(1000 + ([...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 9000));
 
-// ---------- LANTERN tape deck ----------
+// ---------- Annex Tape Deck ----------
 // Reels from the North Annex, channel 03, each one 660-second cycle long.
 // need: 0 = always; 1/2 = stage; 'LANTERN' = stage 2 or read in to LANTERN.
 // Segments: t = [start, end] seconds. play: 'fwd' or 'rev' (the direction you must play it),
@@ -230,7 +230,7 @@ const polyQs = [
   { id: 'p-sl4', q: 'Have you entered Sublevel 4?', truth: () => false },
   { id: 'p-board', q: 'Do you answer to anyone outside the Directorate?', truth: () => spyOut() },
   { id: 'p-share', q: 'Have you discussed a compartment with someone not read in to it?', truth: () => false },
-  { id: 'p-tapes', q: 'Have you listened to the LANTERN tapes?', truth: () => (progress.tapes || []).length > 0 },
+  { id: 'p-tapes', q: 'Have you listened to the North Annex tapes?', truth: () => (progress.tapes || []).length > 0 },
   { id: 'p-alone', q: 'Are you alone in the room?', truth: () => true, control: true, odd: 3 },
   // Act 4: Quill's leak inquiry asks every examinee this
   {
@@ -270,8 +270,9 @@ const closureQs = [
     proof: () =>
       progress.theories.includes('t-room') ||
       (progress.doorFlags || []).includes('a-478') ||
+      (progress.trip?.seen || []).includes('lamp') ||
       progress.finds.includes('c-k17'),
-    how: 'Confirm the room theory, find the SL4 panel in Image Compare, or flag op-47-8 in the door log.'
+    how: 'Confirm the room theory, find the SL4 panel in Image Compare, flag op-47-8 in the door log, or find the K17-HOUSEKEEPER-11 box at VANTA-3.'
   },
   {
     id: 'q-0441',
@@ -318,10 +319,10 @@ const closureQs = [
 const closureRecs = [
   [
     'hold',
-    'Do not power down room 4-11 at 15:00Z. Refer everything to the Independent Review.',
+    'Do not power down room 4-11. Refer everything to the Independent Review.',
     'Keep room 4-11 dark and untouched. Refer everything to the Independent Review.'
   ],
-  ['down', 'Power down room 4-11 at 15:00Z as scheduled.', 'Strip room 4-11 and close it for good.'],
+  ['down', 'Power down room 4-11 as scheduled.', 'Strip room 4-11 and close it for good.'],
   [
     'listen',
     'Keep 4-11 running and put an analyst on channel 03 full time.',
@@ -367,7 +368,7 @@ storyMessages.push(
       'REVIEW',
       'Your closure memo',
       '0x00',
-      "Memo received and logged outside the K-17 chain. I have read your recommendation on 4-11. The decision at 15:00Z is not the Director's alone any more. — H. Arendt, Independent Review"
+      "Memo received and logged outside the K-17 chain. I have read your recommendation on 4-11. The decision on 4-11 is not the Director's alone any more. — H. Arendt, Independent Review"
     ]
   }
 );

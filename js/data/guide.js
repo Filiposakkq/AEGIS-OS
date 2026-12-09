@@ -339,7 +339,7 @@ const guideApps = [
   ],
   [
     'tapes',
-    "The LANTERN tape deck: Cmdr. Hale's channel 03 reels from the North Annex. Scrub, change speed, play backwards, and filter the 4.218 kHz carrier: Notch removes it, Band keeps only it. Clear passages go into your tape notes."
+    "The Annex Tape Deck: Cmdr. Hale's channel 03 reels from the North Annex. Scrub, change speed, play backwards, and filter the 4.218 kHz carrier: Notch removes it, Band keeps only it. Clear passages go into your tape notes."
   ],
   [
     'polygraph',
@@ -683,7 +683,7 @@ const guideCase = [
   ],
   [
     'Analytic tools',
-    'LANTERN tapes',
+    'North Annex tapes',
     'tip',
     'Scrub, change speed, play backwards. Notch removes the 4.218 kHz carrier so you hear what is under it; Band keeps only the carrier, for Morse.',
     'tapes'
@@ -818,7 +818,7 @@ const guideHow = {
       'Use the Morse pad to decode what you hear: tap · for short, − for long, and Chart shows the alphabet.',
       'Open the linked reports for the background.'
     ],
-    'The LANTERN Tape Deck has the old recordings of the same channel.'
+    'The Annex Tape Deck has the old recordings of the same channel.'
   ],
   satellite: [
     'Which satellite looks at which site, and when. Background screen: nothing to solve here.',
@@ -1186,7 +1186,7 @@ const puzzleHints = {
     'No Listen button? Channel 03 needs a NIGHTGLASS read-in: Security Office, Read-ins.',
     'Listen until the lamp flashes: that is a pattern on the carrier.',
     'Short flashes are dots, long ones dashes. Tap them on the Morse pad and press next letter after each letter.',
-    'Chart shows the alphabet. The LANTERN Tape Deck has recordings of the same carrier you can slow down.'
+    'Chart shows the alphabet. The Annex Tape Deck has recordings of the same carrier you can slow down.'
   ],
   accesslog: [
     'Anomalies filters the log down to entries that look wrong.',

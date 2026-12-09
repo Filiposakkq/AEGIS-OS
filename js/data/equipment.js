@@ -105,7 +105,8 @@ const equipment = [
     evidence: 'Bus specification; pass catalogue.',
     assessment:
       'Healthy. Its pass receipts are some of the clearest examples of records filed before the pass (INC-030).',
-    annex: 'Pass ORB-029 is in the catalogue for 15:11Z today. It has not been requested yet.',
+    annex:
+      'Pass ORB-029 is in the catalogue for eleven minutes after the 4-11 power-down. It has not been requested yet.',
     related: ['SAT-019', 'INC-030', 'PR-112']
   },
   {
@@ -315,7 +316,7 @@ const equipment = [
     ],
     evidence: '2027 install sheet; 2029 decommissioning report (unsigned).',
     assessment: "Everything the archive blames on 'the second clock' runs from this box.",
-    annex: 'Facilities can only cut its power by hand, in the room. Scheduled for 15:00Z.',
+    annex: 'Facilities can only cut its power by hand, in the room. Scheduled for the end of the day shift.',
     related: ['BP-004', 'AU-069', 'AR-052', 'EQ-402', '0x02']
   },
   {

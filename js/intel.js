@@ -194,7 +194,7 @@ document.addEventListener(
   true
 );
 
-// ================= LANTERN tape deck =================
+// ================= Annex Tape Deck =================
 const TAPE_LEN = 660;
 const tape = { reel: '03-112', pos: 0, dir: 1, filt: 'flat', play: false, speed: 10, heard: new Set() };
 const reelOk = r =>
@@ -252,7 +252,7 @@ function tapesApp() {
         )
     )
     .join('');
-  return `<div class="pad td-pad">${header('ARCHIVE CUSTODY / NORTH ANNEX BOX 19', 'LANTERN Tape Deck')}
+  return `<div class="pad td-pad">${header('ARCHIVE CUSTODY / NORTH ANNEX BOX 19', 'Annex Tape Deck')}
  <div class="td-grid"><div class="td-main"><div class="td-reels">${list}</div>
  <div class="td-deck${tape.play ? ' playing' : ''}"><div class="td-spools"><i class="td-spool big"></i><div class="td-lab"><b>REEL ${r.id}</b><small>${esc(r.label)}</small><small>${esc(r.date)} · 660 s · CH03</small></div><i class="td-spool big"></i></div>
  <div class="td-track">${waveHtml(r)}<i class="td-head" style="left:${(tape.pos / TAPE_LEN) * 100}%"></i></div>

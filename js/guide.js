@@ -395,7 +395,7 @@ function taskList() {
       n(() => casesWon()) >= n(() => boardCases.length, 1)
     ),
     T('Badge & Door Log', 'Flag a swipe that should not be possible.', 'doors', progress.doorFlags.length > 0),
-    T('LANTERN Tape Deck', 'Find the message under the carrier.', 'tapes', progress.tapes.includes('r131h')),
+    T('Annex Tape Deck', 'Find the message under the carrier.', 'tapes', progress.tapes.includes('r131h')),
     T('Hypothesis Matrix', 'Mark the evidence and send it to the Review.', 'ach', !!progress.achDone),
     T(
       'Type Lab',

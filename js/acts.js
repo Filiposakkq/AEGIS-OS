@@ -1,5 +1,5 @@
 // The acts: between sealed records the story sends you to a station, in tier order, and H. Arendt keeps a Review
-// hold on the next record until the act is done. The final act is the switch-off of room 4-11 (booked for 15:00Z;
+// hold on the next record until the act is done. The final act is the switch-off of room 4-11 (booked for the end of the day shift;
 // the game clock is the real one, so it happens five minutes after the player starts it, and the text gives that time).
 // Messages: act-* and fin-* in js/data/story.js. Shown in Mission Control (actHtml) and the NEXT chip (taskList).
 // Loaded after js/world.js: it uses the stations (radar, site, out, cmd, kes), the field trip and the Board.
@@ -124,7 +124,7 @@ const ACTS = [
     id: 'final',
     after: '0x03',
     name: 'Final act · The switch-off',
-    why: 'Room 4-11 was booked to go dark at 15:00Z. Quill will not wait for the booking: she runs the switch-off the moment every station is manned and KESTREL is over Contact 118.',
+    why: 'Room 4-11 was booked to go dark at the end of the day shift. Quill will not wait for the booking: she runs the switch-off the moment every station is manned and KESTREL is over Contact 118.',
     steps: [
       ['Qualify on Survey Control', () => Q('kes').done, 'kes', 'Survey Control: KESTREL read-in, then qualify.'],
       [

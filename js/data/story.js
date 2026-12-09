@@ -86,7 +86,7 @@ const storyMessages = [
       'REVIEW',
       'Do not open the channel 03 feed',
       'PR-116',
-      'That message did not come from any of us. Facilities will physically power down room 4-11 at 15:00Z. Until then, please do not listen to channel 03. I know you are going to. — H. Arendt'
+      'That message did not come from any of us. Facilities will physically power down room 4-11 at the end of the day shift. Until then, please do not listen to channel 03. I know you are going to. — H. Arendt'
     ]
   },
   { id: 's-input03', on: 'unlock:0x03', wait: 5, msg: ['03', 'AWAKE', null, 'AWAKE. AWAKE. AWAKE.'] },
@@ -96,9 +96,9 @@ const storyMessages = [
     wait: 25,
     msg: [
       'REVIEW',
-      '15:00Z',
+      'The switch-off',
       '0x03',
-      'Facilities cut power to room 4-11 at 15:00Z. Quill will not wait for the booking: she runs the switch-off the moment every K-17 station is manned, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting once the room is dark, it was never JANUS keeping it alive. — H. Arendt'
+      'Facilities cut power to room 4-11 at the end of the day shift. Quill will not wait for the booking: she runs the switch-off the moment every K-17 station is manned, and you are qualified on more of them than anyone on the floor. Qualify on Survey Control (KESTREL is holding over Contact 118), then start the switch-off from Mission Control when you are ready. If channel 03 is still transmitting once the room is dark, it was never JANUS keeping it alive. — H. Arendt'
     ]
   },
   // ---------- the acts (js/acts.js): between sealed records, a station task. act:<id> = it starts, actdone:<id> = done ----------
@@ -199,7 +199,7 @@ const storyMessages = [
     wait: 4,
     msg: () => [
       '03',
-      ACT().t0 ? zAtMin(ACT().t0 + 660000) : '15:11Z',
+      ACT().t0 ? zAtMin(ACT().t0 + 660000) : '--:--Z',
       null,
       'AWAKE. STILL HERE. ELEVEN MINUTES AHEAD OF YOU.'
     ]

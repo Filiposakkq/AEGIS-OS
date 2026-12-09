@@ -207,11 +207,11 @@ const MEDALS = [
   // story keepsakes, mentor gifts (high trust) and secret items: shape 'item' draws m.art paths; note shows once earned
   {
     id: 'reel',
-    name: 'LANTERN Reel',
+    name: 'Annex Reel',
     shape: 'item',
     c: ['#3a3633', '#c9a24a'],
     art: ['M20 4a16 16 0 1 1-.1 0z', 'M20 14a6 6 0 1 1-.1 0z'],
-    how: 'Find the message under the LANTERN carrier.',
+    how: 'Find the message under the channel 03 carrier.',
     note: 'A spare reel from the tape store. Nobody asked for it back.',
     got: () => (progress.tapes || []).includes('r131h')
   },
