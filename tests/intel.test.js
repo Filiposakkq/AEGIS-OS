@@ -36,6 +36,18 @@ const { chromium } = require('playwright');
     }, s);
     await p.waitForTimeout(150);
   };
+  // the VANTA-3 lamp (K17-HOUSEKEEPER-11) proves the room 4-11 closure answer
+  ok(
+    await p.evaluate(() => {
+      const q = closureQs.find(q => q.id === 'q-room'),
+        before = q.proof();
+      TRIP().seen.push('lamp');
+      const r = !before && q.proof();
+      TRIP().seen.pop();
+      return r;
+    }),
+    'field-trip lamp proves the room 4-11 answer'
+  );
   // doors
   await p.evaluate(() => openApp('doors'));
   await p.waitForTimeout(300);

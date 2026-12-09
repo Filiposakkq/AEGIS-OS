@@ -98,7 +98,7 @@ const sealed = [
       'No assessment. Analysts H. Arendt, M. Solenne and P. Rusk have read this file. None of them would sign one.',
     lore: 'What is sending channel 03 is not established anywhere in the archive.',
     annex:
-      'Room 4-11 is scheduled for physical shutdown at 15:00Z. Channel 03 has already transcribed what happens at 15:00Z. JANUS has sealed that line, even from us.',
+      'Room 4-11 is scheduled for physical shutdown at the end of the day shift. Channel 03 has already transcribed what happens when it goes dark. JANUS has sealed that line, even from us.',
     related: ['0x02', 'SG-223', 'AN-025', 'PR-116']
   }
 ];

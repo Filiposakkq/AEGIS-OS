@@ -88,20 +88,24 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F31 | 4 | major | The blackout alert sends you to Site Control → Power; opening it silently took the station, and leaving it cost an infraction. | No auto-take during a blackout. | fixed, test |
 | F32 | 2 | minor | The closure question on room 4-11 had "still running" as its right answer; by the memo the room is dark. | "Never decommissioned". | fixed |
 
-## Open story questions
+| F33 | 3 | major | The app name "LANTERN Tape Deck" (and its medal, hint and polygraph question) gave away the 0x01 passphrase. | Renamed to Annex Tape Deck / North Annex tapes. | fixed |
+| F34 | 2 | major | The clock is real UTC, but texts named a fixed 15:00Z switch-off, already past for anyone playing after 15:00 UTC. | The booking is "the end of the day shift"; 0x03 shows --:--Z until the switch-off sets a time. | fixed |
+| F35 | 4 | minor | The VANTA-3 field trip proved nothing: its pins counted toward no case. | The K17-HOUSEKEEPER-11 lamp proves the room 4-11 closure answer. | fixed, test |
+| F36 | 5 | polish | "Fly inside" at module C, an ending choice, toasted "WRONG CALL". | "TETHER PARTED". | fixed |
+| F37 | 1 | major | A contact report held during the final act went late the moment the act ended, if the game had been reloaded or closed during it. | The held clock restarts from the last held moment. | fixed, test |
 
-- Q1: The app is named "LANTERN Tape Deck", which gives away the 0x01 passphrase. Rename it?
-- Q2: The clock is real UTC, but the final act and many texts name a fixed 15:00Z booking, already past for anyone playing after 15:00 UTC.
-- Q3: Confirm M. Voss as night lead, and Quill as the Site Command mentor after the expose.
+## Story answers
 
-## Seen, not changed
+- Q1 rename the tape deck: yes (F33).
+- Q2 the 15:00Z booking: no answer, so the fixed time was removed (F34).
+- Q3 M. Voss as night lead, Quill as Site Command mentor after the expose: confirmed.
 
-- Morse on channel 03 plays with sound off.
-- Field-trip pins count toward no case.
-- "Fly inside" at module C shows the toast "WRONG CALL"; by design it loses SKATE-4, but it is an ending choice.
+## Checked, by design
 
-## Not covered
+- Channel 03 Morse plays only when you press Listen; with sound off the lamp shows it.
 
-- Poison and confront branches of the Petrov choice were not replayed this round.
-- A proved closure (all theories proved) was not filed; only the unproved one.
-- The final act and closure on the phone.
+## Covered after the first report
+
+- Poison and confront branches of the Petrov choice: both play through; Petrov stays your Site Command mentor.
+- Proved closure: fin-proved arrives after the unproved one once the board is proved.
+- Final act and closure on the phone: no overflow (found F37).

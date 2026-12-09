@@ -40,7 +40,7 @@ const achEvidence = [
     rec: 'AR-065',
     key: 'IIIC',
     found: () => (progress.tapes || []).length > 0 || stage() >= 1,
-    hint: 'Listen to a LANTERN reel.'
+    hint: 'Listen to a North Annex reel.'
   },
   {
     id: 'e-voss',

@@ -621,16 +621,16 @@ function readoutHtml() {
 }
 
 // ---------- ticks, clicks and forms ----------
-let escortWas = false,
-  contactT = Date.now();
-// the final act holds the contact-report clock: nobody files paperwork during the switch-off
+let escortWas = false;
+// the final act holds the contact-report clock: nobody files paperwork during the switch-off.
+// The clock restarts from the last held moment, so a reload or closed tab mid-act never makes a report late.
 const contactHeld = () => typeof actCur === 'function' && actCur()?.id === 'final';
 every(() => {
   let ch = false;
   const now = Date.now(),
     held = contactHeld();
   for (const x of progress.contacts)
-    if (x.st === 'due' && held) x.at += now - contactT;
+    if (x.st === 'due' && held) x.at = now;
     else if (x.st === 'due' && now > x.at + CONTACT_MINUTES * 60000) {
       x.st = 'late';
       ch = true;
@@ -639,7 +639,6 @@ every(() => {
       pushAlert('SECURITY OFFICE', `${x.id}: contact with op-47-8 not reported. Infraction logged.`);
       storyEvent('infraction:' + progress.infractions.length);
     }
-  contactT = now;
   const on = !!escortNow();
   if (on !== escortWas) {
     escortWas = on;

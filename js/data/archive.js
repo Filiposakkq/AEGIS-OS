@@ -3540,7 +3540,7 @@ const data = [
     assessment:
       'Channel 03 bursts match later events far better than chance allows. The control channels match nothing. Solenne declined to put a confidence level on it.',
     lore: "Solenne's note: 'The ocean is not doing anything strange. Our clocks are.' She has crossed it out and written underneath: 'I was wrong.'",
-    annex: 'Burst 401 matches nothing yet. It is due at 15:00Z.',
+    annex: 'Burst 401 matches nothing yet. It is due when room 4-11 goes dark.',
     related: ['SG-223', 'IR-020', 'PR-114', '0x02']
   },
   {
@@ -3560,7 +3560,7 @@ const data = [
     assessment:
       'Equipment inside the room is running and warm. Its maintenance port answers on the isolated network as k17-sl4-11.',
     annex:
-      'Facilities have scheduled a manual power-down at 15:00Z. Rusk was asked to stay out of the room until then.',
+      'Facilities have scheduled a manual power-down at the end of the day shift. Rusk was asked to stay out of the room until then.',
     related: ['AU-069', 'AR-052', 'FO-045', 'EQ-401', 'PR-113']
   }
 ];

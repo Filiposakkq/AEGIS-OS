@@ -260,6 +260,8 @@ const { chromium } = require('playwright');
       const waits = !light.res;
       kesDo(light, 'hold');
       await w(1300);
+      // after the act the report gets its full clock again, not the few seconds it had left
+      const fresh = progress.contacts[0].st === 'due' && progress.contacts[0].at > Date.now() - 5000;
       return (
         blocked &&
         chip &&
@@ -267,6 +269,7 @@ const { chromium } = require('playwright');
         two === 'Hold outside|Fly inside' &&
         waits &&
         held &&
+        fresh &&
         ACT().dive === 'held' &&
         ACT().done.final
       );

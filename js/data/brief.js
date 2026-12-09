@@ -56,7 +56,7 @@ const briefItems = [
   {
     cls: 'TS//SAR-JANUS',
     stage: 4,
-    head: 'UPDATE: [ITEM WITHDRAWN AT 15:00Z]',
+    head: 'UPDATE: [ITEM WITHDRAWN BY JANUS]',
     text: 'This item was withdrawn before it was written. Do not lock the workstation.',
     recs: []
   }

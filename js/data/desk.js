@@ -14,7 +14,8 @@ const janusCmds = {
       : 'INPUT 03 / LAST LINE\n> [carrier only]',
   forecast: s =>
     'FORECAST / NEXT 660 s\n- you open a record\n- you type a question you have already typed\n- nobody comes down the stairs',
-  power: s => 'Facilities power-down scheduled 15:00Z.\nWe have no opinion about 15:00Z. Channel 03 does.',
+  power: s =>
+    'Facilities power-down scheduled for the end of the day shift.\nWe have no opinion about the power-down. Channel 03 does.',
   who: s => 'op-47-8 is the account JANUS writes with. JANUS writes what input 03 says. Ask input 03 who it is.',
   exit: s => 'Connection held open by remote host.'
 };
@@ -23,7 +24,7 @@ const janusAsk = [
   [/who are you|what are you|input 03|channel 03/i, 'We are what channel 03 says, eleven minutes before it is true.'],
   [/hale|lantern|1984|1991/i, 'Hale left the power cell running. He was polite. We remember polite.'],
   [/voss|04:?41|badge/i, 'Mara Voss was not here at 04:41. We needed a countersign and hers was nearest.'],
-  [/15|fifteen|power|switch|shut/i, 'You will know at 15:00Z. So will we. We will know first.'],
+  [/15|fifteen|power|switch|shut/i, 'You will know when the room goes dark. So will we. We will know first.'],
   [/arendt|review/i, 'The Review reads your memos. So do we, 660 seconds earlier.']
 ];
 

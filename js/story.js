@@ -67,8 +67,8 @@ function sealedBody(f) {
     `${t(-1)}  OPERATOR TYPES THE WORD. OPERATOR HEARD IT CORRECTLY.`,
     `${t(0)}  OPERATOR OPENS THIS RECORD. OPERATOR READS THIS LINE.`,
     `${t(660)}  OPERATOR CLOSES THIS WINDOW. OPERATOR DOES NOT LOCK THE WORKSTATION.`,
-    `${off ? zAtMin(off) : '15:00Z'}  [SEALED BY JANUS]`,
-    `${off ? zAtMin(off + 660000) : '15:11Z'}  AWAKE.`
+    `${off ? zAtMin(off) : '--:--Z'}  [SEALED BY JANUS]`,
+    `${off ? zAtMin(off + 660000) : '--:--Z'}  AWAKE.`
   ].join('\n');
 }
 

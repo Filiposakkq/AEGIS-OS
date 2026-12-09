@@ -66,7 +66,7 @@ function kesGrade(t, ok, what) {
     src: 'KESTREL',
     ...(ok ? {} : { flag: 'Wrong call' })
   });
-  toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG CALL`);
+  toast(ok ? `${t.id}: CORRECT` : t.fin ? `${t.id}: TETHER PARTED` : `${t.id}: WRONG CALL`);
   if (!kesIssued()) qualScore('kes', ok, what);
   else {
     KS()[ok ? 'ok' : 'bad']++;
