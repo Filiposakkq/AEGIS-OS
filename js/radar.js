@@ -9,7 +9,7 @@ Object.assign(progress, { radar: { on: false, ok: 0, bad: 0, log: [] } }, { ...p
 let rdTracks = [],
   rdSel = null,
   rdTab = 'scope',
-  rdSeq = 0,
+  rdSeq = progress.radar.seq || 0, // kept in the save so a reload does not reuse track numbers
   rdNext = 0,
   rdT = Date.now(),
   rdDrag = null, // a flight strip being dragged
@@ -54,7 +54,16 @@ function rdHeadingIn(t) {
 
 // ---------- tracks ----------
 function rdSpawn(kind) {
-  const t = { id: 'TK' + (4100 + rdSeq++), kind, born: Date.now(), sq: '', cs: '', alt: null, plan: false, bay: 'new' };
+  const t = {
+    id: 'TK' + (4100 + (progress.radar.seq = ++rdSeq) - 1),
+    kind,
+    born: Date.now(),
+    sq: '',
+    cs: '',
+    alt: null,
+    plan: false,
+    bay: 'new'
+  };
   const [A, B] = RADAR_MAP.airway.map(([x, y]) => ({ x, y }));
   if (kind === 'civil' || kind === 'ghost') {
     const back = Math.random() < 0.5,
@@ -278,13 +287,13 @@ function rdTalk(t, i) {
 function rdLaunch(t) {
   const b = RADAR_MAP.base;
   rdTracks.push({
-    id: 'AP' + rdSeq++,
+    id: 'AP' + (progress.radar.seq = ++rdSeq),
     kind: 'pair',
     cs: 'ALERT 1',
     x: b.x,
     y: b.y,
-    hdg: 90,
-    want: 90,
+    hdg: rdBearing(b, t),
+    want: rdBearing(b, t),
     spd: RADAR_PAIR.spd,
     alt: 15000,
     target: t.id,
@@ -566,11 +575,11 @@ function rdMoveBay(id, bay) {
   rdDraw(true);
 }
 
-// steer the alert pair: a tap on the scope (not on a track) points them at that spot
+// steer the alert pair: a tap on the scope points them at that spot
 document.addEventListener('click', e => {
   const s = e.target.closest?.('.rd-scope'),
-    p = s && !e.target.closest('[data-rtk]') && rdPair();
-  if (!p) return;
+    p = s && rdPair(); // a tap on a track steers too: players tap the drone they are chasing
+  if (!p || e.target.closest(`[data-rtk="${p.id}"]`)) return;
   const q = zpPoint(s, e.clientX, e.clientY),
     at = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
   p.want = rdBearing(p, at);

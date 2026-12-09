@@ -105,7 +105,8 @@ function vaultApp() {
       ['Capacity', '4.8 PB usable (remote cluster)'],
       ['Encryption', 'AES-256 / ACTIVE'],
       ['Integrity', 'VERIFIED'],
-      ['Clearance', 'LEVEL 5'],
+      ['Clearance', 'TOP SECRET // SCI'],
+      ['Access level', '5 (whole local archive)'],
       ['Recovery points', '1,482 available']
     ]
   )}<p><button data-open="explorer">Browse the volume</button></p></div>`;
@@ -229,7 +230,7 @@ function internalApp() {
 }
 
 function terminalApp() {
-  return `<div class="terminal"><pre>AEGIS OS [Version 9.9.2031]\nK-17 BLACK NODE // LOCAL SANDBOX\nOperator A-7742-06 / clearance LEVEL 5\nSandbox: only AEGIS commands work.\n\nType help for available commands.\n</pre><form><span>operator@K17:~$</span><input aria-label="Terminal command" autocomplete="off" spellcheck="false"><button type="submit">↵</button></form></div>`;
+  return `<div class="terminal"><pre>AEGIS OS [Version 9.9.2031]\nK-17 BLACK NODE // LOCAL SANDBOX\nOperator A-7742-06 / access level 5\nSandbox: only AEGIS commands work.\n\nType help for available commands.\n</pre><form><span>operator@K17:~$</span><input aria-label="Terminal command" autocomplete="off" spellcheck="false"><button type="submit">↵</button></form></div>`;
 }
 
 function aiApp() {

@@ -68,6 +68,23 @@ const { chromium } = require('playwright');
   await p.evaluate(() => triageRoute(triageBatch(progress.triage.seed)[progress.triage.done.length].desk));
   await p.waitForTimeout(1300);
   ok((await step(p)) === 'readin', 'cable routed');
+  // the induction pill never sits on top of the button the step needs (phone: it floats over the window)
+  ok(
+    await p.evaluate(async () => {
+      openApp('security');
+      secTab = 'readins';
+      refreshApp('security');
+      document.querySelector('[data-brief="NIGHTGLASS"]').click();
+      await new Promise(r => setTimeout(r, 300));
+      const b = document.querySelector('[data-sec="toquiz"]'),
+        body = b.closest('.body');
+      body.scrollTop = body.scrollHeight; // a player scrolls to the end of the briefing
+      const r = b.getBoundingClientRect(),
+        pill = document.getElementById('inductPill');
+      return !!pill && !pill.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }),
+    'the induction pill leaves the step’s button clear'
+  );
   await p.evaluate(() => {
     secBrief = { c: 'NIGHTGLASS' };
     finishBrief();
@@ -75,7 +92,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(1300);
   ok((await step(p)) === 'paper', 'read in');
   await p.evaluate(() => {
-    printRecord('AE-021');
+    printRecord('OP-010');
     const n = progress.prints[0].n;
     paperAct(n, 'collect');
     paperAct(n, 'shred');

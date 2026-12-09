@@ -51,6 +51,19 @@ const { chromium } = require('playwright');
     'a blackout darkens apps off the critical bus; G1 brings them back'
   );
   ok(
+    await p.evaluate(async () => {
+      Object.assign(Q('site'), { done: true, suspended: false });
+      ST().on = false;
+      mainsLoss('test');
+      openApp('site'); // you come for the Power page: that does not take the station
+      const off = !ST().on;
+      mainsOff -= 121000;
+      await new Promise(r => setTimeout(r, 1700));
+      return off && !mainsOff;
+    }),
+    'qualified but off Site Control: opening it for Power keeps it off; the electricians restore mains'
+  );
+  ok(
     await p.evaluate(() => {
       mySwipe('D-03');
       const no = progress.access[0].o === 'D-03 REFUSED';
@@ -67,24 +80,34 @@ const { chromium } = require('playwright');
       OT().af.snow = 0;
       wxEnd = 0;
       refreshApp('out');
+      OT().on = RD().on = true;
       document.querySelector('[data-trip="go"]').click();
+      const off = !OT().on && !RD().on;
       TRIP().at -= TRIP_FLY_MS + 1000;
       refreshApp('out');
       ['road', 'wall', 'lamp'].forEach(id => document.querySelector(`[data-trip="look:${id}"]`).click());
       medalTick();
       return (
-        TRIP().seen.length === 3 && progress.medals.includes('field') && !!document.querySelector('.trip-spot .ev-pin')
+        off &&
+        TRIP().seen.length === 3 &&
+        progress.medals.includes('field') &&
+        !!document.querySelector('.trip-spot .ev-pin')
       );
     }),
-    'the field trip: fly out, look at three places, earn Field Boots'
+    'the field trip: stations handed back, fly out, look at three places, earn Field Boots'
   );
   ok(
     await p.evaluate(() => {
       document.getElementById('promo')?.remove();
       promoQ.length = 0;
       const t0 = trustOf('kade');
-      ['a', 'b', 'c'].forEach(rdInfraction);
+      openApp('mission');
+      RD().on = true;
+      rdInfraction('a');
+      const away = !RD().on; // missed while you were in another app: the watch is handed back
+      ['b', 'c'].forEach(rdInfraction);
       return (
+        away &&
         !Q('air').done &&
         Q('air').suspended &&
         dutyGrade() === 0 &&
@@ -92,7 +115,7 @@ const { chromium } = require('playwright');
         qualMode('air') === 'gate'
       );
     }),
-    'three Air Watch infractions stand you down; the mentor trusts you less'
+    'a miss away from Air Watch hands it back; three infractions stand you down; the mentor trusts you less'
   );
   ok(
     await p.evaluate(() => {
@@ -123,6 +146,7 @@ const { chromium } = require('playwright');
   );
   ok(
     await p.evaluate(() => {
+      progress.infractions.length = 0; // the Air Watch strikes above would suspend you and gate the record
       openFile('SG-207');
       const f = document.querySelector('[data-id="file:SG-207"]');
       return (

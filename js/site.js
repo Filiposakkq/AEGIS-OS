@@ -11,7 +11,7 @@ Object.assign(
 );
 progress.site.brk ||= {};
 let siteAlarms = [],
-  siteSeq = 0,
+  siteSeq = progress.site.seq || 0, // kept in the save so a reload does not reuse alarm numbers
   siteNext = 0,
   siteTab = 'plan',
   siteLvl = 1,
@@ -45,7 +45,16 @@ function siteSpot(a) {
 function siteSpawn(kind) {
   const [sys, title, text, right] = SITE_ALARMS[kind],
     place = pick(SITE_PLACES[kind]);
-  const a = { id: 'AL-' + (2200 + siteSeq++), kind, sys, title, text: text(place), right, place, born: Date.now() };
+  const a = {
+    id: 'AL-' + (2200 + (progress.site.seq = ++siteSeq) - 1),
+    kind,
+    sys,
+    title,
+    text: text(place),
+    right,
+    place,
+    born: Date.now()
+  };
   siteAlarms.unshift(a);
   siteAlarms.length = Math.min(siteAlarms.length, 30);
   if (kind === 'sl4') siteOpenUntil['D-10'] = Date.now() + 6000;
@@ -383,11 +392,11 @@ function siteStart() {
   siteNext = Date.now() + (siteMode() === 'sim' ? 10000 : 30000);
 }
 window.addEventListener('load', () => {
-  // once qualified, opening the app takes the desk
+  // once qualified, opening the app takes the desk; not in a blackout, when you come for the Power page
   const oa = openApp;
   openApp = function (id) {
     const r = oa(id);
-    if (id === 'site' && qualRuns('site') && !ST().on) {
+    if (id === 'site' && qualRuns('site') && !ST().on && !mainsOff) {
       ST().on = true;
       siteStart();
       save();

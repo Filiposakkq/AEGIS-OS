@@ -33,7 +33,16 @@ const { chromium } = require('playwright');
       Q('cmd').done = true;
       const before = eligibility('KESTREL')[0];
       progress.briefed.push('NIGHTGLASS');
-      return before === 'frozen' && eligibility('KESTREL')[0] === 'brief' && dutyGrade() === 4;
+      // a station that stood you down drops your grade, and the refusal says which one
+      Object.assign(Q('out'), { done: false, suspended: true });
+      const why = eligibility('KESTREL')[1];
+      Object.assign(Q('out'), { done: true, suspended: false });
+      return (
+        before === 'frozen' &&
+        /Outstations stood you down/.test(why) &&
+        eligibility('KESTREL')[0] === 'brief' &&
+        dutyGrade() === 4
+      );
     }),
     'KESTREL is offered to a Duty Commander read into NIGHTGLASS'
   );

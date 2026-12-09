@@ -231,7 +231,14 @@ const polyQs = [
   { id: 'p-board', q: 'Do you answer to anyone outside the Directorate?', truth: () => spyOut() },
   { id: 'p-share', q: 'Have you discussed a compartment with someone not read in to it?', truth: () => false },
   { id: 'p-tapes', q: 'Have you listened to the LANTERN tapes?', truth: () => (progress.tapes || []).length > 0 },
-  { id: 'p-alone', q: 'Are you alone in the room?', truth: () => true, control: true, odd: 3 }
+  { id: 'p-alone', q: 'Are you alone in the room?', truth: () => true, control: true, odd: 3 },
+  // Act 4: Quill's leak inquiry asks every examinee this
+  {
+    id: 'p-leak',
+    q: 'Have you passed channel 03 forecasts to anyone outside K-17?',
+    truth: () => false,
+    act: 'inquiry'
+  }
 ];
 const polyTime = 9; // seconds per question
 

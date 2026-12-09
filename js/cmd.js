@@ -13,7 +13,7 @@ Object.assign(
   }
 );
 let cmdTasks = [],
-  cmdSeq = 0,
+  cmdSeq = progress.cmd.seq || 0, // kept in the save so a reload does not reuse numbers
   cmdNext = 0,
   cmdTab = 'site',
   cmdSig = '',
@@ -49,7 +49,7 @@ const cmdAuth = ch => cmdCard()[CMD_ROWS.indexOf(ch[0])][+ch[1] - 1];
 // ---------- situations ----------
 function cmdSpawn(kind) {
   const t = {
-    id: 'SC-' + (4100 + cmdSeq++),
+    id: 'SC-' + (4100 + (progress.cmd.seq = ++cmdSeq) - 1),
     kind,
     born: Date.now(),
     ch: CMD_ROWS[Math.floor(Math.random() * 5)] + (1 + Math.floor(Math.random() * 5))
@@ -114,7 +114,7 @@ function cmdAuthPick(t, g) {
     return cmdGrade(
       t,
       false,
-      `${cmdSit(t).title}: wrong authenticator for ${t.ch}. Petrov would not countersign. Read row ${t.ch[0]}, column ${t.ch[1]} of today's card.`
+      `${cmdSit(t).title}: wrong authenticator for ${t.ch}. ${nightLead().slice(3)} would not countersign. Read row ${t.ch[0]}, column ${t.ch[1]} of today's card.`
     );
   }
   cmdDo(t, t.auth);
@@ -199,7 +199,7 @@ function cmdClockSvg() {
 }
 function cmdCardHtml() {
   const card = cmdCard();
-  return `<div class="st-pane"><h3>Today’s code card</h3><p class="muted small">A lockdown or a clock cut asks for the authenticator at a grid square, like C4: row C, column 4. Petrov holds the same card and countersigns only if the letters match. A new card comes into force at 00:00Z.</p><table class="st-table cm-card"><tr><th></th>${[1, 2, 3, 4, 5].map(n => `<th>${n}</th>`).join('')}</tr>${card.map((r, i) => `<tr><th>${CMD_ROWS[i]}</th>${r.map(g => `<td>${g}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  return `<div class="st-pane"><h3>Today’s code card</h3><p class="muted small">A lockdown or a clock cut asks for the authenticator at a grid square, like C4: row C, column 4. The night watch supervisor holds the same card and countersigns only if the letters match. A new card comes into force at 00:00Z.</p><table class="st-table cm-card"><tr><th></th>${[1, 2, 3, 4, 5].map(n => `<th>${n}</th>`).join('')}</tr>${card.map((r, i) => `<tr><th>${CMD_ROWS[i]}</th>${r.map(g => `<td>${g}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 function cmdTaskHtml(t) {
   const s = cmdSit(t),

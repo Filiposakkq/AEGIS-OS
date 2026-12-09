@@ -144,10 +144,12 @@ storyMessages.push({
   id: 's-cmd-issued',
   on: 'cmd:issued',
   wait: 4,
-  msg: [
-    'NIGHT WATCH',
+  // written on delivery: with Petrov detained, Quill checked you out (js/world.js spyRipple)
+  msg: () => [
+    petrovGone() ? 'SECURITY' : 'NIGHT WATCH',
     'Site Command is yours',
     '',
-    'You passed. From tonight this workstation holds the major actions for K-17: lockdown, evacuation, and the clocks. Remember the order: people, then the building, then the secrets. And if you ever cut the clocks, print the log first. — A. Petrov, Night Watch Supervisor'
+    'You passed. From tonight this workstation holds the major actions for K-17: lockdown, evacuation, and the clocks. Remember the order: people, then the building, then the secrets. And if you ever cut the clocks, print the log first. — ' +
+      QUALS.cmd.mentorName
   ]
 });

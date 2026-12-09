@@ -73,8 +73,9 @@ every(() => {
   }
   const live = [...windows.values()].find(w => !w.classList.contains('dark') && !MAINS_KEEP.has(appOf(w)));
   live?.classList.add('dark');
-  // without a qualified Site Control watch, the site electricians get there after two minutes
-  if (qualMode('site') !== 'live' && Date.now() - mainsOff > 120000) mainsBack('The site electricians restored mains.');
+  // with nobody on Site Control (not qualified, or the station handed back), the electricians get there after two minutes
+  if (!(qualMode('site') === 'live' && ST().on) && Date.now() - mainsOff > 120000)
+    mainsBack('The site electricians restored mains.');
 }, 1500);
 // the Site Control power page during a blackout
 function blackoutHtml() {
@@ -178,14 +179,19 @@ function fieldTripHtml() {
     : snow
       ? 'Snow on the runway. Airfield tab: close the runway, send the plough, then open it.'
       : '';
-  return `<div class="pad trip"><h3>Field trip: VANTA-3</h3><p>Three records point at things on the airfield that no camera explains: a vehicle (INC-015), a warm wall (INC-025) and a lamp (SAT-025). The supply flight has a seat. Go and look.</p><p class="muted small">The flight takes a minute each way. Lock your workstation if you leave paper out.</p>${t.seen.length ? `<p class="small">Already seen: ${t.seen.map(id => esc(TRIP_SPOTS.find(s => s.id === id).t)).join(', ')}.</p>` : ''}<div class="toolbar"><button class="action" data-trip="go" ${why ? 'disabled' : ''}>Take the supply flight</button>${why ? `<span class="bad">${why}</span>` : ''}</div></div>`;
+  return `<div class="pad trip"><h3>Field trip: VANTA-3</h3><p>Three records point at things on the airfield that no camera explains: a vehicle (INC-015), a warm wall (INC-025) and a lamp (SAT-025). The supply flight has a seat. Go and look.</p><p class="muted small">Your stations are handed back while you are away. The flight out takes a minute. Lock your workstation if you leave paper out.</p>${t.seen.length ? `<p class="small">Already seen: ${t.seen.map(id => esc(TRIP_SPOTS.find(s => s.id === id).t)).join(', ')}.</p>` : ''}<div class="toolbar"><button class="action" data-trip="go" ${why ? 'disabled' : ''}>Take the supply flight</button>${why ? `<span class="bad">${why}</span>` : ''}</div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-trip]');
   if (!b) return;
   const t = TRIP(),
     [a, id] = b.dataset.trip.split(':');
-  if (a === 'go') Object.assign(t, { st: 'fly', at: Date.now() });
+  if (a === 'go') {
+    Object.assign(t, { st: 'fly', at: Date.now() });
+    // you leave the site: nobody is on your stations, so nothing can be missed on them
+    for (const s of [RD(), ST(), OT(), CM(), KS()]) s.on = false;
+    toast('STATIONS HANDED BACK FOR THE FLIGHT');
+  }
   if (a === 'look' && !t.seen.includes(id)) {
     t.seen.push(id);
     logAccess('FIELD', 'VANTA-3 ' + TRIP_SPOTS.find(s => s.id === id).t, { src: 'VANTA-3' });
@@ -279,6 +285,7 @@ const rumorList = () =>
 // expose: Petrov detained (no calls, no shifts, gone from the plan and the night crew), Quill mentors Site Command.
 // poison: she keeps working, her posts turn false. confront: she stops, trusts you, her thermos is on your desk.
 const petrovGone = () => progress.spy === 'expose';
+const nightLead = () => (petrovGone() ? 'M. Voss' : 'A. Petrov'); // who runs the night watch
 function spyRipple() {
   const p = person('petrov');
   if (p && petrovGone()) Object.assign(p, { desk: 'DETAINED', role: 'Night Watch Supervisor (suspended)' });

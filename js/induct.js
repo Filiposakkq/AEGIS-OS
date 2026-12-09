@@ -80,7 +80,9 @@ function inductPill() {
   let p = document.getElementById('inductPill');
   const s = inductCur();
   // on the phone it would cover the Induction page itself
-  if (!s || isLocked() || (isPhone() && active === 'induct')) return p?.remove();
+  const on = !!s && !isLocked() && !(isPhone() && active === 'induct');
+  document.body.classList.toggle('has-pill', on); // the phone windows make room for it (css: has-pill)
+  if (!on) return p?.remove();
   if (!p) {
     document.body.insertAdjacentHTML('beforeend', '<button id="inductPill" class="induct-pill"></button>');
     p = document.getElementById('inductPill');

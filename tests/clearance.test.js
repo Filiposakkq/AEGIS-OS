@@ -68,6 +68,9 @@ const { chromium } = require('playwright');
     ),
     'suspended'
   );
+  // every other way in is shut too: the terminal and notification links call openFile directly
+  await p.evaluate(id => (openFile(id), alertOpen('file:' + id)), ts);
+  ok(await p.evaluate(id => !windows.get('file:' + id), ts), 'suspended: no side door');
   // a lie fails the debrief; the truth passes it
   await p.evaluate(() => {
     debrief.qs.forEach((q, i) => (debrief.ans[i] = q.yes ? 1 : 0));

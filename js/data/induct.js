@@ -86,12 +86,12 @@ const inductSteps = [
     t: 'Print a record, then destroy it',
     why: 'Paper is the oldest way secrets leave a building. Every page you print is counted until it is shredded, burned or locked in the safe.',
     how: [
-      'Open the Archive Registry and open record AE-021 (top row).',
+      'Open record OP-010, the daily status of the North Relay (Archive Registry, or the button below).',
       'Press Print in its toolbar.',
       'Open Print & Burn. Collect the page from the tray, then press Shred.'
     ],
     go: [
-      ['Open AE-021', 'file:AE-021'],
+      ['Open OP-010', 'file:OP-010'],
       ['Open Print & Burn', 'printer']
     ],
     issue: ['archive', 'explorer', 'printer']
@@ -102,7 +102,7 @@ const inductSteps = [
     why: 'An unlocked, unattended workstation is an infraction, even for a minute. Lock it every time you stand up.',
     how: [
       'On a computer press ⏻ in the top bar (or Lock in the Start menu). On the phone, pull down the status bar and tap Lock.',
-      'Unlock again with your PIN: after the first sign-in, any phrase works on desktop, any 4 digits on the phone.'
+      'Unlock again with your PIN (local mode accepts any phrase). Never type your PIN backwards: that is the duress code, and Security comes.'
     ],
     issue: []
   }
