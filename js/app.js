@@ -854,7 +854,7 @@ function openApp(id) {
   if (id === 'out' || id === 'cmd' || id === 'kes') opts = { width: 1100, height: 740 };
   if (id === 'tapes') opts = { width: 960, height: 640 };
   if (id === 'polygraph') opts = { width: 760, height: 620 };
-  if (id === 'closure') opts = { width: 820, height: 700 };
+  if (id === 'closure' || id === 'mission') opts = { width: 820, height: 700 };
   if (id === 'sl4') opts = { width: 640, height: 400 };
   if (id === 'redact') opts = { width: 820, height: 620 };
   if (id === 'shreds') opts = { width: 760, height: 560 };

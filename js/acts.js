@@ -54,7 +54,7 @@ const ACTS = [
       [
         'Find who used a Hall C terminal in the dark',
         () => !!ACT().who,
-        'access',
+        'accesslog',
         'The Access Log shows who did what during the blackout. Answer in Mission Control.'
       ]
     ]

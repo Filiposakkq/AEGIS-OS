@@ -9,6 +9,7 @@ const D = ['1366', '800'],
   P = ['390', '844'];
 // [test, sizes it runs at]
 const plan = [
+  ['debug', [D]],
   ...['story', 'extras', 'os', 'sim', 'ppl', 'login', 'sec'].map(n => [n, [D, P]]),
   ...['con', 'wall', 'ops'].map(n => [n, [D]]),
   ['phone', [[]]],

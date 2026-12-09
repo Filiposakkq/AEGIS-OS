@@ -15118,9 +15118,9 @@ button.note-item:hover {
 
 /* the one next step (js/guide.js nextChip) */
 #nextChip {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: min(380px, 30vw);
+  flex: 0 6 auto; /* gives way to the running windows before they get cut */
+  min-width: 140px;
+  max-width: min(340px, 25vw);
   margin: 0 10px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -15248,4 +15248,72 @@ mark.clue {
 }
 .act-ans:hover {
   border-color: #ff6d1f;
+}
+
+/* debug panel (js/debug.js), only with ?debug */
+#dbgBtn {
+  position: fixed;
+  right: 6px;
+  bottom: 52px;
+  z-index: 99999;
+  font: 700 11px monospace;
+  padding: 4px 7px;
+  background: #a0f;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+#dbg {
+  position: fixed;
+  right: 6px;
+  bottom: 84px;
+  z-index: 99999;
+  width: min(520px, calc(100vw - 12px));
+  max-height: 70vh;
+  overflow: auto;
+  background: #0b0f14;
+  color: #dde;
+  border: 1px solid #a0f;
+  border-radius: 6px;
+  padding: 8px;
+  font: 12px/1.4 monospace;
+}
+#dbg .dbg-t {
+  width: 100%;
+  border-collapse: collapse;
+}
+#dbg .dbg-t th {
+  text-align: left;
+  color: #c8f;
+  padding: 2px 6px 2px 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+#dbg .dbg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 6px;
+}
+#dbg .dbg-row b {
+  color: #c8f;
+  margin-right: 4px;
+}
+#dbg button {
+  font: 11px monospace;
+  padding: 4px 6px;
+  background: #223;
+  color: #eef;
+  border: 1px solid #446;
+  border-radius: 3px;
+}
+#dbg .dbg-out {
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+  padding: 6px;
+  background: #000;
+  max-height: 30vh;
+  overflow: auto;
 }

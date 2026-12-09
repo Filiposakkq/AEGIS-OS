@@ -185,9 +185,9 @@ function missionApp() {
   const r = progress.rank,
     nx = ranks[r + 1];
   return `<div class="pad mission">${header('OPERATIONS DIVISION / YOUR TASKING', 'Mission Control')}
- <div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
+ ${actHtml()}<div class="mission-stats"><div><small>SEALED RECORDS</small><b>${stage()} / ${sealed.length}</b></div><div><small>CASE RANK</small><b>${esc(ranks[r].name)}</b></div><div><small>DUTY GRADE</small><b>${esc(DUTY[dutyGrade()].name)}</b></div><div><small>SCORE</small><b>${score()}</b></div></div>
  ${nx ? `<p class="small"><b>Next: ${esc(nx.name)}.</b> ${esc(rankNeedTxt(r + 1))}</p>` : ''}<p class="muted small">${SCORE_RULE}</p>
- ${actHtml()}${spyBox()}
+ ${spyBox()}
  <div class="g-sec">${guideTasking()}</div>
  <details class="fold"${spyOut() ? ' open' : ''}><summary><h3>Who you are</h3></summary><p>${esc(WHO_YOU_ARE)}${spyOut() ? ' <b>' + esc(WHO_SECRET) + '</b>' : ''} <button class="rec-link" data-person="me">Your dossier ›</button></p></details>
  <details class="fold"><summary><h3>The job, in full</h3></summary><p>Four records in the archive have been sealed (<b>0x00</b> to <b>0x03</b>), and the clocks on the K-17 network run eleven minutes apart. The Independent Review has put you on it.</p>
