@@ -1,6 +1,6 @@
 // Batch G1: opens every station, every tab, in every state (on duty, drill, live incident, evacuated, lockdown)
 // and reports page errors, sideways scroll, panels that overlap, and (on phone) tap targets under 44 px.
-// Errors and sideways scroll fail the run; overlaps and small targets are listed for fixing.
+// Any finding fails the run.
 const { chromium } = require('playwright');
 (async () => {
   const [, , url, w, h] = process.argv;
@@ -112,7 +112,7 @@ const { chromium } = require('playwright');
               for (const e of body.querySelectorAll('button, a, input, select, [tabindex]')) {
                 if (e.matches('.term, .rec-link')) continue;
                 const r = e.getBoundingClientRect();
-                if (vis(e) && (r.width < 44 || r.height < 44))
+                if (vis(e) && (Math.round(r.width) < 44 || Math.round(r.height) < 44))
                   out.small.push(`${name(e)} ${Math.round(r.width)}×${Math.round(r.height)}`);
               }
             return out;
@@ -142,6 +142,6 @@ const { chromium } = require('playwright');
     small: uniqApp(found.small)
   };
   console.log(JSON.stringify(res, null, 1));
-  if (res.errs.length || res.scroll.length) process.exitCode = 1;
+  if (res.errs.length || res.scroll.length || res.overlap.length || res.small.length) process.exitCode = 1;
   await b.close();
 })();

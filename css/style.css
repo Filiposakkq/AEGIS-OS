@@ -15016,7 +15016,7 @@ body.calm .ks-stn .glow {
 .promo {
   position: fixed;
   inset: 0;
-  z-index: 9000;
+  z-index: 10000; /* above the alert feed (9999), so banners never hide the card */
   display: grid;
   place-items: start center;
   padding-top: 12vh;
@@ -16904,4 +16904,12 @@ g.rd-hl {
 }
 .inc-aar .g-F {
   color: #e8705a;
+}
+/* phone: every station control is a 44 px tap target (inline terms and record links stay inline) */
+body.mobile
+  .window:is([data-id='radar'], [data-id='site'], [data-id='out'], [data-id='cmd'], [data-id='kes'])
+  .body
+  button:not(.term, .rec-link) {
+  min-height: 44px;
+  min-width: 44px;
 }
