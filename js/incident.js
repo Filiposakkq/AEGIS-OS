@@ -68,7 +68,30 @@ function incEnd(n, now = Date.now()) {
     src: 'INCIDENT BOARD',
     ...(ok < n.legs.length ? { flag: 'Not every station handled it' } : {})
   });
+  if (INC_KINDS[n.kind].story) incReact(n, ok);
   save();
+}
+// a story incident: the station's mentor and H. Arendt write to you about it; the mentor's trust moves with the grade
+function incReact(n, ok) {
+  const r = INC_REACT[n.kind],
+    q = QUALS[r.mentor],
+    good = 'AB'.includes(incGrade(ok, n.legs.length)),
+    legs = n.legs.map(l => `${l.res ? '✓' : '✗'} ${l.name}: ${l.ask}${l.late ? ' (time ran out)' : ''}`);
+  mentorTrust(r.mentor, good ? 1 : -1);
+  const mail = (desk, who, say) =>
+    (progress.reviews ||= []).unshift({
+      key: `inc-${n.id}-${desk}`,
+      desk,
+      subject: `${n.id} ${n.title}: ${ok} of ${n.legs.length} handled`,
+      time: zNow().slice(0, 5) + ' Z',
+      body: [say, '', ...legs, '', '— ' + who].join('\n')
+    });
+  mail(q.desk, q.mentorName, r[good ? 'good' : 'bad']);
+  mail('REVIEW', 'H. Arendt, Independent Review', r.arendt[good ? 0 : 1]);
+  progress.reviews.length = Math.min(progress.reviews.length, 12);
+  renderMessages();
+  refreshApp('comms');
+  pushAlert('NEW MESSAGE / [REVIEW]', `${n.title}: notes from ${q.mentorName.split(',')[0]} and H. Arendt.`);
 }
 // the board: one strip at the top of every station
 function incStrip() {

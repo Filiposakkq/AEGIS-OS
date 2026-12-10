@@ -187,6 +187,7 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F129 | — | feature | Tracing the unlisted relay line in Act 3 involved Outstations alone. | Story incident Channel 03 on the relay: Outstations traces the line, Site Control locks Hall C (D-05) where it lands, Air Watch keeps the watch with no missed calls. | added |
 | F130 | — | minor | tests/kes.test.js failed in the evening: a time-of-day medal card (Night Owl) was already up, so the rank card queued behind it. | The test closes any open card before promoting. | fixed |
 | F131 | — | feature | The final switch-off asked for all five stations but gave none of them a part. | Story incident The switch-off: Site Control, Air Watch, the North Relay and Site Command each hold their part until room 4-11 is dark; KESTREL settles at module C. The board shows ROOM 4-11 DARK AT hh:mmZ until then. | added |
+| F132 | — | feature | Nobody in the story reacted to how a story incident went. | After the blackout, the relay and the switch-off, the station mentor (Varga, Kade, Sato) and H. Arendt each write to the inbox with the parts handled; a grade of A or B raises that mentor’s trust by one, lower drops it by one. | added |
 
 ## Story answers
 

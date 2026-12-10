@@ -53,6 +53,23 @@ const { chromium } = require('playwright');
     }),
     'G1 on the switchboard settles the power and the watch; naming who used Hall C closes it'
   );
+  ok(
+    await p.evaluate(() => {
+      const [a, m] = progress.reviews,
+        box = inbox().map(x => x.key);
+      return (
+        m.desk === 'DIRECTOR' &&
+        a.desk === 'REVIEW' &&
+        /3 of 3 handled/.test(m.subject) &&
+        /G1 on the switchboard/.test(m.body) &&
+        /✓ Site power/.test(m.body) &&
+        trustOf('varga') === 1 &&
+        box.includes(a.key) &&
+        box.includes(m.key)
+      );
+    }),
+    'Varga and Arendt write about the blackout; Varga trusts you more for a clean one'
+  );
   // Act 3: the unlisted relay line, once the field trip is done
   await p.evaluate(() => {
     ACT().done.blackout = true;
