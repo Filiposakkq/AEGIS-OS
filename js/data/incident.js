@@ -91,3 +91,34 @@ const INC_LESSON = {
 };
 // the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
 const INC_READS_MIN = [3, 22, 47];
+
+// after a story incident: the mentor of its main station (QUALS key) writes, and so does Arendt; [good, bad] by grade
+const INC_REACT = {
+  blackout: {
+    mentor: 'site',
+    good: 'You had G1 on the switchboard before UPS-1 ran down, and the watch did not drop a call. That is the job. The log shows who was busy while you were. I would rather it showed nobody.',
+    bad: 'UPS-1 is not a plan. In a blackout the generator goes on the board first, then the watch, then the questions. Read the log again.',
+    arendt: [
+      'The blackout gave someone minutes without cameras. You used them better than they did. Keep the Access Log page you read; I have a copy.',
+      'Someone used the dark well. We used it less well. I need the next one cleaner.'
+    ]
+  },
+  ch03: {
+    mentor: 'out',
+    good: 'You traced it and shut the door it lands behind. No owner, no ticket, and it still runs. I did not put it there. Write that down.',
+    bad: 'That line has no owner and you let it run past you. Next time: shut Hall C, then trace.',
+    arendt: [
+      'The line ends in 4-11. That is the first hard thing anyone has put in front of the Review. Thank you.',
+      'We have the line, not the door. Half a proof is how people at K-17 keep their jobs.'
+    ]
+  },
+  final: {
+    mentor: 'kes',
+    good: 'You held outside. The lamp was still lit when the room went dark. Whatever is in module C does not run on K-17 power.',
+    bad: 'Not every station held. KESTREL saw the lamp anyway. The next people to dive there will need a cleaner record than ours.',
+    arendt: [
+      'Every station did its part and channel 03 is still transmitting. That is the finding. I will write it so nobody can call it a fault.',
+      'Channel 03 is still transmitting. The record of how we got there has holes. The finding stands; my report will say what we missed.'
+    ]
+  }
+};
