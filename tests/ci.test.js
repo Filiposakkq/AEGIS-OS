@@ -57,21 +57,37 @@ const { chromium } = require('playwright');
     ),
     'staff examination'
   );
-  // reinvestigation: a wrong infraction count is an infraction
+  // reinvestigation: a wrong answer sends the form back once (marked, with the record shown, no infraction);
+  // signing it wrong again is the infraction
   await p.evaluate(() => {
     progress.reinv.at = 0;
     secTab = 'card';
     openApp('security');
   });
   await p.waitForTimeout(300);
-  const n = await p.evaluate(() => {
-    const f = document.querySelector('.reinv-form');
-    for (const q of reinvQs)
-      f.elements[q.id].value = q.num ? String(q.truth() + (q.id === 'r-inf' ? 1 : 0)) : q.truth() ? '1' : '0';
-    const n = progress.infractions.length;
-    f.querySelector('.action').click();
-    return n;
-  });
+  const fill = () =>
+    p.evaluate(() => {
+      const f = document.querySelector('.reinv-form');
+      for (const q of reinvQs)
+        f.elements[q.id].value = q.num ? String(q.truth() + (q.id === 'r-inf' ? 1 : 0)) : q.truth() ? '1' : '0';
+      const n = progress.infractions.length;
+      f.querySelector('.action').click();
+      return n;
+    });
+  const n0 = await fill();
+  ok(
+    await p.evaluate(
+      n =>
+        progress.infractions.length === n &&
+        reinvDue() &&
+        !!document.querySelector('.reinv-form label.bad') &&
+        !!document.querySelector('.reinv-rec[open] p') &&
+        document.querySelector('.reinv-form [name="r-inf"]').value !== '',
+      n0
+    ),
+    'reinvestigation returned'
+  );
+  const n = await fill();
   ok(
     await p.evaluate(
       n => progress.infractions.length === n + 1 && progress.reinv.wrong[0] === 'r-inf' && !reinvDue(),

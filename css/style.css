@@ -15946,3 +15946,25 @@ span.rd-sw.emg {
 body.mobile .rd-left .rd-scopebox {
   flex: none;
 }
+/* reinvestigation: what your record says, and the answers sent back to amend */
+.reinv-form label.bad span {
+  color: #f0a090;
+}
+.reinv-form label.bad input,
+.reinv-form label.bad select {
+  border-color: #c0432e;
+}
+.reinv-rec {
+  margin: -4px 0 4px;
+  font-size: 12px;
+}
+.reinv-rec summary {
+  cursor: pointer;
+  color: var(--muted, #999);
+}
+.reinv-rec p {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border-left: 2px solid #3a4048;
+  background: rgba(255, 255, 255, 0.03);
+}
