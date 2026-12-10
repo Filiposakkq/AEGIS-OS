@@ -51,8 +51,7 @@ function unlockSealed(id, pass) {
   progress.open.push(s.id);
   save();
   toast(`SEALED RECORD ${s.id} RESTORED`);
-  const iw = windows.get('internal');
-  if (iw) iw.querySelector('.body').innerHTML = content('internal');
+  refreshApp('internal');
   storyEvent('unlock:' + s.id);
   applyAtmosphere();
   return `${typeof twoPerson === 'function' ? twoPerson(s.id) + '\n' : ''}ACCESS GRANTED. Record ${s.id} restored.\nType open ${s.id} to read.`;
@@ -121,8 +120,7 @@ function storyEvent(ev, again) {
         if (typeof s.msg === 'function') progress['m_' + s.id] = s.msg(); // written once, as things stood on delivery
         save();
         renderMessages();
-        const cw = windows.get('comms');
-        if (cw) cw.querySelector('.body').innerHTML = content('comms');
+        refreshApp('comms');
         const m = msgOf(s);
         pushAlert('NEW MESSAGE / [' + m[0] + ']', m[1]);
         if (m[0] === 'op-47-8' || m[0] === '03') glitch(900);

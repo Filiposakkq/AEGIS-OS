@@ -3763,8 +3763,13 @@ tr.seen td:first-child:before {
   transform: translateX(2px);
 }
 /* phone */
-body.mobile .window {
+body.mobile .window.opening {
   animation: phoneWinIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* a scroll that reaches the end of an app must not drag the whole page (it flickers on iPhone) */
+html:has(body.mobile),
+body.mobile {
+  overscroll-behavior: none;
 }
 body.mobile .window.closing {
   animation: winOut 0.17s ease-in forwards;
@@ -7416,6 +7421,8 @@ body.mobile .window.sheet {
   box-shadow:
     0 0 0 100vmax #000b,
     0 -6px 24px #000c;
+}
+body.mobile .window.sheet.opening {
   animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.mobile .window.sheet .titlebar {

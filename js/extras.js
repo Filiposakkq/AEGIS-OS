@@ -7,12 +7,25 @@ Object.assign(
   { seen: [], finds: [], pins: [], links: [], theories: [], hints: {}, rank: 0 },
   { ...progress }
 );
+// Redraw an app in place. Unchanged content is left alone (no flicker), and every scrolled list inside it keeps
+// its place: only the body itself survives innerHTML, so inner panes are matched by class and order.
 const refreshApp = id => {
   const w = windows.get(id);
-  if (w) {
-    w.querySelector('.body').innerHTML = content(id);
-    if (typeof afterRender === 'function') afterRender(w);
+  if (!w) return;
+  const body = w.querySelector('.body'),
+    html = content(id);
+  if (html === w._html) return;
+  w._html = html;
+  const key = e => e.tagName + '.' + (e.classList[0] || ''),
+    kept = [...body.querySelectorAll('*')]
+      .filter(e => e.scrollTop || e.scrollLeft)
+      .map(e => [key(e), [...body.querySelectorAll(key(e))].indexOf(e), e.scrollTop, e.scrollLeft]);
+  body.innerHTML = html;
+  for (const [k, i, t, l] of kept) {
+    const e = body.querySelectorAll(k)[i];
+    if (e) ((e.scrollTop = t), (e.scrollLeft = l));
   }
+  if (typeof afterRender === 'function') afterRender(w);
 };
 const isRecord = id => !!(data.find(f => f.id === id) || sealedRec(id));
 
