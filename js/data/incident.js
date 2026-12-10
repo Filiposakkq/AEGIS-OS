@@ -67,9 +67,9 @@ INC_KINDS.final = {
   ms: 1200000, // five minutes to dark, then the dive
   story: true,
   ask: {
-    site: 'Stay on the station: Site Control opens the SL4 feeder',
+    site: 'Before it goes dark, check camera CAM-10 (SL4 corridor): nobody in room 4-11',
     radar: 'Keep the watch until the room is dark: no missed calls',
-    out: 'Keep the relay up: channel 03 has to be seen still running',
+    out: 'Once the room is dark, confirm on the North Relay tab that NG-CH03 is still running',
     cmd: 'Hold the site: no lockdown, no evacuation during the switch-off',
     kes: 'Once the room is dark, fly SKATE-4 to module C and hold outside'
   }

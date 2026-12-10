@@ -248,9 +248,16 @@ document.addEventListener('click', e => {
   const r = outRouteHtml;
   outRouteHtml = () => {
     const a = actCur();
-    return a?.id === 'relay' && Q('out').done
+    if (a?.id === 'relay' && Q('out').done)
+      return (
+        r() +
+        `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF, no owner ${ACT().trace ? '· traced: survey buoy → North Relay → Hall C → k17-sl4-11' : '<button data-acttrace>Trace it</button>'}</p>`
+      );
+    // the switch-off: once room 4-11 is dark, confirm the line is still running (js/incident.js)
+    const x = ACT();
+    return incNow?.kind === 'final' && !incNow.over
       ? r() +
-          `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF, no owner ${ACT().trace ? '· traced: survey buoy → North Relay → Hall C → k17-sl4-11' : '<button data-acttrace>Trace it</button>'}</p>`
+          `<p class="small act-unl"><b>UNLISTED</b> NG-CH03 · 0.1 Mb/s · on HF · ${x.line ? 'still running after dark: confirmed' : x.t0 ? 'room 4-11 is dark <button data-actline>Confirm it is still running</button>' : 'watch it when room 4-11 goes dark'}</p>`
       : r();
   };
 }

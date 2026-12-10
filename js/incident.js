@@ -285,7 +285,8 @@ function incFinal(keep) {
   const n = incStart(
     'final',
     [
-      incOn('site', ST) && { app: 'site', name: 'Site Control', ask: A.site, check: dark(() => ST().on) },
+      // CAM-10 checked during the countdown (x.cam10); NG-CH03 confirmed running after dark (x.line)
+      incOn('site', ST) && { app: 'site', name: 'Room 4-11', ask: A.site, check: dark(() => !!x.cam10) },
       incOn('air', RD) && {
         app: 'radar',
         name: 'Air Watch',
@@ -293,7 +294,7 @@ function incFinal(keep) {
         bad: RD().bad,
         check: l => (x.t0 ? RD().on && RD().bad === l.bad : null)
       },
-      incOn('out', OT) && { app: 'out', name: 'North Relay', ask: A.out, check: dark(() => OT().on) },
+      incOn('out', OT) && { app: 'out', name: 'North Relay', ask: A.out, check: dark(() => (x.line ? true : null)) },
       incOn('cmd', CM) && { app: 'cmd', name: 'Site Command', ask: A.cmd, check: dark(() => !CM().evac && !CM().lock) },
       incOn('kes', KS) && { app: 'kes', name: 'KESTREL', ask: A.kes, check: () => (x.dive ? x.dive === 'held' : null) }
     ],
@@ -334,4 +335,25 @@ addEventListener('load', () => {
   // mains are not saved: a reload in the Act 2 blackout keeps feeder QA-3 tripped until you restore it
   if (x.bo && !x.boOk && progress.mainsFixed === false) mainsLoss('Mains still lost: feeder QA-3 is tripped');
   if (k && !incNow && INC_BUILD[k.kind]) (INC_BUILD[k.kind](k), incDraw());
+});
+
+// the switch-off's two checks: CAM-10 before dark (Site Control), NG-CH03 after dark (North Relay route table)
+const incFinalOn = () => incLive() && incNow.kind === 'final';
+document.addEventListener('click', e => {
+  const x = ACT();
+  if (e.target.closest('[data-scam="CAM-10"]') && incFinalOn() && !x.t0 && !x.cam10) {
+    x.cam10 = true;
+    logAccess('SITE CONTROL', 'CAM-10 CHECKED: SL4 CORRIDOR CLEAR', { src: 'CAM-10' });
+    toast('CAM-10: NOBODY IN THE SL4 CORRIDOR OR ROOM 4-11');
+  } else if (e.target.closest('[data-actline]') && incFinalOn() && x.t0 && !x.line) {
+    x.line = Date.now();
+    logAccess('OUTSTATIONS', 'NG-CH03 STILL RUNNING AFTER THE SWITCH-OFF', {
+      src: 'NORTH RELAY',
+      flag: 'Room 4-11 is dark'
+    });
+    toast('NG-CH03 IS STILL RUNNING. ROOM 4-11 IS DARK.');
+    refreshApp('out');
+  } else return;
+  save();
+  incTick();
 });

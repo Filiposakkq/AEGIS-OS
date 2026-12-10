@@ -146,8 +146,34 @@ const { chromium } = require('playwright');
     'Final act: starting the switch-off opens a story incident on all five stations, counting down to dark'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-final.png' });
+  // J3: Site Control checks CAM-10 before dark
+  ok(
+    await p.evaluate(() => {
+      openApp('site');
+      siteTab = 'plan';
+      siteLvl = 4;
+      refreshApp('site');
+      document
+        .querySelector('.window[data-id="site"] [data-scam="CAM-10"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return !!ACT().cam10 && incNow.legs[0].res === null;
+    }),
+    'J3: checking CAM-10 during the countdown is Site Control’s part'
+  );
   await p.evaluate(() => (ACT().off = Date.now() - 1));
   await p.waitForTimeout(1500);
+  ok(
+    await p.evaluate(() => {
+      incTick();
+      const wait = incNow.legs[2].res === null;
+      openApp('out');
+      outTab = 'relay';
+      refreshApp('out');
+      document.querySelector('.window[data-id="out"] [data-actline]')?.click();
+      return wait && !!ACT().line && incNow.legs[2].res === true;
+    }),
+    'J3: after dark the North Relay confirms NG-CH03 is still running'
+  );
   ok(
     await p.evaluate(() => {
       incTick();
