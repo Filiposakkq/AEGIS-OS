@@ -13,5 +13,16 @@ const INC_KINDS = {
       window: 'A dive window in a storm: read the forecast',
       site: 'Lightning will take the mains: start G1, close QG'
     }
+  },
+  evac: {
+    title: 'Evacuation',
+    ms: 180000,
+    ask: {
+      cmd: 'Doors, alarm and the muster count',
+      siteWait: 'Floor empty, badge desk held: stand by for the muster count',
+      site: who => `Find ${who}: their last badge read`
+    }
   }
 };
+// the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
+const INC_READS_MIN = [3, 22, 47];

@@ -234,8 +234,13 @@ function siteGenEnd() {
   checkRank();
 }
 
+let siteEvacT = 0;
 function siteTick(t = Date.now()) {
   if (!ST().on || !qualRuns('site') || isLocked()) return;
+  // an evacuation (Site Command) holds the station: alarms wait, nothing new arrives, the badge desk is shut
+  const evac = CM().evac;
+  if (evac) for (const a of siteOpen()) a.born += t - (siteEvacT || t);
+  siteEvacT = evac ? t : 0;
   for (const a of siteOpen())
     if (t - a.born > SITE_MISS_MS) {
       a.res = { act: 'missed', ok: false };
@@ -262,11 +267,11 @@ function siteTick(t = Date.now()) {
     siteOverride('Sublevel 4 airflow restored to 60%');
   }
   if (siteGen && t - siteGen > SITE_GEN_MS) siteGenEnd();
-  if (t > siteNext && siteOpen().length < 4) {
+  if (!evac && t > siteNext && siteOpen().length < 4) {
     if (siteNext) siteSpawn(sitePickKind());
     siteNext = t + (siteMode() === 'sim' ? rnd(10, 16) : rnd(35, 70)) * 1000;
   }
-  if (siteIssued() && !siteDrill && t > siteBadgeNext && siteBadges.filter(b => !b.res).length < 2) {
+  if (!evac && siteIssued() && !siteDrill && t > siteBadgeNext && siteBadges.filter(b => !b.res).length < 2) {
     if (siteBadgeNext) siteBadgeMake();
     siteBadgeNext = t + rnd(60, 120) * 1000;
   }
@@ -370,7 +375,7 @@ function siteAlarmCards() {
 function sitePlanTab() {
   const done = siteAlarms.filter(a => a.res).slice(0, 5);
   return `<div class="sp-split"><div class="sp-left">${sitePlan()}<div class="sp-ticker">${siteTicker()}</div></div>
- <aside class="st-pane">${siteSelHtml()}<h3>Alarms</h3>${siteAlarmCards()}
+ <aside class="st-pane">${incSiteHtml()}${siteSelHtml()}<h3>Alarms</h3>${siteAlarmCards()}
  ${done.length ? `<h3>Dealt with</h3><div class="st-done">${done.map(a => `<div class="${a.res.ok ? 'ok' : 'bad'}">${a.id} ${esc(a.title)} · ${esc(a.res.act)} ${a.res.ok ? '✓' : '✗ (right: ' + a.right + ')'}</div>`).join('')}</div>` : ''}
  <h3>Notices</h3><ul class="st-notes"><li><b>Escape routes:</b> ${SITE_EXITS.join(', ')} stay unlocked at all times.</li><li><b>Fire-door test:</b> D-06 releases on a schedule. Log it; nothing to do.</li><li><b>Mains dips</b> are carried by the UPS. Log them.</li><li><b>Generator:</b> test once a day from Power & air.</li></ul></aside></div>`;
 }
@@ -431,20 +436,22 @@ function siteBadgeHtml() {
   const open = siteBadges.filter(b => !b.res),
     done = siteBadges.filter(b => b.res).slice(0, 5);
   return `<div class="st-pane"><h3>Front desk</h3>${
-    open.length
-      ? open
-          .map(
-            b =>
-              `<div class="st-alarm"><div class="label">${b.id} · ${b.kind.toUpperCase()}</div><b>${esc(b.name)}</b><p>${esc(b.why)}.</p>${spec(
-                [
-                  ['Room', b.room],
-                  ['Host', b.host],
-                  ['Hours', b.hours]
-                ]
-              )}<div class="st-acts"><button data-sbadge="${b.id}" data-yes="1">Issue the badge</button><button data-sbadge="${b.id}" data-yes="">Refuse</button></div></div>`
-          )
-          .join('')
-      : '<p class="muted small">Nobody waiting.</p>'
+    CM().evac
+      ? '<p class="muted">Badge desk held: the site is evacuating. Nobody is badged in until All clear.</p>'
+      : open.length
+        ? open
+            .map(
+              b =>
+                `<div class="st-alarm"><div class="label">${b.id} · ${b.kind.toUpperCase()}</div><b>${esc(b.name)}</b><p>${esc(b.why)}.</p>${spec(
+                  [
+                    ['Room', b.room],
+                    ['Host', b.host],
+                    ['Hours', b.hours]
+                  ]
+                )}<div class="st-acts"><button data-sbadge="${b.id}" data-yes="1">Issue the badge</button><button data-sbadge="${b.id}" data-yes="">Refuse</button></div></div>`
+            )
+            .join('')
+        : '<p class="muted small">Nobody waiting.</p>'
   }${done.length ? `<h3>Dealt with</h3><div class="st-done">${done.map(b => `<div class="${b.res.ok ? 'ok' : 'bad'}">${b.id} ${esc(b.name)} · ${b.res.yes ? 'issued' : 'refused'} ${b.res.ok ? '✓' : '✗ ' + esc(b.err || 'it matched')}</div>`).join('')}</div>` : ''}
  <p class="muted small">Issue a badge only when every line matches. A temporary badge opens only the rooms its holder is cleared for; a visitor needs a booking with the same name, host, room and hours.</p>
  <h3>Staff roster</h3><table class="st-table"><tr><th>Name</th><th>Cleared for</th></tr>${SITE_STAFF.map(([p, r]) => `<tr><th>${esc(holder(p))}</th><td>${r.filter(x => x !== 'LOBBY').join(', ')}</td></tr>`).join('')}</table>
@@ -577,6 +584,7 @@ function siteDraw(force) {
   const w = windows.get('site');
   const sig = [
     siteMode(),
+    CM().evac,
     siteAlarms.map(a => a.id + (a.res ? 1 : 0)).join(),
     siteGenPhase(),
     JSON.stringify(ST().locks),

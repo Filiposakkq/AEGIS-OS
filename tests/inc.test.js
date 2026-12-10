@@ -90,6 +90,51 @@ const { chromium } = require('playwright');
     }),
     'with one station on duty nothing is linked'
   );
+  // evacuation: Site Command empties the site; Site Control holds, then finds the missing person's last read
+  await p.evaluate(() => {
+    incNow = null;
+    ['site', 'cmd'].forEach(k => (progress[k].on = true));
+    closeWindow(windows.get('kes'));
+    closeWindow(windows.get('out'));
+    openApp('site');
+  });
+  await p.waitForTimeout(400);
+  ok(
+    await p.evaluate(() => {
+      const t = cmdSpawn('fire');
+      cmdChoose(t, 'evac');
+      cmdExitPick(t, 'W');
+      cmdGo(t);
+      const held =
+        incNow?.kind === 'evac' &&
+        incNow.legs.map(l => l.app).join() === 'cmd,site' &&
+        /Badge desk held|evacuating/.test(windows.get('site').textContent) &&
+        !windows.get('site').querySelector('[data-sp="voss"]');
+      const a = siteOpen()[0],
+        born = a?.born;
+      siteTick(Date.now() + 5000);
+      return held && (!a || a.born > born);
+    }),
+    'an evacuation holds Site Control: plan empty, desk held, alarms wait'
+  );
+  ok(
+    await p.evaluate(() => {
+      const t = cmdTasks[0];
+      t.ev.at -= 8000;
+      cmdTick();
+      incTick();
+      refreshApp('site');
+      const l = incSiteLeg(),
+        btn = windows.get('site').querySelector(`[data-slast="${l.room}"]`);
+      btn.click();
+      const toCmd = /Site Control: last badge read in/.test(cmdEvacHtml(t));
+      cmdMiss(t, 'fire');
+      incTick();
+      return l.reads.length === 3 && toCmd && !!incNow.over && progress.incs[0].legs.every(x => x.res);
+    }),
+    'the muster count asks Site Control for the last badge read, which goes to Site Command'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-evac.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

@@ -82,7 +82,7 @@ function incStrip() {
 }
 function incDraw() {
   const n = incNow,
-    sig = n ? n.id + n.over + n.legs.map(l => l.res).join() : '';
+    sig = n ? n.id + n.over + n.legs.map(l => [l.res, l.ask, l.ans]).join() : '';
   if (sig === incSig) return;
   incSig = sig;
   for (const id of INC_APPS) if (windows.get(id)) refreshApp(id);
@@ -92,6 +92,50 @@ document.addEventListener('click', e => {
   if (b) openApp(b.dataset.incgo);
 });
 every(() => incTick(), 1000);
+
+// ---------- evacuation: Site Command empties the site; Site Control holds its desk and finds who is missing ----------
+function incEvac(t) {
+  const A = INC_KINDS.evac.ask;
+  return incStart('evac', [
+    { app: 'cmd', name: 'Site Command', ask: A.cmd, task: t },
+    incOn('site', ST) && { app: 'site', name: 'Site Control', ask: A.siteWait, check: l => incEvacLeg(l, t) }
+  ]);
+}
+// once the muster count is one short, Site Control gets that person's last badge reads
+function incEvacLeg(l, t) {
+  if (!l.reads && t.ev?.miss) {
+    const [who, z] = t.ev.miss,
+      room = CMD_ZONES.find(x => x[0] === z)[1],
+      others = CMD_ZONES.filter(x => x[0] !== z && x[6]).map(x => x[1]);
+    l.who = holder(who);
+    l.room = room;
+    l.reads = [room, ...others.sort(() => Math.random() - 0.5).slice(0, 2)]
+      .map((r, i) => [r, new Date(Date.now() - INC_READS_MIN[i] * 60000).toISOString().slice(11, 16) + 'Z'])
+      .sort(() => Math.random() - 0.5);
+    l.ask = INC_KINDS.evac.ask.site(l.who);
+  }
+  return l.ans === undefined ? null : l.ans === l.room;
+}
+const incSiteLeg = () => incNow?.kind === 'evac' && incNow.legs.find(l => l.app === 'site');
+// on Site Control: the evacuation notice, and the badge reads to pick from
+function incSiteHtml() {
+  const l = incSiteLeg(),
+    ask = l && l.reads && l.ans === undefined && !incNow.over;
+  return `${CM().evac ? '<div class="st-alarm"><div class="label">EVACUATION</div><p>The site is evacuating: the floor plan is empty, the badge desk is held and alarms wait until All clear from Site Command.</p></div>' : ''}${
+    ask
+      ? `<div class="st-alarm os-task"><div class="label">${incNow.id} · MUSTER COUNT ONE SHORT</div><b>Where was ${esc(l.who)} last?</b><p>Site Command needs it for the fire service. These are their last badge reads: pick the latest.</p><div class="st-acts">${l.reads.map(([r, at]) => `<button data-slast="${esc(r)}">${esc(r)} · ${at}</button>`).join('')}</div></div>`
+      : ''
+  }`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-slast]'),
+    l = b && incSiteLeg();
+  if (!l || l.ans !== undefined) return;
+  l.ans = b.dataset.slast;
+  logAccess('SITE CONTROL', `LAST BADGE READ ${l.who.toUpperCase()}: ${l.ans.toUpperCase()}`, { src: 'BADGE LOG' });
+  toast(l.ans === l.room ? 'LAST READ PASSED TO SITE COMMAND' : `WRONG: THE LATEST READ WAS ${l.room.toUpperCase()}`);
+  incTick();
+});
 
 // ---------- storm night: the airfield snows over, the sea builds over KESTREL, lightning takes the mains ----------
 function incStorm() {

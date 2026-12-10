@@ -168,6 +168,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F110 | — | feature | Neither station had medals. | Eight medals: Clear Head, All Out, Keep Them Talking, Paper Trail (Site Command); Calm Sea, Steady Pilot, Slack Hand, Shadow Reader (Survey). | added |
 | F111 | — | feature | Stations never shared an event: a storm touched each one on its own. | Linked incidents (js/incident.js): one event across the stations on duty (live and on station; at least two). Each station gets a leg settled by its own task or a world check; the incident closes when all settle or at its deadline, and is kept in progress.incs. | added |
 | F112 | — | feature | No view of an incident across stations. | Incident board strip at the top of every station: the incident, its deadline, each leg (waiting, handled, wrong, missed) with what it asks; tap a leg to open that station. Storm night: airfield snow, KESTREL (swell if SKATE-4 is down, else a dive window) and a lightning strike on the site mains 20 s in. | added |
+| F113 | — | feature | A Site Command evacuation left Site Control running as normal. | While evacuated: the Site Control plan shows no staff, the badge desk is held, open alarms wait (their clocks stop) and nothing new arrives until All clear. | added |
+| F114 | — | feature | The missing person at the muster count was known without asking anyone. | Evacuation is a linked incident when Site Control is on duty: Site Control gets the missing person's three last badge reads and must pick the latest; Site Command's count panel waits for it, then shows what Site Control passed on. | added |
 
 ## Story answers
 
