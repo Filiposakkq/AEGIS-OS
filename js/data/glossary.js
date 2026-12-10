@@ -206,7 +206,12 @@ const glossary = [
   ],
   ['Hall C', 'PLACE', 'Hall C', 'The K-17 compute hall. Rack row C runs to the end wall.'],
   ['Sublevel 4', 'PLACE', 'Sublevel 4', 'A level below Hall C. Missing from the post-2029 drawings.'],
-  ['VANTA-3', 'PLACE', 'Outpost VANTA-3', 'A remote desert airfield with a runway, two hangars and a watch tower.'],
+  [
+    'VANTA-3',
+    'PLACE',
+    'Outpost VANTA-3',
+    'A remote high-desert airfield with a runway, two hangars and a watch tower. Freezing in January.'
+  ],
   ['Hangar 2', 'PLACE', 'Hangar 2', 'The southern hangar at VANTA-3, used by the IRON VEIL compartment.'],
   [
     'North Relay',
@@ -219,7 +224,7 @@ const glossary = [
     'North Annex',
     'PLACE',
     'North Annex',
-    'The paper archive that existed before K-17. Its index was migrated in 2010.'
+    'The paper archive that came before K-17, kept by Archive Custody. Its index was moved to K-17 in 2010; the paper and tapes stayed.'
   ],
   // people
   ['Arendt', 'PERSON', 'H. Arendt', 'Independent Review Officer. Commissioned root audit 0x00.'],
@@ -274,6 +279,54 @@ const glossary = [
     'TERM',
     'AOS / LOS',
     'Acquisition and loss of signal: when a satellite comes into view of a site, and when it leaves.'
+  ],
+  [
+    'channel 03',
+    'TERM',
+    'Channel 03',
+    'The deepest hydrophone channel at Contact 118. It carries a steady 4.218 kHz tone on an eleven-minute cycle.'
+  ],
+  ['room 4-11', 'TERM', 'Room 4-11', 'A room in Sublevel 4, listed as decommissioned in 2029.'],
+  ['module C', 'TERM', 'Module C', 'One of the four modules of the 1984 seabed station at Contact 118.'],
+  [
+    'Independent Review',
+    'TERM',
+    'Independent Review',
+    'The office that audits K-17 from outside and reports to the Inspector General. H. Arendt runs it; you report to it.'
+  ],
+  [
+    'Review hold',
+    'TERM',
+    'Review hold',
+    'Arendt keeps the next sealed record locked until the station task she set is done.'
+  ],
+  ['Directorate', 'TERM', 'Directorate', 'The agency that runs K-17 and the other numbered nodes.'],
+  [
+    'Archive Custody',
+    'TERM',
+    'Archive Custody',
+    'The K-17 office that keeps the records, the paper ledger and the North Annex. L. Orlov runs it.'
+  ],
+  [
+    'duty grade',
+    'TERM',
+    'Duty grade',
+    'Your rank on the K-17 stations, earned by qualifying on them. Separate from case rank.'
+  ],
+  ['case rank', 'TERM', 'Case rank', 'Your rank as an investigator, earned by restoring records and proving findings.'],
+  [
+    'sealed record',
+    'TERM',
+    'Sealed record',
+    'A record locked in the Internal folder. Restore it in the Secure Terminal with its passphrase.'
+  ],
+  ['sea state', 'TERM', 'Sea state', 'How rough the sea is, from 0 (calm) to 6 (very rough).'],
+  ['tether', 'TERM', 'Tether', 'The armoured cable that links the ROV to the ship: power down, video up.'],
+  [
+    'check ride',
+    'TERM',
+    'Check ride',
+    'The graded shift you work to qualify on a station, after the simulator and the read-in.'
   ],
   ['Z', 'TERM', 'Z (Zulu)', 'UTC, the time used on every Directorate system. Your local time is shown in the taskbar.']
 ];

@@ -35,7 +35,7 @@ const ficheFrames = Array.from({ length: 24 }, (_, i) =>
         t: [
           `NORTH ANNEX · BOX ${i + 1}`,
           `${3 + ((i * 7) % 9)} REELS · CH 03`,
-          `MIGRATED 2021-0${1 + (i % 9)}`,
+          `INDEX MIGRATED 2010-0${1 + (i % 9)}`,
           'CUSTODY L. ORLOV'
         ]
       }

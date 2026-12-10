@@ -544,13 +544,18 @@ document.addEventListener('click', e => {
 
 // ---------- Tap-to-define: jargon in records, cables and messages gets a dotted underline ----------
 // Terms come from the Handbook's abbreviations (guideAbbr) and the glossary's TERM entries.
-const TERM_SKIP = new Set(['U', 'C', 'S', 'TS', 'Z', '660', 'Banner', 'Carbon', 'Escort', 'Control system']);
+const TERM_SKIP = new Set(['U', 'C', 'S', 'TS', 'Z', '660', 'K-17', 'Banner', 'Carbon', 'Escort', 'Control system']);
 const termDefs = new Map();
 for (const [k, cat, d] of guideAbbr)
   if (!/^(You|Records)$/.test(cat))
     for (const t of k.split(' / ')) if (!TERM_SKIP.has(t) && !t.includes('…')) termDefs.set(t, [k, d]);
+// names, places and programmes too; they match only as written, so the surname Ward never marks "ward"
+const termExact = new Set();
 for (const g of glossary)
-  if (g[1] === 'TERM' && !TERM_SKIP.has(g[0]) && !termDefs.has(g[0])) termDefs.set(g[0], [g[2], g[3]]);
+  if (!TERM_SKIP.has(g[0]) && !termDefs.has(g[0])) {
+    termDefs.set(g[0], [g[2], g[3]]);
+    if (g[1] !== 'TERM') termExact.add(g[0]);
+  }
 // longest first, so "black network" wins over "network"; acronyms match case, words do not
 const termRe = new RegExp(
   `(?<![\\w-])(${[...termDefs.keys()]
@@ -560,8 +565,12 @@ const termRe = new RegExp(
   'gi'
 );
 const termKey = s =>
-  termDefs.has(s) ? s : [...termDefs.keys()].find(k => k.toLowerCase() === s.toLowerCase() && k !== k.toUpperCase());
-const TERM_AREAS = '.doc h3 ~ div, .doc h3 ~ p, pre.cable, [data-id^="msg:"] .pad > p';
+  termDefs.has(s)
+    ? s
+    : [...termDefs.keys()].find(k => k.toLowerCase() === s.toLowerCase() && k !== k.toUpperCase() && !termExact.has(k));
+// records, cables and messages, plus each app's "what this is" box, the act in Mission Control and station alarms
+const TERM_AREAS =
+  '.doc h3 ~ div, .doc h3 ~ p, pre.cable, [data-id^="msg:"] .pad > p, .app-intro > p, .app-intro li, .winbox.act > p, .os-task > p';
 // wraps the first use of each term in each area; runs after every window draw (afterRender)
 function markTerms(w) {
   for (const area of w.querySelectorAll(TERM_AREAS)) {
