@@ -93,6 +93,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F35 | 4 | minor | The VANTA-3 field trip proved nothing: its pins counted toward no case. | The K17-HOUSEKEEPER-11 lamp proves the room 4-11 closure answer. | fixed, test |
 | F36 | 5 | polish | "Fly inside" at module C, an ending choice, toasted "WRONG CALL". | "TETHER PARTED". | fixed |
 | F37 | 1 | major | A contact report held during the final act went late the moment the act ended, if the game had been reloaded or closed during it. | The held clock restarts from the last held moment. | fixed, test |
+| F38 | 4 | major | Places, programmes and people (North Annex, VANTA-3, NIGHTGLASS, Orlov…) and story terms (channel 03, room 4-11, Review hold, duty grade…) could not be tapped for a meaning; only records had a side panel. | All glossary entries tap to define, names only as written; 14 new terms; also in app intros, the act box and station alarms. | fixed, test |
+| F39 | 2 | minor | North Annex microfiche frames said MIGRATED 2021; the index moved in 2010. | INDEX MIGRATED 2010. | fixed |
+| F40 | 2 | minor | VANTA-3 was a "desert airfield" with snow and −12 °C. | High-desert, freezing in winter. | fixed |
 
 ## Story answers
 

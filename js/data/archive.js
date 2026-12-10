@@ -248,7 +248,7 @@ const data = [
     size: '18.6 MB',
     subject: 'Remote facility / aerial survey',
     photos: ['vanta3-sat'],
-    body: "An orbital still of Outpost VANTA-3, the Directorate's desert airfield: a runway, two hangars, a watch tower and a ring of perimeter roads. It is the standard reference image used to plan and check work there. The exact coordinates are withheld from this copy, as for every VANTA-3 image.",
+    body: "An orbital still of Outpost VANTA-3, the Directorate's high-desert airfield: a runway, two hangars, a watch tower and a ring of perimeter roads. It is the standard reference image used to plan and check work there. The exact coordinates are withheld from this copy, as for every VANTA-3 image.",
     evidence: 'Aerial still; facility grid. Coordinates withheld.',
     assessment:
       'The picture fits a compartmented installation: parts of it are run by programmes that K-17 staff are not cleared for. Its exact purpose is not shown by the image.',
@@ -1093,7 +1093,7 @@ const data = [
     size: '1.7 MB',
     subject: 'Perimeter sensors / access and movement',
     photos: ['site', 'thermal'],
-    body: 'The weekly perimeter check for Outpost VANTA-3, the desert airfield. The team checks gates, roads, fence sensors and the vehicle ledger, which records every vehicle in and out. The two attached stills are the optical and thermal views of the perimeter taken during the check. All access points worked and all sensors reported in.',
+    body: 'The weekly perimeter check for Outpost VANTA-3, the high-desert airfield. The team checks gates, roads, fence sensors and the vehicle ledger, which records every vehicle in and out. The two attached stills are the optical and thermal views of the perimeter taken during the check. All access points worked and all sensors reported in.',
     evidence: 'Optical still, thermal still, gate sensor status, vehicle ledger.',
     assessment: 'The perimeter is secure. One gate entry needs confirmation from logistics before the check can close.',
     lore: 'The gate sensor reports an open-close cycle with no corresponding vehicle detection.',

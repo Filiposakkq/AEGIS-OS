@@ -30,7 +30,7 @@ const places = [
     x: 58,
     y: 57,
     photo: 'vanta3-orbital',
-    desc: 'Remote desert airfield. Hangar 2 at the south end belongs to the IRON VEIL compartment.',
+    desc: 'Remote high-desert airfield, freezing in winter. Hangar 2 at the south end belongs to the IRON VEIL compartment.',
     links: ['K-17', 'TS09'],
     records: ['IMG-003', 'OP-012', 'FO-031', 'EQ-102', 'EQ-501']
   },

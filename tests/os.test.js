@@ -150,6 +150,15 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(200);
   await p.click('[data-id="file:AU-066"] .term');
   out.termTip = await p.evaluate(() => !!document.querySelector('.term-tip b')?.textContent);
+  // places and names are explained too, but only as written: the surname Ward never marks the word "ward"
+  out.termPlaces = await p.evaluate(() => {
+    const w = document.createElement('div');
+    w.innerHTML =
+      '<details class="app-intro"><p>Reels from the North Annex, on channel 03. Go toward the ward. Ask Ward.</p></details>';
+    markTerms(w);
+    const t = [...w.querySelectorAll('.term')].map(e => e.dataset.term).join('|');
+    return t === 'North Annex|channel 03|Ward';
+  });
   // Stuck? gives one hint per tap; Settings can hide the button
   await p.evaluate(() => {
     document.querySelector('.term-tip')?.remove();
