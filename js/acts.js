@@ -312,6 +312,7 @@ every(() => {
     if (now >= x.boAt) {
       progress.mainsFixed = false;
       mainsLoss('Mains lost: the incoming power line (feeder QA-3) tripped');
+      incBlackout(); // the incident board on every station (js/incident.js)
       progress.access.unshift({
         at: now + 20000,
         u: 'petrov',

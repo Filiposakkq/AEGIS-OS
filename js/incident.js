@@ -13,8 +13,10 @@ const incLive = () => incNow && !incNow.over;
 // start a linked incident from its legs; legs whose station is not on duty are dropped
 function incStart(kind, legs) {
   legs = legs.filter(Boolean);
-  if (incLive() || legs.length < 2) return null;
   const d = INC_KINDS[kind];
+  // a story incident (js/acts.js) takes the board from a random one, which is dropped, not graded
+  if (d.story && incLive() && !INC_KINDS[incNow.kind].story) incNow = null;
+  if (incLive() || legs.length < 2) return null;
   incNow = {
     id: 'INC-' + (300 + (progress.incSeq = (progress.incSeq || 0) + 1)),
     kind,
@@ -195,3 +197,25 @@ function incRelay(t) {
 }
 // medals (js/data/ladder.js): a linked incident of this kind with every station's part handled
 const incClean = k => !!progress.incs?.some(i => i.kind === k && i.legs.every(l => l.res));
+
+// ---------- the story's incidents (js/acts.js) ----------
+// Act 2, the blackout: Site Control restores power, Air Watch keeps the watch on UPS, the Access Log shows who used Hall C
+function incBlackout() {
+  const A = INC_KINDS.blackout.ask;
+  return incStart('blackout', [
+    incOn('site', ST) && {
+      app: 'site',
+      name: 'Site power',
+      ask: A.site,
+      check: () => (mainsOff ? null : !!progress.mainsFixed) // the electricians restoring it is not you
+    },
+    incOn('air', RD) && {
+      app: 'radar',
+      name: 'Air Watch',
+      ask: A.radar,
+      bad: RD().bad,
+      check: l => (mainsOff ? null : RD().on && RD().bad === l.bad)
+    },
+    { app: 'accesslog', name: 'Access Log', ask: A.who, check: () => (ACT().who ? true : null) }
+  ]);
+}
