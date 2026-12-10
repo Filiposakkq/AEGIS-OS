@@ -75,7 +75,7 @@ function incStrip() {
   const n = incNow;
   if (!n) return '';
   const st = l => (l.res === null ? 'wait' : l.res ? 'ok' : 'bad');
-  return `<div class="inc-strip${n.over ? ' done' : ''}"><div class="label">INCIDENT BOARD · ${n.id} · ${esc(n.title.toUpperCase())} · ${n.over ? `CLOSED: ${n.legs.filter(l => l.res).length} OF ${n.legs.length} HANDLED` : `UNTIL ${new Date(n.end).toISOString().slice(11, 16)}Z`}</div><div class="inc-legs">${n.legs
+  return `<div class="inc-strip${n.over ? ' done' : ''}"><div class="label">INCIDENT BOARD · ${n.id} · ${esc(n.title.toUpperCase())} · ${n.over ? `CLOSED: ${n.legs.filter(l => l.res).length} OF ${n.legs.length} HANDLED` : n.dark && !ACT().t0 ? `ROOM 4-11 DARK AT ${new Date(n.dark).toISOString().slice(11, 16)}Z` : `UNTIL ${new Date(n.end).toISOString().slice(11, 16)}Z`}</div><div class="inc-legs">${n.legs
     .map(
       l =>
         `<button class="leg ${st(l)}" data-incgo="${l.app}"><b>${l.res === null ? '…' : l.res ? '✓' : '✗'} ${esc(l.name)}</b><small>${esc(l.res === false && l.late ? 'missed: time ran out' : l.ask)}</small></button>`
@@ -233,4 +233,25 @@ function incCh03() {
       check: l => (ACT().trace ? RD().on && RD().bad === l.bad : null)
     }
   ]);
+}
+// Final act, the switch-off: every station has a part; most settle when room 4-11 goes dark, KESTREL at module C
+function incFinal() {
+  const A = INC_KINDS.final.ask,
+    x = ACT(),
+    dark = f => () => (x.t0 ? f() : null);
+  const n = incStart('final', [
+    incOn('site', ST) && { app: 'site', name: 'Site Control', ask: A.site, check: dark(() => ST().on) },
+    incOn('air', RD) && {
+      app: 'radar',
+      name: 'Air Watch',
+      ask: A.radar,
+      bad: RD().bad,
+      check: l => (x.t0 ? RD().on && RD().bad === l.bad : null)
+    },
+    incOn('out', OT) && { app: 'out', name: 'North Relay', ask: A.out, check: dark(() => OT().on) },
+    incOn('cmd', CM) && { app: 'cmd', name: 'Site Command', ask: A.cmd, check: dark(() => !CM().evac && !CM().lock) },
+    incOn('kes', KS) && { app: 'kes', name: 'KESTREL', ask: A.kes, check: () => (x.dive ? x.dive === 'held' : null) }
+  ]);
+  if (n) n.dark = x.off; // the board counts down to it
+  return n;
 }

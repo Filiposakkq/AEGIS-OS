@@ -207,6 +207,7 @@ document.addEventListener('click', e => {
       'SITE COMMAND',
       `Switch-off of room 4-11 set for ${zAtMin(ACT().off)}. Five minutes. All stations, stand by.`
     );
+    incFinal(); // every station's part on the incident board (js/incident.js)
   }
   if (tr) {
     ACT().trace = true;

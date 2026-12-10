@@ -87,6 +87,43 @@ const { chromium } = require('playwright');
     }),
     'locking Hall C and tracing the line close it'
   );
+  // Final act: every station on watch, then Start the switch-off in Mission Control
+  await p.evaluate(() => {
+    Object.assign(ACT().done, { relay: true, inquiry: true });
+    progress.open = sealed.map(s => s.id);
+    progress.rank = 4;
+    progress.briefed.push('NIGHTGLASS', 'KESTREL');
+    ['cmd', 'kes'].forEach(k => (Q(k).done = true));
+    [RD, ST, OT, CM, KS].forEach(s => (s().on = true));
+    Object.assign(CM(), { evac: false, lock: false });
+    openApp('mission');
+  });
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => document.querySelector('.window[data-id="mission"] [data-actgo]').click());
+  await p.evaluate(() => openApp('cmd'));
+  await p.waitForTimeout(600);
+  ok(
+    await p.evaluate(
+      () =>
+        incNow?.kind === 'final' &&
+        incNow.legs.map(l => l.app).join() === 'site,radar,out,cmd,kes' &&
+        /ROOM 4-11 DARK AT/.test(document.querySelector('.window[data-id="cmd"] .inc-strip')?.textContent)
+    ),
+    'Final act: starting the switch-off opens a story incident on all five stations, counting down to dark'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-final.png' });
+  await p.evaluate(() => (ACT().off = Date.now() - 1));
+  await p.waitForTimeout(1500);
+  ok(
+    await p.evaluate(() => {
+      incTick();
+      const dark = !!ACT().t0 && incNow.legs.slice(0, 4).every(l => l.res === true) && incNow.legs[4].res === null;
+      ACT().dive = 'held';
+      incTick();
+      return dark && !!incNow.over && progress.incs[0].kind === 'final' && progress.incs[0].legs.every(l => l.res);
+    }),
+    'the stations settle when the room goes dark; holding SKATE-4 outside module C closes it'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

@@ -62,6 +62,18 @@ INC_KINDS.ch03 = {
     radar: 'Keep the watch: no missed calls until the trace is done'
   }
 };
+INC_KINDS.final = {
+  title: 'The switch-off',
+  ms: 1200000, // five minutes to dark, then the dive
+  story: true,
+  ask: {
+    site: 'Stay on the station: Site Control opens the SL4 feeder',
+    radar: 'Keep the watch until the room is dark: no missed calls',
+    out: 'Keep the relay up: channel 03 has to be seen still running',
+    cmd: 'Hold the site: no lockdown, no evacuation during the switch-off',
+    kes: 'Once the room is dark, fly SKATE-4 to module C and hold outside'
+  }
+};
 // after-action report: the call that mattered, by kind
 const INC_LESSON = {
   storm:
@@ -72,6 +84,8 @@ const INC_LESSON = {
   relay:
     'A jammed relay blinds more than the airfield. Find the jammer fast, and nobody flies SKATE-4 without the link.',
   ch03: 'Channel 03 runs on a line nobody owns. Shut the door it lands behind, then follow the line to the room.',
+  final:
+    'Every station held while room 4-11 went dark, and channel 03 kept transmitting. Whatever is down there did not need the room.',
   blackout:
     'A blackout is when someone acts unseen. Get the power back yourself, keep the watch going, then read the log for who was busy in the dark.'
 };
