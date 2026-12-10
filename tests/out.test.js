@@ -88,6 +88,40 @@ const { chromium } = require('playwright');
     }),
     'FUEL 2 on the runway, called off'
   );
+  // wind shift: the runway in use no longer fits; switching runways through the UI fixes it
+  ok(
+    await p.evaluate(() => {
+      OT().af.use = '09/27';
+      const t = outSpawn('wind'),
+        bad = !outVal('xwind'),
+        land = outSpawn('land'),
+        held = !outMet(land, ['xwind', true]);
+      outDraw(true);
+      windows.get('out').querySelector('[data-oset="use:04/22"]').click();
+      outConfirm(t);
+      const fixed = t.res.ok && OT().af.use === '04/22' && outMet(land, ['xwind', true]);
+      outGrade(land, true, 'test');
+      outWind = [...OUT_WIND.base];
+      OT().af.use = '09/27';
+      return bad && held && fixed;
+    }),
+    'wind shift: crosswind past the limit blocks a landing; change runways'
+  );
+  // wildlife: blocks a landing until the bird patrol drives out and scares it off
+  ok(
+    await p.evaluate(() => {
+      const t = outSpawn('wild'),
+        land = outSpawn('land'),
+        blocked = outNeed(land).some(n => !outMet(land, n));
+      outDraw(true);
+      windows.get('out').querySelector('[data-opatrol]').click();
+      for (let i = 0; i < 80 && (outWild || !outClear()); i++) outTick();
+      outConfirm(t);
+      outConfirm(land);
+      return blocked && !outWild && t.res.ok && land.res.ok;
+    }),
+    'wildlife: bird patrol disperses it, then the landing is clear'
+  );
   // Hangar 2: closing it is an infraction and Kade calls
   ok(
     await p.evaluate(() => {
