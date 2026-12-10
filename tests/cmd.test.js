@@ -46,14 +46,82 @@ const { chromium } = require('playwright');
   await p.click(`.window[data-id="cmd"] [data-cauth$=":${g}"]`);
   ok(await p.evaluate(() => cmdTasks[0].res.ok && progress.cmd.lock), 'lockdown with the right authenticator');
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-cmd.png' });
-  // a fire under lockdown: evacuate, which lifts it
+  // a fire under lockdown: evacuate through the UI, which lifts it; doors away from the smoke, then the count
+  await p.evaluate(() => (cmdSpawn('lockfire'), cmdDraw(true)));
+  const id = await p.evaluate(() => cmdOpen()[0].id);
+  await p.click(`.window[data-id="cmd"] [data-cact="${id}:evac"]`);
+  ok(await p.evaluate(() => !cmdTasks[0].res && cmdTasks[0].ev.phase === 'exits'), 'evacuate asks for the doors');
+  await p.click(`.window[data-id="cmd"] [data-cexit="${id}:S"]`);
+  await p.click(`.window[data-id="cmd"] [data-cexit="${id}:E"]`);
+  await p.click(`.window[data-id="cmd"] [data-cgo="${id}"]`);
+  await p.waitForTimeout(1200);
+  ok(
+    await p.evaluate(() => progress.cmd.evac && !progress.cmd.lock && !!document.querySelector('.cm-site .pp')),
+    'the alarm lifts the lockdown and the building empties'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-cmd-evac.png' });
+  await p.evaluate(() => ((cmdTasks[0].ev.at -= 8000), cmdTick()));
+  await p.click(`.window[data-id="cmd"] [data-cmiss="${id}:fire"]`);
+  ok(
+    await p.evaluate(() => cmdTasks[0].res.ok),
+    'a fire lifts the lockdown; the missing name goes to the fire service'
+  );
+  // smoke at the south door: sending people that way is wrong, and so is sending a warden back in
   ok(
     await p.evaluate(() => {
-      const t = cmdSpawn('lockfire');
+      const t = cmdSpawn('fire');
       cmdChoose(t, 'evac');
-      return t.res.ok && progress.cmd.evac && !progress.cmd.lock;
+      cmdExitPick(t, 'S');
+      cmdGo(t);
+      t.ev.at -= 8000;
+      cmdTick();
+      cmdMiss(t, 'fire');
+      const u = cmdSpawn('fire');
+      cmdChoose(u, 'evac');
+      cmdExitPick(u, 'W');
+      cmdGo(u);
+      u.ev.at -= 8000;
+      cmdTick();
+      cmdMiss(u, 'warden');
+      return !t.res.ok && !u.res.ok && /South door/.test(progress.cmd.log[1].what);
     }),
-    'a fire lifts the lockdown'
+    'the smoke door and a warden sent back in are wrong'
+  );
+  // the threat call: ask where and when, then keep people away from the device
+  await p.evaluate(() => {
+    const t = cmdSpawn('threat');
+    t.dev = 'W';
+    cmdDraw(true);
+  });
+  const tid = await p.evaluate(() => cmdOpen()[0].id);
+  await p.click(`.window[data-id="cmd"] [data-cq="${tid}:where"]`);
+  await p.click(`.window[data-id="cmd"] [data-cq="${tid}:when"]`);
+  ok(
+    await p.evaluate(() => /bench by the west door/.test(document.querySelector('.cm-call').textContent)),
+    'the caller says where'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-cmd-call.png' });
+  ok(
+    await p.evaluate(() => {
+      const t = cmdOpen()[0];
+      cmdChoose(t, 'evac');
+      const marked = !!document.querySelector('.cm-site .ex.bad');
+      cmdExitPick(t, 'S');
+      cmdGo(t);
+      t.ev.at -= 8000;
+      cmdTick();
+      cmdMiss(t, 'fire');
+      const u = cmdSpawn('threat');
+      cmdAsk(u, 'joke');
+      cmdChoose(u, 'evac');
+      cmdExitPick(u, 'S');
+      cmdGo(u);
+      u.ev.at -= 8000;
+      cmdTick();
+      cmdMiss(u, 'fire');
+      return marked && t.res.ok && u.call.over && !u.res.ok;
+    }),
+    'a threat: ask where and when; a wasted call is wrong'
   );
   // the clock jump: cutting without printing the log is wrong; paper first is right
   ok(

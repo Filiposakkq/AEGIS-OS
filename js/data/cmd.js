@@ -29,7 +29,7 @@ const CMD_SIT = {
   },
   threat: {
     title: 'Threat call to the gatehouse',
-    text: 'A caller told the gatehouse there is a device in the lobby, then hung up. The gatehouse has logged the call.',
+    text: 'A caller on the gatehouse line says there is a device on the site. The gatehouse has put the call through to you: take it before they hang up.',
     right: 'evac',
     why: 'A device threat empties the building. Locking people in with it is the worst choice.',
     w: 2
@@ -86,6 +86,58 @@ const CMD_FIRE_LOCKED = {
   right: 'evac',
   why: 'Life safety beats security. Evacuating lifts the lockdown.',
   w: 0
+};
+// ---------- a live evacuation (fire, threat, a fire under lockdown) ----------
+// escape doors: [id, name, x, y on the site diagram]
+const CMD_EXITS = [
+  ['W', 'West door (lobby)', 8, 63],
+  ['S', 'South door (offices)', 58, 63],
+  ['E', 'East stair (archive)', 150, 37]
+];
+const CMD_MUSTER = [80, 82];
+// which escape door the danger is at, and why (the threat's comes from the call)
+const CMD_EVAC = {
+  fire: ['S', 'Smoke from Hall C has filled the offices corridor at the south door.'],
+  lockfire: ['W', 'The smoke is in the lobby, at the west door.']
+};
+const CMD_EVAC_GO_MS = 7000; // how long the building takes to empty
+// who does not reach the muster point: [person, zone id]
+const CMD_MISSING = [
+  ['orlov', 'ar'],
+  ['rusk', 'hc'],
+  ['fenn', 'hc'],
+  ['timea', 'wf'],
+  ['ward', 'of']
+];
+// what to do about someone missing at the muster point: [key, button, right?]
+const CMD_MISS_ACTS = [
+  ['fire', 'Tell the fire service: their name and where they were last seen', true],
+  ['warden', 'Send a fire warden back in to look', false],
+  ['wait', 'Wait: they may turn up', false]
+];
+// the threat call: questions you can ask (the checklist ones and two that waste the call), the caller's answers,
+// how many questions before the caller hangs up, and where the device can be (the escape door it sits at)
+const CMD_CALL = {
+  q: [
+    ['when', 'When will it go off?', true],
+    ['where', 'Where is it?', true],
+    ['what', 'What does it look like?', true],
+    ['who', 'Who are you?', false],
+    ['joke', 'Is this a joke?', false]
+  ],
+  a: {
+    when: 'Twenty minutes. Maybe less.',
+    what: 'A grey holdall. Heavy.',
+    who: 'Nobody you will find.',
+    joke: 'You will see.'
+  },
+  need: ['where', 'when'],
+  max: 3,
+  places: {
+    W: 'In your lobby. Under the bench by the west door.',
+    S: 'By the south door, where the offices are.',
+    E: 'On the east stair, by the archive.'
+  }
 };
 // the code card: five rows (A–E) by five columns (1–5); a new card each day
 const CMD_ROWS = 'ABCDE',

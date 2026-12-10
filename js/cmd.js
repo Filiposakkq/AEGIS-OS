@@ -54,6 +54,7 @@ function cmdSpawn(kind) {
     born: Date.now(),
     ch: CMD_ROWS[Math.floor(Math.random() * 5)] + (1 + Math.floor(Math.random() * 5))
   };
+  if (kind === 'threat') Object.assign(t, { dev: pick(CMD_EXITS)[0], call: { asked: [], over: false } });
   cmdTasks.unshift(t);
   cmdTasks.length = Math.min(cmdTasks.length, 30);
   pushAlert('SITE COMMAND', `${t.id}: ${cmdSit(t).title}.`);
@@ -102,6 +103,10 @@ function cmdGrade(t, ok, what) {
 }
 // pick an action; lockdown and the clock cut stop at the authenticator first
 function cmdChoose(t, act) {
+  if (act === 'evac' && cmdSit(t).right === 'evac') {
+    t.ev = { phase: 'exits', exits: [] };
+    return cmdDraw(true);
+  }
   if (cmdAct(act)[3]) {
     t.auth = act;
     return cmdDraw(true);
@@ -143,6 +148,61 @@ function cmdDo(t, act) {
   logAccess('SITE COMMAND', name.toUpperCase(), { src: 'SITE COMMAND' });
   cmdGrade(t, ok, `${s.title}: ${name}.${note}`);
 }
+// ---------- the live evacuation and the threat call ----------
+const cmdExit = id => CMD_EXITS.find(e => e[0] === id);
+const cmdBlocked = t => (t.kind === 'threat' ? t.dev : CMD_EVAC[t.kind][0]);
+// the danger at a door is known for smoke; for a device only if you asked the caller where
+const cmdKnown = t => (t.kind !== 'threat' || t.call.asked.includes('where') ? cmdBlocked(t) : null);
+function cmdAsk(t, q) {
+  const c = t.call;
+  if (c.over || c.asked.includes(q)) return;
+  c.asked.push(q);
+  if (q === 'joke' || c.asked.length >= CMD_CALL.max) c.over = true;
+  cmdDraw(true);
+}
+function cmdExitPick(t, id) {
+  const x = t.ev.exits;
+  x.includes(id) ? x.splice(x.indexOf(id), 1) : x.push(id);
+  cmdDraw(true);
+}
+// sound the alarm: the escape doors chosen are released and the building empties
+function cmdGo(t) {
+  if (!t.ev.exits.length) return;
+  Object.assign(t.ev, { phase: 'go', at: Date.now() });
+  if (t.call) t.call.over = true;
+  Object.assign(CM(), { evac: true, lock: false, exits: t.ev.exits.slice() });
+  logAccess('SITE COMMAND', 'EVACUATE', { src: 'SITE COMMAND' });
+  toast('ALARM SOUNDED · EVERYONE TO THE MUSTER POINT');
+  save();
+  cmdDraw(true);
+}
+// someone is missing at the muster point: the last call of the evacuation
+function cmdMiss(t, k) {
+  const s = cmdSit(t),
+    b = cmdBlocked(t),
+    m = CMD_MISS_ACTS.find(a => a[0] === k),
+    notes = [];
+  if (t.ev.exits.includes(b))
+    notes.push(
+      `People were sent through the ${cmdExit(b)[1]}: ${t.kind === 'threat' ? 'that is where the caller said the device is.' : CMD_EVAC[t.kind][1]}`
+    );
+  const miss = t.call && CMD_CALL.need.filter(q => !t.call.asked.includes(q));
+  if (miss?.length)
+    notes.push(
+      `On the call you never asked ${miss.map(q => CMD_CALL.q.find(x => x[0] === q)[1].toLowerCase()).join(' or ')} Keep the caller talking: where, then when.`
+    );
+  if (!m[2])
+    notes.push(
+      k === 'warden'
+        ? 'Never send anyone back in. The fire service searches, with the name and where the person was last seen.'
+        : 'Waiting loses minutes. Tell the fire service at once.'
+    );
+  cmdGrade(
+    t,
+    !notes.length,
+    `${s.title}: evacuated by ${t.ev.exits.map(e => cmdExit(e)[1]).join(', ')}.${notes.length ? ' ' + notes.join(' ') : ''}`
+  );
+}
 function cmdPaper(t) {
   t.paper = true;
   logAccess('PRINT', 'Archive clock log, carbon to the Night Watch', { src: 'K17-WS-0614' });
@@ -150,7 +210,7 @@ function cmdPaper(t) {
   cmdDraw(true);
 }
 function cmdAllClear() {
-  Object.assign(CM(), { lock: false, evac: false });
+  Object.assign(CM(), { lock: false, evac: false, exits: null });
   logAccess('SITE COMMAND', 'ALL CLEAR', { src: 'SITE COMMAND' });
   toast('ALL CLEAR · THE SITE IS BACK TO NORMAL');
   save();
@@ -159,6 +219,9 @@ function cmdAllClear() {
 // ---------- the clock ----------
 function cmdTick(t = Date.now()) {
   if (!CM().on || !qualRuns('cmd') || isLocked()) return;
+  for (const k of cmdOpen())
+    if (k.ev?.phase === 'go' && t - k.ev.at >= CMD_EVAC_GO_MS)
+      Object.assign(k.ev, { phase: 'count', miss: pick(CMD_MISSING) });
   for (const k of cmdOpen())
     if (t - k.born > CMD_MISS_MS) {
       cmdGrade(k, false, `${cmdSit(k).title}: left for three minutes.`);
@@ -174,16 +237,51 @@ function cmdTick(t = Date.now()) {
 }
 
 // ---------- drawing ----------
+// a point a fraction f along a polyline of [x, y] points
+function cmdAlong(pts, f) {
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+  let d = f * seg.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i]) return pts[i].map((v, j) => v + ((pts[i + 1][j] - v) * d) / seg[i]);
+    d -= seg[i];
+  }
+  return pts[pts.length - 1];
+}
 function cmdSiteSvg() {
   const c = CM(),
-    total = CMD_ZONES.reduce((s, z) => s + z[6], 0);
-  const zone = ([id, n, x, y, w, h, p]) =>
-    `<g class="cz${c.lock ? ' locked' : ''}${c.evac ? ' empty' : ''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/><text class="lb" x="${x + 2}" y="${y + 5}">${n}</text><text class="lb dim" x="${x + 2}" y="${y + h - 2.5}">${c.evac ? 0 : p} on shift</text>${c.lock ? `<text class="lk" x="${x + w - 3}" y="${y + 5}" text-anchor="end">LOCKED</text>` : ''}${c.evac && p ? `<path class="ev" d="M${x + w / 2} ${y + h} V82 H80"/>` : ''}</g>`;
+    total = CMD_ZONES.reduce((s, z) => s + z[6], 0),
+    et = cmdOpen().find(t => t.ev),
+    ev = et?.ev,
+    exits = ev?.phase === 'exits' ? ev.exits : c.evac && c.exits,
+    f = ev?.phase === 'go' ? Math.min(1, (Date.now() - ev.at) / CMD_EVAC_GO_MS) : 1,
+    bad = et && cmdKnown(et);
+  // each zone leaves by the nearest open escape door, then goes to the muster point
+  const route = (x, y, w, h) => {
+    const a = [x + w / 2, y + h / 2],
+      e = exits
+        .map(cmdExit)
+        .sort((p, q) => Math.hypot(p[2] - a[0], p[3] - a[1]) - Math.hypot(q[2] - a[0], q[3] - a[1]))[0];
+    return [a, [e[2], e[3]], CMD_MUSTER];
+  };
+  const zone = ([id, n, x, y, w, h, p]) => {
+    const r = c.evac && p && exits?.length && route(x, y, w, h);
+    return `<g class="cz${c.lock ? ' locked' : ''}${c.evac ? ' empty' : ''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/><text class="lb" x="${x + 2}" y="${y + 5}">${n}</text><text class="lb dim" x="${x + 2}" y="${y + h - 2.5}">${c.evac && f >= 1 ? 0 : p} on shift</text>${c.lock ? `<text class="lk" x="${x + w - 3}" y="${y + 5}" text-anchor="end">LOCKED</text>` : ''}${r ? `<path class="ev" d="M${r.map(q => q.join(' ')).join(' L')}"/>${f < 1 ? `<circle class="pp" cx="${cmdAlong(r, f)[0]}" cy="${cmdAlong(r, f)[1]}" r="1.4"/>` : ''}` : c.evac && p ? `<path class="ev" d="M${x + w / 2} ${y + h} V82 H80"/>` : ''}</g>`;
+  };
+  const doors = ev
+    ? CMD_EXITS.map(
+        ([id, , x, y]) =>
+          `<text class="ex${exits.includes(id) ? ' on' : ''}${bad === id ? ' bad' : ''}" x="${x + (id === 'E' ? -3 : 3)}" y="${y + 1}" text-anchor="${id === 'E' ? 'end' : 'start'}">${id}${bad === id ? ' ✕' : ''}</text>`
+      ).join('')
+    : '';
+  const must =
+    ev?.phase === 'count'
+      ? `<text class="lb red" x="62" y="86">${total - 1} of ${total} · 1 missing</text>`
+      : `<text class="lb ${c.evac ? 'ok' : 'dim'}" x="62" y="86">${c.evac ? `${f < 1 ? Math.floor(f * total) : total} of ${total} accounted for` : 'empty'}</text>`;
   return `<div class="zp-wrap"><svg class="cm-site" ${zpAttrs('cmd', 0, 0, 160, 92)} aria-label="K-17 site">
  <rect class="fence" x="2" y="4" width="156" height="66"/><text class="lb dim" x="4" y="9">K-17 · ground floor and Sublevel 4</text>
  ${CMD_ZONES.map(zone).join('')}
- <path class="esc" d="M8 60 V66 M58 60 V66 M150 34 V40"/><text class="lb ok" x="10" y="66">escape routes · never locked</text>
- <rect class="must${c.evac ? ' on' : ''}" x="60" y="76" width="40" height="12" rx="1"/><text class="lb" x="62" y="81">MUSTER · car park</text><text class="lb ${c.evac ? 'ok' : 'dim'}" x="62" y="86">${c.evac ? `${total} of ${total} accounted for` : 'empty'}</text>
+ <path class="esc" d="M8 60 V66 M58 60 V66 M150 34 V40"/><text class="lb ok" x="10" y="69">escape routes · never locked</text>${doors}
+ <rect class="must${c.evac ? ' on' : ''}" x="60" y="76" width="40" height="12" rx="1"/><text class="lb" x="62" y="81">MUSTER · car park</text>${must}
  </svg>${zpCtl('cmd')}</div>`;
 }
 function cmdClockSvg() {
@@ -212,9 +310,43 @@ function cmdTaskHtml(t) {
         .filter(g => g !== right),
       opts = [right, ...flat.sort(() => Math.random() - 0.5).slice(0, 3)].sort();
     acts = `<p><b>Authenticate ${t.ch}.</b> ${esc(cmdAct(t.auth)[1])} needs a second person. Read the group at row ${t.ch[0]}, column ${t.ch[1]} of today’s code card (Code card tab).</p><div class="st-acts">${opts.map(g => `<button class="mono" data-cauth="${t.id}:${g}">${g}</button>`).join('')}<button data-cback="${t.id}">Back</button></div>`;
-  } else
-    acts = `${t.kind === 'slew' ? `<div class="st-acts"><button data-cpaper="${t.id}" ${t.paper ? 'disabled' : ''}>${t.paper ? 'Clock log printed ✓' : '🖨 Print the clock log'}</button></div>` : ''}<div class="st-acts cm-acts">${CMD_ACTS.map(([k, n, why, auth]) => `<button data-cact="${t.id}:${k}" title="${esc(why)}">${n}${auth ? ' 🔑' : ''}</button>`).join('')}</div>`;
+  } else if (t.ev) acts = cmdEvacHtml(t);
+  else
+    acts = `${t.kind === 'threat' ? cmdCallHtml(t) : ''}${t.kind === 'slew' ? `<div class="st-acts"><button data-cpaper="${t.id}" ${t.paper ? 'disabled' : ''}>${t.paper ? 'Clock log printed ✓' : '🖨 Print the clock log'}</button></div>` : ''}<div class="st-acts cm-acts">${CMD_ACTS.map(([k, n, why, auth]) => `<button data-cact="${t.id}:${k}" title="${esc(why)}">${n}${auth ? ' 🔑' : ''}</button>`).join('')}</div>`;
   return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${acts}</div>`;
+}
+function cmdCallHtml(t) {
+  const c = t.call,
+    said = c.asked
+      .map(
+        q =>
+          `<p class="small"><b>You:</b> ${esc(CMD_CALL.q.find(x => x[0] === q)[1])}<br><b>Caller:</b> ${esc(q === 'where' ? CMD_CALL.places[t.dev] : CMD_CALL.a[q])}</p>`
+      )
+      .join('');
+  return `<div class="cm-call"><div class="label">THE CALL · ${c.over ? 'the caller has hung up' : `${CMD_CALL.max - c.asked.length} more questions before they hang up`}</div>${said}${
+    c.over
+      ? ''
+      : `<div class="st-acts">${CMD_CALL.q
+          .filter(q => !c.asked.includes(q[0]))
+          .map(([k, n]) => `<button data-cq="${t.id}:${k}">${esc(n)}</button>`)
+          .join('')}</div>`
+  }</div>`;
+}
+function cmdEvacHtml(t) {
+  const ev = t.ev,
+    b = cmdKnown(t);
+  if (ev.phase === 'go') return '<p><b>Alarm sounding.</b> People are leaving by the doors you opened.</p>';
+  if (ev.phase === 'count') {
+    const [who, z] = ev.miss;
+    return `<p><b>Muster count: one missing.</b> ${esc(holder(who))}, last seen in ${esc(CMD_ZONES.find(x => x[0] === z)[1])}. The fire service is at the gate.</p><div class="st-acts cm-ev">${CMD_MISS_ACTS.map(([k, n]) => `<button data-cmiss="${t.id}:${k}">${esc(n)}</button>`).join('')}</div>`;
+  }
+  const why =
+    t.kind === 'threat'
+      ? b
+        ? `The caller said: “${CMD_CALL.places[b]}”`
+        : 'You do not know where the device is.'
+      : CMD_EVAC[t.kind][1];
+  return `<p><b>Evacuation: open the escape doors.</b> ${esc(why)} Send people out by the doors that are safe, then sound the alarm.</p><div class="st-acts cm-ev">${CMD_EXITS.map(([id, n]) => `<button data-cexit="${t.id}:${id}" class="${ev.exits.includes(id) ? 'on' : ''}">${ev.exits.includes(id) ? '✓ ' : ''}${esc(n)}</button>`).join('')}</div><div class="st-acts"><button data-cgo="${t.id}" ${ev.exits.length ? '' : 'disabled'}>🔔 Sound the alarm</button><button data-cback="${t.id}">Back</button></div>`;
 }
 function cmdLogHtml() {
   const L = CM().log;
@@ -247,7 +379,17 @@ function cmdApp() {
 function cmdDraw(force) {
   const sig = [
     cmdMode(),
-    cmdTasks.map(t => t.id + (t.res ? 1 : 0) + (t.auth || '') + (t.paper ? 'p' : '')).join(),
+    cmdTasks
+      .map(
+        t =>
+          t.id +
+          (t.res ? 1 : 0) +
+          (t.auth || '') +
+          (t.paper ? 'p' : '') +
+          JSON.stringify([t.call, t.ev]) +
+          (t.ev?.phase === 'go' ? Math.floor((Date.now() - t.ev.at) / 1000) : '')
+      )
+      .join(),
     JSON.stringify(CM())
   ].join('|');
   if (!force && sig === cmdSig) return;
@@ -256,7 +398,7 @@ function cmdDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear]'
+    '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear],[data-cq],[data-cexit],[data-cgo],[data-cmiss]'
   );
   if (!b || !b.closest('[data-id="cmd"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset,
@@ -277,7 +419,14 @@ document.addEventListener('click', e => {
     if (t) return cmdAuthPick(t, g);
   } else if (d.cback) {
     const t = task(d.cback);
-    if (t) t.auth = null;
+    if (t) t.auth = t.ev = null;
+  } else if (d.cq || d.cexit || d.cmiss) {
+    const [id, k] = (d.cq || d.cexit || d.cmiss).split(':'),
+      t = task(id);
+    if (t) return d.cq ? cmdAsk(t, k) : d.cexit ? cmdExitPick(t, k) : cmdMiss(t, k);
+  } else if (d.cgo) {
+    const t = task(d.cgo);
+    if (t) return cmdGo(t);
   } else if (d.cpaper) {
     const t = task(d.cpaper);
     if (t) return cmdPaper(t);
