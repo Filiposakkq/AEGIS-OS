@@ -12,9 +12,19 @@ const OUT_AF_CTRL = [
   ['rwy', 'Open or closed', ['open', 'closed']],
   ['lights', 'Runway lights', ['off', 'low', 'high']],
   ['arr', 'Arrester cables', ['down', 'up']],
-  ['h1', 'Hangar 1 doors (alert pair)', ['closed', 'open']]
+  ['h1', 'Hangar 1 doors (alert pair)', ['closed', 'open']],
+  ['ready', 'Alert pair readiness', ['ready-5', 'ready-15']]
 ];
-const OUT_AF_START = { use: '09/27', rwy: 'open', lights: 'low', arr: 'down', h1: 'closed' };
+const OUT_AF_START = { use: '09/27', rwy: 'open', lights: 'low', arr: 'down', h1: 'closed', ready: 'ready-5' };
+// alert states Kade can set: [readiness it needs, title, text]. Ready-5: crews strapped in; ready-15: crews in the crew room.
+const OUT_READY = [
+  [
+    'ready-5',
+    'Alert state AMBER',
+    'Kade has raised the alert state. Hold the pairs at ready-5: crews strapped in, engines ready to start.'
+  ],
+  ['ready-15', 'Alert state WHITE', 'A quiet night. Stand the pairs down to ready-15 so the crews can rest.']
+];
 // the two runways and their headings; crosswind on one = wind speed × |sin(wind − heading)|
 const OUT_RWYS = { '09/27': 90, '04/22': 40 };
 // the wind: where it starts, the crosswind limit, and the shifts a wind task brings (direction °, knots)
@@ -65,6 +75,7 @@ const OUT_AF_TASKS = {
       ['rwy', 'open', 'Runway open'],
       ['lights', 'high', 'Lights on HIGH'],
       ['arr', 'down', 'Arrester cables DOWN: a raised cable would catch it on the take-off run'],
+      ['ready', 'ready-5', 'Pairs at ready-5: crews strapped in'],
       ['clear', true, 'Nothing on the runway'],
       ['birds', 0, 'No birds or animals on the runway'],
       ['xwind', true, 'Crosswind on the runway in use under 15 kt']
@@ -93,6 +104,19 @@ const OUT_AF_TASKS = {
     ok: 'Report the runway safe',
     w: 3
   },
+  // after ALERT 1 lands: fuel it, then arm it, never both at once (a spark near fuel vapour)
+  turn: {
+    title: 'ALERT 1 turnaround',
+    text: 'ALERT 1 is on the apron with 20% fuel and no weapons. Refuel it, then re-arm it: never both at once.',
+    need: [
+      ['fuel', 100, 'Fuel 100%'],
+      ['arm', true, 'Weapons loaded'],
+      ['hot', 0, 'Never armed while refuelling']
+    ],
+    ok: 'Report ALERT 1 back on state',
+    w: 0
+  },
+  ready: { title: 'Alert state change', ok: 'Report the alert state set', w: 2 },
   wind: {
     title: 'Wind shift',
     text: 'The wind has swung round and picked up. Put the runway that points closest into the wind in use, and open it.',
@@ -184,7 +208,19 @@ const OUT_GHOST_OPTS = [
   ['cut', 'Cut the link', 'Block it at the relay.'],
   ['log', 'Log it', 'Nothing to do.']
 ];
-const OUT_TASK_W = { fade: 5, ghost: 2 };
+const OUT_TASK_W = { fade: 5, ghost: 2, jam: 3 };
+// jamming: the sub-channels a link can hop between, where the jammer can be (map units, what it turns out to be),
+// and what the task needs
+const OUT_SUBCH = ['A', 'B', 'C', 'D'];
+const OUT_JAM_SITES = [
+  [72, 86, 'a van parked on route 7'],
+  [96, 56, 'a car in the lay-by on the ridge road'],
+  [6, 40, 'a fishing boat off the coast']
+];
+const OUT_JAM_NEED = [
+  ['jamch', 0, 'Link moved off the jammed sub-channel'],
+  ['df', true, 'Direction finder on the jammer: signal 90% or more']
+];
 
 callScript.push(
   {

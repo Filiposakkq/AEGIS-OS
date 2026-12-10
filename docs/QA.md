@@ -149,6 +149,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F91 | — | feature | Site Control had one medal. | Four site medals: Clean Shift (8+ calls, A grade), Caught at the Dock (intruder caught), Load Shed (overload handled right), Front Desk (5+ badge calls on a shift, all right). | added |
 | F92 | — | feature | The airfield had one runway and a painted-on wind. | Crosswind runway: a second runway 04/22, a live wind sock and a "Runway in use" control. Landing and take-off checklists need the crosswind on the runway in use under 15 kt; a wind-shift task brings a wind the current runway cannot take. Clearing a jet past the limit is an infraction. | added |
 | F93 | — | feature | Nothing living ever crossed the airfield. | Wildlife: gulls or deer on runway 09/27 block landings and take-offs. Send the bird patrol (from the fire station): it drives to them, scares them off and leaves via A2. | added |
+| F94 | — | feature | The relay only ever failed; nobody attacked it. | Jamming hunt: noise on MW or SAT drags its quality down. The relay tab shows the link spectrum (tap a clean sub-channel to hop) and a direction finder (turn it until the signal is 90% or more; the map draws the bearing and marks the jammer). Report it once both are done. | added |
+| F95 | — | feature | The alert pair never needed fuel or crews. | Fuel and readiness: a good landing leaves ALERT 1 on the apron at 20% fuel with no weapons; refuel, then re-arm, never both at once. Kade changes the alert state (ready-5 / ready-15); scrambles need ready-5. | added |
+| F96 | — | fix | With the jamming panel open, the North Relay map collapsed to a sliver on PC. | The Outstations left column scrolls and its parts keep their size. | fixed |
 
 ## Story answers
 
