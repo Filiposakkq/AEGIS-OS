@@ -10,10 +10,16 @@ let incNow = null, // { id, kind, title, at, end, legs: [{ app, name, ask, task?
 const incOn = (q, st) => qualMode(q) === 'live' && st().on;
 const incLive = () => incNow && !incNow.over;
 
-// start a linked incident from its legs; legs whose station is not on duty are dropped
-function incStart(kind, legs) {
+// start a linked incident from its legs; legs whose station is not on duty are dropped.
+// keep: a story incident saved before a reload (incKeep): its id, times and settled legs come back, quietly
+function incStart(kind, legs, keep) {
   legs = legs.filter(Boolean);
   const d = INC_KINDS[kind];
+  if (keep) {
+    const old = app => keep.legs.find(l => l.app === app);
+    legs = legs.filter(l => old(l.app)).map(l => ({ ...l, ...old(l.app) }));
+    return legs.length ? (incNow = { ...keep, title: d.title, legs, over: false }) : null;
+  }
   // a story incident (js/acts.js) takes the board from a random one, which is dropped, not graded
   if (d.story && incLive() && !INC_KINDS[incNow.kind].story) incNow = null;
   if (incLive() || legs.length < 2) return null;
@@ -118,6 +124,7 @@ function incDraw() {
     sig = n ? n.id + n.over + n.legs.map(l => [l.res, l.ask, l.ans]).join() : '';
   if (sig === incSig) return;
   incSig = sig;
+  incKeep();
   for (const id of INC_APPS) if (windows.get(id)) refreshApp(id);
 }
 document.addEventListener('click', e => {
@@ -223,58 +230,75 @@ const incClean = k => !!progress.incs?.some(i => i.kind === k && i.legs.every(l 
 
 // ---------- the story's incidents (js/acts.js) ----------
 // Act 2, the blackout: Site Control restores power, Air Watch keeps the watch on UPS, the Access Log shows who used Hall C
-function incBlackout() {
+function incBlackout(keep) {
   const A = INC_KINDS.blackout.ask;
-  return incStart('blackout', [
-    incOn('site', ST) && {
-      app: 'site',
-      name: 'Site power',
-      ask: A.site,
-      check: () => (mainsOff ? null : !!progress.mainsFixed) // the electricians restoring it is not you
-    },
-    incOn('air', RD) && {
-      app: 'radar',
-      name: 'Air Watch',
-      ask: A.radar,
-      bad: RD().bad,
-      check: l => (mainsOff ? null : RD().on && RD().bad === l.bad)
-    },
-    { app: 'accesslog', name: 'Access Log', ask: A.who, check: () => (ACT().who ? true : null) }
-  ]);
+  return incStart(
+    'blackout',
+    [
+      incOn('site', ST) && {
+        app: 'site',
+        name: 'Site power',
+        ask: A.site,
+        check: () => (mainsOff ? null : !!progress.mainsFixed) // the electricians restoring it is not you
+      },
+      incOn('air', RD) && {
+        app: 'radar',
+        name: 'Air Watch',
+        ask: A.radar,
+        bad: RD().bad,
+        check: l => (mainsOff ? null : RD().on && RD().bad === l.bad)
+      },
+      { app: 'accesslog', name: 'Access Log', ask: A.who, check: () => (ACT().who ? true : null) }
+    ],
+    keep
+  );
 }
 // Act 3, the relay: Outstations traces the unlisted line, Site Control shuts Hall C where it lands, Air Watch keeps watch
-function incCh03() {
+function incCh03(keep) {
   const A = INC_KINDS.ch03.ask;
-  return incStart('ch03', [
-    { app: 'out', name: 'North Relay', ask: A.out, check: () => (ACT().trace ? true : null) },
-    incOn('site', ST) && { app: 'site', name: 'Hall C', ask: A.site, check: () => (ST().locks['D-05'] ? true : null) },
-    incOn('air', RD) && {
-      app: 'radar',
-      name: 'Air Watch',
-      ask: A.radar,
-      bad: RD().bad,
-      check: l => (ACT().trace ? RD().on && RD().bad === l.bad : null)
-    }
-  ]);
+  return incStart(
+    'ch03',
+    [
+      { app: 'out', name: 'North Relay', ask: A.out, check: () => (ACT().trace ? true : null) },
+      incOn('site', ST) && {
+        app: 'site',
+        name: 'Hall C',
+        ask: A.site,
+        check: () => (ST().locks['D-05'] ? true : null)
+      },
+      incOn('air', RD) && {
+        app: 'radar',
+        name: 'Air Watch',
+        ask: A.radar,
+        bad: RD().bad,
+        check: l => (ACT().trace ? RD().on && RD().bad === l.bad : null)
+      }
+    ],
+    keep
+  );
 }
 // Final act, the switch-off: every station has a part; most settle when room 4-11 goes dark, KESTREL at module C
-function incFinal() {
+function incFinal(keep) {
   const A = INC_KINDS.final.ask,
     x = ACT(),
     dark = f => () => (x.t0 ? f() : null);
-  const n = incStart('final', [
-    incOn('site', ST) && { app: 'site', name: 'Site Control', ask: A.site, check: dark(() => ST().on) },
-    incOn('air', RD) && {
-      app: 'radar',
-      name: 'Air Watch',
-      ask: A.radar,
-      bad: RD().bad,
-      check: l => (x.t0 ? RD().on && RD().bad === l.bad : null)
-    },
-    incOn('out', OT) && { app: 'out', name: 'North Relay', ask: A.out, check: dark(() => OT().on) },
-    incOn('cmd', CM) && { app: 'cmd', name: 'Site Command', ask: A.cmd, check: dark(() => !CM().evac && !CM().lock) },
-    incOn('kes', KS) && { app: 'kes', name: 'KESTREL', ask: A.kes, check: () => (x.dive ? x.dive === 'held' : null) }
-  ]);
+  const n = incStart(
+    'final',
+    [
+      incOn('site', ST) && { app: 'site', name: 'Site Control', ask: A.site, check: dark(() => ST().on) },
+      incOn('air', RD) && {
+        app: 'radar',
+        name: 'Air Watch',
+        ask: A.radar,
+        bad: RD().bad,
+        check: l => (x.t0 ? RD().on && RD().bad === l.bad : null)
+      },
+      incOn('out', OT) && { app: 'out', name: 'North Relay', ask: A.out, check: dark(() => OT().on) },
+      incOn('cmd', CM) && { app: 'cmd', name: 'Site Command', ask: A.cmd, check: dark(() => !CM().evac && !CM().lock) },
+      incOn('kes', KS) && { app: 'kes', name: 'KESTREL', ask: A.kes, check: () => (x.dive ? x.dive === 'held' : null) }
+    ],
+    keep
+  );
   if (n) n.dark = x.off; // the board counts down to it
   return n;
 }
@@ -293,3 +317,21 @@ function incLogHtml() {
       : '<p class="muted">No incidents yet. One opens when an event lands on two or more stations on duty.</p>'
   }`;
 }
+
+// ---------- a story incident survives a reload: its checks read saved state, so only the board itself is kept ----------
+const INC_BUILD = { blackout: incBlackout, ch03: incCh03, final: incFinal };
+function incKeep() {
+  const n = incNow,
+    k =
+      n && !n.over && INC_BUILD[n.kind]
+        ? { ...n, legs: n.legs.map(({ app, res, late, bad }) => ({ app, res, late, bad })) }
+        : null;
+  if (k || progress.incKeep) ((progress.incKeep = k), save());
+}
+addEventListener('load', () => {
+  const k = progress.incKeep,
+    x = ACT();
+  // mains are not saved: a reload in the Act 2 blackout keeps feeder QA-3 tripped until you restore it
+  if (x.bo && !x.boOk && progress.mainsFixed === false) mainsLoss('Mains still lost: feeder QA-3 is tripped');
+  if (k && !incNow && INC_BUILD[k.kind]) (INC_BUILD[k.kind](k), incDraw());
+});

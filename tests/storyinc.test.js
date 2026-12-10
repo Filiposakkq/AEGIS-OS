@@ -41,6 +41,23 @@ const { chromium } = require('playwright');
     'Act 2: the blackout opens a story incident that takes the board from a random one'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-blackout.png' });
+  // a reload mid-incident: the board comes back with the same id, and the mains are still lost
+  const id = await p.evaluate(() => (save(), incNow.id));
+  await p.reload();
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => (document.querySelector('#lockscreen').style.display = 'none'));
+  ok(
+    await p.evaluate(
+      id =>
+        incNow?.id === id &&
+        incNow.kind === 'blackout' &&
+        incNow.legs.length === 3 &&
+        incNow.legs.every(l => l.res === null) &&
+        !!mainsOff,
+      id
+    ),
+    'J1: after a reload the blackout incident is still on the board, and the mains are still lost'
+  );
   ok(
     await p.evaluate(() => {
       progress.mainsFixed = true;
