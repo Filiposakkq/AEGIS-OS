@@ -219,3 +219,18 @@ function incBlackout() {
     { app: 'accesslog', name: 'Access Log', ask: A.who, check: () => (ACT().who ? true : null) }
   ]);
 }
+// Act 3, the relay: Outstations traces the unlisted line, Site Control shuts Hall C where it lands, Air Watch keeps watch
+function incCh03() {
+  const A = INC_KINDS.ch03.ask;
+  return incStart('ch03', [
+    { app: 'out', name: 'North Relay', ask: A.out, check: () => (ACT().trace ? true : null) },
+    incOn('site', ST) && { app: 'site', name: 'Hall C', ask: A.site, check: () => (ST().locks['D-05'] ? true : null) },
+    incOn('air', RD) && {
+      app: 'radar',
+      name: 'Air Watch',
+      ask: A.radar,
+      bad: RD().bad,
+      check: l => (ACT().trace ? RD().on && RD().bad === l.bad : null)
+    }
+  ]);
+}

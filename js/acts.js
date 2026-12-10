@@ -325,6 +325,9 @@ every(() => {
       save();
     }
   }
+  // Act 3: the unlisted line shows on the route table; tracing it is an incident (js/incident.js)
+  if (a.id === 'relay' && actStep(a) === 2 && OT().on && qualMode('out') === 'live' && !x.ch03 && incCh03())
+    ((x.ch03 = now), save());
   if (a.id === 'blackout' && x.bo && !x.boOk && progress.mainsFixed && !mainsOff) ((x.boOk = true), save());
   if (a.id === 'final' && x.off && now >= x.off && !x.t0) {
     x.t0 = now;

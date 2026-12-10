@@ -53,6 +53,40 @@ const { chromium } = require('playwright');
     }),
     'G1 on the switchboard settles the power and the watch; naming who used Hall C closes it'
   );
+  // Act 3: the unlisted relay line, once the field trip is done
+  await p.evaluate(() => {
+    ACT().done.blackout = true;
+    progress.open = sealed.slice(0, 3).map(s => s.id);
+    progress.rank = 3;
+    Q('out').done = true;
+    OT().on = true;
+    TRIP().seen = ['a', 'b', 'c'];
+  });
+  await p.waitForTimeout(1500);
+  ok(
+    await p.evaluate(() => incNow?.kind === 'ch03' && incNow.legs.map(l => l.app).join() === 'out,site,radar'),
+    'Act 3: the unlisted line opens a story incident on Outstations, Site Control and Air Watch'
+  );
+  ok(
+    await p.evaluate(() => {
+      siteLock('D-05', true);
+      incTick();
+      const hall = incNow.legs[1].res === true;
+      openApp('out');
+      outTab = 'relay';
+      refreshApp('out');
+      document.querySelector('.window[data-id="out"] [data-acttrace]')?.click();
+      incTick();
+      return (
+        hall &&
+        ACT().trace &&
+        !!incNow.over &&
+        progress.incs[0].kind === 'ch03' &&
+        progress.incs[0].legs.every(l => l.res)
+      );
+    }),
+    'locking Hall C and tracing the line close it'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

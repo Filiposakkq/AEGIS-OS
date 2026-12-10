@@ -184,6 +184,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F126 | — | minor | On PC the stations put their tabs in the side list, so the G1 sweep only checked the first tab of each station there. | The sweep also clicks the side-list tabs, counts the screens it checked (101 per size) and fails below 60; a passing slide-in animation is only flagged if still overflowing 400 ms later. | fixed |
 | F127 | — | feature | Nothing checked that saves from before Batches C–F still load. | tests/saves.test.js with two saves made on the builds before Batch C and before Batch F (tests/saves): every station stays issued, every tab opens, a storm links the stations and earns its medal, and the save survives closing and reopening. Both pass on PC and phone. | added |
 | F128 | — | feature | The Act 2 blackout hit Site Control alone; the other stations and the Access Log step were not part of it. | Story incident Blackout: Site power (G1 onto the switchboard yourself), Air Watch (no missed calls on UPS) and the Access Log (who used Hall C in the dark) on one board. A story incident takes the board from a random one. | added |
+| F129 | — | feature | Tracing the unlisted relay line in Act 3 involved Outstations alone. | Story incident Channel 03 on the relay: Outstations traces the line, Site Control locks Hall C (D-05) where it lands, Air Watch keeps the watch with no missed calls. | added |
+| F130 | — | minor | tests/kes.test.js failed in the evening: a time-of-day medal card (Night Owl) was already up, so the rank card queued behind it. | The test closes any open card before promoting. | fixed |
 
 ## Story answers
 

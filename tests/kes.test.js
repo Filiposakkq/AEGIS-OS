@@ -325,6 +325,9 @@ const { chromium } = require('playwright');
       const need = rankNeed(3)
         .map(([t]) => t)
         .join();
+      // a card already up (a time-of-day medal such as Night Owl) goes first: close it
+      for (let i = 0; i < 5 && document.querySelector('#promo'); i++)
+        document.querySelector('[data-promo="ok"]').click();
       promote('rank', 2);
       const card = document.querySelector('#promo .pr-name')?.textContent,
         passes = getComputedStyle(document.querySelector('#promo')).pointerEvents === 'none';
