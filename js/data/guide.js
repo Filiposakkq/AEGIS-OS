@@ -962,7 +962,8 @@ const guideHow = {
       'Opening it takes the station (or press Take the station after a hand-over). Alarms arrive even when the window is closed and flash on the plan. Each alarm offers five actions; one is right.',
       'Held-open door: close and secure. Two people on one swipe: report to Security. Hot air inlet: raise airflow. Dead camera: send a technician. Scheduled tests and short power dips: log them.',
       'Plan: dots are people. Tap a door to lock or release it. Never lock an escape route (D-01, D-02, D-06). Tap a camera ◉ to check its clock.',
-      'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day.'
+      'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day. If G1 overloads, open breakers in the shedding order until it is under its limit.',
+      "Badges: check each request against the staff roster and today's visitor bookings. Issue it only if every line matches."
     ],
     'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction. A selected door has "Badge in with your card": the reader says why it refuses you. If the mains fail, Power & air shows how to start G1 and put it on the board.'
   ],
