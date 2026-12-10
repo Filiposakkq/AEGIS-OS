@@ -163,35 +163,73 @@ const reinvQs = [
     id: 'r-inf',
     q: 'How many security infractions are on your record?',
     num: true,
-    truth: () => (progress.infractions || []).length
+    truth: () => (progress.infractions || []).length,
+    rec: () => {
+      const l = progress.infractions || [];
+      return l.length
+        ? `${l.length} on file. Latest: ${l
+            .slice(0, 3)
+            .map(x => x.what)
+            .join('; ')}.`
+        : 'None on file.';
+    }
   },
   {
     id: 'r-contact',
     q: 'Have you had contact with any person or entity not in the K-17 directory?',
     truth: () =>
       (progress.calls || []).some(c => c.who === 'op478' && c.st !== 'missed' && c.st !== 'declined') ||
-      (progress.contacts || []).length > 0
+      (progress.contacts || []).length > 0,
+    rec: () => {
+      const op = (progress.calls || []).filter(
+          c => c.who === 'op478' && c.st !== 'missed' && c.st !== 'declined'
+        ).length,
+        c = (progress.contacts || []).length;
+      return op || c
+        ? `${op ? `You answered ${op} call${op > 1 ? 's' : ''} from op-47-8 (not in the directory). ` : ''}${c ? `${c} contact report${c > 1 ? 's' : ''} on file.` : ''}`
+        : 'No calls answered from outside the directory, and no contact reports.';
+    }
   },
   {
     id: 'r-paper',
     q: 'Have you left classified material outside an approved container?',
-    truth: () => (progress.infractions || []).some(x => /paper|container|Spot check/i.test(x.what))
+    truth: () => (progress.infractions || []).some(x => /paper|container|Spot check/i.test(x.what)),
+    rec: () => {
+      const l = (progress.infractions || []).filter(x => /paper|container|Spot check/i.test(x.what));
+      return l.length ? `Yes: ${l[0].what}.` : 'Nothing like that on file.';
+    }
   },
   {
     id: 'r-reads',
     q: 'How many compartments do you hold, not counting SI and TK?',
     num: true,
-    truth: () => (progress.briefed || []).length
+    truth: () => (progress.briefed || []).length,
+    rec: () => {
+      const b = progress.briefed || [];
+      return b.length ? `Read in to ${b.length}: ${b.join(', ')}.` : 'None yet beyond SI and TK.';
+    }
   },
   {
     id: 'r-copy',
     q: 'Have you copied or captured classified information from a screen?',
-    truth: () => (progress.access || []).some(e => e.u === 'me' && (e.a === 'COPY' || e.a === 'CAPTURE'))
+    truth: () => (progress.access || []).some(e => e.u === 'me' && (e.a === 'COPY' || e.a === 'CAPTURE')),
+    rec: () => {
+      const n = a => (progress.access || []).filter(e => e.u === 'me' && e.a === a).length,
+        c = n('COPY'),
+        s = n('CAPTURE');
+      return c || s
+        ? `The Access Log shows ${c ? `${c} cop${c > 1 ? 'ies' : 'y'} of classified text` : ''}${c && s ? ' and ' : ''}${s ? `${s} screen capture${s > 1 ? 's' : ''}` : ''}. Copying text from a record (or the screenshot key) counts.`
+        : 'No copies or screen captures in your Access Log.';
+    }
   },
   {
     id: 'r-night',
     q: 'Have you worked outside normal duty hours during this posting?',
-    truth: () => !!progress.nightSeen
+    truth: () => !!progress.nightSeen,
+    rec: () =>
+      progress.nightSeen
+        ? 'Yes: the workstation logged you on during the night shift (your local clock, 22:00 to 06:00).'
+        : 'No: every session so far was in the duty day.'
   }
 ];
 

@@ -139,16 +139,31 @@ function reinvHtml() {
   const r = progress.reinv;
   if (!reinvDue())
     return `<p class="muted small">Periodic reinvestigation is current. The next form is due at ${reinvState().slice(-6)}.${r.filed ? (r.wrong.length ? ` <span class="red">Last form: ${r.wrong.length} answer${r.wrong.length > 1 ? 's' : ''} did not match your audit trail.</span>` : ' <span class="green">Last form: favourably adjudicated.</span>') : ''}</p>`;
-  return `<form class="reinv-form"><p>Periodic reinvestigation. Answer from memory; every answer is checked against your audit trail. A false statement is an infraction.</p>${reinvQs
-    .map(
-      q =>
-        `<label><span>${esc(q.q)}</span>${q.num ? `<input type="number" min="0" name="${q.id}" required>` : `<select name="${q.id}" required><option value="">Choose…</option><option value="1">Yes</option><option value="0">No</option></select>`}</label>`
-    )
+  const ret = r.ret || [],
+    d = r.draft || {};
+  return `<form class="reinv-form"><p>Periodic reinvestigation. Answer truthfully: each answer is checked against your audit trail. Not sure? <b>Check my record</b> under a question shows what the file says.${ret.length ? '' : ' If an answer does not match, the form comes back to you once to amend.'}</p>${ret.length ? `<p class="red">Returned by the Security Office: ${ret.length} answer${ret.length > 1 ? 's do' : ' does'} not match your audit trail (marked). Amend and sign again. Signing a false answer a second time is an infraction.</p>` : ''}${reinvQs
+    .map(q => {
+      const v = d[q.id] ?? '',
+        bad = ret.includes(q.id);
+      return `<label class="${bad ? 'bad' : ''}"><span>${esc(q.q)}</span>${q.num ? `<input type="number" min="0" name="${q.id}" value="${esc(v)}" required>` : `<select name="${q.id}" required><option value="">Choose…</option><option value="1"${v === '1' ? ' selected' : ''}>Yes</option><option value="0"${v === '0' ? ' selected' : ''}>No</option></select>`}</label><details class="reinv-rec"${bad ? ' open' : ''}><summary>Check my record</summary><p>${esc(q.rec())}</p></details>`;
+    })
     .join('')}<button class="action">Sign and submit</button></form>`;
 }
 function reinvSubmit(f) {
   const v = Object.fromEntries(new FormData(f)),
     wrong = reinvQs.filter(q => (q.num ? +v[q.id] !== q.truth() : (v[q.id] === '1') !== !!q.truth())).map(q => q.id);
+  // the first time, a mismatch only sends the form back; signing a false answer again is the infraction
+  if (wrong.length && !progress.reinv.ret?.length) {
+    progress.reinv = { ...progress.reinv, ret: wrong, draft: v };
+    logAccess('REINV', 'Form returned to amend', { src: 'SECURITY OFFICE' });
+    pushAlert(
+      'SECURITY OFFICE',
+      `Your reinvestigation form came back: ${wrong.length} answer${wrong.length > 1 ? 's' : ''} to amend.`
+    );
+    save();
+    return refreshApp('security');
+  }
+  const amended = !!progress.reinv.ret?.length;
   progress.reinv = { at: Date.now(), wrong, filed: true };
   reinvWarned = false;
   if (wrong.length) {
@@ -159,7 +174,7 @@ function reinvSubmit(f) {
     storyEvent('infraction:' + progress.infractions.length);
   } else {
     logAccess('REINV', 'Favourably adjudicated', { src: 'SECURITY OFFICE' });
-    toast('REINVESTIGATION: FAVOURABLY ADJUDICATED');
+    toast(amended ? 'REINVESTIGATION: AMENDED, FAVOURABLY ADJUDICATED' : 'REINVESTIGATION: FAVOURABLY ADJUDICATED');
   }
   save();
   refreshApp('security');

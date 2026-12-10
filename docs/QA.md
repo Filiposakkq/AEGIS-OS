@@ -111,6 +111,7 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F53 | — | feature | Air Watch had one kind of threat. | Emergency squawks 7700 (talk it down), 7600 (log), 7500 (report); jammers and a range-photographing light aircraft (report); multi-turn radio talks. | added |
 | F54 | — | feature | No weather or after-action on the radar. | Storm cells (hide tracks, more clutter, ground the pair over VANTA-3); graded end-of-watch report on hand-over. | added |
 | F55 | — | feature | Flat scope. | Sweep afterglow, longer trails, glow, spin-up on taking the watch, two jets that roll before take-off, scramble and visual-ID cards, height side view. | added |
+| F56 | 1 | major | Reinvestigation gave an infraction for answers the player could not know (a logged copy, local-clock night hours, the exact infraction count) and never said which was wrong. | "Check my record" under each question; a mismatch sends the form back once, marked, with no infraction; only signing a false answer again is an infraction. | fixed |
 
 ## Story answers
 
