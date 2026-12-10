@@ -4,6 +4,37 @@
 // watchfloor. Section B feeds the rest. The generator test opens the incomers: the UPS carries the critical
 // bus, the rest goes dark, G1 starts, takes the load, and mains come back. Breakers Q1–Q5 are yours.
 
+// ---------- G1 derated (a live alarm): shed feeders in order until its load is under the limit ----------
+const siteDerate = () => siteAlarms.find(a => a.kind === 'derate' && !a.res);
+const siteG1Load = () => SITE_FEEDS.filter(f => !ST().brk[f[0]]).reduce((a, f) => a + f[1], SITE_UNLISTED[1]);
+function siteDerateTick(t) {
+  const a = siteDerate();
+  if (!a) return;
+  const vital = SITE_VITAL.some(n => ST().brk[n]),
+    arch = ST().brk['Archive vault'];
+  if (siteG1Load() <= SITE_DERATE.cap)
+    siteDerateEnd(
+      a,
+      !vital && !arch,
+      vital
+        ? 'shed a vital feeder'
+        : arch
+          ? 'shed the archive vault when offices and intake were enough'
+          : 'load shed, G1 held until mains came back'
+    );
+  else if (t - a.born > SITE_DERATE.ms)
+    siteDerateEnd(a, false, 'G1 tripped on overload; UPS-1 carried the critical bus');
+}
+function siteDerateEnd(a, ok, note) {
+  a.res = { act: 'shed', ok };
+  ST()[ok ? 'ok' : 'bad']++;
+  siteLog(`${a.id} ${a.title}: ${note}`, ok, 'G1');
+  logAccess('SITE', `${a.id} ${ok ? 'LOAD SHED' : 'G1 FAULT'}`, { src: 'SITE CONTROL', ...(ok ? {} : { flag: note }) });
+  toast(ok ? 'G1 HELD · MAINS BACK · CLOSE THE BREAKERS YOU OPENED' : note.toUpperCase());
+  save();
+  checkRank();
+  siteDraw(true);
+}
 // live readings: mains, UPS battery, the generator panel, the site meter
 function sitePw(t = Date.now()) {
   const ph = siteGenPhase(t),
@@ -29,6 +60,9 @@ function sitePw(t = Date.now()) {
     meter: (ph === 'ups' ? 0 : load) + ' kW',
     listed
   };
+  const dr = siteDerate();
+  if (dr)
+    o.lim = `${siteG1Load()} of ${SITE_DERATE.cap} kW · ${Math.max(0, Math.ceil((dr.born + SITE_DERATE.ms - t) / 1000))} s`;
   if (mainsOff) {
     // the Act 2 blackout (js/world.js): no mains, UPS-1 draining, G1 started by hand
     const b = (t - mainsOff) / 1000,
@@ -128,10 +162,11 @@ function sitePowerHtml() {
       c = Math.round((z[1] + (z[2] - f) / 8) * 10) / 10;
     return `<tr><th>${esc(z[0])}</th><td class="${c > 24 ? 'bad' : ''}">${c} °C</td><td><span class="sp-fan" style="--s:${(4 - f / 30).toFixed(2)}s">✣</span> ${f}%</td><td><button data-sair="${esc(z[0])}" data-d="-10">−</button> <button data-sair="${esc(z[0])}" data-d="10">+</button></td></tr>`;
   });
-  return `<div class="st-pane">${blackoutHtml()}<h3>Power <small class="muted">${mainsOff ? 'MAINS LOST: on UPS-1' : src}</small></h3>${sitePowerSvg()}
+  const dr = siteDerate();
+  return `<div class="st-pane">${blackoutHtml()}${dr ? `<div class="st-alarm bo"><div class="label">${dr.id} · G1 LOAD <span data-pw="lim">${pw.lim}</span></div><b>Shed load until G1 is under ${SITE_DERATE.cap} kW</b><p>Shedding order: ${SITE_DERATE.order.join(', then ')}. Open only as many as you need, and never a vital feeder (Q1, Q2).</p></div>` : ''}<h3>Power <small class="muted">${mainsOff ? 'MAINS LOST: on UPS-1' : src}</small></h3>${sitePowerSvg()}
  <p class="muted small">Feeders ${pw.listed} kW · site meter ${meter} kW${stage() < 2 ? ` · <b>${meter - pw.listed} kW not on any feeder</b>` : ''}</p>
- <div class="toolbar"><button data-sgen ${ph ? 'disabled' : ''}>${ph ? 'Test running…' : 'Run generator test'}</button><span class="${due ? 'bad' : 'muted'}">${due ? 'Test due today' : 'Tested today'}</span></div>
- ${ph ? `<ol class="sp-steps"><li class="${ph === 'ups' ? 'now' : 'done'}">QA and QB open: UPS-1 carries the critical bus, section B goes dark</li><li class="${ph === 'gen' ? 'now' : ph === 'back' ? 'done' : ''}">G1 starts and QG closes: the generator takes the load</li><li class="${ph === 'back' ? 'now' : ''}">Mains back: QG opens, G1 cools down</li></ol>` : ''}
+ <div class="toolbar"><button data-sgen ${ph ? 'disabled' : ''}>${ph ? (siteGen ? 'Test running…' : 'On generator') : 'Run generator test'}</button><span class="${due ? 'bad' : 'muted'}">${due ? 'Test due today' : 'Tested today'}</span></div>
+ ${siteGen ? `<ol class="sp-steps"><li class="${ph === 'ups' ? 'now' : 'done'}">QA and QB open: UPS-1 carries the critical bus, section B goes dark</li><li class="${ph === 'gen' ? 'now' : ph === 'back' ? 'done' : ''}">G1 starts and QG closes: the generator takes the load</li><li class="${ph === 'back' ? 'now' : ''}">Mains back: QG opens, G1 cools down</li></ol>` : ''}
  <h3>Air</h3><table class="st-table"><tr><th>Zone</th><th>Temp</th><th>Airflow</th><th></th></tr>${air.join('')}</table>${sl4Known() ? '<p class="muted small">Sublevel 4 heat load: 38 kW, the same as a full compute rack. The drawings show an empty void.</p>' : ''}</div>`;
 }
 function sitePowerLive(w) {

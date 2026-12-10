@@ -35,6 +35,15 @@ const SITE_ALARMS = {
     () => 'Motion in the Intake Bay from the loading dock. No badge was read at the dock.',
     'report',
     3
+  ],
+  // live station only: both incomers down and G1 short of a cylinder bank; shed load on the Power page
+  derate: [
+    'Power',
+    'Generator overloaded',
+    () =>
+      `Both incomers lost. G1 is carrying the site but can give only ${SITE_DERATE.cap} kW. Open breakers on the Power page to bring its load under that, in the shedding order.`,
+    'shed',
+    3
   ]
 };
 const SITE_PLACES = {
@@ -51,8 +60,11 @@ const SITE_PLACES = {
   dip: ['Feeder A', 'Feeder B'],
   drill: ['D-06 Intake bay'],
   sl4: ['D-10'],
-  intruder: ['Intake bay, loading dock']
+  intruder: ['Intake bay, loading dock'],
+  derate: ['G1 generator']
 };
+// G1 derated: its limit, how long it holds an overload, and which feeders go first (shedding order)
+const SITE_DERATE = { cap: 420, ms: 45000, order: ['Offices', 'Intake bay', 'Archive vault'] };
 // The intruder heads for one of these rooms, the other if refused; Security takes this long to get there after your call
 const SITE_INTRUDER = { targets: ['ARCHIVE', 'HALL C'], guards: 20000, inside: 25000 };
 // Footage before a door alarm: frames, seconds apart, from the camera on that door
@@ -173,6 +185,17 @@ const SITE_STAFF = [
   ['ward', ['INTAKE BAY', 'LOBBY']],
   ['fenn', ['HALL C', 'LOBBY']]
 ];
+// Badge desk (live station): rooms a temporary badge can open, today's booked visitors
+// [name, host, room, hours], and names on no list
+const SITE_BADGE_ROOMS = ['WATCHFLOOR', 'ARCHIVE', 'NORTH ANNEX', 'SECURITY OFFICE', 'INTAKE BAY', 'HALL C'];
+const SITE_VISITORS = [
+  ['Dr. A. Lenk (cooling vendor)', 'rusk', 'HALL C', '10:00–12:00'],
+  ['M. Okafor (fire inspector)', 'quill', 'INTAKE BAY', '13:00–15:00'],
+  ['S. Brandt (records auditor)', 'orlov', 'ARCHIVE', '09:00–11:00'],
+  ['T. Ivers (air handling)', 'fenn', 'HALL C', '14:00–17:00'],
+  ['J. Halloran (courier)', 'ward', 'INTAKE BAY', '08:00–18:00']
+];
+const SITE_BADGE_FAKES = ['K. Marsh (contractor)', 'P. Dunne (IT support)', 'L. Varo (cleaning)'];
 // Sublevel 4, from stage 2: someone with no badge walks stairwell → room 4-11 → back, now and then.
 const SITE_GHOST_EVERY = [180, 360]; // seconds between walks
 // Power one-line diagram: feeders you can switch, and the ones you must not

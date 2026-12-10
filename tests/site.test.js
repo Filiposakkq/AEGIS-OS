@@ -243,6 +243,58 @@ const { chromium } = require('playwright');
     lost = await intruder(false, false);
   ok(caught[0] && caught[1] && caught[2], 'intruder: called in, doors locked ahead, caught');
   ok(lost[0] && !lost[1] && lost[2], 'intruder: left alone, they reach a room');
+  // G1 derated: shed offices and intake and it holds; shed the archive and it is a wrong call; do nothing and it trips
+  const derate = open =>
+    p.evaluate(open => {
+      ST().brk = {};
+      const a = siteSpawn('derate');
+      siteTab = 'power';
+      siteDraw(true);
+      const box = !!windows.get('site').querySelector('[data-pw="lim"]');
+      for (const n of open) siteBreaker(n);
+      let t = Date.now();
+      for (let i = 0; i < 60 && !a.res; i++) siteTick((t += 1000));
+      ST().brk = {};
+      siteTab = 'plan';
+      return [box, !!a.res, a.res?.ok, siteGenPhase()];
+    }, open);
+  const dOk = await derate(['Offices', 'Intake bay']),
+    dArch = await derate(['Archive vault', 'Offices']),
+    dTrip = await derate([]);
+  ok(dOk[0] && dOk[1] && dOk[2] && dOk[3] === '', 'derate: shed offices and intake, G1 holds, mains back');
+  ok(dArch[1] && !dArch[2], 'derate: shedding the archive vault is wrong');
+  ok(dTrip[1] && !dTrip[2], 'derate: nothing shed, G1 trips');
+  // badge desk: the request matches the lists or it does not; the tab shows both
+  ok(
+    await p.evaluate(() => {
+      siteTab = 'badge';
+      siteBadges.length = 0;
+      const good = [],
+        k0 = ST().ok,
+        b0 = ST().bad;
+      for (let i = 0; i < 12; i++) {
+        const b = siteBadgeMake(),
+          v = SITE_VISITORS.find(x => x[0] === b.name),
+          st = SITE_STAFF.find(([w]) => holder(w) === b.name),
+          match =
+            b.kind === 'Temporary badge'
+              ? st[1].includes(b.room)
+              : !!v && holder(v[1]) === b.host && v[2] === b.room && v[3] === b.hours;
+        good.push(match === b.ok);
+      }
+      siteDraw(true);
+      const w = windows.get('site'),
+        n = w.querySelectorAll('[data-sbadge]').length,
+        b = siteBadges.find(x => !x.res);
+      w.querySelector(`[data-sbadge="${b.id}"][data-yes="${b.ok ? 1 : ''}"]`).click();
+      const c = siteBadges.find(x => !x.res && !x.ok);
+      if (c) w.querySelector(`[data-sbadge="${c.id}"][data-yes="1"]`).click();
+      siteBadges.length = 0;
+      siteTab = 'plan';
+      return good.every(Boolean) && n === 24 && ST().ok === k0 + 1 && ST().bad === b0 + (c ? 1 : 0);
+    }),
+    'badge desk: requests check against roster and bookings, graded'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

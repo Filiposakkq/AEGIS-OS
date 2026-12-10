@@ -27,6 +27,8 @@ let siteAlarms = [],
   siteIntr = null, // someone in through the loading dock with a cloned badge
   siteClipI = 0, // the footage frame you are looking at
   siteGhostNext = 0,
+  siteBadges = [], // the front desk: temporary badges and visitor passes waiting for you
+  siteBadgeNext = 0,
   siteSig = '';
 const ST = () => progress.site;
 const siteMode = () => qualMode('site');
@@ -70,7 +72,9 @@ function siteSpawn(kind) {
 function sitePickKind() {
   const mix = Object.entries(SITE_ALARMS).filter(
     ([k]) =>
-      (k !== 'sl4' || (sl4Known() && siteIssued())) && (k !== 'intruder' || (siteIssued() && !siteIntr && !siteGhost))
+      (k !== 'sl4' || (sl4Known() && siteIssued())) &&
+      (k !== 'intruder' || (siteIssued() && !siteIntr && !siteGhost)) &&
+      (k !== 'derate' || (siteIssued() && !mainsOff && !siteGen && !siteDerate()))
   );
   let n = Math.random() * mix.reduce((s, [, v]) => s + v[4], 0);
   for (const [k, v] of mix) if ((n -= v[4]) < 0) return k;
@@ -213,6 +217,7 @@ function siteOverride(what) {
   storyEvent('site:override');
 }
 function siteGenPhase(t = Date.now()) {
+  if (siteDerate()) return 'gen'; // both incomers lost: G1 alone
   const s = t - siteGen;
   return !siteGen || s > SITE_GEN_MS ? '' : s < 4000 ? 'ups' : s < 14000 ? 'gen' : 'back';
 }
@@ -260,6 +265,11 @@ function siteTick(t = Date.now()) {
     if (siteNext) siteSpawn(sitePickKind());
     siteNext = t + (siteMode() === 'sim' ? rnd(10, 16) : rnd(35, 70)) * 1000;
   }
+  if (siteIssued() && t > siteBadgeNext && siteBadges.filter(b => !b.res).length < 2) {
+    if (siteBadgeNext) siteBadgeMake();
+    siteBadgeNext = t + rnd(60, 120) * 1000;
+  }
+  siteDerateTick(t);
   sitePeopleTick(t);
   siteGhostTick(t);
   siteIntrTick(t);
@@ -351,7 +361,7 @@ function siteAlarmCards() {
     ? open
         .map(
           a =>
-            `<div class="st-alarm"><div class="label">${a.id} · ${esc(a.sys.toUpperCase())} · ${siteAgo(a)} ago</div><b>${esc(a.title)}</b><p>${esc(a.text)}</p>${a.clip ? `<div class="toolbar"><button data-sfoot="${a.id}">🎞 Footage${a.named ? (a.named.ok ? ' ✓' : ' ✗') : ''}</button></div>` : ''}${a.guards ? `<p class="rd-res chase">Security is on the way. Lock the doors ahead of them, never an escape route.</p>` : `<div class="st-acts">${SITE_ACTS.map(([k, n, why]) => `<button data-sact="${k}" data-sal="${a.id}" title="${esc(why)}">${n}</button>`).join('')}</div>`}</div>`
+            `<div class="st-alarm"><div class="label">${a.id} · ${esc(a.sys.toUpperCase())} · ${siteAgo(a)} ago</div><b>${esc(a.title)}</b><p>${esc(a.text)}</p>${a.clip ? `<div class="toolbar"><button data-sfoot="${a.id}">🎞 Footage${a.named ? (a.named.ok ? ' ✓' : ' ✗') : ''}</button></div>` : ''}${a.guards ? `<p class="rd-res chase">Security is on the way. Lock the doors ahead of them, never an escape route.</p>` : a.kind === 'derate' ? '<div class="toolbar"><button class="action" data-stab="power">Open the Power page</button></div>' : `<div class="st-acts">${SITE_ACTS.map(([k, n, why]) => `<button data-sact="${k}" data-sal="${a.id}" title="${esc(why)}">${n}</button>`).join('')}</div>`}</div>`
         )
         .join('')
     : '<p class="muted small">No alarms. The site is quiet.</p>';
@@ -362,6 +372,81 @@ function sitePlanTab() {
  <aside class="st-pane">${siteSelHtml()}<h3>Alarms</h3>${siteAlarmCards()}
  ${done.length ? `<h3>Dealt with</h3><div class="st-done">${done.map(a => `<div class="${a.res.ok ? 'ok' : 'bad'}">${a.id} ${esc(a.title)} · ${esc(a.res.act)} ${a.res.ok ? '✓' : '✗ (right: ' + a.right + ')'}</div>`).join('')}</div>` : ''}
  <h3>Notices</h3><ul class="st-notes"><li><b>Escape routes:</b> ${SITE_EXITS.join(', ')} stay unlocked at all times.</li><li><b>Fire-door test:</b> D-06 releases on a schedule. Log it; nothing to do.</li><li><b>Mains dips</b> are carried by the UPS. Log them.</li><li><b>Generator:</b> test once a day from Power & air.</li></ul></aside></div>`;
+}
+// ---------- the badge desk: check each request against the roster and today's bookings ----------
+function siteBadgeMake() {
+  const ok = Math.random() < 0.55,
+    b = { id: 'BR-' + (301 + siteBadges.length), ok, err: '' };
+  if (Math.random() < 0.45) {
+    const [who, rooms] = pick(SITE_STAFF);
+    Object.assign(b, {
+      kind: 'Temporary badge',
+      name: holder(who),
+      why: 'Left their own badge at home',
+      room: pick(SITE_BADGE_ROOMS.filter(r => rooms.includes(r) === ok)),
+      host: '—',
+      hours: 'today',
+      err: ok ? '' : `${holder(who)} is not cleared for that room`
+    });
+  } else {
+    const [name, host, room, hours] = pick(SITE_VISITORS),
+      f = ok ? '' : pick(['name', 'host', 'room', 'hours']);
+    Object.assign(b, {
+      kind: 'Visitor pass',
+      name: f === 'name' ? pick(SITE_BADGE_FAKES) : name,
+      why: 'Here to see their host',
+      host: holder(f === 'host' ? pick(SITE_STAFF.filter(x => x[0] !== host))[0] : host),
+      room: f === 'room' ? pick(SITE_BADGE_ROOMS.filter(r => r !== room)) : room,
+      hours: f === 'hours' ? pick(SITE_VISITORS.filter(v => v[3] !== hours))[3] : hours,
+      err: {
+        name: 'Nobody of that name is booked',
+        host: 'The booking names a different host',
+        room: 'The booking is for a different room',
+        hours: 'The booking is for different hours'
+      }[f]
+    });
+  }
+  siteBadges.unshift(b);
+  toast('BADGE DESK: SOMEONE IS WAITING');
+  return b;
+}
+function siteBadgeDecide(b, yes) {
+  const ok = yes === b.ok,
+    why = b.err || 'Every line matched the list';
+  b.res = { yes, ok };
+  ST()[ok ? 'ok' : 'bad']++;
+  siteLog(`${b.id} ${b.kind}, ${b.name}: ${yes ? 'issued' : 'refused'}`, ok, ok ? '' : why);
+  logAccess('SITE', `${b.id} ${yes ? 'BADGE ISSUED' : 'BADGE REFUSED'}`, {
+    src: 'FRONT DESK',
+    ...(ok ? {} : { flag: 'Wrong call' })
+  });
+  if (yes && !b.ok) siteInfraction(`Issued a badge against the list (${b.id})`);
+  toast(ok ? `${b.id}: CORRECT` : `${b.id}: WRONG · ${why.toUpperCase()}`);
+  save();
+  checkRank();
+}
+function siteBadgeHtml() {
+  const open = siteBadges.filter(b => !b.res),
+    done = siteBadges.filter(b => b.res).slice(0, 5);
+  return `<div class="st-pane"><h3>Front desk</h3>${
+    open.length
+      ? open
+          .map(
+            b =>
+              `<div class="st-alarm"><div class="label">${b.id} · ${b.kind.toUpperCase()}</div><b>${esc(b.name)}</b><p>${esc(b.why)}.</p>${spec(
+                [
+                  ['Room', b.room],
+                  ['Host', b.host],
+                  ['Hours', b.hours]
+                ]
+              )}<div class="st-acts"><button data-sbadge="${b.id}" data-yes="1">Issue the badge</button><button data-sbadge="${b.id}" data-yes="">Refuse</button></div></div>`
+          )
+          .join('')
+      : '<p class="muted small">Nobody waiting.</p>'
+  }${done.length ? `<h3>Dealt with</h3><div class="st-done">${done.map(b => `<div class="${b.res.ok ? 'ok' : 'bad'}">${b.id} ${esc(b.name)} · ${b.res.yes ? 'issued' : 'refused'} ${b.res.ok ? '✓' : '✗ ' + esc(b.err || 'it matched')}</div>`).join('')}</div>` : ''}
+ <p class="muted small">Issue a badge only when every line matches. A temporary badge opens only the rooms its holder is cleared for; a visitor needs a booking with the same name, host, room and hours.</p>
+ <h3>Staff roster</h3><table class="st-table"><tr><th>Name</th><th>Cleared for</th></tr>${SITE_STAFF.map(([p, r]) => `<tr><th>${esc(holder(p))}</th><td>${r.filter(x => x !== 'LOBBY').join(', ')}</td></tr>`).join('')}</table>
+ <h3>Visitors booked today</h3><table class="st-table"><tr><th>Name</th><th>Host</th><th>Room</th><th>Hours</th></tr>${SITE_VISITORS.map(([n, h, r, t]) => `<tr><th>${esc(n)}</th><td>${esc(holder(h))}</td><td>${r}</td><td>${t}</td></tr>`).join('')}</table></div>`;
 }
 function siteTimeHtml() {
   return `<div class="st-pane"><h3>Time service</h3><table class="st-table">
@@ -391,10 +476,12 @@ function siteApp() {
     ['power', 'Power & air'],
     ['time', 'Time & log']
   ];
+  const nb = siteBadges.filter(b => !b.res).length;
+  if (m === 'live') tabs.splice(2, 0, ['badge', `Badges${nb ? ` (${nb})` : ''}`]);
   const s = ST();
   return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-stab="${k}" class="${siteTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
- ${{ power: sitePowerHtml, time: siteTimeHtml }[siteTab]?.() || sitePlanTab()}</div>`;
+ ${{ power: sitePowerHtml, time: siteTimeHtml, badge: siteBadgeHtml }[siteTab]?.() || sitePlanTab()}</div>`;
 }
 // redraw when something visible changed; people and doors move in place so their animation runs
 function siteDraw(force) {
@@ -413,7 +500,8 @@ function siteDraw(force) {
     !!siteGhost,
     ST().ghostRep,
     !!siteIntr,
-    siteAlarms.find(a => a.guards && !a.res)?.id
+    siteAlarms.find(a => a.guards && !a.res)?.id,
+    siteBadges.length + ':' + siteBadges.filter(b => !b.res).length
   ].join('|');
   if (force || sig !== siteSig) {
     siteSig = sig;
@@ -429,11 +517,14 @@ function siteDraw(force) {
 
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-sfoot],[data-sclip],[data-sname],[data-sintr],[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
+    '[data-sbadge],[data-sfoot],[data-sclip],[data-sname],[data-sintr],[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
   );
   if (!b || !b.closest('[data-id="site"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
-  if ('sfoot' in d) ((siteSelD = d.sfoot ? 'clip:' + d.sfoot : null), (siteClipI = 0));
+  if (d.sbadge) {
+    const x = siteBadges.find(y => y.id === d.sbadge && !y.res);
+    if (x) siteBadgeDecide(x, !!d.yes);
+  } else if ('sfoot' in d) ((siteSelD = d.sfoot ? 'clip:' + d.sfoot : null), (siteClipI = 0));
   else if (d.sclip) siteClipI += +d.sclip;
   else if (d.sname) {
     const a = siteAlarms.find(x => x.id === d.sname);
