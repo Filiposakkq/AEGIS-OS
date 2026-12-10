@@ -418,7 +418,7 @@ function sitePlanSvg(lvl) {
     .join('');
   const ppl =
     lvl === 1
-      ? [...sitePeople, ...(siteIntr ? [siteIntr] : [])].map(sitePersonSvg).join('')
+      ? [...(CM().evac ? [] : sitePeople), ...(siteIntr ? [siteIntr] : [])].map(sitePersonSvg).join('')
       : siteGhost
         ? sitePersonSvg(siteGhost)
         : '';

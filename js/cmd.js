@@ -195,6 +195,7 @@ function cmdGo(t) {
   Object.assign(t.ev, { phase: 'go', at: Date.now() });
   if (t.call) t.call.over = true;
   Object.assign(CM(), { evac: true, lock: false, exits: t.ev.exits.slice() });
+  if (cmdIssued()) incEvac(t); // linked: Site Control (js/incident.js)
   logAccess('SITE COMMAND', 'EVACUATE', { src: 'SITE COMMAND' });
   toast('ALARM SOUNDED · EVERYONE TO THE MUSTER POINT');
   save();
@@ -426,8 +427,14 @@ function cmdEvacHtml(t) {
     b = cmdKnown(t);
   if (ev.phase === 'go') return '<p><b>Alarm sounding.</b> People are leaving by the doors you opened.</p>';
   if (ev.phase === 'count') {
-    const [who, z] = ev.miss;
-    return `<p><b>Muster count: one missing.</b> ${esc(holder(who))}, last seen in ${esc(CMD_ZONES.find(x => x[0] === z)[1])}. The fire service is at the gate.</p><div class="st-acts cm-ev">${CMD_MISS_ACTS.map(([k, n]) => `<button data-cmiss="${t.id}:${k}">${esc(n)}</button>`).join('')}</div>`;
+    const [who, z] = ev.miss,
+      sl = incSiteLeg(),
+      seen = !sl
+        ? `last seen in ${esc(CMD_ZONES.find(x => x[0] === z)[1])}`
+        : sl.ans === undefined
+          ? 'Site Control is checking the badge log for where they were last'
+          : `Site Control: last badge read in ${esc(sl.ans)}`;
+    return `<p><b>Muster count: one missing.</b> ${esc(holder(who))}, ${seen}. The fire service is at the gate.</p><div class="st-acts cm-ev">${CMD_MISS_ACTS.map(([k, n]) => `<button data-cmiss="${t.id}:${k}">${esc(n)}</button>`).join('')}</div>`;
   }
   const why =
     t.kind === 'threat'
