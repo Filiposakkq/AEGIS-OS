@@ -604,6 +604,19 @@ const glossary = [
   ],
   ['mayday', 'TERM', 'Mayday', 'The distress call. Squawk 7700 means the same: the aircraft is in serious trouble.'],
   [
+    'bingo',
+    'TERM',
+    'Bingo',
+    'Fighter talk for "just enough fuel left to get home". At bingo the alert pair must turn back.'
+  ],
+  [
+    'separation',
+    'TERM',
+    'Separation',
+    'The gap two aircraft must keep: 1,000 ft apart in height, or miles apart sideways. Losing it is a near miss.'
+  ],
+  ['TCAS', 'TERM', 'TCAS', 'The collision warning in an airliner cockpit. It shows the traffic near it.'],
+  [
     'jammer',
     'TERM',
     'Jammer',

@@ -941,11 +941,14 @@ const guideHow = {
       'No flight plan and squawk 7000? Press Radio it: that calls it on the guard frequency, the emergency channel every pilot listens to. Pick what you say. Lost pilots turn away.',
       'Red codes next to a callsign are emergencies: 7700 mayday (radio it and talk it down at VANTA-3), 7600 radio failure (log it), 7500 hijack (report it).',
       'A transponder can lie: an "airliner" at 600 ft and 85 knots is not an airliner.',
-      'Scramble the alert pair (two fighters): they roll down runway 27, then tap the scope to steer them. A storm over VANTA-3 grounds them.',
+      'Scramble the alert pair (two fighters): they roll down runway 27, then tap the scope to steer them. A storm over VANTA-3 grounds them. Watch their fuel.',
+      'When the pair catches it, give an order: shadow it (an escort), force it to land (a smuggler), or shoot it down (only a drone: nobody on board).',
+      'A red CONFLICT line joins two airliners at one height that are closing. Radio one of them and tell it to climb.',
+      'Smugglers come in low off the sea and switch the transponder off at the coast. Force one down, or mark where it went below the radar and report it.',
       'Jammers (a bright line along one bearing), hijacks and aircraft photographing the range go to Report to Security.',
       'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.'
     ],
-    'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank. Hand over the watch to get a graded report.'
+    'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank. The plain hints fade as you get better: urgent ones only after 15 right calls, none unless you ask after 40. The evening rush brings more traffic. Hand over the watch to get a graded report.'
   ],
   site: [
     'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST once you are qualified on Air Watch, after a qualification with Varga.',

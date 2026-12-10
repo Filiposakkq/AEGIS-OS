@@ -54,7 +54,10 @@ const { chromium } = require('playwright');
       tg = rdTracks.find(x => x.id === pr.target);
     Object.assign(pr, { x: tg.x + 1, y: tg.y });
     rdTick();
-    return tg.res?.ok && pr.gone;
+    // on its wing, waiting for an order
+    const held = pr.hold === tg.id && tg.held && !tg.res && !!document.querySelector('.rd-steer [data-rord]');
+    document.querySelector('.rd-steer [data-rord="shoot"]').click();
+    return held && tg.res?.ok && tg.res.act === 'shoot' && pr.gone && tg.gone;
   });
   o.spoof = await p.evaluate(() => {
     const t = rdSpawn('spoof');
@@ -213,6 +216,123 @@ const { chromium } = require('playwright');
   });
   // the side view shows every track by height
   o.prof = await p.evaluate(() => document.querySelectorAll('.rd-prof .rd-pd').length >= rdLive().length - 1);
+  // a conflict: two airliners head-on at one level; a climb over the radio separates them
+  o.conflict = await p.evaluate(() => {
+    const a = rdSpawn('conflict'),
+      b = rdTracks[rdTracks.length - 1];
+    Object.assign(a, { x: 30, y: 25, hdg: 90, spd: 450, alt: 35000 });
+    Object.assign(b, { x: 60, y: 25, hdg: 270, spd: 450, alt: 35000 });
+    rdTick();
+    rdSel = a.id;
+    refreshApp('radar');
+    const w = windows.get('radar'),
+      seen =
+        !!w.querySelector('.rd-cf line') &&
+        /CONFLICT/.test(w.querySelector('.rd-hud').textContent) &&
+        /CONFLICT/.test(w.querySelector('.rd-cues').textContent);
+    w.querySelector('[data-rradio]').click();
+    const climb = /climb/.test(w.querySelector('[data-rsay="0"]').textContent);
+    windows.get('radar').querySelector('[data-rsay="0"]').click();
+    a.alt = a.climb;
+    rdTick();
+    const ok = seen && climb && a.climb === 37000 && RD().log[0].act === 'separate' && RD().log[0].ok;
+    a.gone = b.gone = true;
+    return ok;
+  });
+  o.sepLost = await p.evaluate(() => {
+    const a = rdSpawn('conflict'),
+      b = rdTracks[rdTracks.length - 1];
+    Object.assign(a, { x: 40, y: 30, hdg: 90, alt: 33000 });
+    Object.assign(b, { x: 41, y: 30, hdg: 270, alt: 33000 });
+    rdTick();
+    const ok = RD().log[0].act === 'separate' && !RD().log[0].ok;
+    a.gone = b.gone = true;
+    return ok;
+  });
+  // an escort order: scramble at REACH 41, catch it, order shadow, and it lands with the pair on its wing
+  o.escort = await p.evaluate(() => {
+    const t = rdSpawn('vip');
+    Object.assign(t, { x: 60, y: 40 });
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar');
+    w.querySelector('[data-rcls]').value = 'military';
+    w.querySelector('[data-ract="intercept"]').click();
+    const pr = rdPair();
+    Object.assign(pr, { x: t.x + 1, y: t.y, spd: 480 });
+    rdTick();
+    document.querySelector('.rd-steer [data-rord="shadow"]').click();
+    const ok = t.res?.ok && t.escorted && !pr.gone;
+    Object.assign(t, { x: 50.5, y: 50.5 });
+    rdTick();
+    rdTick();
+    return ok && t.gone && rdFx?.k === 'escort' && pr.gone;
+  });
+  // a smuggler goes dark over the coast; forced down by the pair, it lands at VANTA-3
+  o.smuggleLand = await p.evaluate(() => {
+    const t = rdSpawn('smuggle');
+    Object.assign(t, { x: 20.5, y: 50 });
+    rdTick();
+    const dark = t.dark && !t.sq;
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar');
+    w.querySelector('[data-rcls]').value = 'light';
+    w.querySelector('[data-ract="intercept"]').click();
+    const pr = rdPair();
+    Object.assign(pr, { x: t.x + 1, y: t.y, spd: 480 });
+    rdTick();
+    rdOrder('land');
+    const ok = dark && t.res?.ok && t.landing;
+    t.gone = true;
+    rdTick();
+    return ok && !rdPair();
+  });
+  // or it drops below the radar at a strip: mark the spot, then report it
+  o.smuggleMark = await p.evaluate(() => {
+    const t = rdSpawn('smuggle');
+    Object.assign(t, { x: t.strip.x - 0.5, y: t.strip.y });
+    rdTick();
+    rdSel = t.id;
+    refreshApp('radar');
+    const low = t.low && !!document.querySelector(`.rd-tk.low[data-rtk="${t.id}"]`);
+    document.querySelector('[data-rmark]').click();
+    const el = document.querySelector(`.rd-tk.low[data-rtk="${t.id}"] .hit`),
+      r = el.getBoundingClientRect();
+    el.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })
+    );
+    const marked = !!t.mark && !!document.querySelector('.rd-mark');
+    const w = windows.get('radar');
+    w.querySelector('[data-rcls]').value = 'light';
+    w.querySelector('[data-ract="report"]').click();
+    return low && marked && t.res?.ok;
+  });
+  // hints fade with your record: urgent only, then on request
+  o.hints = await p.evaluate(() => {
+    const ok0 = RD().ok,
+      t = rdSpawn('civil');
+    rdSel = t.id;
+    RD().ok = 20;
+    refreshApp('radar');
+    const mid = !/Flight plan on file/.test(document.querySelector('.rd-cues').textContent);
+    RD().ok = 50;
+    refreshApp('radar');
+    const off = !document.querySelector('.rd-cues ul') && !!document.querySelector('[data-rhint]');
+    document.querySelector('[data-rhint]').click();
+    const shown = !!document.querySelector('.rd-cues ul');
+    RD().ok = ok0;
+    t.gone = true;
+    return mid && off && shown;
+  });
+  // the rush, a normal spell, a quiet one; and the Air Watch sounds play
+  o.rush = await p.evaluate(
+    () =>
+      rdPhaseNow(0) === 'rush' &&
+      rdPhaseNow(RADAR_RUSH_MS) === '' &&
+      rdPhaseNow(RADAR_RUSH_MS * 2) === 'quiet' &&
+      ['rdradio', 'rdalarm', 'rdconflict', 'rdjet'].every(k => snd.play(k) > 0)
+  );
   // handing over the watch gives a graded report
   o.report = await p.evaluate(() => {
     windows.get('radar').querySelector('.rd-top [data-rwatch]').click();

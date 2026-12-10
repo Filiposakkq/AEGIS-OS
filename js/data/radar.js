@@ -49,13 +49,15 @@ const RADAR_KINDS = {
     name: 'Small drone heading for the airfield',
     cls: 'drone',
     acts: ['intercept'],
-    why: 'Low, slow, no plan, heading for the runway: scramble the pair.'
+    order: 'shoot',
+    why: 'Low, slow, no plan, heading for the runway: scramble the pair, then shoot it down.'
   },
   spoof: {
     name: 'Drone with a copied airliner transponder',
     cls: 'drone',
     acts: ['intercept'],
-    why: 'An airliner callsign at 600 ft and 85 knots is a lie: scramble the pair.'
+    order: 'shoot',
+    why: 'An airliner callsign at 600 ft and 85 knots is a lie: scramble the pair, then shoot it down.'
   },
   veil: {
     name: 'R-4808 test vehicle (compartmented)',
@@ -100,8 +102,40 @@ const RADAR_KINDS = {
     cls: 'light',
     acts: ['report'],
     why: 'Circling beside R-4808 with a story that does not hold up: report it to Security.'
+  },
+  // a smuggler: in low off the sea, transponder off over the coast, down at a hidden strip
+  smuggle: {
+    name: 'Smuggler: light aircraft that went dark over the coast',
+    cls: 'light',
+    acts: ['intercept', 'report'],
+    order: 'land',
+    why: 'Its transponder went off as it crossed the coast. Send the pair and force it to land, or mark where it went down and report it.'
+  },
+  // an escort order: the pair meets a friendly transport and brings it in
+  vip: {
+    name: 'REACH 41, a VIP transport under escort orders',
+    cls: 'military',
+    acts: ['intercept'],
+    order: 'shadow',
+    why: 'An escort order came with it: scramble the pair and order them to shadow it all the way in.'
   }
 };
+// what the alert pair can be told to do once they are on its wing
+const RADAR_ORDERS = [
+  ['shadow', 'Shadow it', 'Stay on its wing and follow it. For a friendly you are escorting.'],
+  ['land', 'Force it to land', 'Rock the wings and lead it down at VANTA-3. For a pilot breaking the law.'],
+  ['shoot', 'Shoot it down', 'Only for something with nobody on board that will not stop.']
+];
+// hidden strips in the hills a smuggler might use
+const RADAR_STRIPS = [
+  { x: 70, y: 20 },
+  { x: 80, y: 62 },
+  { x: 60, y: 88 }
+];
+// busy periods: one block in three is the evening rush, one is quiet (ms of wall clock each)
+const RADAR_RUSH_MS = 480000;
+// two aircraft closer than this (scope units) and 1,000 ft are in conflict; under the second they have lost separation
+const RADAR_SEP = { warn: 4, lost: 1.5, look: 150 };
 const RADAR_CLASSES = [
   ['', 'Identify as…'],
   ['airliner', 'Airliner'],
@@ -117,7 +151,11 @@ const RADAR_CLASSES = [
 ];
 const RADAR_ACTS = [
   ['log', 'Log, no action', 'It is what it should be. Note it and leave it.'],
-  ['intercept', 'Scramble intercept', 'Send the alert pair after it. For something unknown heading for the runway.'],
+  [
+    'intercept',
+    'Scramble intercept',
+    'Send the alert pair after it: a threat heading for the runway, a smuggler, or an escort order.'
+  ],
   ['close', 'Close the range', 'Stop the R-4808 test: something uncleared is about to fly in.'],
   ['report', 'Report to Security', 'For something that should not be possible.']
 ];
@@ -136,11 +174,14 @@ const RADAR_MIX = {
   nordo: 4,
   hijack: 2,
   jam: 3,
-  loiter: 3
+  loiter: 3,
+  smuggle: 4,
+  vip: 3,
+  conflict: 6 // not a kind: two airliners at the same level, head-on along J-19
 };
 // only one of each of these on the scope at a time; the last three never in the simulator
-const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter'];
-const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter'];
+const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter', 'smuggle', 'vip'];
+const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter', 'smuggle', 'vip', 'conflict'];
 const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
 const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
 // Guard frequency: what each kind of track says, and what you can say back: [you, reply, effect].
@@ -243,6 +284,13 @@ const RADAR_TALK = {
       ['Squawk 7700 and land at VANTA-3.', 'Land at… a military field? I would rather not. Continuing.', '']
     ]
   }),
+  vip: c => ({
+    open: `${c}, flight level two four zero, inbound VANTA-3 with a passenger. We expect company.`,
+    opts: [
+      ['Roger, the alert pair will join you shortly.', 'Copied. We will look for them.', ''],
+      ['Say your passenger.', 'Negative. Not on this frequency.', '']
+    ]
+  }),
   spoof: c => ({
     open: `${c}, flight level three seven zero, on J-19. Good day.`,
     opts: [
@@ -254,24 +302,41 @@ const RADAR_TALK = {
 const RADAR_NO_REPLY = '(Guard frequency. No reply.)';
 // what you hear from things that cannot answer
 const RADAR_HEAR = {
+  smuggle: '(Guard frequency. No reply. Someone keys the mike once, then nothing.)',
   nordo: '(Only a carrier hiss. Squawk 7600: their radio has failed. They cannot hear you.)',
   jam: '(Guard frequency. Only a rising whine: someone is transmitting noise.)'
 };
-// the alert pair's report when they catch something: [what it looks like, what they did]
+// the alert pair on the radio: what they see when they catch it, and what happens after each order
 const RADAR_TALLY = {
-  drone: [
-    'A small quadcopter, no markings, camera pod under the nose.',
-    'Splashed it into the sea, clear of the coast.'
-  ],
-  spoof: [
-    'A long-range drone with an airliner transponder bolted under the wing.',
-    'It is down in the water. Somebody built that on purpose.'
-  ]
+  drone: {
+    see: 'A small quadcopter, no markings, camera pod under the nose. Nobody on board.',
+    shoot: 'Splashed it into the sea, clear of the coast.',
+    land: 'It cannot see a wing-rock. It flew on until we splashed it anyway, late.',
+    shadow: 'Shadowing. It flew straight over your runway with us watching it.'
+  },
+  spoof: {
+    see: 'A long-range drone with an airliner transponder bolted under the wing.',
+    shoot: 'It is down in the water. Somebody built that on purpose.',
+    land: 'No pilot to follow us. We splashed it in the end, too late.',
+    shadow: 'Shadowing. It took its pictures of the runway and turned for the sea.'
+  },
+  smuggle: {
+    see: 'Single-engine, all lights off, no registration, a cargo pod under the belly. Two on board.',
+    land: 'Rocked the wings. It followed us in to runway 27. Police are waiting.',
+    shoot: 'Fox two. It went into the hills. Two people were on board that aircraft.',
+    shadow: 'We followed it until it dropped into the valley. Lost it, and the cargo.'
+  },
+  vip: {
+    see: 'REACH 41, a grey transport, exactly where the order said. Waving at us.',
+    shadow: 'On its wing. We will bring it all the way in.',
+    land: 'Forced a friendly transport down? It was landing anyway. The general is not amused.',
+    shoot: 'You ordered us to fire on a friendly transport. We refused. This goes to Security.'
+  }
 };
 // storms: how often one blows in (scope seconds), and how fast it moves
 const RADAR_STORM = { every: 600, chance: 0.35, r: 13, drift: 0.12 };
 // The VANTA-3 alert pair: how fast it flies and turns, how long it can stay up (scope seconds), and how close counts
-const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4, roll: 4 }; // roll: seconds on the runway before they lift
+const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4, roll: 4, wait: 60 }; // roll: seconds on the runway before they lift; wait: seconds on its wing for your order
 // R-4808 is hot for six minutes, cold for six
 const RADAR_HOT_MS = 360000;
 const RADAR_TIERS = [

@@ -19,6 +19,10 @@ let rdTracks = [],
   rdFx = null, // a moment on the scope: {k: 'launch' | 'tally' | 'landed', at, kind, cs}
   rdBoot = 0, // when the watch was taken: the scope spins up
   rdReport = null, // the end-of-watch report, shown after a hand-over
+  rdMarking = null, // the track whose landing spot your next scope tap marks
+  rdCf = {}, // conflicts seen this session, by the two track ids: {seen, lost, done}
+  rdCfNow = [], // conflicts on the scope right now
+  rdPhase = '', // rush, quiet or '' (normal)
   rdWx = [
     { x: 8, y: 30, r: 9 },
     { x: 70, y: 12, r: 6 }
@@ -66,6 +70,8 @@ const rdMin = (t, n) => Math.max(1, Math.round((((n * RADAR_NM) / Math.max(t.spd
 // low and pointed at the airfield: what the VANTA-3 notice says to intercept
 const rdClosing = t =>
   !t.res &&
+  !t.landing &&
+  t.kind !== 'vip' &&
   t.alt != null &&
   t.alt < 3000 &&
   rdNm(t) < 40 &&
@@ -79,12 +85,52 @@ const rdLeft = () => {
   const s = Math.max(0, Math.round((rdFlip() - Date.now()) / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
-// what the radar tells you about a track, in plain words; facts only, never the answer
+const rdMs = ms => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+const rdSnd = k => audioOn && snd.play(k);
+// hints fade as you earn your stripes: all of them, then only the urgent ones, then only when you ask
+const rdHintLvl = () => (rdMode() !== 'live' ? 0 : RD().ok < 15 ? 0 : RD().ok < 40 ? 1 : 2);
+// the evening rush, a normal spell and a quiet one, eight minutes each; live watches only
+const rdPhaseNow = (t = Date.now()) =>
+  rdMode() !== 'live' ? '' : ['rush', '', 'quiet'][Math.floor(t / RADAR_RUSH_MS) % 3];
+const rdPhaseLeft = () => rdMs((Math.floor(Date.now() / RADAR_RUSH_MS) + 1) * RADAR_RUSH_MS - Date.now());
+// separation: airliners at the same height heading into each other
+const RD_SEP_KINDS = ['civil', 'nordo', 'hijack', 'ghost'];
+const rdV = t => (t.spd / 3600 / RADAR_NM) * RADAR_TIMEX; // scope units per second
+// closest approach of two tracks on their present headings: [seconds from now, scope units apart then]
+function rdCpa(a, b) {
+  const h = t => (t.hdg * Math.PI) / 180,
+    vx = Math.sin(h(b)) * rdV(b) - Math.sin(h(a)) * rdV(a),
+    vy = Math.cos(h(a)) * rdV(a) - Math.cos(h(b)) * rdV(b),
+    dx = b.x - a.x,
+    dy = b.y - a.y,
+    s = Math.max(0, Math.min(RADAR_SEP.look, -(dx * vx + dy * vy) / (vx * vx + vy * vy || 1)));
+  return [s, Math.hypot(dx + vx * s, dy + vy * s)];
+}
+function rdConflicts() {
+  const L = rdLive().filter(t => RD_SEP_KINDS.includes(t.kind) && t.alt != null),
+    out = [];
+  for (let i = 0; i < L.length; i++)
+    for (let j = i + 1; j < L.length; j++) {
+      const [a, b] = [L[i], L[j]];
+      if (Math.abs(a.alt - b.alt) >= 1000) continue;
+      const [s, d] = rdCpa(a, b);
+      if (d < RADAR_SEP.warn) out.push({ a, b, s, d });
+    }
+  return out;
+}
+const rdSayFl = n =>
+  [...String(n)].map(d => 'zero one two three four five six seven eight nine'.split(' ')[d]).join(' ');
+// what the radar tells you about a track, in plain words; facts only, never the answer.
+// Each hint is [text, urgent]: the urgent ones stay longest as the hints fade.
 function rdCues(t) {
-  const c = [];
+  const c = [],
+    add = (s, u) => c.push([s, !!u]);
   const sq = t.sq || '';
-  c.push(t.plan ? `Flight plan on file as ${t.cs}: it was expected.` : 'No flight plan: nobody told us it was coming.');
-  c.push(
+  add(t.plan ? `Flight plan on file as ${t.cs}: it was expected.` : 'No flight plan: nobody told us it was coming.');
+  add(
     !sq
       ? 'No transponder. Balloons, rain or sea echoes, drones and the range test traffic have none.'
       : sq === '7000'
@@ -97,34 +143,53 @@ function rdCues(t) {
               ? 'Squawk 7500: the hijack code.'
               : sq[0] === '4'
                 ? `Squawk ${sq}: a military code.`
-                : `Squawk ${sq}: an airliner code.`
+                : `Squawk ${sq}: an airliner code.`,
+    ['7700', '7600', '7500'].includes(sq)
   );
   if (rdInRange(t))
-    c.push(
+    add(
       rdHot()
         ? 'Inside R-4808 while it is HOT: a secret test is running, and what flies in there is cleared by the range.'
         : 'Inside R-4808, but it is cold: no test now.'
     );
-  else if (rdInMoa(t)) c.push('Inside SABLE, where the VANTA-3 trainers practise.');
-  else if (rdOnAirway(t)) c.push('On the J-19 airway, where airliners fly.');
-  else if (t.plan && sq[0] !== '4') c.push('Off the airway, away from its flight plan.');
-  if (t.kind === 'loiter') c.push('Circling in one spot, again and again.');
-  if (t.kind === 'jam') c.push('A bright line runs out along its bearing: something is filling the radar with noise.');
-  if (rdInStorm(t)) c.push('Inside the storm: the radar can barely see it.');
-  if (t.landing) c.push('Cleared to land: on its way in to runway 27.');
-  if (t.alt == null) c.push('No height: nothing on board reports one.');
-  else if (t.alt < 3000) c.push(`Low: ${t.alt} ft. Nothing may fly over VANTA-3 below 3,000 ft.`);
-  if (t.spd > 700) c.push(`${t.spd} knots: faster than any airliner.`);
-  else if (t.spd > 0 && t.spd < 40) c.push(`${t.spd} knots: barely moving, drifting with the wind.`);
-  if (rdClosing(t)) c.push(`Heading for VANTA-3: about ${rdMin(t, rdDist(t, RADAR_MAP.base))} min out.`);
+  else if (rdInMoa(t)) add('Inside SABLE, where the VANTA-3 trainers practise.');
+  else if (rdOnAirway(t)) add('On the J-19 airway, where airliners fly.');
+  else if (t.plan && sq[0] !== '4') add('Off the airway, away from its flight plan.');
+  if (t.kind === 'loiter') add('Circling in one spot, again and again.');
+  if (t.kind === 'jam') add('A bright line runs out along its bearing: something is filling the radar with noise.');
+  if (rdInStorm(t)) add('Inside the storm: the radar can barely see it.', 1);
+  if (t.landing) add('Cleared to land: on its way in to runway 27.', 1);
+  if (t.alt == null) add('No height: nothing on board reports one.');
+  else if (t.alt < 3000) add(`Low: ${t.alt} ft. Nothing may fly over VANTA-3 below 3,000 ft.`);
+  if (t.spd > 700) add(`${t.spd} knots: faster than any airliner.`);
+  else if (t.spd > 0 && t.spd < 40) add(`${t.spd} knots: barely moving, drifting with the wind.`);
+  if (rdClosing(t)) add(`Heading for VANTA-3: about ${rdMin(t, rdDist(t, RADAR_MAP.base))} min out.`, 1);
   const n = rdEntering(t);
-  if (n) c.push(`On this heading it flies into the HOT range in about ${rdMin(t, n)} min.`);
-  if (t.ahead) c.push('Its first-seen time is later than the radar clock. That should not be possible.');
+  if (n) add(`On this heading it flies into the HOT range in about ${rdMin(t, n)} min.`, 1);
+  if (t.ahead) add('Its first-seen time is later than the radar clock. That should not be possible.', 1);
+  if (t.dark) add('Its transponder went off as it crossed the coast.', 1);
+  if (t.low) add('Dropped below the radar here, in the hills. This is where it was last seen.', 1);
+  const cf = rdCfNow.find(x => x.a === t || x.b === t);
+  if (cf) {
+    const o = cf.a === t ? cf.b : cf.a;
+    add(
+      `CONFLICT: ${o.cs} is within 1,000 ft of its height and they close in ${rdMs(cf.s * 1000)}. Radio one of them to climb.`,
+      1
+    );
+  }
   return c;
 }
 
 // ---------- tracks ----------
 function rdSpawn(kind) {
+  // two airliners at the same level from opposite ends of J-19: they meet head-on unless you climb one
+  if (kind === 'conflict') {
+    const a = rdSpawn('civil'),
+      b = rdSpawn('civil'),
+      [x, y] = RADAR_MAP.airway[a.x === RADAR_MAP.airway[0][0] ? 1 : 0];
+    Object.assign(b, { x, y, hdg: (a.hdg + 180) % 360, alt: a.alt, cs: pick(RADAR_CIVIL.filter(c => c !== a.cs)) });
+    return a;
+  }
   const t = {
     id: 'TK' + (4100 + (progress.radar.seq = ++rdSeq) - 1),
     kind,
@@ -235,6 +300,22 @@ function rdSpawn(kind) {
       life: Date.now() + 300000
     });
     Object.assign(t, { x: t.cx, y: t.cy - 3, hdg: 90 });
+  } else if (kind === 'smuggle') {
+    // in low off the sea, for a farm strip in the hills
+    const s = { x: rnd(0, 3), y: rnd(20, 85) },
+      strip = pick(RADAR_STRIPS);
+    Object.assign(t, { ...s, strip, hdg: rdBearing(s, strip), spd: 140, alt: 1500, sq: '7000' });
+  } else if (kind === 'vip') {
+    const s = { x: rnd(80, 98), y: rnd(1, 6) };
+    Object.assign(t, {
+      ...s,
+      hdg: rdBearing(s, RADAR_MAP.base),
+      spd: 300,
+      alt: 24000,
+      sq: '4' + rdOct(3),
+      cs: 'REACH 41',
+      plan: true
+    });
   } else if (kind === 'veil') {
     const r = RADAR_MAP.range;
     Object.assign(t, {
@@ -250,6 +331,12 @@ function rdSpawn(kind) {
   if (kind === 'ghost') pushAlert('AIR WATCH', `${t.id}: first-seen time is ahead of the radar clock.`);
   if (kind === 'mayday') pushAlert('AIR WATCH · 7700', `${t.id}: emergency squawk, ${rdNm(t)} NM from VANTA-3.`);
   if (kind === 'hijack') pushAlert('AIR WATCH · 7500', `${t.id}: ${t.cs} is squawking 7500.`);
+  if (kind === 'vip')
+    pushAlert(
+      'VANTA-3 OPS · ESCORT ORDER',
+      'REACH 41 inbound from the north-east with a passenger. Send the alert pair to meet it and shadow it in.'
+    );
+  if (['mayday', 'hijack'].includes(kind)) rdSnd('rdalarm');
   return t;
 }
 function rdPickKind() {
@@ -262,7 +349,10 @@ function rdPickKind() {
         (live || !RADAR_LIVE_ONLY.includes(k)) &&
         !(RADAR_ONE.includes(k) && rdLive().some(t => t.kind === k))
     )
-    .map(([k, w]) => [k, k === 'clutter' && rdStorm ? w * 3 : w]);
+    .map(([k, w]) => [
+      k,
+      k === 'clutter' && rdStorm ? w * 3 : ['civil', 'conflict'].includes(k) && rdPhaseNow() === 'rush' ? w * 2 : w
+    ]);
   let n = Math.random() * mix.reduce((a, [, w]) => a + w, 0);
   for (const [k, w] of mix) if ((n -= w) < 0) return k;
   return 'civil';
@@ -294,14 +384,25 @@ function rdMove(t, dt) {
     if (!rdInRange(t)) t.hdg = rdBearing(t, RADAR_MAP.range);
   }
   if (t.kind === 'balloon') t.alt += Math.round(40 * dt);
-  if (t.kind === 'mayday') {
-    if (t.landing) {
-      t.hdg = rdBearing(t, RADAR_MAP.base);
-      t.alt = Math.round(Math.max(0, t.alt - 25 * dt));
-    } else {
-      t.alt = Math.round(Math.max(800, t.alt - 6 * dt));
-      if (Math.random() < 0.05) t.hdg = (t.hdg + rnd(-25, 25) + 360) % 360;
-    }
+  if (t.landing) {
+    t.hdg = rdBearing(t, RADAR_MAP.base);
+    t.alt = Math.round(Math.max(0, t.alt - 25 * dt));
+  } else if (t.kind === 'mayday') {
+    t.alt = Math.round(Math.max(800, t.alt - 6 * dt));
+    if (Math.random() < 0.05) t.hdg = (t.hdg + rnd(-25, 25) + 360) % 360;
+  }
+  // told to climb clear of traffic
+  if (t.climb && t.alt < t.climb) t.alt = Math.min(t.climb, Math.round(t.alt + 50 * dt));
+  if (t.kind === 'smuggle' && !t.landing && !t.low) {
+    t.hdg = rdBearing(t, t.strip);
+    if (!t.dark && t.x > 20) Object.assign(t, { dark: true, sq: '' }); // transponder off over the coast
+    const d = rdDist(t, t.strip);
+    if (d < 6) t.alt = Math.round(Math.max(300, t.alt - 30 * dt));
+    if (d < 1) Object.assign(t, { low: true, spd: 0, alt: null, life: Date.now() + 180000 });
+  }
+  if (t.kind === 'vip') {
+    t.hdg = rdBearing(t, RADAR_MAP.base);
+    t.alt = Math.max(500, Math.min(t.alt, Math.round(rdNm(t) * 800)));
   }
   if (t.kind === 'hijack' && Date.now() > t.turnAt) {
     const want = rdBearing(t, ASKE),
@@ -327,14 +428,33 @@ const rdOut = t => t.x < -4 || t.x > 104 || t.y < -4 || t.y > 104;
 function rdPairTick(now, dt) {
   const p = rdPair();
   if (!p) return;
-  rdMove(p, dt);
   const tg = rdTracks.find(x => x.id === p.target);
+  // on its wing: fly formation until you give an order, and after it until the job is done
+  if (p.hold) {
+    if (!tg || tg.gone || (p.until && now > p.until)) return ((p.gone = true), outPairHome());
+    const h = (tg.hdg * Math.PI) / 180;
+    Object.assign(p, {
+      x: tg.x + Math.cos(h) * 1.6 - Math.sin(h) * 1.2,
+      y: tg.y + Math.sin(h) * 1.6 + Math.cos(h) * 1.2,
+      hdg: tg.hdg,
+      want: tg.hdg
+    });
+    if (!p.order && now - p.holdAt > RADAR_PAIR.wait * 1000) {
+      p.gone = true;
+      delete tg.held;
+      delete tg.chase;
+      outPairHome();
+      toast('NO ORDER GIVEN · ALERT PAIR RETURNING');
+    }
+    return;
+  }
+  rdMove(p, dt);
   if (tg && !tg.gone && !tg.res && rdDist(p, tg) < RADAR_PAIR.catch) {
-    p.gone = tg.gone = true;
+    Object.assign(p, { hold: tg.id, holdAt: now, aim: null });
+    tg.held = true;
     rdFx = { k: 'tally', at: now, kind: tg.kind };
     if (RD().w) RD().w.caught++;
-    rdGrade(tg, 'intercept', 'drone', true, 'Intercepted by the alert pair');
-    outPairHome();
+    toast('ALERT 1 ON ITS WING · GIVE YOUR ORDER');
   } else if (!tg || tg.gone || tg.res || now > p.fuel || rdOut(p)) {
     p.gone = true;
     outPairHome();
@@ -343,6 +463,59 @@ function rdPairTick(now, dt) {
       toast('ALERT PAIR RETURNING · TARGET NOT CAUGHT');
     }
   }
+}
+// your order to the pair on its wing; every order is the decision on that track
+function rdOrder(o) {
+  const p = rdPair(),
+    tg = p?.hold && rdTracks.find(x => x.id === p.hold);
+  if (!tg || p.order || tg.gone) return;
+  const k = RADAR_KINDS[tg.kind],
+    ok = k.order === o,
+    now = Date.now();
+  p.order = o;
+  delete tg.held;
+  rdFx = { k: 'order', at: now, kind: tg.kind, o };
+  const pilot = ['smuggle', 'vip'].includes(tg.kind);
+  // a drone cannot follow a wing-rock: in the end it is shot down anyway
+  if (o === 'shoot' ? tg.kind !== 'vip' : o === 'land' && !pilot) tg.gone = true;
+  else if (o === 'land') Object.assign(tg, { landing: true, spd: Math.min(tg.spd, 160) });
+  else if (o === 'shadow' && tg.kind === 'vip') tg.escorted = true;
+  else p.until = now + 20000; // shadowed something that is not ours, or refused to fire: home soon
+  if (tg.gone) ((p.gone = true), outPairHome());
+  rdGrade(tg, o, k.cls, ok, (ok ? 'Order: ' : 'Wrong order: ') + RADAR_ORDERS.find(x => x[0] === o)[1].toLowerCase());
+  if (o === 'shoot' && pilot && rdMode() === 'live')
+    rdInfraction(
+      tg.kind === 'vip'
+        ? 'Ordered the alert pair to fire on a friendly transport'
+        : 'Ordered the alert pair to shoot down a civil aircraft with people on board'
+    );
+}
+// two aircraft at one height closing on each other: warn, then grade how it ended
+function rdSepTick() {
+  rdCfNow = rdConflicts();
+  for (const c of rdCfNow) {
+    const m = (rdCf[c.a.id + c.b.id] ||= { a: c.a.id, b: c.b.id });
+    if (!m.seen) {
+      m.seen = 1;
+      pushAlert('AIR WATCH · CONFLICT', `${c.a.cs} and ${c.b.cs}: same height, closing. Radio one of them to climb.`);
+      rdSnd('rdconflict');
+    }
+    if (!m.lost && rdDist(c.a, c.b) < RADAR_SEP.lost) ((m.lost = 1), rdSep(c.a, c.b, false));
+  }
+  for (const m of Object.values(rdCf)) {
+    if (m.done || m.lost) continue;
+    const [a, b] = [m.a, m.b].map(id => rdTracks.find(t => t.id === id));
+    if (a && b && (a.climb || b.climb) && Math.abs(a.alt - b.alt) >= 1000) ((m.done = 1), rdSep(a, b, true));
+  }
+}
+function rdSep(a, b, ok) {
+  const note = ok ? 'Separated: you climbed one clear' : 'Lost separation: passed within two miles at one height';
+  toast(`${a.cs} / ${b.cs}: ${ok ? 'SEPARATED' : 'LOST SEPARATION'}`);
+  if (rdMode() !== 'live') return;
+  RD()[ok ? 'ok' : 'bad']++;
+  rdStat({ kind: 'conflict' }, ok, 'separate');
+  RD().log.unshift({ at: zNow(), tk: a.id + '/' + b.id, cs: a.cs + ' / ' + b.cs, act: 'separate', ok, note });
+  save();
 }
 function rdTick() {
   const now = Date.now(),
@@ -355,6 +528,12 @@ function rdTick() {
     if (c.x - c.r > 100) Object.assign(c, { x: -c.r, y: rnd(5, 90) });
   }
   rdStormTick(now, dt);
+  const ph = rdPhaseNow();
+  if (ph !== rdPhase && (rdPhase = ph) === 'rush')
+    pushAlert(
+      'AIR WATCH · RUSH',
+      'The evening rush: a bank of airliners through J-19 for eight minutes. Watch their heights.'
+    );
   for (const t of rdAll()) {
     if (now - (t.tr || 0) < 2000) continue;
     t.tr = now;
@@ -366,7 +545,17 @@ function rdTick() {
     if ((t.life && now > t.life) || (t.kind === 'veil' && !rdHot()) || rdOut(t)) {
       t.gone = true;
       if (!t.res && ['stray', 'drone', 'spoof'].includes(t.kind)) rdOutcome(t, 'left');
-      if (!t.res && ['loiter', 'jam', 'hijack'].includes(t.kind)) rdOutcome(t, 'slipped');
+      if (!t.res && ['loiter', 'jam', 'hijack', 'smuggle'].includes(t.kind)) rdOutcome(t, 'slipped');
+      continue;
+    }
+    if (t.kind === 'vip' && rdNm(t) < 1.5) {
+      t.gone = true;
+      if (t.escorted) rdFx = { k: 'escort', at: now };
+      else if (!t.res) rdOutcome(t, 'unescorted');
+      continue;
+    }
+    if (t.landing && t.kind !== 'mayday' && rdNm(t) < 1.5) {
+      t.gone = true;
       continue;
     }
     if (t.kind === 'mayday' && t.landing && !t.res && rdNm(t) < 1.5) {
@@ -375,14 +564,18 @@ function rdTick() {
       rdGrade(t, 'assist', 'emergency', true, 'Talked down: landed safely at VANTA-3');
       continue;
     }
-    if (t.res) continue;
+    if (t.res || t.held) continue;
+    // a new warning ring: sound it once
+    if (!t.warned && !t.chase && (rdClosing(t) || rdEntering(t))) ((t.warned = 1), rdSnd('rdalarm'));
     if (t.kind === 'mayday' && !t.landing && now > t.die) rdOutcome(t, 'ditched');
     if (t.kind === 'stray' && !t.radioed && rdHot() && rdInRange(t)) rdOutcome(t, 'exposed');
     if ((t.kind === 'drone' || t.kind === 'spoof') && rdNm(t) < 3) rdOutcome(t, 'breach');
   }
-  if (now > rdNext && rdLive().length < 7) {
+  rdSepTick();
+  if (now > rdNext && rdLive().length < (ph === 'rush' ? 11 : ph === 'quiet' ? 4 : 7)) {
     rdSpawn(rdPickKind());
-    rdNext = now + (rdMode() === 'sim' ? rnd(8, 14) : rnd(18, 32)) * 1000;
+    const [lo, hi] = rdMode() === 'sim' ? [8, 14] : ph === 'rush' ? [6, 10] : ph === 'quiet' ? [30, 45] : [18, 32];
+    rdNext = now + rnd(lo, hi) * 1000;
   }
   rdDraw();
 }
@@ -406,7 +599,8 @@ function rdOutcome(t, how) {
     breach: 'Overflew the VANTA-3 runway',
     exposed: 'Crossed the active range',
     ditched: 'Ditched in the sea short of VANTA-3. A lifeboat picked the two of them up',
-    slipped: 'Left the scope and nobody reported it'
+    slipped: 'Left the scope and nobody reported it',
+    unescorted: 'Landed with no escort, against the order'
   }[how];
   rdStat(t, false);
   if (rdMode() !== 'live') {
@@ -437,11 +631,21 @@ function rdInfraction(what) {
 // ---------- your decisions ----------
 // open the guard frequency: the track answers, or does not
 function rdRadio(t) {
-  if (t.talk) return;
+  if (t.opts) return;
+  rdSnd('rdradio');
   if (t.kind === 'mayday') t.cs = 'CESSNA 2GR';
-  const k = !t.ahead && RADAR_TALK[t.kind]?.(t.kind === 'mayday' ? 'Cessna two-golf-romeo' : t.cs, t);
-  t.talk = [['them', k ? k.open : RADAR_HEAR[t.kind] || RADAR_NO_REPLY]];
-  t.opts = k ? k.opts : null;
+  const c = t.kind === 'mayday' ? 'Cessna two-golf-romeo' : t.cs,
+    k = !t.ahead && RADAR_TALK[t.kind]?.(c, t);
+  (t.talk ||= []).push(['them', k ? k.open : RADAR_HEAR[t.kind] || RADAR_NO_REPLY]);
+  t.opts = k ? [...k.opts] : null;
+  // in a conflict: the first thing to say is climb
+  const up = Math.round(t.alt / 1000) * 1000 + 2000;
+  if (k && rdCfNow.some(x => x.a === t || x.b === t))
+    t.opts.unshift([
+      `${c}, climb immediately flight level ${rdSayFl(up / 100)}, traffic head-on at your level.`,
+      `Climbing flight level ${rdSayFl(up / 100)}, ${c}. Traffic on TCAS.`,
+      'climb'
+    ]);
   logAccess('RADIO', t.id + ' on guard', { src: 'AIR WATCH' });
 }
 function rdTalk(t, i) {
@@ -461,6 +665,7 @@ function rdTalk(t, i) {
     ]);
   if (o[2] === 'lie' && t.kind === 'loiter')
     t.talk.push(['note', 'There is no G-ORBT on any register, and it is still circling.']);
+  if (o[2] === 'climb') t.climb = Math.round(t.alt / 1000) * 1000 + 2000;
   if (o[2] === 'turn') {
     t.radioed = true;
     t.cs = 'CESSNA 4KD';
@@ -489,6 +694,7 @@ function rdLaunch(t) {
   });
   t.chase = true;
   rdFx = { k: 'launch', at: Date.now() };
+  rdSnd('rdjet');
   if (RD().w) RD().w.up++;
   logAccess('RANGE', `${t.id} SCRAMBLE`, { src: 'AIR WATCH' });
   toast('ALERT PAIR ROLLING · TAP THE SCOPE TO STEER THEM');
@@ -502,6 +708,9 @@ function rdResolve(t, act, cls) {
   if (act === 'close')
     ok = rdHot() && !['veil', 'ghost'].includes(t.kind) && (rdInRange(t) || rdHeadingIn(t)) && !t.radioed;
   if (act === 'close' && ok) cls = cls || k.cls;
+  // reporting a smuggler means telling the police where it went down
+  if (t.kind === 'smuggle' && act === 'report') ok = ok && !!t.mark && rdDist(t.mark, t.strip) < 6;
+  if (act === 'intercept' && t.low) return toast('IT IS ON THE GROUND: NOTHING IN THE AIR TO INTERCEPT');
   // a right intercept is only half the job: the pair has to catch it
   if (act === 'intercept' && ok) {
     if (!rdPair()) rdLaunch(t);
@@ -517,7 +726,7 @@ function rdGrade(t, act, cls, ok, note) {
   if (act === 'close' && ok) t.hdg = (t.hdg + 180) % 360;
   if (rdMode() !== 'live') {
     toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG · IT WAS ${k.name.toUpperCase()}`);
-    const an = RADAR_ACTS.find(x => x[0] === act)?.[1] || act;
+    const an = [...RADAR_ACTS, ...RADAR_ORDERS].find(x => x[0] === act)?.[1] || act;
     qualScore('air', ok, `${t.cs || t.id}: ${an}.${ok ? '' : ` It was: ${k.name.toLowerCase()}. ${k.why}`}`);
     return rdDraw(true);
   }
@@ -564,7 +773,14 @@ function rdTrackSvg(t) {
     .join('');
   if (t.kind === 'pair')
     return `<g class="rd-tk pair">${trail}<g transform="rotate(${t.hdg} ${t.x} ${t.y})"><path d="${RD_JET(t.x, t.y)}"/><path class="wing" d="${RD_JET(t.x + 2.2, t.y + 2.4)}"/></g><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${t.aim ? `<line class="aim" x1="${t.x}" y1="${t.y}" x2="${t.aim.x}" y2="${t.aim.y}"/><circle class="aim" cx="${t.aim.x}" cy="${t.aim.y}" r="1.2"/>` : ''}<text x="${t.x + 2}" y="${t.y + 3.5}">${t.cs}</text></g>`;
-  const c = t.res ? (t.res.ok ? 'ok' : 'bad') : t.chase ? 'chase' : t.ahead ? 'ghost' : 'new',
+  const pin = t.mark
+    ? `<g class="rd-mark"><path d="M${t.mark.x} ${t.mark.y}l-1-2.2a1.15 1.15 0 1 1 2 0z"/><text x="${t.mark.x - 1.4}" y="${t.mark.y - 1.4}" text-anchor="end">MARK</text></g>`
+    : '';
+  const c0 = t.res ? (t.res.ok ? 'ok' : 'bad') : t.chase ? 'chase' : t.ahead ? 'ghost' : 'new';
+  // below the radar: only where it was last seen
+  if (t.low)
+    return `${pin}<g class="rd-tk low ${c0}${rdSel === t.id ? ' sel' : ''}" data-rtk="${t.id}"><circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><path d="M${t.x - 1.2} ${t.y - 1.2}l2.4 2.4m0-2.4l-2.4 2.4"/><text x="${t.x + 2}" y="${t.y - 1.5}">LAST SEEN</text></g>`;
+  const c = c0 + (rdCfNow.some(x => x.a === t || x.b === t) ? ' cf' : ''),
     sh = RD_CLS_SHAPE[t.res?.cls] || 'ci',
     warn = !t.chase && (rdClosing(t) || rdEntering(t));
   const g =
@@ -592,9 +808,18 @@ function rdTrackSvg(t) {
         : '';
   // the echo brightens as the sweep passes its bearing, then fades until the next turn
   const paint = `animation-delay:-${Math.round((Date.now() - (rdBearing(B, t) / 360) * RD_SWEEP + RD_SWEEP * 10) % RD_SWEEP)}ms`;
-  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
+  return `${pin}${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
+// a red line between two aircraft in conflict, with the time until they are closest
+const rdCfSvg = () =>
+  rdCfNow
+    .map(
+      ({ a, b, s }) =>
+        `<g class="rd-cf"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><text x="${((a.x + b.x) / 2).toFixed(1)}" y="${((a.y + b.y) / 2 - 1.2).toFixed(1)}">CONFLICT ${rdMs(s * 1000)}</text></g>`
+    )
+    .join('');
+const rdTracksSvg = () => rdCfSvg() + rdAll().map(rdTrackSvg).join('');
 const RD_SWEEP = 4000; // one turn of the antenna, ms
 function rdScope() {
   const M = RADAR_MAP,
@@ -609,7 +834,7 @@ function rdScope() {
     );
     return `<line class="tick" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}"/>${i % 3 ? '' : `<text class="brg" x="${(50 + Math.sin(a) * 44.6).toFixed(2)}" y="${(50.8 - Math.cos(a) * 44.6).toFixed(2)}">${i ? String(i * 10).padStart(3, '0') : 'N'}</text>`}`;
   }).join('');
-  return `<div class="zp-wrap rd-zp"><svg class="rd-scope${rdPair() ? ' steer' : ''}" ${zpAttrs('scope', 0, 0, 100, 100)} aria-label="Radar scope">
+  return `<div class="zp-wrap rd-zp"><svg class="rd-scope${rdPair() || rdMarking ? ' steer' : ''}" ${zpAttrs('scope', 0, 0, 100, 100)} aria-label="Radar scope">
  <defs><radialGradient id="rd-wxg"><stop offset="0" stop-color="#3b8f5a" stop-opacity=".45"/><stop offset=".6" stop-color="#2a6b44" stop-opacity=".22"/><stop offset="1" stop-color="#2a6b44" stop-opacity="0"/></radialGradient>
  <radialGradient id="rd-stg"><stop offset="0" stop-color="#ff4a2a" stop-opacity=".55"/><stop offset=".35" stop-color="#f2c14e" stop-opacity=".4"/><stop offset=".7" stop-color="#3b8f5a" stop-opacity=".3"/><stop offset="1" stop-color="#2a6b44" stop-opacity="0"/></radialGradient>
  <pattern id="rd-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8705a" stroke-width=".35" stroke-opacity=".45"/></pattern></defs>
@@ -627,15 +852,16 @@ function rdScope() {
  <circle class="met" cx="${M.met.x}" cy="${M.met.y}" r="0.8"/><text class="lbl" x="${M.met.x + 1.5}" y="${M.met.y + 1}">MET</text>
  <path class="base" d="M48 51.5l4-3"/><circle class="base-r" cx="50" cy="50" r="2.4"/><text class="lbl base" x="52.5" y="53">VANTA-3</text>
  <g class="rd-sweep" style="animation-delay:-${Date.now() % RD_SWEEP}ms">${[8, 22, 45].map((d, i) => `<path class="glow g${i}" d="M50 50 L50 1.5 A48.5 48.5 0 0 0 ${(50 - Math.sin((d * Math.PI) / 180) * 48.5).toFixed(2)} ${(50 - Math.cos((d * Math.PI) / 180) * 48.5).toFixed(2)} Z"/>`).join('')}<line x1="50" y1="50" x2="50" y2="1.5"/></g>
- <g class="rd-tracks">${rdAll().map(rdTrackSvg).join('')}</g></svg>${zpCtl('scope')}</div>`;
+ <g class="rd-tracks">${rdTracksSvg()}</g></svg>${zpCtl('scope')}</div>`;
 }
 const rdRangeTxt = () => `${RADAR_MAP.range.name} ${rdHot() ? 'HOT ' : 'COLD '}${rdLeft()}`;
 // the status line over the scope: the range, the alert pair, what needs you
 function rdHud() {
   const p = rdPair(),
     warn = rdLive().filter(t => !t.chase && (rdClosing(t) || rdEntering(t))).length,
-    open = rdLive().filter(t => !t.res).length;
-  return `<span class="${rdHot() ? 'hot' : ''}">R-4808 ${rdHot() ? 'HOT' : 'COLD'} · ${rdHot() ? 'cold' : 'hot'} in ${rdLeft()}</span><span>${open} to identify</span><span class="${p ? 'up' : rdGrounded() ? 'hot' : ''}">Alert pair: ${p ? (p.spd < RADAR_PAIR.spd ? 'ROLLING' : 'AIRBORNE') : rdGrounded() ? 'grounded (storm)' : 'ready'}</span>${rdStorm ? '<span class="hot">Storm on the scope</span>' : ''}${warn ? `<span class="warn">⚠ ${warn} need a look</span>` : ''}`;
+    open = rdLive().filter(t => !t.res).length,
+    ph = rdPhaseNow();
+  return `<span class="${rdHot() ? 'hot' : ''}">R-4808 ${rdHot() ? 'HOT' : 'COLD'} · ${rdHot() ? 'cold' : 'hot'} in ${rdLeft()}</span><span>${open} to identify</span><span class="${p ? 'up' : rdGrounded() ? 'hot' : ''}">Alert pair: ${p ? (p.hold ? 'ON ITS WING' : p.spd < RADAR_PAIR.spd ? 'ROLLING' : 'AIRBORNE') : rdGrounded() ? 'grounded (storm)' : 'ready'}</span>${rdStorm ? '<span class="hot">Storm on the scope</span>' : ''}${ph ? `<span class="${ph === 'rush' ? 'warn' : ''}">${ph === 'rush' ? 'RUSH' : 'Quiet'} · ${rdPhaseLeft()} left</span>` : ''}${rdCfNow.length ? `<span class="warn">⚠ CONFLICT</span>` : ''}${warn ? `<span class="warn">⚠ ${warn} need a look</span>` : ''}${rdMarking ? '<span class="up">📍 Tap the scope where it went down</span>' : ''}`;
 }
 // the height side view: distance from VANTA-3 across, height up; the low ones stand out
 const RD_PY = alt => (36 - Math.sqrt(Math.min(alt ?? 0, 60000) / 60000) * 32).toFixed(1);
@@ -666,6 +892,7 @@ function rdProf() {
 // big moments on the scope: the scramble, what the pair found, a mayday landed safe. Tap to close.
 const RD_DRONE =
   '<g class="sil"><circle cx="20" cy="20" r="5"/><circle cx="60" cy="20" r="5"/><circle cx="20" cy="50" r="5"/><circle cx="60" cy="50" r="5"/><path d="M20 20L60 50M60 20L20 50"/><rect x="32" y="27" width="16" height="16" rx="3"/><circle cx="40" cy="47" r="3"/></g>';
+const RD_PLANE = '<path class="sil" d="M40 10v40M18 28h44M32 46h16M40 10l-2 4h4z"/>';
 function rdFxHtml() {
   if (!rdFx) return '';
   const age = Date.now() - rdFx.at;
@@ -678,8 +905,18 @@ function rdFxHtml() {
     ],
     tally: [
       'VISUAL ID · ALERT 1',
-      (RADAR_TALLY[rdFx.kind] || ['Contact in sight.', 'Dealt with.']).join(' '),
-      RD_DRONE
+      (RADAR_TALLY[rdFx.kind]?.see || 'Contact in sight.') + ' Give your order under the scope.',
+      ['drone', 'spoof'].includes(rdFx.kind) ? RD_DRONE : RD_PLANE
+    ],
+    order: [
+      'ALERT 1 · ' + (RADAR_ORDERS.find(x => x[0] === rdFx.o)?.[1] || '').toUpperCase(),
+      RADAR_TALLY[rdFx.kind]?.[rdFx.o] || 'Done.',
+      ['drone', 'spoof'].includes(rdFx.kind) ? RD_DRONE : RD_PLANE
+    ],
+    escort: [
+      'LANDED · REACH 41',
+      'Down on runway 27 with the alert pair on its wing. The passenger is in the car. Kade says well done.',
+      RD_PLANE
     ],
     landed: [
       'LANDED · ' + (rdFx.cs || ''),
@@ -715,7 +952,14 @@ function rdReportHtml(w) {
       F: 'That watch would have cost me aircraft. Back to the notices.',
       '–': 'Nothing to report. Quiet nights happen.'
     }[g],
-    tips = [...new Set(c.filter(x => !x.ok).map(x => x.k))].map(k => [RADAR_KINDS[k].name, RADAR_KINDS[k].why]);
+    tips = [...new Set(c.filter(x => !x.ok).map(x => x.k))].map(k =>
+      k === 'conflict'
+        ? [
+            'Two airliners at one height',
+            'Same height and closing: radio one of them to climb 2,000 ft before they meet.'
+          ]
+        : [RADAR_KINDS[k].name, RADAR_KINDS[k].why]
+    );
   return `<div class="rd-report"><div class="label">END OF WATCH · VANTA-3 / AIR WATCH · ${zNow()}</div>
  <div class="rd-grade g-${g === '–' ? 'n' : g}">${g}</div>
  <p class="rd-kade">“${esc(say)}” <small>— O. Kade, Site Chief</small></p>
@@ -785,6 +1029,16 @@ function rdKey() {
       'Low and heading for VANTA-3, or about to fly into the HOT range. Look at it now.'
     ],
     [
+      sw('cf', '<line x1="1" y1="9" x2="9" y2="1"/>'),
+      'Red line · CONFLICT',
+      'Two aircraft within 1,000 ft of each other in height, closing. The clock is the time until they are closest. Radio one of them to climb.'
+    ],
+    [
+      sw('low', '<path d="M3 3l4 4m0-4l-4 4"/>'),
+      'LAST SEEN',
+      'Something dropped below the radar here. 📍 marks where you think it went down.'
+    ],
+    [
       `<span class="rd-dots"><i class="new"></i><i class="ok"></i><i class="bad"></i><i class="chase"></i><i class="ghost"></i></span>`,
       'Colours',
       'Yellow: not dealt with. Green: right call. Red: wrong call or missed. Orange: the alert pair is chasing it. Violet: its time is wrong.'
@@ -824,23 +1078,36 @@ function rdTalkHtml(t) {
 }
 const rdCuesHtml = t =>
   rdCues(t)
-    .map(x => `<li>${esc(x)}</li>`)
-    .join('');
+    .filter(([, u]) => u || !rdHintLvl())
+    .map(([x]) => `<li>${esc(x)}</li>`)
+    .join('') || '<li class="muted">Nothing urgent. Read the track yourself.</li>';
+function rdCuesBox(t) {
+  const L = rdHintLvl(),
+    n = RD().ok,
+    lvl = [
+      rdMode() === 'live' ? `full hints until 15 right · you have ${n}` : 'simulator: full hints',
+      `urgent only until 40 right · you have ${n}`,
+      'off: you know this'
+    ][L];
+  return `<div class="rd-cues"><div class="label">WHAT THE RADAR TELLS YOU <small>${lvl}</small></div>${L === 2 && !t.hint ? `<button data-rhint>Show radar hints</button>` : `<ul>${rdCuesHtml(t)}</ul>`}</div>`;
+}
 function rdDetail() {
   const t = rdTracks.find(x => x.id === rdSel && !x.gone);
   if (!t)
     return `<div class="rd-detail none"><b>Pick a track</b><p class="muted small">Tap or click a track on the scope or its strip. Check its squawk, height, speed and zone against <b>Plans & notices</b>, radio it if you need to, then identify it and decide.</p></div>`;
   const k = RADAR_KINDS[t.kind];
-  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO CALLSIGN')}</h3>${t.res ? '' : `<div class="rd-cues"><div class="label">WHAT THE RADAR TELLS YOU</div><ul>${rdCuesHtml(t)}</ul></div>`}<div class="rd-live">${rdLiveHtml()}</div>
+  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO CALLSIGN')}</h3>${t.res ? '' : rdCuesBox(t)}<div class="rd-live">${rdLiveHtml()}</div>
  ${rdTalkHtml(t)}
  ${
    t.res
-     ? `<p class="rd-res ${t.res.ok ? 'ok' : 'bad'}">${t.res.ok ? '✓ Correct.' : '✗ Wrong call.'} It was: ${esc(k.name)}.</p>`
-     : t.chase
-       ? `<p class="rd-res chase">The alert pair is after it. Tap the scope to point them where it is going.</p>`
-       : t.landing
-         ? `<p class="rd-res chase">Cleared to land. Watch it in: it is done when it touches down.</p>`
-         : `${t.talk ? '' : '<p class="muted small rd-guard">Radio calls on the guard frequency, 121.5 MHz: the emergency channel every pilot listens to. Ask who it is, or tell it where to go.</p>'}<div class="toolbar">${t.talk ? '' : `<button data-rradio="${t.id}">📻 Radio it</button>`}${evPinBtn('track', (t.cs || 'No identity') + ' · ' + t.id, `Squawk ${t.sq || 'none'} · ${t.spd} kt · ${rdZone(t)}`, '2031-01-28 ' + zAt(t.born).slice(0, 5), t.ahead ? 'ghost' : '')}</div>
+     ? `${t.opts || !rdCfNow.some(x => x.a === t || x.b === t) ? '' : `<div class="toolbar"><button data-rradio="${t.id}">📻 Radio again</button></div>`}<p class="rd-res ${t.res.ok ? 'ok' : 'bad'}">${t.res.ok ? '✓ Correct.' : '✗ Wrong call.'} It was: ${esc(k.name)}.</p>`
+     : t.held
+       ? `<p class="rd-res chase">ALERT 1 is on its wing. Give your order under the scope.</p>`
+       : t.chase
+         ? `<p class="rd-res chase">The alert pair is after it. Tap the scope to point them where it is going.</p>`
+         : t.landing
+           ? `<p class="rd-res chase">Cleared to land. Watch it in: it is done when it touches down.</p>`
+           : `${t.talk ? '' : '<p class="muted small rd-guard">Radio calls on the guard frequency, 121.5 MHz: the emergency channel every pilot listens to. Ask who it is, or tell it where to go.</p>'}<div class="toolbar">${t.opts ? '' : `<button data-rradio="${t.id}">📻 Radio ${t.talk ? 'again' : 'it'}</button>`}${t.alt == null || t.alt < 5000 ? `<button data-rmark="${t.id}">📍 ${t.mark ? 'Move the mark' : 'Mark where it lands'}</button>` : ''}${evPinBtn('track', (t.cs || 'No identity') + ' · ' + t.id, `Squawk ${t.sq || 'none'} · ${t.spd} kt · ${rdZone(t)}`, '2031-01-28 ' + zAt(t.born).slice(0, 5), t.ahead ? 'ghost' : '')}</div>
  <label class="rd-cls">Identify <select data-rcls>${RADAR_CLASSES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
  <div class="rd-acts">${RADAR_ACTS.map(([a, n, why]) => `<button class="${a === 'log' ? 'action' : a === 'intercept' ? 'danger' : ''}" data-ract="${a}">${n}<small>${esc(why)}</small></button>`).join('')}</div>`
  }</div>`;
@@ -894,7 +1161,12 @@ function rdNotices() {
  <h3>Squawk codes</h3><ul><li><b>7000</b> light aircraft flying by sight, no flight plan needed. Radio it if it is heading somewhere it should not be.</li><li><b>7700</b> MAYDAY: in serious trouble. Radio it and talk it down at VANTA-3, runway 27.</li><li><b>7600</b> radio failure: it cannot hear you and will fly its flight plan. Log it; never scramble on it.</li><li><b>7500</b> hijack. Do not let on over the radio. Report it to Security.</li><li><b>none</b> no transponder: balloons, clutter, drones, and what flies in R-4808.</li></ul>
  <h3>The radio</h3><ul><li><b>Radio it</b> calls the track on the guard frequency, 121.5 MHz, the emergency channel every pilot listens to. Pilots answer; drones, balloons and echoes do not. Pick what you say; some talks go on for a few turns.</li></ul>
  <h3>Weather and jamming</h3><ul><li><b>Storm cells</b> blow in off the sea. Tracks inside one fade out, and while a cell sits over VANTA-3 the alert pair cannot take off.</li><li><b>Jamming</b> shows as a bright line along one bearing. The jammer sits at its end, usually a ship. Report it to Security.</li></ul>
- <h3>The alert pair</h3><ul><li>Scramble only what is heading for the runway and is not what it says. They roll down runway 27 first, so give them a few seconds. Once they are airborne, <b>tap the scope</b> to give them a heading; they turn hard but not instantly, and have about five scope minutes of fuel.</li></ul></div>`;
+ <h3>The alert pair</h3><ul><li>Scramble at a threat heading for the runway, a smuggler, or an escort order. They roll down runway 27 first, so give them a few seconds. Once they are airborne, <b>tap the scope</b> to give them a heading; they turn hard but not instantly. Watch the fuel under the scope: at <b>bingo</b> they have one minute left.</li><li>When they catch it they sit on its wing and wait for your <b>order</b>, a minute at most. <b>Shadow it</b>: follow it, for a friendly you escort. <b>Force it to land</b>: lead it down at VANTA-3, for a pilot breaking the law. <b>Shoot it down</b>: only for something with nobody on board. Firing on an aircraft with people in it is an infraction.</li></ul>
+ <h3>Separation</h3><ul><li>Two airliners at the same height, closer than 1,000 ft, must never meet. The scope draws a red <b>CONFLICT</b> line between them with the time until they are closest. Radio one of them and tell it to climb 2,000 ft. If they pass at one height, that is a loss of separation on your watch.</li></ul>
+ <h3>Smugglers</h3><ul><li>Coastal police: small planes fly in low off the sea, switch the transponder off over the coast and land on farm strips in the hills. Force one down with the alert pair, or, if it drops off the radar, press <b>📍 Mark where it lands</b>, tap the spot, and report it to Security.</li></ul>
+ <h3>Escort orders</h3><ul><li>Now and then VANTA-3 Ops sends an escort order for a transport with a passenger. Scramble the pair at it, identified as military, and order them to <b>shadow</b> it all the way in. Landing without its escort is a failed order.</li></ul>
+ <h3>Busy periods</h3><ul><li>The evening <b>rush</b> brings a bank of airliners through J-19 for eight minutes, then it goes quiet. Rush hour is when heights get crowded.</li></ul>
+ <h3>Radar hints</h3><ul><li>The plain hints under each track fade as you earn your stripes. Until 15 right calls you get all of them; until 40, only the urgent ones; after that, only when you ask.</li></ul></div>`;
 }
 function rdLogHtml() {
   const L = RD().log;
@@ -910,8 +1182,20 @@ function rdTiers() {
     }
   ).join('')}</div>`;
 }
-const rdSteerTxt = p =>
-  `ALERT 1 airborne · heading ${String(Math.round(p.want)).padStart(3, '0')}° · tap the scope to steer`;
+const rdSteerTxt = p => {
+  if (p.hold) {
+    const tg = rdTracks.find(x => x.id === p.hold);
+    return p.order
+      ? `ALERT 1 · ${RADAR_ORDERS.find(x => x[0] === p.order)[1].toLowerCase()} · ${tg?.cs || 'target'}`
+      : `ALERT 1 on its wing · your order, or they come home in ${rdMs(RADAR_PAIR.wait * 1000 - (Date.now() - p.holdAt))}`;
+  }
+  const f = p.fuel - Date.now();
+  return `ALERT 1 ${p.spd < RADAR_PAIR.spd ? 'rolling' : 'airborne'} · heading ${String(Math.round(p.want)).padStart(3, '0')}° · fuel ${rdMs(f)}${f < 60000 ? ' · BINGO, nearly out' : ''} · tap the scope to steer`;
+};
+const rdOrdHtml = p =>
+  p.hold && !p.order
+    ? `<div class="rd-ord">${RADAR_ORDERS.map(([o, n, why]) => `<button class="${o === 'shoot' ? 'danger' : ''}" data-rord="${o}">${n}<small>${esc(why)}</small></button>`).join('')}</div>`
+    : '';
 function radarApp() {
   const m = rdMode();
   if (m === 'rank')
@@ -936,7 +1220,7 @@ function radarApp() {
          ? rdTiers()
          : rdReport
            ? rdReportHtml(rdReport)
-           : `<div class="rd-split"><div class="rd-left"><div class="rd-scopebox"><div class="rd-hud">${rdHud()}</div>${rdScope()}${p ? `<div class="rd-steer">${rdSteerTxt(p)}</div>` : ''}${rdBootHtml()}${rdFxHtml()}</div>${rdProf()}</div><aside>${rdKey()}<div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
+           : `<div class="rd-split"><div class="rd-left"><div class="rd-scopebox"><div class="rd-hud">${rdHud()}</div>${rdScope()}${p ? `<div class="rd-steer"><span>${rdSteerTxt(p)}</span>${rdOrdHtml(p)}</div>` : ''}${rdBootHtml()}${rdFxHtml()}</div>${rdProf()}</div><aside>${rdKey()}<div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
  }</div>`;
 }
 // redraw the moving parts only, so the controls keep their state; full=true redraws the whole app
@@ -946,14 +1230,14 @@ function rdDraw(full) {
   if (full || !w.querySelector('.rd-tracks')) return rdTab === 'scope' || full ? refreshApp('radar') : null;
   const p = rdPair(),
     st = w.querySelector('.rd-steer');
-  if (!!st !== !!p) return refreshApp('radar');
-  if (st) st.textContent = rdSteerTxt(p);
-  w.querySelector('.rd-tracks').innerHTML = rdAll().map(rdTrackSvg).join('');
+  if (!!st !== !!p || (st && !!st.querySelector('.rd-ord') !== !!rdOrdHtml(p))) return refreshApp('radar');
+  if (st) st.firstChild.textContent = rdSteerTxt(p);
+  w.querySelector('.rd-tracks').innerHTML = rdTracksSvg();
   w.querySelector('.rd-wx').innerHTML = rdWxSvg();
   w.querySelector('.rd-storm').innerHTML = rdStormSvg();
   const pd = w.querySelector('.rd-prof-dots');
   if (pd) pd.innerHTML = rdProfDots();
-  w.querySelector('.rd-scope').classList.toggle('steer', !!p);
+  w.querySelector('.rd-scope').classList.toggle('steer', !!p || !!rdMarking);
   w.querySelector('.rd-scope .range')?.classList.toggle('hot', rdHot());
   const rs = w.querySelector('.rng-st'),
     hud = w.querySelector('.rd-hud');
@@ -976,10 +1260,20 @@ function rdMoveBay(id, bay) {
 }
 
 // steer the alert pair: a tap on the scope points them at that spot
+// or, after "Mark where it lands", drops the pin there
 document.addEventListener('click', e => {
   const s = e.target.closest?.('.rd-scope'),
+    m = s && rdMarking && rdTracks.find(x => x.id === rdMarking && !x.gone),
     p = s && rdPair(); // a tap on a track steers too: players tap the drone they are chasing
-  if (!p || e.target.closest(`[data-rtk="${p.id}"]`)) return;
+  if (m) {
+    const q = zpPoint(s, e.clientX, e.clientY);
+    m.mark = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
+    rdMarking = null;
+    rdSel = m.id;
+    e.rdUsed = true; // not a track pick
+    return rdDraw(true);
+  }
+  if (!p || p.hold || e.target.closest(`[data-rtk="${p.id}"]`)) return;
   const q = zpPoint(s, e.clientX, e.clientY),
     at = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
   p.want = rdBearing(p, at);
@@ -1026,7 +1320,9 @@ document.addEventListener('pointerup', e => {
 });
 
 document.addEventListener('click', e => {
-  if (rdDrag?.skip) return;
+  if (rdDrag?.skip || e.rdUsed) return;
+  const ord = e.target.closest('[data-rord]');
+  if (ord) return rdOrder(ord.dataset.rord);
   const mv = e.target.closest('[data-rbay]');
   if (mv) {
     const t = rdTracks.find(x => x.id === mv.dataset.rbay);
@@ -1067,7 +1363,17 @@ document.addEventListener('click', e => {
     return refreshApp('radar');
   }
   const t = rdTracks.find(x => x.id === rdSel && !x.gone);
-  if (!t || t.res) return;
+  if (!t) return;
+  if (e.target.closest('[data-rhint]')) {
+    t.hint = true;
+    return refreshApp('radar');
+  }
+  if (t.res && !t.opts && !(e.target.closest('[data-rradio]') && rdCfNow.some(x => x.a === t || x.b === t))) return;
+  if (e.target.closest('[data-rmark]')) {
+    rdMarking = t.id;
+    toast('TAP THE SCOPE WHERE IT WENT DOWN');
+    return rdDraw(true);
+  }
   if (e.target.closest('[data-rradio]')) {
     rdRadio(t);
     return refreshApp('radar');
