@@ -14,6 +14,7 @@ const KES_ACTS = [
   ['recover', 'Recover SKATE-4', 'Bring the ROV up and onto the deck.'],
   ['repos', 'Reposition KESTREL', 'Dynamic positioning moves the ship back over Contact 118.'],
   ['hold', 'Hold: no change', 'Keep doing what you are doing.'],
+  ['plan', 'Plan a later launch', 'Launch when the window in the forecast opens.'], // the dive plan only
   ['report', 'Report to the Review', 'For what is not the ship’s to decide.'],
   ['inside', 'Fly inside', 'Let the pilot take SKATE-4 in through the hatch.'] // only offered at the final dive (js/acts.js)
 ];
@@ -22,7 +23,7 @@ const KES_ACTS = [
 const KES_SIT = {
   window: {
     title: 'Dive window requested',
-    text: `Sato asks to launch SKATE-4. A dive with launch and recovery takes ${KES_DIVE_H} hours. Read the Weather tab: the sea state must stay at ${KES_SEA_MAX} or below for all of them.`,
+    text: `Sato asks for a dive plan. A dive with launch and recovery takes ${KES_DIVE_H} hours: pick a start hour whose ${KES_DIVE_H} hours all stay at sea state ${KES_SEA_MAX} or below (no window in the forecast: hold), and a tether length.`,
     w: 4,
     rov: 'deck'
   },
@@ -97,6 +98,13 @@ const KES_SIT = {
     rov: 'down',
     fly: true
   },
+  sonar: {
+    title: 'Sonar search',
+    text: 'A survey frame went over the side in the night: square, 2 m tall. Sweep the search lanes with the side-scan sonar, then mark it.',
+    w: 2,
+    rov: 'deck',
+    fly: true
+  },
   hydro: {
     title: 'Hydrophone check',
     text: 'The routine 12-hourly check of the hull hydrophones is complete. All six channels are recording.',
@@ -128,6 +136,28 @@ const KES_TARGETS = [
   ['the borehole head (channel 03)', 94, 40],
   ['the railing on module B', 42, 28]
 ];
+// ---------- the dive plan ----------
+const KES_HOUR_MS = 20000; // a forecast hour on the station clock, for a planned launch
+// tether lengths to choose from, and the right one: the depth plus 10–20 % slack
+const KES_TETHER = {
+  opts: [360, 400, 600],
+  right: 400,
+  why: {
+    360: 'too short: with almost no slack, every heave of the ship pulls on SKATE-4',
+    600: 'too long: the slack loops on the seabed and snags'
+  }
+};
+// ---------- the sonar search: four lanes west to east, three passes; the current ran east, so lane 1 is empty ----------
+// contacts: [what, height in m, straight-edged (man-made)]; the shadow is 4 units a metre
+const KES_SONAR = {
+  lanes: 4,
+  passes: 3,
+  kinds: {
+    frame: ['the survey frame', 2, true],
+    drum: ['an oil drum', 1, true],
+    rock: ['a boulder', 2, false]
+  }
+};
 // the snag: tension in % (100 parts it), per second, and what each move does
 const KES_SNAG = { start: 35, rate: 2, slackRate: 0.5, slackDrop: 20, tight: 30, worse: 25 };
 

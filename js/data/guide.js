@@ -1001,6 +1001,8 @@ const guideHow = {
     [
       'Opening it takes the station (or press Take the station after a hand-over). The Dive tab is a side view: ship, buoy, tether, the ROV and the four modules of the 1984 station.',
       'Situations arrive: a dive window, drift, rising swell, tether wear, the light in module C, the buoy packet, the old cable. Pick one action for each.',
+      'A dive window is a plan: pick a start hour whose three hours all stay at sea state 3 or below (none in the forecast: hold), and a 400 m tether (depth plus 10–20 % slack). A planned launch goes when its hour comes.',
+      'A sonar search: sweep up to three of the four lanes (the current ran east, so not lane 1), then tap the contact that casts a long, straight-edged shadow. A short straight shadow is a drum; a ragged one is rock.',
       'A survey run is flown by hand: the arrow pad moves SKATE-4 to the yellow ring, then take the picture. Keep off the seabed (silt blinds the camera) and never go in through the hatch of module C.',
       'A snagged tether: tension climbs to 100% and it parts. Pay out slack first, then fly back round the same side of the post the tether went down. Never haul in on a snag.',
       'A dive window comes with a forecast (Weather tab). Launch only if the sea state stays at 3 or below for all three hours of the dive; otherwise hold.',

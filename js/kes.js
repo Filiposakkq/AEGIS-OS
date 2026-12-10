@@ -10,7 +10,8 @@ let kesTasks = [],
   kesNext = 0,
   kesTab = 'dive',
   kesSig = '',
-  kesTrainRov = 'deck'; // SKATE-4 in the simulator or on the check ride is pretend
+  kesTrainRov = 'deck', // SKATE-4 in the simulator or on the check ride is pretend
+  kesPlanAt = 0; // a planned launch: when SKATE-4 goes over the side
 const KS = () => progress.kes;
 const kesMode = () => qualMode('kes');
 const kesIssued = () => kesMode() === 'live';
@@ -25,17 +26,75 @@ function kesForecast() {
   while (f.length < 8) f.push(Math.max(1, Math.min(6, f.at(-1) + Math.floor(rnd(-1, 2)))));
   return stormOn() ? f.map((x, i) => Math.min(6, x + (i < 4 ? 2 : 1))) : f; // the regional storm front (js/world.js)
 }
-const kesWindowOk = fc => fc.slice(0, KES_DIVE_H).every(x => x <= KES_SEA_MAX);
+// a dive starting at hour s fits if all its hours are in the forecast and at the limit or below
+const kesStartOk = (fc, s) => s + KES_DIVE_H <= fc.length && fc.slice(s, s + KES_DIVE_H).every(x => x <= KES_SEA_MAX);
+const kesFirst = fc => fc.findIndex((x, s) => kesStartOk(fc, s));
+const kesWindowOk = fc => kesStartOk(fc, 0);
 // the right action and why, for any situation
 function kesRight(t) {
   const s = KES_SIT[t.kind];
   if (t.kind !== 'window') return [s.right, s.why];
-  return kesWindowOk(t.fc)
-    ? ['launch', `The forecast holds at ${KES_SEA_MAX} or below for all ${KES_DIVE_H} hours: launch.`]
-    : [
-        'hold',
-        `Hour ${t.fc.slice(0, KES_DIVE_H).findIndex(x => x > KES_SEA_MAX) + 1} of the dive is above sea state ${KES_SEA_MAX}: hold.`
-      ];
+  const f = kesFirst(t.fc);
+  return f === 0
+    ? ['launch', `The forecast holds at ${KES_SEA_MAX} or below for all ${KES_DIVE_H} hours from now: launch.`]
+    : f > 0
+      ? [
+          'plan',
+          `Hour +${t.fc.slice(0, KES_DIVE_H).findIndex(x => x > KES_SEA_MAX)} is above sea state ${KES_SEA_MAX}, but +${f}h to +${f + KES_DIVE_H}h hold: plan the launch for +${f}h.`
+        ]
+      : ['hold', `No ${KES_DIVE_H} hours in a row of the forecast stay at sea state ${KES_SEA_MAX} or below: hold.`];
+}
+// the dive plan: start hour s (-1: hold) and tether length; any start whose hours hold is right
+function kesPlan(t, s, teth) {
+  const f = kesFirst(t.fc),
+    notes = [];
+  if (s < 0 ? f >= 0 : !kesStartOk(t.fc, s))
+    notes.push(
+      s < 0
+        ? `+${f}h to +${f + KES_DIVE_H}h hold at sea state ${KES_SEA_MAX} or below: that is a window.`
+        : `Hour +${t.fc.slice(s, s + KES_DIVE_H).findIndex(x => x > KES_SEA_MAX) + s} is above sea state ${KES_SEA_MAX}${f >= 0 ? `; the window is +${f}h` : '; there is no window: hold'}.`
+    );
+  if (s >= 0 && teth !== KES_TETHER.right)
+    notes.push(`A ${teth} m tether is ${KES_TETHER.why[teth]}. ${KES_DEPTH} m down, take ${KES_TETHER.right} m.`);
+  if (s === 0 && kesRov() === 'deck') {
+    kesSetRov('down');
+    if (kesIssued()) storyEvent('kes:dive');
+  }
+  if (s > 0) kesPlanAt = Date.now() + s * KES_HOUR_MS;
+  logAccess('SURVEY CONTROL', s < 0 ? 'HOLD' : `DIVE PLAN +${s}H, ${teth} M TETHER`, { src: 'KESTREL' });
+  kesGrade(
+    t,
+    !notes.length,
+    `${KES_SIT.window.title}: ${s < 0 ? 'hold' : s ? `launch planned for +${s}h, ${teth} m tether` : `launch now, ${teth} m tether`}.${notes.length ? ' ' + notes.join(' ') : ''}`
+  );
+}
+// ---------- the sonar search ----------
+function kesSonarStart(t) {
+  const c = [{ lane: 1 + Math.floor(Math.random() * 3), k: 'frame' }];
+  // decoys east of lane 1: a drum (straight edges, too short) and a boulder (tall enough, ragged)
+  for (const k of ['drum', 'rock', pick(['rock', 'drum'])]) c.push({ lane: 1 + Math.floor(Math.random() * 3), k });
+  // spread the contacts in each lane along the track
+  c.forEach(a => {
+    const same = c.filter(b => b.lane === a.lane);
+    a.y = (same.indexOf(a) + 0.5) / same.length;
+  });
+  Object.assign(t, { c, swept: [] });
+}
+function kesSweep(t, l) {
+  if (t.swept.includes(l)) return;
+  if (t.swept.length >= KES_SONAR.passes) return toast('NO PASSES LEFT: MARK WHAT YOU HAVE');
+  t.swept.push(l);
+  kesDraw(true);
+}
+function kesMark(t, i) {
+  const c = t.c[+i],
+    [what, h, straight] = KES_SONAR.kinds[c.k];
+  if (!t.swept.includes(c.lane)) return;
+  kesGrade(
+    t,
+    c.k === 'frame',
+    `${KES_SIT.sonar.title}: marked ${what} in lane ${c.lane + 1}.${c.k === 'frame' ? '' : ` ${straight ? `Straight edges, but its shadow is half as long: ${h} m tall, not 2.` : 'Its shadow is ragged: rock, not a frame.'} The frame casts a long, straight-edged shadow.`}${t.swept.includes(0) ? ' Lane 1 was a wasted pass: the current ran east.' : ''}`
+  );
 }
 // the sea state now: from the newest dive window, else calm enough
 const kesSea = () => kesTasks.find(t => t.fc)?.fc[0] ?? 2;
@@ -44,6 +103,7 @@ const kesSea = () => kesTasks.find(t => t.fc)?.fc[0] ?? 2;
 function kesSpawn(kind) {
   const t = { id: 'SV-' + (1180 + (progress.kes.seq = ++kesSeq) - 1), kind, born: Date.now() };
   if (kind === 'window') t.fc = kesForecast();
+  if (kind === 'sonar') kesSonarStart(t);
   kesFlyStart(t);
   kesTasks.unshift(t);
   kesTasks.length = Math.min(kesTasks.length, 30);
@@ -159,8 +219,16 @@ function kesPart(t, hauled) {
 }
 function kesTick(t = Date.now()) {
   if (!KS().on || !qualRuns('kes') || isLocked()) return;
+  if (kesPlanAt && t >= kesPlanAt) {
+    kesPlanAt = 0;
+    if (kesRov() === 'deck') {
+      kesSetRov('down');
+      toast('SKATE-4 LAUNCHED AS PLANNED');
+      if (kesIssued()) storyEvent('kes:dive');
+    }
+  }
   for (const k of kesOpen())
-    if (KES_SIT[k.kind].fly && kesRov() !== 'down')
+    if (KES_SIT[k.kind].rov === 'down' && KES_SIT[k.kind].fly && kesRov() !== 'down')
       k.res = { ok: true, gone: true }; // recovered meanwhile: nothing to fly
     else if (k.kind === 'snag') {
       k.ten += k.slack ? KES_SNAG.slackRate : KES_SNAG.rate;
@@ -212,7 +280,7 @@ function kesDiveSvg() {
  <path class="bore" d="M118 ${bed} V96"/><text class="lb dim" x="119.5" y="95">borehole · ch 03</text></g>
  <text class="lb" x="84" y="${bed - (lost ? 18 : 12)}">Contact 118 · the 1984 station · ${KES_DEPTH} m</text>
  <text class="lb ${rough ? 'red' : 'ok'}" x="100" y="6">SEA STATE ${sea}${rough ? ' · NO LAUNCH' : ''}</text>
- <text class="lb dim" x="100" y="10.5">ROV ${lost ? 'LOST IN MODULE C' : down ? 'AT THE STATION' : 'ON DECK'}</text>
+ <text class="lb dim" x="100" y="10.5">ROV ${lost ? 'LOST IN MODULE C' : down ? 'AT THE STATION' : `ON DECK${kesPlanAt ? ` · LAUNCH IN ${Math.max(0, Math.ceil((kesPlanAt - Date.now()) / 1000))} s` : ''}`}</text>
  </svg>${zpCtl('kes')}</div>`;
 }
 function kesWeatherHtml() {
@@ -252,7 +320,44 @@ function kesFlySvg(t) {
  <text class="lb dim" x="1" y="4">${t.pos ? `${(F.bed - y) / 2} m off the bottom · ${Math.round(Math.abs(x - F.ship) / 2)} m from under the ship` : 'module B railing post'}</text>
  </svg>`;
 }
+function kesPlanHtml(t) {
+  const hrs = t.fc.map((v, i) => `<span class="${v > KES_SEA_MAX ? 'hi' : ''}">+${i}h <b>${v}</b></span>`).join('');
+  return `<div class="ks-hrs">${hrs}</div><div class="st-acts"><button data-ktab="weather">Weather tab ›</button></div><div class="label">TETHER LENGTH · ${KES_DEPTH} m TO THE STATION</div><div class="st-acts cm-ev">${KES_TETHER.opts.map(m => `<button data-kteth="${t.id}:${m}" class="${t.teth === m ? 'on' : ''}">${t.teth === m ? '✓ ' : ''}${m} m</button>`).join('')}</div><div class="label">START</div><div class="st-acts">${t.fc
+    .slice(0, t.fc.length - KES_DIVE_H + 1)
+    .map(
+      (v, s) =>
+        `<button data-kplan="${t.id}:${s}" ${t.teth ? '' : 'disabled'}>${s ? `Launch at +${s}h` : 'Launch now'}</button>`
+    )
+    .join(
+      ''
+    )}<button data-kplan="${t.id}:-1">Hold: no window</button></div>${t.teth ? '' : '<p class="muted small">Choose the tether first.</p>'}`;
+}
+function kesSonarSvg(t) {
+  const W = 100 / KES_SONAR.lanes;
+  const lane = l => {
+    const x = l * W,
+      on = t.swept.includes(l);
+    return `<rect class="${on ? 'sw' : 'un'}" x="${x}" y="0" width="${W}" height="60"/><text class="lb dim" x="${x + 1}" y="4">lane ${l + 1}</text>${on ? '' : `<text class="lb dim" x="${x + 1}" y="8">not swept</text>`}`;
+  };
+  const contact = (c, i) => {
+    if (!t.swept.includes(c.lane)) return '';
+    const [, h, straight] = KES_SONAR.kinds[c.k],
+      x = c.lane * W + 4,
+      y = 8 + c.y * 46,
+      sh = h * 4,
+      shadow = straight
+        ? `<rect class="sh" x="${x + 3}" y="${y - 1.5}" width="${sh}" height="3"/>`
+        : `<path class="sh" d="M${x + 3} ${y - 1.5} L${x + 3 + sh * 0.4} ${y - 2.3} L${x + 3 + sh * 0.7} ${y - 0.7} L${x + 3 + sh} ${y - 1.6} L${x + 3 + sh * 0.85} ${y + 1.3} L${x + 3 + sh * 0.35} ${y + 2.2} L${x + 3} ${y + 1.5} Z"/>`;
+    return `<g class="ct" data-kmark="${t.id}:${i}">${shadow}${straight ? `<rect class="hit" x="${x}" y="${y - 1.5}" width="3" height="3"/>` : `<circle class="hit" cx="${x + 1.5}" cy="${y}" r="1.6"/>`}<rect class="tap" x="${x - 2}" y="${y - 4}" width="${sh + 8}" height="8"/></g>`;
+  };
+  return `<svg class="ks-son" viewBox="0 0 100 60" role="img" aria-label="Side-scan sonar, four lanes">${[0, 1, 2, 3].map(lane).join('')}${t.c.map(contact).join('')}<path class="sc" d="M76 57 H84"/><text class="lb dim" x="86" y="58">2 m</text></svg>`;
+}
+function kesSonarHtml(t) {
+  return `${kesSonarSvg(t)}<p class="small">Passes left <b>${KES_SONAR.passes - t.swept.length}</b> of ${KES_SONAR.passes}. Lanes run west to east, and the current ran east all night. The shadow gives the height (the bar is 2 m); man-made things cast straight-edged shadows. Tap a contact to mark it.</p><div class="st-acts">${[0, 1, 2, 3].map(l => `<button data-ksweep="${t.id}:${l}" ${t.swept.includes(l) ? 'disabled' : ''}>Sweep lane ${l + 1}</button>`).join('')}</div>`;
+}
 function kesFlyHtml(t) {
+  if (t.kind === 'window') return kesPlanHtml(t);
+  if (t.kind === 'sonar') return kesSonarHtml(t);
   if (t.kind === 'snag') {
     const ten = Math.min(100, Math.round(t.ten));
     return `${kesFlySvg(t)}<div class="ks-ten"><span style="width:${ten}%" class="${ten > 70 ? 'hi' : ''}"></span></div><p class="small">Winch tension <b>${ten}%</b>${t.slack ? ' · slack paid out' : ''}. At 100% the tether parts. The tether runs down the <b>${t.side}</b> side of the post and round it.</p><div class="st-acts"><button data-ksnag="${t.id}:slack" ${t.slack ? 'disabled' : ''}>Pay out slack</button><button data-ksnag="${t.id}:left">Fly back round the left</button><button data-ksnag="${t.id}:right">Fly back round the right</button><button data-ksnag="${t.id}:haul">Haul in on the winch</button></div>`;
@@ -269,10 +374,10 @@ function kesFlyHtml(t) {
 function kesTaskHtml(t) {
   const s = KES_SIT[t.kind],
     age = Math.round((Date.now() - t.born) / 60000);
-  if (s.fly)
+  if (s.fly || t.kind === 'window')
     return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${kesFlyHtml(t)}</div>`;
   return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${t.fc ? `<div class="st-acts"><button data-ktab="weather">Weather tab ›</button></div>` : ''}<div class="st-acts">${KES_ACTS.filter(
-    ([k]) => (t.fin && t.kind === 'light' ? k === 'hold' || k === 'inside' : k !== 'inside')
+    ([k]) => (t.fin && t.kind === 'light' ? k === 'hold' || k === 'inside' : k !== 'inside' && k !== 'plan')
   )
     .map(
       ([k, n, why]) =>
@@ -304,7 +409,12 @@ function kesDraw(force) {
   const sig = [
     kesMode(),
     kesRov(),
-    kesTasks.map(t => t.id + (t.res ? 1 : 0) + JSON.stringify([t.pos, t.silt, Math.round(t.ten || 0), t.slack])).join(),
+    kesTasks
+      .map(
+        t => t.id + (t.res ? 1 : 0) + JSON.stringify([t.pos, t.silt, Math.round(t.ten || 0), t.slack, t.teth, t.swept])
+      )
+      .join(),
+    kesPlanAt && Math.ceil((kesPlanAt - Date.now()) / 1000),
     JSON.stringify(KS())
   ].join('|');
   if (!force && sig === kesSig) return;
@@ -312,7 +422,9 @@ function kesDraw(force) {
   if (windows.get('kes')) refreshApp('kes');
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ktab],[data-kdesk],[data-kact],[data-kfly],[data-kshot],[data-ksnag]');
+  const b = e.target.closest(
+    '[data-ktab],[data-kdesk],[data-kact],[data-kfly],[data-kshot],[data-ksnag],[data-kteth],[data-kplan],[data-ksweep],[data-kmark]'
+  );
   if (!b || !b.closest('[data-id="kes"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
   if (d.ktab) kesTab = d.ktab;
@@ -320,6 +432,14 @@ document.addEventListener('click', e => {
     KS().on = !KS().on;
     if (KS().on) kesStart();
     save();
+  } else if (d.kteth || d.kplan || d.ksweep || d.kmark) {
+    const [id, a] = (d.kteth || d.kplan || d.ksweep || d.kmark).split(':'),
+      t = kesOpen().find(x => x.id === id);
+    if (!t) return;
+    if (d.kteth) t.teth = +a;
+    else if (d.kplan) return kesPlan(t, +a, t.teth);
+    else if (d.ksweep) return kesSweep(t, +a);
+    else return kesMark(t, a);
   } else if (d.kfly || d.ksnag || d.kshot) {
     const [id, a] = (d.kfly || d.ksnag || d.kshot).split(':'),
       t = kesOpen().find(x => x.id === id);

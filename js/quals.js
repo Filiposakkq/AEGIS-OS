@@ -204,6 +204,7 @@ function qualReset(k) {
   } else if (k === 'kes') {
     kesTasks = [];
     kesTrainRov = 'deck';
+    kesPlanAt = 0;
     KS().on = qualRuns('kes');
     if (KS().on) kesStart();
   } else {
