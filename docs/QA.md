@@ -163,6 +163,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F105 | — | feature | No tether emergency. | Tether snagged: tension climbs to 100% and parts it (ROV floats up). Pay out slack, then fly back round the side the tether went down; flying while tight or the wrong way adds tension; hauling parts it. | added |
 | F106 | — | feature | A dive window was launch-now or hold. | Dive plan: pick a start hour (any whose 3 hours stay at sea state 3 or below; none: hold) and a tether (400 m right; 360 too short, 600 snags). A later start launches when its hour comes (20 s an hour). | added |
 | F107 | — | feature | No sonar work. | Sonar search (ship, ROV on deck): sweep 3 of 4 lanes, read shadows (length = height, straight = man-made), mark the 2 m frame; a drum or boulder is wrong, lane 1 is a wasted pass. | added |
+| F108 | — | feature | Site Command and Survey Control had no drills. | Drills tab on both (not on the check ride): Site Command 4 (fire evacuation, threat call, countersigned lockdown, clock cut paper first), Survey 4 (dive plan, survey run, snag, sonar). Coach points at each step; nothing counts; the shift state comes back. Drill helpers shared in js/cmd.js. | added |
+| F109 | — | feature | Handing back either station said nothing about the shift. | End-of-shift report on hand-back: grade, a line from the night watch supervisor or Sato, counts and a tip per kind of call missed (write-ups count on Site Command). | added |
+| F110 | — | feature | Neither station had medals. | Eight medals: Clear Head, All Out, Keep Them Talking, Paper Trail (Site Command); Calm Sea, Steady Pilot, Slack Hand, Shadow Reader (Survey). | added |
 
 ## Story answers
 

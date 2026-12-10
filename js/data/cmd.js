@@ -158,6 +158,127 @@ const CMD_AWAY = [
 const CMD_REP_ACTS = ['evac', 'lock', 'cut'];
 const CMD_REP_NOBODY = 'Nobody: it needs no countersign';
 const CMD_REP_MAX = 5; // write-ups waiting; older ones drop off as late
+// ---------- the end-of-shift report and the guided drills ----------
+const CMD_SAY = {
+  A: 'A clean night. People first, paper straight. I would sign under you any time.',
+  B: 'A good night. Read the lines below and it is an A next time.',
+  C: 'Passable. On this station passable gets people hurt.',
+  D: 'Not good enough yet. Read every line below before your next shift.',
+  F: 'That shift would have cost lives or the clocks. Back to the code card.',
+  '–': 'Nothing happened. Quiet nights happen.'
+};
+const CMD_TIPS = {
+  fire: [
+    'Smoke',
+    'Evacuate. Open the doors away from the smoke, sound the alarm, give the fire service any missing name.'
+  ],
+  lockfire: ['Smoke under lockdown', 'A fire always lifts a lockdown: evacuate, away from the smoky door.'],
+  threat: ['Threat call', 'Ask where, then when, before they hang up; evacuate away from the device.'],
+  clone: ['Copied badge', 'Lockdown: countersigned by the card holder who is here, then the authenticator.'],
+  fence: ['Intruder inside the wire', 'Lockdown, with the countersign and the authenticator.'],
+  drill: ['Alarm test', 'A posted test: log it, no action.'],
+  veil: ['IRON VEIL', 'Not ours: report it.'],
+  sl4: ['Sublevel 4', 'Security’s: report it. The camera runs eleven minutes fast.'],
+  slew: ['The clock jump', 'Print the clock log first, then cut JANUS off the clocks.'],
+  rep: ['Write-ups', 'Every line as it happened; times from the site master clock.']
+};
+// guided drills: setup(d) puts one situation on a quiet site as d.t; steps are [what to do, done(d), what to point at(d)]
+const cmdHere = t => (t.away === 'lead' ? 'quill' : 'lead');
+const CMD_DRILLS = [
+  {
+    id: 'evac',
+    name: 'Fire: get everyone out',
+    skill: 'The doors, the alarm and the muster count.',
+    why: 'Open only the doors away from the smoke, and give a missing name to the fire service. Nobody goes back in.',
+    bad: d => (d.t.res && !d.t.res.ok) || (d.t.ev && d.t.ev.phase !== 'exits' && d.t.ev.exits.includes('S')),
+    setup: d => (d.t = cmdSpawn('fire')),
+    steps: [
+      ['Smoke in Hall C. People first: press Evacuate.', d => !!d.t.ev, d => `[data-cact="${d.t.id}:evac"]`],
+      [
+        'The smoke is at the south door. Open the west door.',
+        d => d.t.ev.exits.includes('W'),
+        d => `[data-cexit="${d.t.id}:W"]`
+      ],
+      ['And the east stair, for the archive.', d => d.t.ev.exits.includes('E'), d => `[data-cexit="${d.t.id}:E"]`],
+      ['Sound the alarm.', d => d.t.ev.phase !== 'exits', d => `[data-cgo="${d.t.id}"]`],
+      ['Watch the building empty to the muster point.', d => d.t.ev.phase === 'count', () => '.cm-site'],
+      [
+        'One missing. Give the fire service the name and where they were last seen.',
+        d => d.t.res?.ok,
+        d => `[data-cmiss="${d.t.id}:fire"]`
+      ]
+    ]
+  },
+  {
+    id: 'call',
+    name: 'Take a threat call',
+    skill: 'Where, then when; then out by the safe doors.',
+    why: 'Ask where and when before the caller hangs up, and send nobody past the device.',
+    bad: d =>
+      (d.t.res && !d.t.res.ok) ||
+      (d.t.call.over && !d.t.ev) ||
+      (d.t.ev && d.t.ev.phase !== 'exits' && d.t.ev.exits.includes('W')),
+    setup: d => Object.assign((d.t = cmdSpawn('threat')), { dev: 'W' }),
+    steps: [
+      [
+        'Keep the caller talking. Ask where the device is.',
+        d => d.t.call.asked.includes('where'),
+        d => `[data-cq="${d.t.id}:where"]`
+      ],
+      ['Now ask when it goes off.', d => d.t.call.asked.includes('when'), d => `[data-cq="${d.t.id}:when"]`],
+      ['That is enough. Press Evacuate.', d => !!d.t.ev, d => `[data-cact="${d.t.id}:evac"]`],
+      [
+        'The device is by the west door. Open the south door and the east stair.',
+        d => ['S', 'E'].every(e => d.t.ev.exits.includes(e)),
+        d => `[data-cexit="${d.t.id}:${d.t.ev.exits.includes('S') ? 'E' : 'S'}"]`
+      ],
+      ['Sound the alarm.', d => d.t.ev.phase !== 'exits', d => `[data-cgo="${d.t.id}"]`],
+      ['Watch the building empty.', d => d.t.ev.phase === 'count', () => '.cm-site'],
+      ['One missing. Tell the fire service.', d => d.t.res?.ok, d => `[data-cmiss="${d.t.id}:fire"]`]
+    ]
+  },
+  {
+    id: 'lock',
+    name: 'Lock down with a countersign',
+    skill: 'The two-person rule and the code card.',
+    why: 'The second person holds a code card and is here, never you; then read the group at the square shown.',
+    setup: d => (d.t = cmdSpawn('clone')),
+    steps: [
+      [
+        'Someone is inside on a copied badge. Press Site lockdown.',
+        d => !!d.t.auth,
+        d => `[data-cact="${d.t.id}:lock"]`
+      ],
+      [
+        'Who countersigns? The code card holder who is on the watchfloor, not the one away.',
+        d => !!d.t.who,
+        d => `[data-cwho="${d.t.id}:${cmdHere(d.t)}"]`
+      ],
+      [
+        'Read today’s card at the square shown and pick that group.',
+        d => d.t.res?.ok,
+        d => `[data-cauth="${d.t.id}:${cmdAuth(d.t.ch)}"]`
+      ]
+    ]
+  },
+  {
+    id: 'slew',
+    name: 'Cut the clocks, paper first',
+    skill: 'Print the clock log, then the countersigned cut.',
+    why: 'Print the clock log before you cut: afterwards only paper keeps the second clock.',
+    setup: d => (d.t = cmdSpawn('slew')),
+    steps: [
+      ['The archive clock jumped. Print the clock log first.', d => !!d.t.paper, d => `[data-cpaper="${d.t.id}"]`],
+      ['Now press Cut JANUS off the clocks.', d => !!d.t.auth, d => `[data-cact="${d.t.id}:cut"]`],
+      ['Pick the code card holder who is here.', d => !!d.t.who, d => `[data-cwho="${d.t.id}:${cmdHere(d.t)}"]`],
+      [
+        'Pick the group at the square shown on today’s card.',
+        d => d.t.res?.ok,
+        d => `[data-cauth="${d.t.id}:${cmdAuth(d.t.ch)}"]`
+      ]
+    ]
+  }
+];
 // the code card: five rows (A–E) by five columns (1–5); a new card each day
 const CMD_ROWS = 'ABCDE',
   CMD_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';

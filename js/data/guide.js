@@ -994,7 +994,7 @@ const guideHow = {
       'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
       'The Clocks tab shows where the archive time service takes its time from. All clear puts the site back to normal.'
     ],
-    'A situation left three minutes is missed.'
+    'A situation left three minutes is missed. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],
   kes: [
     'The NIGHTGLASS dive station: the survey ship KESTREL holding station over Contact 118, and the ROV SKATE-4 on its tether, 340 m down. Issued after Site Command, with a KESTREL read-in, after a qualification with Sato.',
@@ -1009,7 +1009,7 @@ const guideHow = {
       'With the ROV down, recover it before anything else: before the ship repositions, before the weather. Nothing goes inside module C.',
       'The buoy and the old data cable belong to the Independent Review: report, never switch off or cut.'
     ],
-    'A situation left three minutes is missed.'
+    'A situation left three minutes is missed. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],
   ach: [
     'A method for not trusting the first explanation. Four explanations for channel 03 across the top, the evidence down the side.',

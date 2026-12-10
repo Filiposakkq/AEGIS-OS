@@ -217,6 +217,84 @@ const { chromium } = require('playwright');
     }),
     'a snag left alone parts; a survey closes once the ROV is up'
   );
+  // guided drills: a quiet station, a coach that points at each step, nothing counts, the shift comes back
+  const drills = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      until = async f => {
+        for (let i = 0; i < 40 && !f(); i++) await wait(100);
+        return !!f();
+      },
+      q = s => windows.get('kes').querySelector(s),
+      tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+      keep = kesTasks.length,
+      score = [progress.kes.ok, progress.kes.bad],
+      out = {};
+    kesTab = 'drill';
+    kesDraw(true);
+    out.list = document.querySelectorAll('.rd-drill').length === KES_DRILLS.length;
+    for (const x of KES_DRILLS) {
+      tap(q(`[data-kdrill="${x.id}"]`));
+      out[x.id + 'Quiet'] = kesTasks.length === 1;
+      for (let n = 0; n < 40 && !kesDrill.end; n++) {
+        if (!(await until(() => q('.rd-hl') || kesDrill.end))) break;
+        const el = q('.rd-hl');
+        if (!el) continue;
+        if (el.matches('button, [data-kmark]')) tap(el);
+
+        await wait(450);
+      }
+      out[x.id] = await until(() => progress.kes.drills?.includes(x.id));
+      tap(q('[data-kdrill-end]'));
+    }
+    // a wrong move offers a retry
+    tap(q('[data-kdrill="snag"]'));
+    await wait(100);
+    tap(q('[data-ksnag$=":haul"]'));
+    out.retry = await until(() => q('.rd-coach.bad [data-kdrill="snag"]'));
+    tap(q('[data-kdrill-end]'));
+    out.counted = progress.kes.ok !== score[0] || progress.kes.bad !== score[1];
+    out.back = !kesDrill && kesTasks.length === keep && kesTab === 'drill';
+    kesTab = 'dive';
+    return out;
+  });
+  const drillsOk =
+    drills.list &&
+    ['plan', 'fly', 'snag', 'sonar'].every(k => drills[k] && drills[k + 'Quiet']) &&
+    drills.retry &&
+    !drills.counted &&
+    drills.back;
+  if (!drillsOk) console.log(JSON.stringify(drills));
+  ok(drillsOk, 'drills: each runs to done on a quiet station, a wrong move offers a retry, nothing counts');
+  // handing back shows the end-of-shift report; medals
+  ok(
+    await p.evaluate(() => {
+      const q = s => windows.get('kes').querySelector(s),
+        tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const pre = progress.kes.feats || {};
+      progress.kes.on = true;
+      progress.kes.feats = {};
+      progress.kes.w = {
+        at: Date.now() - 600000,
+        calls: [...Array(8).fill({ k: 'window', ok: true }), { k: 'snag', ok: false }, { k: 'sonar', ok: false }]
+      };
+      kesDraw(true);
+      tap(q('[data-kdesk]'));
+      const rep =
+        !progress.kes.on &&
+        q('.rd-grade')?.textContent === 'B' &&
+        q('.rd-report').querySelectorAll('li').length === 2 &&
+        !progress.kes.w;
+      const got = MEDALS.find(m => m.id === 'kesclean').got();
+      tap(q('.rd-report [data-kdesk]'));
+      const again = progress.kes.on && !kesReport && !!progress.kes.w && !q('.rd-report');
+      progress.kes.feats = {};
+      stFeats({ calls: Array(9).fill({ k: 'x', ok: true }) }, kesFeat);
+      const clean = progress.kes.feats.clean;
+      progress.kes.feats = {};
+      return rep && !got && again && clean && pre.fly && pre.sonar && !pre.snag;
+    }),
+    'hand-back: report with grade and tips; medals from live feats and an A shift'
+  );
   await p.click('.window[data-id="kes"] [data-ktab="weather"]');
   await p.waitForTimeout(200);
   ok(

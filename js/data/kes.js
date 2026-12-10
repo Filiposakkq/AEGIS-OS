@@ -158,6 +158,130 @@ const KES_SONAR = {
     rock: ['a boulder', 2, false]
   }
 };
+// ---------- the end-of-shift report and the guided drills ----------
+const KES_SAY = {
+  A: 'A clean dive night. The sea did not get a vote. Fly with me any time.',
+  B: 'A good night. Read the lines below and it is an A next time.',
+  C: 'Passable. The sea does not grade on a curve.',
+  D: 'Not good enough yet. Read every line below before your next shift.',
+  F: 'That shift would have cost me SKATE-4. Back to the forecast.',
+  '–': 'Nothing happened. Quiet nights happen.'
+};
+const KES_TIPS = {
+  window: ['Dive plan', 'Any start whose three hours stay at sea state 3 or below; none: hold. A 400 m tether.'],
+  drift: ['Drift', 'With the ROV on deck, reposition the ship.'],
+  swell: ['Rising sea', 'Recover SKATE-4 while you still can.'],
+  tether: ['Tether wear', 'Recover and change the tether.'],
+  dragged: ['Drifting with the tether out', 'Recover first, then reposition.'],
+  light: ['The light in module C', 'Hold outside. Nothing goes in.'],
+  ping: ['The buoy packet', 'Not the ship’s to switch off: report it.'],
+  cable: ['The old cable', 'For the Review: report it.'],
+  hydro: ['Hydrophone check', 'Routine: hold.'],
+  survey: ['Survey run', 'Fly to the ring, a few metres off the seabed, never in through the hatch.'],
+  snag: ['Snagged tether', 'Pay out slack, then fly back round the side it went down. Never haul.'],
+  sonar: ['Sonar search', 'Skip lane 1; the frame casts a long, straight-edged shadow.']
+};
+const KES_DRILLS = [
+  {
+    id: 'plan',
+    name: 'Plan a dive',
+    skill: 'Read the forecast for a window, and the tether length.',
+    why: 'Start where three hours in a row stay at sea state 3 or below, with the 400 m tether.',
+    setup: d => {
+      kesTrainRov = 'deck';
+      d.t = kesSpawn('window');
+      d.t.fc = [4, 5, 3, 2, 3, 5, 6, 6];
+    },
+    steps: [
+      [
+        '340 m down: take the depth plus 10–20 % slack. Pick the 400 m tether.',
+        d => d.t.teth === 400,
+        d => `[data-kteth="${d.t.id}:400"]`
+      ],
+      [
+        '+0h and +1h are too rough; +2h to +4h stay at 3 or below. Launch at +2h.',
+        d => d.t.res?.ok,
+        d => `[data-kplan="${d.t.id}:2"]`
+      ]
+    ]
+  },
+  {
+    id: 'fly',
+    name: 'Fly a survey run',
+    skill: 'The arrow pad, the ring and the picture.',
+    why: 'Go round the modules, keep off the seabed and away from the hatch of module C.',
+    setup: d => {
+      kesTrainRov = 'down';
+      d.t = kesSpawn('survey');
+      d.t.tgt = KES_TARGETS[3];
+    },
+    steps: [
+      [
+        'Fly left until SKATE-4 is above the ring.',
+        d => d.t.pos[0] === d.t.tgt[1],
+        d => `[data-kfly="${d.t.id}:${d.t.pos[0] > d.t.tgt[1] ? 'left' : 'right'}"]`
+      ],
+      [
+        'Now down to the ring, on the railing of module B.',
+        d => d.t.pos[1] === d.t.tgt[2],
+        d => `[data-kfly="${d.t.id}:${d.t.pos[1] < d.t.tgt[2] ? 'down' : 'up'}"]`
+      ],
+      ['On the ring. Take the picture.', d => d.t.res?.ok, d => `[data-kshot="${d.t.id}"]`]
+    ]
+  },
+  {
+    id: 'snag',
+    name: 'Free a snagged tether',
+    skill: 'Slack first, then back the way it went.',
+    why: 'Never haul on a snag. Pay out slack, then fly back round the side the tether went down.',
+    setup: d => {
+      kesTrainRov = 'down';
+      d.t = kesSpawn('snag');
+      d.t.side = 'left';
+    },
+    steps: [
+      [
+        'The tether is caught and tension is climbing. Pay out slack first.',
+        d => d.t.slack,
+        d => `[data-ksnag="${d.t.id}:slack"]`
+      ],
+      [
+        'It went down the left of the post: fly back round the left.',
+        d => d.t.res?.ok,
+        d => `[data-ksnag="${d.t.id}:left"]`
+      ]
+    ]
+  },
+  {
+    id: 'sonar',
+    name: 'Find the frame on sonar',
+    skill: 'Lanes, passes and shadows.',
+    why: 'Skip lane 1 (the current ran east), and mark the long, straight-edged shadow.',
+    setup: d => {
+      kesTrainRov = 'deck';
+      d.t = kesSpawn('sonar');
+      d.t.c = [
+        { lane: 1, y: 0.7, k: 'rock' },
+        { lane: 2, y: 0.3, k: 'drum' },
+        { lane: 3, y: 0.5, k: 'frame' }
+      ];
+    },
+    steps: [
+      [
+        'The current ran east, so skip lane 1. Sweep lane 2.',
+        d => d.t.swept.includes(1),
+        d => `[data-ksweep="${d.t.id}:1"]`
+      ],
+      ['A ragged shadow: rock. Sweep lane 3.', d => d.t.swept.includes(2), d => `[data-ksweep="${d.t.id}:2"]`],
+      [
+        'Straight edges but a short shadow: a 1 m drum. Sweep lane 4.',
+        d => d.t.swept.includes(3),
+        d => `[data-ksweep="${d.t.id}:3"]`
+      ],
+      ['A long, straight-edged shadow: 2 m and man-made. Tap it.', d => d.t.res?.ok, d => `[data-kmark="${d.t.id}:2"]`]
+    ]
+  }
+];
 // the snag: tension in % (100 parts it), per second, and what each move does
 const KES_SNAG = { start: 35, rate: 2, slackRate: 0.5, slackDrop: 20, tight: 30, worse: 25 };
 

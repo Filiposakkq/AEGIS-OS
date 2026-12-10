@@ -17,10 +17,13 @@ let cmdTasks = [],
   cmdNext = 0,
   cmdTab = 'site',
   cmdSig = '',
-  cmdTrainCut = false; // a clock cut in the simulator or on the check ride is pretend
+  cmdTrainCut = false, // a clock cut in the simulator or on the check ride is pretend
+  cmdDrill = null, // a guided drill running: { id, i (step), t (the situation it grades), end, keep (the shift's state) }
+  cmdReport = null; // the end-of-shift report, shown after a hand-back
 const CM = () => progress.cmd;
 const cmdMode = () => qualMode('cmd');
-const cmdIssued = () => cmdMode() === 'live';
+const cmdIssued = () => cmdMode() === 'live' && !cmdDrill; // nothing in a drill counts
+const cmdFeat = k => cmdIssued() && ((CM().feats ||= {})[k] = true);
 const cmdOpen = () => cmdTasks.filter(t => !t.res);
 const cmdSit = t => (t.kind === 'lockfire' ? CMD_FIRE_LOCKED : CMD_SIT[t.kind]);
 const cmdAct = k => CMD_ACTS.find(a => a[0] === k);
@@ -93,8 +96,9 @@ function cmdGrade(t, ok, what) {
     ...(ok ? {} : { flag: 'Wrong call' })
   });
   toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG CALL`);
-  if (!cmdIssued()) qualScore('cmd', ok, what);
+  if (!cmdIssued()) cmdDrill || qualScore('cmd', ok, what);
   else {
+    (CM().w ||= { at: Date.now(), calls: [] }).calls.push({ k: t.kind, ok });
     CM()[ok ? 'ok' : 'bad']++;
     cmdLog(what, ok);
     checkRank();
@@ -218,6 +222,10 @@ function cmdMiss(t, k) {
         ? 'Never send anyone back in. The fire service searches, with the name and where the person was last seen.'
         : 'Waiting loses minutes. Tell the fire service at once.'
     );
+  if (!notes.length) {
+    cmdFeat('evac');
+    if (t.call && ['where', 'when', 'what'].every(q => t.call.asked.includes(q))) cmdFeat('call');
+  }
   cmdGrade(
     t,
     !notes.length,
@@ -267,6 +275,11 @@ function cmdFile(id, vals) {
     .filter(([k]) => vals[k] !== r[k])
     .map(([k, n]) => `${n.replace(/ \(.*/, '').toLowerCase()}: it was ${r[k]}`);
   reps.splice(reps.indexOf(r), 1);
+  if (cmdIssued()) {
+    const w = (CM().w ||= { at: Date.now(), calls: [] });
+    w.calls.push({ k: 'rep', ok: !wrong.length });
+    if (w.calls.filter(x => x.k === 'rep' && x.ok).length >= 3) cmdFeat('paper');
+  }
   logAccess('SITE COMMAND', `INCIDENT REPORT ${id} FILED`, { src: 'SITE COMMAND' });
   cmdLog(
     `Incident report ${id}: ${wrong.length ? 'wrong on ' + wrong.join('; ') + '.' : 'filed, every line right.'}${wrong.some(w => /^time/.test(w)) ? ' Times come from the site master clock, not the archive time service.' : ''}`,
@@ -450,18 +463,30 @@ function cmdApp() {
       ['site', `Site${n ? ' (' + n + ')' : ''}`],
       ['clocks', 'Clocks'],
       ['card', 'Code card'],
-      ['log', `Log${c.reps?.length ? ' (' + c.reps.length + ')' : ''}`]
+      ['log', `Log${c.reps?.length ? ' (' + c.reps.length + ')' : ''}`],
+      ...(m === 'ride' ? [] : [['drill', 'Drills']])
     ];
   const state = c.evac ? 'EVACUATED' : c.lock ? 'LOCKED DOWN' : 'NORMAL';
   const side = `<aside class="st-pane"><h3>Situations</h3>${n ? cmdOpen().map(cmdTaskHtml).join('') : '<p class="muted small">Nothing waiting.</p>'}${c.lock || c.evac ? `<div class="st-acts"><button data-cclear>All clear: ${c.evac ? 'back inside' : 'lift the lockdown'}</button></div>` : ''}<h3>Rules</h3><ul class="st-notes"><li>People first. A fire always lifts a lockdown.</li><li>Lockdown and the clock cut need the authenticator (🔑).</li><li>Print the clock log before you cut the clocks.</li><li>Write up every evacuation, lockdown and clock cut (Log tab).</li></ul></aside>`;
-  const body =
-    cmdTab === 'log'
-      ? cmdLogHtml()
-      : cmdTab === 'card'
-        ? cmdCardHtml()
-        : `<div class="sp-split"><div class="sp-left">${cmdTab === 'clocks' ? cmdClockSvg() : cmdSiteSvg()}</div>${side}</div>`;
-  return `<div class="radar cmdst">${qualBanner('cmd')}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${m === 'sim' ? 'SIMULATOR' : c.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
- <div class="toolbar apptabs">${tabs.map(([k, nm]) => `<button data-ctab="${k}" class="${cmdTab === k ? 'on' : ''}">${nm}</button>`).join('')}</div>${body}</div>`;
+  const body = cmdReport
+    ? stReportHtml(cmdReport, {
+        where: 'SITE COMMAND · K-17',
+        say: CMD_SAY,
+        who: `${nightLead()}, Night Watch Supervisor`,
+        tips: CMD_TIPS,
+        nums: n =>
+          `<span><b>${n('fire') + n('lockfire') + n('threat')}</b> evacuations · <b>${n('rep')}</b> write-ups</span>`,
+        p: 'c'
+      })
+    : cmdTab === 'drill'
+      ? stDrillsHtml(CMD_DRILLS, CM().drills, 'c', 'site')
+      : cmdTab === 'log'
+        ? cmdLogHtml()
+        : cmdTab === 'card'
+          ? cmdCardHtml()
+          : `<div class="sp-split"><div class="sp-left">${cmdTab === 'clocks' ? cmdClockSvg() : cmdSiteSvg()}</div>${side}</div>`;
+  return `<div class="radar cmdst">${qualBanner('cmd')}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${cmdDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : c.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !cmdDrill ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+ <div class="toolbar apptabs">${tabs.map(([k, nm]) => `<button data-ctab="${k}" class="${cmdTab === k ? 'on' : ''}">${nm}</button>`).join('')}</div>${stCoachHtml(cmdDrill, CMD_DRILLS, cmdDrillBad, 'c')}${body}</div>`;
 }
 function cmdDraw(force) {
   const sig = [
@@ -477,7 +502,9 @@ function cmdDraw(force) {
           (t.ev?.phase === 'go' ? Math.floor((Date.now() - t.ev.at) / 1000) : '')
       )
       .join(),
-    JSON.stringify(CM())
+    JSON.stringify(CM()),
+    cmdDrill && cmdDrill.i + (cmdDrill.end ? 'e' : '') + (cmdDrill.t?.res ? 'r' : ''),
+    !!cmdReport
   ].join('|');
   if (!force && sig === cmdSig) return;
   cmdSig = sig;
@@ -485,15 +512,24 @@ function cmdDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear],[data-cq],[data-cexit],[data-cgo],[data-cmiss],[data-cwho],[data-cfile]'
+    '[data-cdrill],[data-cdrill-end],[data-crep],[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear],[data-cq],[data-cexit],[data-cgo],[data-cmiss],[data-cwho],[data-cfile]'
   );
   if (!b || !b.closest('[data-id="cmd"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset,
     task = id => cmdOpen().find(x => x.id === id);
-  if (d.ctab) cmdTab = d.ctab;
+  if (d.cdrill) return cmdDrillGo(d.cdrill);
+  if ('cdrillEnd' in d) return cmdDrillEnd();
+  if ('crep' in d) cmdReport = null;
+  else if (d.ctab) cmdTab = d.ctab;
   else if ('cdesk' in d) {
     CM().on = !CM().on;
     if (CM().on) cmdStart();
+    else if (cmdIssued() && CM().w) {
+      // handing back: the report, and a fresh tally for the next shift
+      cmdReport = CM().w;
+      CM().w = null;
+      stFeats(cmdReport, cmdFeat);
+    }
     save();
   } else if ('cclear' in d) cmdAllClear();
   else if (d.cact) {
@@ -536,7 +572,89 @@ document.addEventListener('change', e => {
     r = s && (CM().reps || []).find(x => x.id === s.closest('.cm-rep').dataset.rep);
   if (r) (((r.v ||= {})[s.dataset.k] = s.value), save());
 });
+// ---------- shared with js/kes.js: the end-of-shift report and the guided drills (the pattern of js/out.js) ----------
+const stFeats = (w, feat) =>
+  w.calls.length >= 8 && w.calls.filter(x => x.ok).length / w.calls.length >= 0.9 && feat('clean');
+function stReportHtml(w, o) {
+  const c = w.calls,
+    ok = c.filter(x => x.ok).length,
+    pct = c.length ? ok / c.length : 1,
+    g = !c.length ? '–' : pct >= 0.9 ? 'A' : pct >= 0.75 ? 'B' : pct >= 0.6 ? 'C' : pct >= 0.4 ? 'D' : 'F',
+    mins = Math.max(1, Math.round((Date.now() - w.at) / 60000)),
+    tips = [...new Set(c.filter(x => !x.ok).map(x => x.k))].map(k => o.tips[k]).filter(Boolean),
+    n = k => c.filter(x => x.k === k).length;
+  return `<div class="rd-report"><div class="label">END OF SHIFT · ${o.where} · ${zNow()}</div>
+ <div class="rd-grade g-${g === '–' ? 'n' : g}">${g}</div>
+ <p class="rd-kade">“${esc(o.say[g])}” <small>— ${esc(o.who)}</small></p>
+ <div class="rd-nums"><span><b>${mins}</b> min on station</span><span><b>${c.length}</b> calls</span><span class="ok"><b>${ok}</b> right</span><span class="bad"><b>${c.length - ok}</b> wrong or missed</span>${o.nums(n)}</div>
+ ${tips.length ? `<h3>Read these again</h3><ul>${tips.map(([t, why]) => `<li><b>${esc(t)}</b> ${esc(why)}</li>`).join('')}</ul>` : ''}
+ <div class="toolbar"><button class="action" data-${o.p}rep>Close the report</button><button data-${o.p}desk>Take the station again</button></div></div>`;
+}
+function stDrillsHtml(list, done = [], p, where) {
+  return `<div class="pad rd-drills"><p class="muted small">Practice one skill at a time on a quiet ${where}. A coach tells you each step and points at what to press. Nothing in a drill counts: no score, no simulator streak, no infractions.</p>${list
+    .map(
+      (x, i) =>
+        `<div class="rd-drill${done.includes(x.id) ? ' done' : ''}"><span class="n">${done.includes(x.id) ? '✓' : i + 1}</span><div><b>${esc(x.name)}</b><small>${esc(x.skill)}</small></div><button class="action" data-${p}drill="${x.id}">${done.includes(x.id) ? 'Again' : 'Start'}</button></div>`
+    )
+    .join('')}</div>`;
+}
+function stCoachHtml(d, list, isBad, p) {
+  if (!d) return '';
+  const x = list.find(y => y.id === d.id),
+    bad = isBad(x, d);
+  return `<div class="rd-coach${bad ? ' bad' : d.end ? ' ok' : ''}"><div class="label">DRILL · ${esc(x.name.toUpperCase())} · ${d.end ? 'DONE' : `STEP ${d.i + 1} OF ${x.steps.length}`}</div><p>${esc(bad ? `Not quite. ${x.why}` : d.end ? 'Done. That is the whole of it.' : x.steps[d.i][0])}</p><div class="toolbar">${bad ? `<button class="action" data-${p}drill="${d.id}">Try again</button>` : ''}<button${d.end ? ' class="action"' : ''} data-${p}drill-end>${d.end ? 'Back to drills' : 'End drill'}</button></div></div>`;
+}
+// each moment: move to the next step once this one is done, and point at what to press
+function stDrillTick(d, list, isBad, app, st, draw) {
+  const w = windows.get(app);
+  if (!d || !w) return;
+  const x = list.find(y => y.id === d.id),
+    s = !d.end && x.steps[d.i];
+  if (s && !isBad(x, d) && s[1](d)) {
+    if (++d.i >= x.steps.length) {
+      d.end = true;
+      st.drills = [...new Set([...(st.drills || []), d.id])];
+      toast('DRILL DONE');
+      save();
+    }
+    return draw(true);
+  }
+  w.querySelectorAll('.rd-hl').forEach(e => e.classList.remove('rd-hl'));
+  if (s) w.querySelector(s[2](d))?.classList.add('rd-hl');
+}
+// ---------- Site Command drills (CMD_DRILLS): one situation on a quiet site; nothing counts ----------
+const cmdDrillBad = (x, d) => (x.bad ? x.bad(d) : d.t.res && !d.t.res.ok);
+function cmdDrillGo(id) {
+  if (cmdDrill) cmdDrillEnd(true);
+  const c = CM();
+  cmdDrill = {
+    id,
+    i: 0,
+    keep: { tasks: cmdTasks, cut: cmdTrainCut, lock: c.lock, evac: c.evac, exits: c.exits, on: c.on }
+  };
+  cmdTasks = [];
+  Object.assign(c, { lock: false, evac: false, exits: null, on: true });
+  cmdNext = Infinity; // nothing else arrives during a drill
+  cmdReport = null;
+  cmdTab = 'site';
+  CMD_DRILLS.find(x => x.id === id).setup(cmdDrill);
+  cmdDraw(true);
+}
+function cmdDrillEnd(quiet) {
+  const d = cmdDrill;
+  if (!d) return;
+  cmdDrill = null;
+  const k = d.keep;
+  Object.assign(CM(), { lock: k.lock, evac: k.evac, exits: k.exits, on: k.on });
+  cmdTasks = k.tasks;
+  cmdTrainCut = k.cut;
+  cmdNext = Date.now() + 5000;
+  if (!quiet) ((cmdTab = 'drill'), cmdDraw(true));
+}
+setInterval(() => stDrillTick(cmdDrill, CMD_DRILLS, cmdDrillBad, 'cmd', CM(), cmdDraw), 400);
 function cmdStart() {
+  cmdReport = null;
+  if (cmdIssued()) CM().w ||= { at: Date.now(), calls: [] };
   if (!cmdOpen().length) cmdSpawn('drill');
   cmdNext = Date.now() + (cmdMode() === 'sim' ? 12000 : 40000);
 }

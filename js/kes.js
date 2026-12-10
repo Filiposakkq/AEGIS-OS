@@ -11,10 +11,13 @@ let kesTasks = [],
   kesTab = 'dive',
   kesSig = '',
   kesTrainRov = 'deck', // SKATE-4 in the simulator or on the check ride is pretend
-  kesPlanAt = 0; // a planned launch: when SKATE-4 goes over the side
+  kesPlanAt = 0, // a planned launch: when SKATE-4 goes over the side
+  kesDrill = null, // a guided drill running: { id, i (step), t (the situation it grades), end, keep (the shift's state) }
+  kesReport = null; // the end-of-shift report, shown after a hand-back
 const KS = () => progress.kes;
 const kesMode = () => qualMode('kes');
-const kesIssued = () => kesMode() === 'live';
+const kesIssued = () => kesMode() === 'live' && !kesDrill; // nothing in a drill counts
+const kesFeat = k => kesIssued() && ((KS().feats ||= {})[k] = true);
 const kesOpen = () => kesTasks.filter(t => !t.res);
 const kesAct = k => KES_ACTS.find(a => a[0] === k);
 const kesRov = () => (kesIssued() ? KS().rov : kesTrainRov);
@@ -90,6 +93,7 @@ function kesMark(t, i) {
   const c = t.c[+i],
     [what, h, straight] = KES_SONAR.kinds[c.k];
   if (!t.swept.includes(c.lane)) return;
+  if (c.k === 'frame' && !t.swept.includes(0)) kesFeat('sonar');
   kesGrade(
     t,
     c.k === 'frame',
@@ -128,8 +132,9 @@ function kesGrade(t, ok, what) {
     ...(ok ? {} : { flag: 'Wrong call' })
   });
   toast(ok ? `${t.id}: CORRECT` : t.fin ? `${t.id}: TETHER PARTED` : `${t.id}: WRONG CALL`);
-  if (!kesIssued()) qualScore('kes', ok, what);
+  if (!kesIssued()) kesDrill || qualScore('kes', ok, what);
   else {
+    (KS().w ||= { at: Date.now(), calls: [] }).calls.push({ k: t.kind, ok });
     KS()[ok ? 'ok' : 'bad']++;
     KS().log.unshift({ at: zNow(), what, ok });
     KS().log.length = Math.min(KS().log.length, 40);
@@ -181,6 +186,7 @@ function kesFly(t, dir) {
 }
 function kesShot(t) {
   if (t.pos[0] !== t.tgt[1] || t.pos[1] !== t.tgt[2]) return toast('NOT THERE YET: FLY TO THE MARK');
+  if (!t.silt) kesFeat('fly');
   kesGrade(
     t,
     !t.silt,
@@ -199,12 +205,14 @@ function kesSnag(t, a) {
   } else if (a !== t.side) {
     t.ten += S.worse;
     toast('THE WRAP TIGHTENS: WRONG WAY ROUND');
-  } else
+  } else {
+    if (t.ten < 50) kesFeat('snag');
     return kesGrade(
       t,
       true,
       `${KES_SIT.snag.title}: slack paid out, flown back round the ${t.side} of the post. The tether came free.`
     );
+  }
   if (t.ten >= 100) return kesPart(t, a === 'haul');
   kesDraw(true);
 }
@@ -395,15 +403,27 @@ function kesApp() {
     tabs = [
       ['dive', `Dive${n ? ' (' + n + ')' : ''}`],
       ['weather', 'Weather'],
-      ['log', 'Log']
+      ['log', 'Log'],
+      ...(m === 'ride' ? [] : [['drill', 'Drills']])
     ];
   const side = `<aside class="st-pane"><h3>Situations</h3>${n ? kesOpen().map(kesTaskHtml).join('') : '<p class="muted small">Nothing waiting.</p>'}<h3>Rules</h3><ul class="st-notes">${QUALS.kes.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></aside>`;
-  const body =
-    kesTab === 'log'
-      ? `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${k.log.length ? k.log.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`
-      : `<div class="sp-split"><div class="sp-left">${kesTab === 'weather' ? kesWeatherHtml() : kesDiveSvg()}</div>${side}</div>`;
-  return `<div class="radar kesst">${qualBanner('kes')}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${m === 'sim' ? 'SIMULATOR' : k.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
- <div class="toolbar apptabs">${tabs.map(([t, nm]) => `<button data-ktab="${t}" class="${kesTab === t ? 'on' : ''}">${nm}</button>`).join('')}</div>${body}</div>`;
+  const body = kesReport
+    ? stReportHtml(kesReport, {
+        where: 'KESTREL · CONTACT 118',
+        say: KES_SAY,
+        who: QUALS.kes.mentorName,
+        tips: KES_TIPS,
+        nums: n =>
+          `<span><b>${n('window')}</b> dive plans · <b>${n('survey')}</b> survey runs · <b>${n('sonar')}</b> sonar searches</span>`,
+        p: 'k'
+      })
+    : kesTab === 'drill'
+      ? stDrillsHtml(KES_DRILLS, KS().drills, 'k', 'sea')
+      : kesTab === 'log'
+        ? `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${k.log.length ? k.log.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`
+        : `<div class="sp-split"><div class="sp-left">${kesTab === 'weather' ? kesWeatherHtml() : kesDiveSvg()}</div>${side}</div>`;
+  return `<div class="radar kesst">${qualBanner('kes')}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${kesDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : k.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !kesDrill ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+ <div class="toolbar apptabs">${tabs.map(([t, nm]) => `<button data-ktab="${t}" class="${kesTab === t ? 'on' : ''}">${nm}</button>`).join('')}</div>${stCoachHtml(kesDrill, KES_DRILLS, kesDrillBad, 'k')}${body}</div>`;
 }
 function kesDraw(force) {
   const sig = [
@@ -415,7 +435,9 @@ function kesDraw(force) {
       )
       .join(),
     kesPlanAt && Math.ceil((kesPlanAt - Date.now()) / 1000),
-    JSON.stringify(KS())
+    JSON.stringify(KS()),
+    kesDrill && kesDrill.i + (kesDrill.end ? 'e' : '') + (kesDrill.t?.res ? 'r' : ''),
+    !!kesReport
   ].join('|');
   if (!force && sig === kesSig) return;
   kesSig = sig;
@@ -423,14 +445,23 @@ function kesDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-ktab],[data-kdesk],[data-kact],[data-kfly],[data-kshot],[data-ksnag],[data-kteth],[data-kplan],[data-ksweep],[data-kmark]'
+    '[data-kdrill],[data-kdrill-end],[data-krep],[data-ktab],[data-kdesk],[data-kact],[data-kfly],[data-kshot],[data-ksnag],[data-kteth],[data-kplan],[data-ksweep],[data-kmark]'
   );
   if (!b || !b.closest('[data-id="kes"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
-  if (d.ktab) kesTab = d.ktab;
+  if (d.kdrill) return kesDrillGo(d.kdrill);
+  if ('kdrillEnd' in d) return kesDrillEnd();
+  if ('krep' in d) kesReport = null;
+  else if (d.ktab) kesTab = d.ktab;
   else if ('kdesk' in d) {
     KS().on = !KS().on;
     if (KS().on) kesStart();
+    else if (kesIssued() && KS().w) {
+      // handing back: the report, and a fresh tally for the next shift
+      kesReport = KS().w;
+      KS().w = null;
+      stFeats(kesReport, kesFeat);
+    }
     save();
   } else if (d.kteth || d.kplan || d.ksweep || d.kmark) {
     const [id, a] = (d.kteth || d.kplan || d.ksweep || d.kmark).split(':'),
@@ -451,7 +482,34 @@ document.addEventListener('click', e => {
   }
   kesDraw(true);
 });
+// ---------- guided drills (KES_DRILLS): one situation on a quiet sea; nothing counts (helpers in js/cmd.js) ----------
+const kesDrillBad = (x, d) => d.t.res && !d.t.res.ok;
+function kesDrillGo(id) {
+  if (kesDrill) kesDrillEnd(true);
+  kesDrill = { id, i: 0, keep: { tasks: kesTasks, rov: kesTrainRov, plan: kesPlanAt, on: KS().on } };
+  kesTasks = [];
+  KS().on = true;
+  kesPlanAt = 0;
+  kesNext = Infinity; // nothing else arrives during a drill
+  kesReport = null;
+  kesTab = 'dive';
+  KES_DRILLS.find(x => x.id === id).setup(kesDrill);
+  kesDraw(true);
+}
+function kesDrillEnd(quiet) {
+  const d = kesDrill;
+  if (!d) return;
+  kesDrill = null;
+  const k = d.keep;
+  ({ tasks: kesTasks, rov: kesTrainRov, plan: kesPlanAt } = k);
+  KS().on = k.on;
+  kesNext = Date.now() + 5000;
+  if (!quiet) ((kesTab = 'drill'), kesDraw(true));
+}
+setInterval(() => stDrillTick(kesDrill, KES_DRILLS, kesDrillBad, 'kes', KS(), kesDraw), 400);
 function kesStart() {
+  kesReport = null;
+  if (kesIssued()) KS().w ||= { at: Date.now(), calls: [] };
   if (!kesOpen().length) kesSpawn(kesRov() === 'deck' ? 'window' : 'hydro');
   kesNext = Date.now() + (kesMode() === 'sim' ? 12000 : 40000);
 }

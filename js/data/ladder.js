@@ -261,6 +261,70 @@ const MEDALS = [
     got: () => !!progress.out?.feats?.turn
   },
   {
+    id: 'cmdclean',
+    name: 'Clear Head',
+    shape: 'coin',
+    c: ['#f2c14e', '#2c2410'],
+    how: 'Hand back Site Command after eight or more calls with an A grade.',
+    got: () => !!progress.cmd?.feats?.clean
+  },
+  {
+    id: 'cmdevac',
+    name: 'All Out',
+    shape: 'pin',
+    c: ['#5fd39a', '#10261a'],
+    how: 'Evacuate the site on a live shift with every door right and the missing name to the fire service.',
+    got: () => !!progress.cmd?.feats?.evac
+  },
+  {
+    id: 'cmdcall',
+    name: 'Keep Them Talking',
+    shape: 'pin',
+    c: ['#e8705a', '#2a1412'],
+    how: 'On a threat call ask where, when and what it looks like, then get everyone out safely.',
+    got: () => !!progress.cmd?.feats?.call
+  },
+  {
+    id: 'cmdpaper',
+    name: 'Paper Trail',
+    shape: 'coin',
+    c: ['#c9d4db', '#1a2329'],
+    how: 'File three accurate incident write-ups in one shift.',
+    got: () => !!progress.cmd?.feats?.paper
+  },
+  {
+    id: 'kesclean',
+    name: 'Calm Sea',
+    shape: 'coin',
+    c: ['#5fb8e8', '#0f2230'],
+    how: 'Hand back Survey Control after eight or more calls with an A grade.',
+    got: () => !!progress.kes?.feats?.clean
+  },
+  {
+    id: 'kesfly',
+    name: 'Steady Pilot',
+    shape: 'pin',
+    c: ['#f2c14e', '#2c2410'],
+    how: 'Fly a live survey run to the ring and take the picture without touching the seabed.',
+    got: () => !!progress.kes?.feats?.fly
+  },
+  {
+    id: 'kessnag',
+    name: 'Slack Hand',
+    shape: 'pin',
+    c: ['#9fb3bf', '#1a2329'],
+    how: 'Free a snagged tether on a live shift before the tension passes half.',
+    got: () => !!progress.kes?.feats?.snag
+  },
+  {
+    id: 'kessonar',
+    name: 'Shadow Reader',
+    shape: 'coin',
+    c: ['#ffe3a3', '#3b2a12'],
+    how: 'Find the lost frame on sonar without wasting a pass on lane 1.',
+    got: () => !!progress.kes?.feats?.sonar
+  },
+  {
     id: 'star',
     name: 'Command Star',
     shape: 'medal',

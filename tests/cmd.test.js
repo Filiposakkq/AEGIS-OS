@@ -184,6 +184,87 @@ const { chromium } = require('playwright');
     }),
     'the archive time in a write-up is wrong'
   );
+  // guided drills: a quiet station, a coach that points at each step, nothing counts, the shift comes back
+  const drills = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      until = async f => {
+        for (let i = 0; i < 40 && !f(); i++) await wait(100);
+        return !!f();
+      },
+      q = s => windows.get('cmd').querySelector(s),
+      tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+      keep = cmdTasks.length,
+      score = [progress.cmd.ok, progress.cmd.bad],
+      out = {};
+    cmdTab = 'drill';
+    cmdDraw(true);
+    out.list = document.querySelectorAll('.rd-drill').length === CMD_DRILLS.length;
+    for (const x of CMD_DRILLS) {
+      tap(q(`[data-cdrill="${x.id}"]`));
+      out[x.id + 'Quiet'] = cmdTasks.length === 1;
+      for (let n = 0; n < 40 && !cmdDrill.end; n++) {
+        if (!(await until(() => q('.rd-hl') || cmdDrill.end))) break;
+        const el = q('.rd-hl');
+        if (!el) continue;
+        if (el.matches('button, [data-kmark]')) tap(el);
+        cmdTasks.forEach(t => t.ev?.at && (t.ev.at -= 8000));
+        cmdTick();
+        await wait(450);
+      }
+      out[x.id] = await until(() => progress.cmd.drills?.includes(x.id));
+      tap(q('[data-cdrill-end]'));
+    }
+    // a wrong move offers a retry
+    tap(q('[data-cdrill="lock"]'));
+    await wait(100);
+    tap(q('[data-cact$=":lock"]'));
+    await wait(100);
+    tap(q('[data-cwho$=":self"]'));
+    out.retry = await until(() => q('.rd-coach.bad [data-cdrill="lock"]'));
+    tap(q('[data-cdrill-end]'));
+    out.counted = progress.cmd.ok !== score[0] || progress.cmd.bad !== score[1];
+    out.back = !cmdDrill && cmdTasks.length === keep && cmdTab === 'drill';
+    cmdTab = 'site';
+    return out;
+  });
+  const drillsOk =
+    drills.list &&
+    ['evac', 'call', 'lock', 'slew'].every(k => drills[k] && drills[k + 'Quiet']) &&
+    drills.retry &&
+    !drills.counted &&
+    drills.back;
+  if (!drillsOk) console.log(JSON.stringify(drills));
+  ok(drillsOk, 'drills: each runs to done on a quiet station, a wrong move offers a retry, nothing counts');
+  // handing back shows the end-of-shift report; medals
+  ok(
+    await p.evaluate(() => {
+      const q = s => windows.get('cmd').querySelector(s),
+        tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const pre = progress.cmd.feats || {};
+      progress.cmd.on = true;
+      progress.cmd.feats = {};
+      progress.cmd.w = {
+        at: Date.now() - 600000,
+        calls: [...Array(8).fill({ k: 'fire', ok: true }), { k: 'slew', ok: false }, { k: 'rep', ok: false }]
+      };
+      cmdDraw(true);
+      tap(q('[data-cdesk]'));
+      const rep =
+        !progress.cmd.on &&
+        q('.rd-grade')?.textContent === 'B' &&
+        q('.rd-report').querySelectorAll('li').length === 2 &&
+        !progress.cmd.w;
+      const got = MEDALS.find(m => m.id === 'cmdclean').got();
+      tap(q('.rd-report [data-cdesk]'));
+      const again = progress.cmd.on && !cmdReport && !!progress.cmd.w && !q('.rd-report');
+      progress.cmd.feats = {};
+      stFeats({ calls: Array(9).fill({ k: 'x', ok: true }) }, cmdFeat);
+      const clean = progress.cmd.feats.clean;
+      progress.cmd.feats = {};
+      return rep && !got && again && clean && pre.evac && !pre.call;
+    }),
+    'hand-back: report with grade and tips; medals from live feats and an A shift'
+  );
   await p.evaluate(() => {
     cmdTab = 'clocks';
     cmdDraw(true);
