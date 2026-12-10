@@ -170,6 +170,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F112 | — | feature | No view of an incident across stations. | Incident board strip at the top of every station: the incident, its deadline, each leg (waiting, handled, wrong, missed) with what it asks; tap a leg to open that station. Storm night: airfield snow, KESTREL (swell if SKATE-4 is down, else a dive window) and a lightning strike on the site mains 20 s in. | added |
 | F113 | — | feature | A Site Command evacuation left Site Control running as normal. | While evacuated: the Site Control plan shows no staff, the badge desk is held, open alarms wait (their clocks stop) and nothing new arrives until All clear. | added |
 | F114 | — | feature | The missing person at the muster count was known without asking anyone. | Evacuation is a linked incident when Site Control is on duty: Site Control gets the missing person's three last badge reads and must pick the latest; Site Command's count panel waits for it, then shows what Site Control passed on. | added |
+| F115 | — | feature | Intruders on Site Control had nothing to do with Site Command. | Intruder chase: a live intruder opens a linked incident with Site Control and Site Command legs; the lockdown makes every door refuse them. | added |
+| F116 | — | feature | Site Command could not see where Site Control was tracking the intruder. | The fence task card says where Site Control has them on the plan. | added |
 
 ## Story answers
 

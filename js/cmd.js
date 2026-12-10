@@ -403,7 +403,8 @@ function cmdTaskHtml(t) {
   } else if (t.ev) acts = cmdEvacHtml(t);
   else
     acts = `${t.kind === 'threat' ? cmdCallHtml(t) : ''}${t.kind === 'slew' ? `<div class="st-acts"><button data-cpaper="${t.id}" ${t.paper ? 'disabled' : ''}>${t.paper ? 'Clock log printed ✓' : '🖨 Print the clock log'}</button></div>` : ''}<div class="st-acts cm-acts">${CMD_ACTS.map(([k, n, why, auth]) => `<button data-cact="${t.id}:${k}" title="${esc(why)}">${n}${auth ? ' 🔑' : ''}</button>`).join('')}</div>`;
-  return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${acts}</div>`;
+  const seen = incChaseSeen(t);
+  return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${seen ? `<p class="small"><b>${esc(seen)}</b></p>` : ''}${acts}</div>`;
 }
 function cmdCallHtml(t) {
   const c = t.call,
@@ -510,6 +511,7 @@ function cmdDraw(force) {
       )
       .join(),
     JSON.stringify(CM()),
+    siteIntr && siteIntr.room + siteIntr.inside,
     cmdDrill && cmdDrill.i + (cmdDrill.end ? 'e' : '') + (cmdDrill.t?.res ? 'r' : ''),
     !!cmdReport
   ].join('|');

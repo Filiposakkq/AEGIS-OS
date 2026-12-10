@@ -71,7 +71,8 @@ function siteStep(p, t, step) {
   }
 }
 function siteSwipe(p, g, t) {
-  const locked = !!ST().locks[g.swipe];
+  // a Site Command lockdown shuts every door on the intruder (linked incident: js/incident.js)
+  const locked = !!ST().locks[g.swipe] || (p.id === 'intr' && CM().lock);
   if (p.id === 'intr') return siteIntrSwipe(p, g, t, locked);
   siteSwipes.unshift({ at: zNow(), who: p.id, door: g.swipe, ok: !locked });
   siteSwipes.length = Math.min(siteSwipes.length, 12);
@@ -109,6 +110,7 @@ function siteIntrSpawn(a) {
     refused: [],
     path: [{ x: 84, y: 88 }, ...siteOut(B), ...siteInto(siteRoom(tgt[0]))]
   };
+  if (siteIssued()) incChase(a);
 }
 function siteIntrSwipe(p, g, t, locked) {
   siteSwipes.unshift({ at: zNow(), who: 'intr', door: g.swipe, ok: !locked });

@@ -24,5 +24,13 @@ const INC_KINDS = {
     }
   }
 };
+INC_KINDS.chase = {
+  title: 'Intruder chase',
+  ms: 180000,
+  ask: {
+    site: 'Track them on the plan, lock their next door, call Security',
+    cmd: 'Lock the site down: every door refuses them'
+  }
+};
 // the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
 const INC_READS_MIN = [3, 22, 47];

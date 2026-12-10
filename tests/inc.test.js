@@ -135,6 +135,32 @@ const { chromium } = require('playwright');
     'the muster count asks Site Control for the last badge read, which goes to Site Command'
   );
   if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-evac.png' });
+  // intruder chase: Site Control tracks them, Site Command locks down, every door refuses them, Security catches them
+  ok(
+    await p.evaluate(async () => {
+      incNow = null;
+      cmdAllClear();
+      siteAlarms = [];
+      siteIntr = null;
+      const a = siteSpawn('intruder'),
+        n = incNow,
+        f = cmdOpen().find(t => t.kind === 'fence');
+      const linked =
+        n?.kind === 'chase' && n.legs.map(l => l.app).join() === 'cmd,site'.split(',').reverse().join() && !!f;
+      const seen = /Site Control has them/.test(cmdTaskHtml(f));
+      cmdChoose(f, 'lock');
+      cmdWho(f, f.away === 'lead' ? 'quill' : 'lead');
+      cmdAuthPick(f, cmdAuth(f.ch));
+      siteResolve(a, 'report');
+      // run the plan until Security gets there
+      for (let i = 0; i < 120 && !a.res; i++) siteIntrTick(Date.now() + i * 1000); // one plan step a second
+      incTick();
+      return (
+        linked && seen && progress.cmd.lock && a.res?.ok && !!incNow.over && progress.incs[0].legs.every(l => l.res)
+      );
+    }),
+    'an intruder links Site Control and Site Command; the lockdown shuts every door; caught in the corridor'
+  );
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
