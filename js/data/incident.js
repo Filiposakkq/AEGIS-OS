@@ -52,6 +52,16 @@ INC_KINDS.blackout = {
     who: 'Find who used a Hall C terminal in the dark: answer in Mission Control'
   }
 };
+INC_KINDS.ch03 = {
+  title: 'Channel 03 on the relay',
+  ms: 600000,
+  story: true,
+  ask: {
+    out: 'Trace the unlisted line under the route table',
+    site: 'Lock Hall C (D-05): the line lands there',
+    radar: 'Keep the watch: no missed calls until the trace is done'
+  }
+};
 // after-action report: the call that mattered, by kind
 const INC_LESSON = {
   storm:
@@ -61,6 +71,7 @@ const INC_LESSON = {
     'Site Control sees where an intruder is; Site Command shuts the doors. Lock down early and the chase ends in a corridor.',
   relay:
     'A jammed relay blinds more than the airfield. Find the jammer fast, and nobody flies SKATE-4 without the link.',
+  ch03: 'Channel 03 runs on a line nobody owns. Shut the door it lands behind, then follow the line to the room.',
   blackout:
     'A blackout is when someone acts unseen. Get the power back yourself, keep the watch going, then read the log for who was busy in the dark.'
 };
