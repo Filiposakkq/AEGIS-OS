@@ -32,9 +32,10 @@ const { chromium } = require('playwright');
   ]);
   if (out) await p.screenshot({ path: out + '/' + (w < 700 ? 'm' : 'd') + '-radar.png' });
   // decide through the UI: pick a track, identify it, press an action
-  const decide = (kind, cls, act, prep) =>
+  // call: [who to call, [proofs]] for a call-in
+  const decide = (kind, cls, act, prep, call) =>
     p.evaluate(
-      ([kind, cls, act, prep]) => {
+      ([kind, cls, act, prep, call]) => {
         const t = rdSpawn(kind);
         if (prep === 'radio') (rdRadio(t), rdTalk(t, 0));
         rdSel = t.id;
@@ -42,9 +43,15 @@ const { chromium } = require('playwright');
         const w = windows.get('radar');
         w.querySelector('[data-rcls]').value = cls;
         w.querySelector(`[data-ract="${act}"]`).click();
+        if (call) {
+          const q = s => windows.get('radar').querySelector(s);
+          q(`[data-rag="${call[0]}"]`).click();
+          for (const f of call[1]) q(`[data-rpf="${f}"]`).click();
+          q('[data-rsend]').click();
+        }
         return t.res && t.res.ok;
       },
-      [kind, cls, act, prep]
+      [kind, cls, act, prep, call]
     );
   o.civil = await decide('civil', 'airliner', 'log');
   // a right intercept launches the alert pair; it counts once the pair catches the drone
@@ -55,8 +62,13 @@ const { chromium } = require('playwright');
     Object.assign(pr, { x: tg.x + 1, y: tg.y });
     rdTick();
     // on its wing, waiting for an order
-    const held = pr.hold === tg.id && tg.held && !tg.res && !!document.querySelector('.rd-steer [data-rord]');
+    // a photo first: a wrong spot is crossed out, the camera pod gives it away
+    const held = pr.hold === tg.id && tg.held && !tg.res && !!document.querySelector('.rd-steer .rd-photo');
+    document.querySelector('.rd-steer button[data-rvid="0"]').click();
+    const look = !pr.vid && !!document.querySelector('.rd-steer button.miss');
+    document.querySelector('.rd-steer button[data-rvid="1"]').click();
     document.querySelector('.rd-steer [data-rord="shoot"]').click();
+    if (!look) return false;
     return held && tg.res?.ok && tg.res.act === 'shoot' && pr.gone && tg.gone;
   });
   o.spoof = await p.evaluate(() => {
@@ -119,7 +131,7 @@ const { chromium } = require('playwright');
     n => progress.infractions.length === n + 1 && /compartmented range/.test(progress.infractions[0].what),
     inf0
   );
-  o.ghost = await decide('ghost', 'unknown', 'report');
+  o.ghost = await decide('ghost', 'unknown', 'report', null, ['security', ['time']]);
   o.score = await p.evaluate(() => [progress.radar.ok, progress.radar.bad]);
   // a drone nobody stops overflies the runway
   o.breach = await p.evaluate(() => {
@@ -163,9 +175,98 @@ const { chromium } = require('playwright');
   });
   // emergency codes and the new threats, each decided the right way
   o.nordo = await decide('nordo', 'airliner', 'log');
-  o.hijack = await decide('hijack', 'airliner', 'report');
-  o.jam = await decide('jam', 'jamming', 'report');
-  o.loiter = await decide('loiter', 'light', 'report');
+  o.hijack = await decide('hijack', 'airliner', 'report', null, ['security', ['sq']]);
+  o.jam = await decide('jam', 'jamming', 'report', null, ['coast', ['path']]);
+  o.loiter = await decide('loiter', 'light', 'report', null, ['security', ['path']]);
+  // weak proof is sent back once; the wrong people is a wrong call
+  o.callBack = await p.evaluate(() => {
+    const t = rdSpawn('hijack');
+    rdSel = t.id;
+    refreshApp('radar');
+    const q = s => windows.get('radar').querySelector(s);
+    q('[data-rcls]').value = 'airliner';
+    q('[data-ract="report"]').click();
+    q('[data-rag="security"]').click();
+    q('[data-rpf="time"]').click();
+    q('[data-rsend]').click();
+    const back = !t.res && !!q('.rd-callin .rd-res.bad');
+    q('[data-rpf="sq"]').click();
+    q('[data-rsend]').click();
+    return back && t.res?.ok;
+  });
+  o.callWrong = !(await decide('jam', 'jamming', 'report', null, ['police', ['path']]));
+  // IFF: a trainer answers with the friend code after a moment
+  o.iff = await p.evaluate(() => {
+    const t = rdSpawn('mil');
+    rdSel = t.id;
+    refreshApp('radar');
+    windows.get('radar').querySelector('[data-riff]').click();
+    const wait = /Interrogating/.test(windows.get('radar').querySelector('.rd-live').textContent);
+    t.iff.at -= 3000;
+    rdDraw();
+    const ok = wait && /MODE 4 VALID/.test(windows.get('radar').querySelector('.rd-live').textContent);
+    t.gone = true;
+    return ok;
+  });
+  // build a call: a lost pilot told to turn north is dealt with; naming another callsign turns that one
+  o.build = await p.evaluate(() => {
+    const t = rdSpawn('stray'),
+      other = rdSpawn('civil');
+    Object.assign(t, { x: 90, y: 95, hdg: 315 });
+    Object.assign(other, { x: 88, y: 93 });
+    rdSel = t.id;
+    refreshApp('radar');
+    const q = s => windows.get('radar').querySelector(s);
+    q('[data-rradio]').click();
+    q('[data-rsay="1"]').click(); // "continue": the talk ends, the builder appears
+    q('[data-rbw="*"]').click();
+    q('[data-rbi="hdg"]').click();
+    q('[data-rbv="0"]').click();
+    const said = /turn heading zero zero zero/.test(q('.rd-said').textContent);
+    q('[data-rtx]').click();
+    const turned = t.hdg === 0 && t.radioed;
+    q(`[data-rbw="${other.cs}"]`).click();
+    q('[data-rbi="hdg"]').click();
+    q('[data-rbv="90"]').click();
+    q('[data-rtx]').click();
+    const wrong = other.hdg === 90 && t.talk.some(([w, x]) => w === 'note' && x.startsWith(other.cs));
+    t.gone = other.gone = true;
+    return said && turned && wrong;
+  });
+  // warning signals: a drone ignores all three; a smuggler gives in by the warning shot
+  o.signals = await p.evaluate(() => {
+    const hold = kind => {
+      const t = rdSpawn(kind);
+      Object.assign(t, { x: 30, y: 30 });
+      t.chase = true;
+      rdTracks.push({
+        id: 'AP' + ++rdSeq,
+        kind: 'pair',
+        cs: 'ALERT 1',
+        x: 31,
+        y: 30,
+        hdg: 0,
+        want: 0,
+        spd: 480,
+        alt: 15000,
+        target: t.id,
+        fuel: Date.now() + 99999
+      });
+      rdTick();
+      rdVid(RADAR_PHOTO[kind].spots.findIndex(x => x[3]));
+      return t;
+    };
+    const d = hold('drone');
+    for (let i = 0; i < 3; i++) rdSignal();
+    const ignored = !d.res && /Nobody is flying it/.test(rdPair().sigTxt) && !rdOrdHtml(rdPair()).includes('data-rsig');
+    rdOrder('shoot');
+    const sm = hold('smuggle');
+    for (let i = 0; i < 3 && !sm.res; i++) rdSignal();
+    const ok = ignored && d.res?.ok && sm.res?.ok && sm.landing;
+    sm.gone = true;
+    rdTick();
+    return ok;
+  });
   o.hijackScramble = !(await decide('hijack', 'airliner', 'intercept'));
   // a mayday is talked down over the radio and lands; the radio button explains guard
   o.mayday = await p.evaluate(() => {
@@ -261,6 +362,7 @@ const { chromium } = require('playwright');
     const pr = rdPair();
     Object.assign(pr, { x: t.x + 1, y: t.y, spd: 480 });
     rdTick();
+    document.querySelector('.rd-steer button[data-rvid="0"]').click();
     document.querySelector('.rd-steer [data-rord="shadow"]').click();
     const ok = t.res?.ok && t.escorted && !pr.gone;
     Object.assign(t, { x: 50.5, y: 50.5 });
@@ -303,9 +405,12 @@ const { chromium } = require('playwright');
       new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })
     );
     const marked = !!t.mark && !!document.querySelector('.rd-mark');
-    const w = windows.get('radar');
-    w.querySelector('[data-rcls]').value = 'light';
-    w.querySelector('[data-ract="report"]').click();
+    const q = s => windows.get('radar').querySelector(s);
+    q('[data-rcls]').value = 'light';
+    q('[data-ract="report"]').click();
+    q('[data-rag="police"]').click();
+    q('[data-rpf="mark"]').click();
+    q('[data-rsend]').click();
     return low && marked && t.res?.ok;
   });
   // hints fade with your record: urgent only, then on request

@@ -69,7 +69,7 @@ const RADAR_KINDS = {
     name: 'A track filed eleven minutes before it flew',
     cls: 'unknown',
     acts: ['report'],
-    why: 'Seen before it flew: report it to Security.'
+    why: 'Seen before it flew: call Security, with its first-seen time as proof.'
   },
   // emergency squawks: 7700 mayday, 7600 radio failure, 7500 hijack
   mayday: {
@@ -88,20 +88,20 @@ const RADAR_KINDS = {
     name: 'Hijacked airliner (squawk 7500)',
     cls: 'airliner',
     acts: ['report'],
-    why: 'Squawk 7500 is the hijack code. Do not let on over the radio: report it to Security.'
+    why: 'Squawk 7500 is the hijack code. Do not let on over the radio: call Security, with the squawk as proof.'
   },
   // hostile, but nothing a fighter can shoot
   jam: {
     name: 'Radar jammer on a ship offshore',
     cls: 'jamming',
     acts: ['report'],
-    why: 'A bright line along one bearing with a slow ship at its end: a jammer. Report it to Security.'
+    why: 'A bright line along one bearing with a slow ship at its end: a jammer. Call the Coast Guard, with its track as proof.'
   },
   loiter: {
     name: 'Light aircraft photographing the range',
     cls: 'light',
     acts: ['report'],
-    why: 'Circling beside R-4808 with a story that does not hold up: report it to Security.'
+    why: 'Circling beside R-4808 with a story that does not hold up: call Security, with its track or the radio lie as proof.'
   },
   // a smuggler: in low off the sea, transponder off over the coast, down at a hidden strip
   smuggle: {
@@ -109,7 +109,7 @@ const RADAR_KINDS = {
     cls: 'light',
     acts: ['intercept', 'report'],
     order: 'land',
-    why: 'Its transponder went off as it crossed the coast. Send the pair and force it to land, or mark where it went down and report it.'
+    why: 'Its transponder went off as it crossed the coast. Send the pair and force it to land, or mark where it went down and call the police with the mark.'
   },
   // an escort order: the pair meets a friendly transport and brings it in
   vip: {
@@ -157,8 +157,113 @@ const RADAR_ACTS = [
     'Send the alert pair after it: a threat heading for the runway, a smuggler, or an escort order.'
   ],
   ['close', 'Close the range', 'Stop the R-4808 test: something uncleared is about to fly in.'],
-  ['report', 'Report to Security', 'For something that should not be possible.']
+  ['report', '📞 Call it in', 'Security, the Coast Guard or the police: for what the fighters cannot fix.']
 ];
+// who you can call, and what each deals with
+const RADAR_AGENCIES = [
+  ['security', 'Security (Quill)', 'Spies, hijacks, anything that should not be possible.'],
+  ['coast', 'Coast Guard', 'Ships and the sea.'],
+  ['police', 'Police', 'Crimes on the ground: smuggling, hidden strips.']
+];
+// what you can send with the call as proof
+const RADAR_PROOFS = [
+  ['sq', 'Its squawk code'],
+  ['radio', 'The radio transcript'],
+  ['iff', 'The IFF reply'],
+  ['time', 'Its first-seen time'],
+  ['path', 'Its track on the scope'],
+  ['mark', 'The landing mark']
+];
+// the right call for each kind that needs one: who, which proof counts, and what you hear back
+const RADAR_CALL = {
+  ghost: { to: 'security', proof: ['time'], after: 'Logged. Do not discuss this track with anyone. — Quill' },
+  hijack: {
+    to: 'security',
+    proof: ['sq', 'radio'],
+    after: 'Fighters from the mainland are shadowing it now. The crew knows we know. Well spotted. — Quill'
+  },
+  loiter: {
+    to: 'security',
+    proof: ['path', 'radio'],
+    after: 'Police met G-ORBT at Aske. Two long lenses and a notebook of R-4808 test times. — Quill'
+  },
+  jam: {
+    to: 'coast',
+    proof: ['path'],
+    after: 'Patrol boat alongside a trawler thirty miles west. A jamming set in the fish hold. Crew detained.'
+  },
+  smuggle: {
+    to: 'police',
+    proof: ['mark'],
+    after: 'Found the strip where you said. One plane, one pilot, forty kilos of cargo. Thank you, Air Watch.'
+  }
+};
+// IFF: the military "friend or foe" question every transponder is asked
+const RADAR_IFF = {
+  mil: 'MODE 4 VALID: a friendly military aircraft.',
+  vip: 'MODE 4 VALID: a friendly military aircraft.',
+  civil: 'Mode 3 only: an ordinary airliner transponder. No military code.',
+  nordo: 'Mode 3 only: an ordinary airliner transponder. No military code.',
+  hijack: 'Mode 3 only: an ordinary airliner transponder. No military code.',
+  stray: 'Mode 3, code 7000: a civil light aircraft.',
+  loiter: 'Mode 3, code 7000: a civil light aircraft.',
+  mayday: 'Mode 3, code 7700: a civil light aircraft in distress.',
+  spoof:
+    'Mode 3 answers with an airliner code, but from 600 ft. The same code is answering from the airway too: one of them is a copy.',
+  veil: 'No reply. Range test traffic does not answer.',
+  ghost: 'No reply. There is nothing at that spot to answer.'
+};
+// the alert pair's photo when they catch it: what to look at. [x, y, what it is, gives it away]
+const RADAR_PHOTO = {
+  drone: {
+    svg: '<g class="ph"><rect x="50" y="24" width="20" height="10" rx="3"/><path d="M50 26L30 14M70 26L90 14M50 32L30 44M70 32L90 44"/><ellipse cx="30" cy="14" rx="9" ry="2"/><ellipse cx="90" cy="14" rx="9" ry="2"/><ellipse cx="30" cy="44" rx="9" ry="2"/><ellipse cx="90" cy="44" rx="9" ry="2"/><circle cx="60" cy="38" r="4"/></g>',
+    spots: [
+      [30, 14, 'Four rotors', 0],
+      [60, 39, 'A camera pod where a cockpit would be', 1],
+      [90, 44, 'Plastic arms', 0]
+    ]
+  },
+  spoof: {
+    svg: '<g class="ph"><path d="M14 30h86l8-4v8l-8-4"/><path d="M50 30L40 12h10l14 18M50 30L40 48h10l14-18"/><path d="M100 30l8-10M100 30l8 10"/><rect x="44" y="40" width="9" height="5"/><circle cx="16" cy="30" r="2"/></g>',
+    spots: [
+      [48, 43, 'A grey box bolted under the wing', 1],
+      [18, 30, 'No cockpit windows at all', 1],
+      [106, 22, 'Tail fins', 0]
+    ]
+  },
+  smuggle: {
+    svg: '<g class="ph"><path d="M18 30q4-8 20-8h50l14-10h6l-4 14v8H38q-16 0-20-4z"/><path d="M40 24h40"/><path d="M14 22v16"/><rect x="48" y="36" width="22" height="6" rx="3"/><rect x="88" y="16" width="12" height="8" class="blank"/></g>',
+    spots: [
+      [59, 40, 'A cargo pod under the belly', 1],
+      [94, 20, 'No registration on the tail', 1],
+      [14, 30, 'The propeller', 0]
+    ]
+  },
+  vip: {
+    svg: '<g class="ph"><path d="M10 32q2-8 16-8h70l12-12h6l-4 14v10H26q-14 0-16-4z"/><path d="M40 30l14 12h10l-6-12"/><path d="M30 27h56" stroke-dasharray="2 3"/><text x="88" y="24">REACH 41</text></g>',
+    spots: [
+      [100, 22, 'The tail code: REACH 41', 1],
+      [56, 40, 'Its engines', 0],
+      [58, 27, 'A row of windows', 0]
+    ]
+  }
+};
+// escalating signals to make a pilot follow the pair down: [step, button, what it is]
+const RADAR_SIGNALS = [
+  ['rock', 'Rock the wings', 'The pilot is to follow you.'],
+  ['flares', 'Fire flares', 'Bright and hard to ignore.'],
+  ['shot', 'Warning shot', 'Tracer across its nose. The last warning.']
+];
+// how likely a smuggler gives up at each step
+const RADAR_OBEY = [0.4, 0.75, 1];
+// the radio call builder: instructions and their values
+const RADAR_INSTR = [
+  ['hdg', 'Turn heading'],
+  ['lvl', 'Climb or descend to'],
+  ['land', 'Cleared to land runway 27']
+];
+const RADAR_HDGS = [0, 45, 90, 135, 180, 225, 270, 315];
+const RADAR_LVLS = [3000, 5000, 25000, 33000, 35000, 37000, 39000];
 // spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
 const RADAR_MIX = {
   civil: 30,

@@ -118,6 +118,13 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F60 | — | feature | Traffic was the same all watch. | Live watches cycle rush, normal and quiet (eight minutes each) with more airliners and conflicts in the rush. | added |
 | F61 | — | feature | Air Watch was silent. | Guard-radio squelch, warning alarm, conflict alarm and a jet take-off, on the existing sound toggle. | added |
 | F62 | — | feature | Few law-enforcement calls. | Smugglers (transponder off at the coast, down at a hill strip, last-seen mark, 📍 mark-and-report) and REACH 41 escort orders. | added |
+| F63 | — | feature | Report to Security was one button that did nothing visible. | 📞 Call it in: pick Security, Coast Guard or police and send proof (squawk, radio lie, IFF, first-seen time, track, mark); weak proof is sent back once; the agency reports back later. | added |
+| F64 | — | feature | No way to ask a track if it is friendly. | 🔐 IFF challenge: after a moment, MODE 4 VALID for friendly military, an ordinary code for civil, a copied code for the spoof, silence for drones and test traffic. | added |
+| F65 | — | feature | A caught target needed no looking. | The pair sends a photo; tap what gives it away (wrong spots crossed out) before the orders appear. | added |
+| F66 | — | feature | Forcing a plane down was one tap. | Rock the wings, flares, warning shot: a smuggler may give in at any step; a drone ignores all three, which tells you nobody is flying it. | added |
+| F67 | — | feature | The radio was only scripted lines. | Build a call (who, turn/climb-descend/land, the number) and Transmit; aircraft read back and comply or refuse; the wrong callsign makes the wrong aircraft do it. | added |
+| F68 | 2 | minor | Two airliners could share a callsign, so a call reached the wrong one. | New airliners take a callsign nobody on the scope is using. | fixed |
+| F69 | 2 | minor | On a phone the order panel was cut off inside the square scope. | On a phone it sits below the scope. | fixed |
 
 ## Story answers
 

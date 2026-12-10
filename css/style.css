@@ -16044,3 +16044,122 @@ body.mobile .rd-left .rd-scopebox {
   opacity: 0.7;
   margin-left: 4px;
 }
+/* Air Watch: calling it in, the radio builder, the pair's photo */
+.rd-callin,
+.rd-build {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line, #3a4048);
+  background: rgba(10, 20, 16, 0.5);
+}
+.rd-callin .small {
+  margin: 6px 0 4px;
+}
+.rd-ag {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+}
+.rd-ag button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px 8px;
+}
+.rd-ag button small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.rd-ag button.on,
+.rd-chips button.on {
+  border-color: #6fcf8a;
+  background: rgba(111, 207, 138, 0.18);
+  color: #dfffe8;
+}
+.rd-pf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.rd-pf label.off {
+  opacity: 0.45;
+}
+.rd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0;
+}
+.rd-chips button {
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.rd-chips button.miss {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.rd-said {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 7px;
+  background: rgba(0, 0, 0, 0.35);
+  border-left: 2px solid #6fcf8a;
+  margin: 6px 0;
+}
+.rd-photo {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.rd-photo svg {
+  width: 180px;
+  flex: none;
+  background: linear-gradient(#7d93a8, #c8d4de);
+  border: 2px solid #dfe8f0;
+}
+.rd-photo .ph {
+  fill: #4a5560;
+  stroke: #2a3138;
+  stroke-width: 0.8;
+}
+.rd-photo .ph .blank {
+  fill: #9aa6b0;
+}
+.rd-photo .ph text {
+  font-size: 4px;
+  fill: #e8eef4;
+  stroke: none;
+}
+.rd-photo .spot {
+  fill: rgba(255, 207, 138, 0.15);
+  stroke: #ffcf8a;
+  stroke-width: 0.8;
+  stroke-dasharray: 2 1.4;
+  cursor: pointer;
+}
+.rd-photo .spot.miss {
+  stroke: #ff5a3c;
+  fill: rgba(255, 90, 60, 0.15);
+}
+.rd-sig {
+  margin: 4px 0 0;
+  color: #ffcf8a;
+}
+body.mobile .rd-photo {
+  flex-direction: column;
+}
+/* on a phone the steer bar, photo and orders sit under the scope, not over it */
+body.mobile .rd-steer {
+  position: static;
+  margin-top: 4px;
+}
+body.mobile .rd-scopebox:has(.rd-steer) {
+  aspect-ratio: auto;
+}
+body.mobile .rd-scopebox:has(.rd-steer) .rd-zp {
+  aspect-ratio: 1;
+  height: auto;
+}
