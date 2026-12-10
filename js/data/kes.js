@@ -21,6 +21,23 @@ const KES_ACTS = [
 // situations: title, text, right action, why, weight, rov: 'deck' / 'down' (only then), stage: from this sealed stage.
 // 'window' has no fixed answer: launch if the forecast holds at KES_SEA_MAX or below for KES_DIVE_H hours, else hold.
 const KES_SIT = {
+  // only from a linked incident (js/incident.js): w 0 never spawns on its own
+  blind: {
+    title: 'Data link lost',
+    text: 'The North Relay is jammed. KESTREL’s data link to the facility is gone: nobody ashore sees SKATE-4’s video or its tether load.',
+    right: 'recover',
+    why: 'Nobody flies blind on a tether. Bring SKATE-4 up until the link is back.',
+    w: 0,
+    rov: 'down'
+  },
+  blindDeck: {
+    title: 'Data link lost',
+    text: 'The North Relay is jammed. KESTREL’s data link to the facility is gone. SKATE-4 is on deck and the pilot wants to launch anyway.',
+    right: 'hold',
+    why: 'Nobody launches blind. Keep SKATE-4 on deck until the link is back.',
+    w: 0,
+    rov: 'deck'
+  },
   window: {
     title: 'Dive window requested',
     text: `Sato asks for a dive plan. A dive with launch and recovery takes ${KES_DIVE_H} hours: pick a start hour whose ${KES_DIVE_H} hours all stay at sea state ${KES_SEA_MAX} or below (no window in the forecast: hold), and a tether length.`,

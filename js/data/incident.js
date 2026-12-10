@@ -32,5 +32,14 @@ INC_KINDS.chase = {
     cmd: 'Lock the site down: every door refuses them'
   }
 };
+INC_KINDS.relay = {
+  title: 'Relay down, ship blind',
+  ms: 180000,
+  ask: {
+    out: 'Hop the jammed link, find the jammer, report it',
+    blind: 'Link lost with SKATE-4 down: recover it',
+    blindDeck: 'Link lost: keep SKATE-4 on deck'
+  }
+};
 // the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
 const INC_READS_MIN = [3, 22, 47];

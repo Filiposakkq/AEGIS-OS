@@ -129,6 +129,7 @@ function outSpawn(kind) {
   outTasks.unshift(t);
   outTasks.length = Math.min(outTasks.length, 30);
   pushAlert('OUTSTATIONS', `${t.id}: ${outTitle(t)}.`);
+  if (kind === 'jam' && outIssued()) incRelay(t);
   return t;
 }
 const outTitle = t =>
