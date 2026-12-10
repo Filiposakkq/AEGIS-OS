@@ -178,6 +178,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F120 | — | minor | On phone, almost every station button is 32–37 px tall, under the 44 px tap target (task actions, tab buttons, Got it, More in the Handbook, Hand back, End drill, dive-plan and runway controls, incident board parts). | Found by the G1 sweep (tests/sweep.test.js); fix in G3. | open |
 | F121 | — | minor | On phone, the map zoom buttons (+ − ⟲) are 32×32 px and the North Relay route circles 34×30 px. | Found by the G1 sweep; fix in G3. | open |
 | F122 | — | feature | Nothing checked every station tab in every state for layout problems. | tests/sweep.test.js opens the five stations, every tab, on duty, in a drill, in a live incident, evacuated and locked down, on PC and phone. It fails on page errors and sideways scroll and lists overlapping panels and small tap targets. First run: no errors, no sideways scroll, no overlaps. | added |
+| F123 | — | minor | On phone, alert banners sit on top of the Qualified card, hiding its title and insignia. | Found by the G2 fresh-start playthrough (tools/playthrough.js); fix in G3. | open |
+| F124 | — | feature | No repeatable fresh-start playthrough of the station ladder. | tools/playthrough.js: a fresh save through all five station qualifications (simulator, read-in, check ride) with screenshots and the task list at each step. First run on PC and phone: all five reach live, no page errors. | added |
 
 ## Story answers
 
