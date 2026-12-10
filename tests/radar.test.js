@@ -573,6 +573,58 @@ const { chromium } = require('playwright');
     await p.evaluate(t => document.querySelector(`[data-rtab="${t}"]`).click(), t);
     await p.waitForTimeout(150);
   }
+  // rare nights: a swarm is a call, not a scramble
+  await p.evaluate(() => document.querySelector('[data-rtab="scope"]').click());
+  o.swarm = await decide('swarm', 'drone', 'report', null, ['security', ['path']]);
+  o.swarmScramble = !(await decide('swarm', 'drone', 'intercept'));
+  // an airliner squawking 7700 is talked into VANTA-3 and lands first
+  o.divert = await p.evaluate(() => {
+    for (const x of rdPairs()) x.gone = true;
+    rdRwy = 0;
+    const t = rdSpawn('divert');
+    rdRadio(t);
+    rdTalk(t, 0);
+    Object.assign(t, { x: 50.5, y: 50.5 });
+    rdTick();
+    return t.gone && t.res?.ok && RD().log[0].act === 'assist';
+  });
+  // the defector: scramble, read the photo, lead it down; logging the lost trainer needs the radio first
+  o.defectLaunch = (await decide('defect', 'military', 'intercept')) === undefined;
+  o.defect = await p.evaluate(() => {
+    const pr = rdPair(),
+      tg = rdTracks.find(x => x.id === pr.target);
+    Object.assign(pr, { x: tg.x + 1, y: tg.y });
+    rdTick();
+    rdVid(0);
+    rdSignal();
+    return tg.res?.ok && tg.res.act === 'land' && tg.landing;
+  });
+  o.lostNoRadio = !(await decide('lostf', 'military', 'log'));
+  o.lost = await decide('lostf', 'military', 'log', 'radio');
+  // story echoes: only once the record is read, and the pinned card carries the record
+  o.echo = await p.evaluate(() => {
+    const mix = { ...RADAR_MIX };
+    for (const k in RADAR_MIX) RADAR_MIX[k] = 0;
+    RADAR_MIX.hangar = 1;
+    progress.seen = progress.seen.filter(x => x !== 'IMG-004');
+    const before = rdPickKind();
+    progress.seen.push('IMG-004');
+    const after = rdPickKind();
+    Object.assign(RADAR_MIX, mix);
+    const t = rdSpawn('hangar');
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar'),
+      ok =
+        before === 'civil' &&
+        after === 'hangar' &&
+        !!w.querySelector('.rd-echo [data-file="IMG-004"]') &&
+        !!w.querySelector('.rd-detail [data-evpin="track"][data-r="IMG-004"]');
+    t.gone = true;
+    return ok;
+  });
+  o.shape = await decide('shape', 'unknown', 'log');
+  await p.evaluate(() => document.querySelector('[data-rtab="tiers"]').click());
   o.tabs = await p.evaluate(() => document.querySelectorAll('.rd-tier').length === RADAR_TIERS.length);
   // the board's Case tab: a wrong answer, then the right one with the right cards
   await p.evaluate(() => {
