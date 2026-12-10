@@ -14674,6 +14674,59 @@ body.calm .ld-rung.cur > i {
 }
 
 /* ---------- Survey Control (js/kes.js): side view of ship, tether and wreck ---------- */
+/* the dive plan and the sonar search (js/kes.js) */
+.ks-hrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+  font: 12px var(--mono);
+}
+.ks-hrs span {
+  padding: 2px 5px;
+  border: 1px solid #2e5a40;
+  color: #5fd39a;
+}
+.ks-hrs span.hi {
+  border-color: #6a2f25;
+  color: #e8705a;
+}
+.ks-son {
+  width: 100%;
+  max-height: 300px;
+  font-family: var(--mono);
+  margin: 6px 0;
+}
+.ks-son .un {
+  fill: #070a0c;
+  stroke: #1e2a31;
+  stroke-width: 0.3;
+}
+.ks-son .sw {
+  fill: #3b2a12;
+  stroke: #1e2a31;
+  stroke-width: 0.3;
+}
+.ks-son .lb {
+  font-size: 2.4px;
+}
+.ks-son .lb.dim {
+  fill: #b9a07a;
+}
+.ks-son .hit {
+  fill: #ffe3a3;
+}
+.ks-son .sh {
+  fill: #0a0703;
+}
+.ks-son .tap {
+  fill: transparent;
+  cursor: pointer;
+}
+.ks-son .sc {
+  stroke: #ffe3a3;
+  stroke-width: 0.6;
+}
 /* flying SKATE-4 by hand and the tether snag (js/kes.js kesFlySvg) */
 .ks-fly {
   width: 100%;

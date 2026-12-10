@@ -85,6 +85,81 @@ const { chromium } = require('playwright');
     }),
     'with the ROV down, recover before the ship moves'
   );
+  // the dive plan through the UI: the window opens at +2h, with the 400 m tether
+  await p.evaluate(() => {
+    progress.kes.rov = 'deck';
+    const t = kesSpawn('window');
+    t.fc = [4, 5, 3, 2, 3, 5, 6, 6];
+    kesDraw(true);
+  });
+  const wid = await p.evaluate(() => kesOpen()[0].id);
+  await p.click(`.window[data-id="kes"] [data-kteth="${wid}:400"]`);
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-kes-plan.png' });
+  await p.click(`.window[data-id="kes"] [data-kplan="${wid}:2"]`);
+  ok(
+    await p.evaluate(() => {
+      const ok = kesTasks[0].res?.ok && kesPlanAt > Date.now() && progress.kes.rov === 'deck';
+      kesPlanAt = Date.now() - 1;
+      kesTick();
+      return ok && progress.kes.rov === 'down';
+    }),
+    'plan the launch for the window, and it launches then'
+  );
+  ok(
+    await p.evaluate(() => {
+      const fc = [4, 5, 3, 2, 3, 5, 6, 6],
+        a = kesSpawn('window'),
+        b = kesSpawn('window'),
+        c = kesSpawn('window'),
+        d = kesSpawn('window');
+      [a, b, c, d].forEach(x => (x.fc = fc));
+      d.fc = [4, 4, 3, 4, 2, 4, 3, 5];
+      kesPlan(a, 2, 600);
+      kesPlan(b, -1);
+      kesPlan(c, 0, 400);
+      kesPlan(d, -1);
+      kesPlanAt = 0;
+      return !a.res.ok && /snags/.test(progress.kes.log[3].what) && !b.res.ok && !c.res.ok && d.res.ok;
+    }),
+    'a long tether, holding through a window and launching into rough water are wrong; no window is hold'
+  );
+  // the sonar search: sweep lanes, read the shadows, mark the frame
+  await p.evaluate(() => {
+    progress.kes.rov = 'deck';
+    const t = kesSpawn('sonar');
+    t.c = [
+      { lane: 2, y: 0.3, k: 'frame' },
+      { lane: 2, y: 0.7, k: 'drum' },
+      { lane: 1, y: 0.5, k: 'rock' }
+    ];
+    kesDraw(true);
+  });
+  const nid = await p.evaluate(() => kesOpen()[0].id);
+  for (const l of [1, 2]) await p.click(`.window[data-id="kes"] [data-ksweep="${nid}:${l}"]`);
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-kes-sonar.png' });
+  await p.click(`.window[data-id="kes"] [data-kmark="${nid}:0"] .tap`);
+  ok(await p.evaluate(() => kesTasks[0].res?.ok), 'sweep the lanes and mark the frame by its shadow');
+  ok(
+    await p.evaluate(() => {
+      const t = kesSpawn('sonar');
+      t.c = [
+        { lane: 1, y: 0.3, k: 'frame' },
+        { lane: 1, y: 0.7, k: 'drum' }
+      ];
+      kesSweep(t, 0);
+      kesSweep(t, 1);
+      kesSweep(t, 2);
+      kesSweep(t, 3);
+      kesMark(t, 1);
+      return (
+        t.swept.length === 3 &&
+        !t.res.ok &&
+        /half as long/.test(progress.kes.log[0].what) &&
+        /wasted/.test(progress.kes.log[0].what)
+      );
+    }),
+    'three passes only; a drum is too short and lane 1 is a wasted pass'
+  );
   // a survey run flown by hand through the UI: to the railing on module B and the picture
   await p.evaluate(() => {
     progress.kes.rov = 'down';

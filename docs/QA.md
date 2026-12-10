@@ -161,6 +161,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F103 | — | feature | Major actions left no paperwork. | Every evacuation, lockdown and clock cut queues an incident write-up on the Log tab (what, what you did, countersign, time). Each line is checked; the archive time (660 s ahead) is wrong. Five wait at most; older ones are logged as never written. Choices survive redraws. | added |
 | F104 | — | feature | SKATE-4 was never flown, only launched and recovered. | Survey run: an arrow pad flies SKATE-4 in a close side view to a ring, then takes the picture. Modules block, the tether limits reach, the seabed raises silt (picture spoiled), and the module C hatch is a wrong call. Closes itself if the ROV is recovered. | added |
 | F105 | — | feature | No tether emergency. | Tether snagged: tension climbs to 100% and parts it (ROV floats up). Pay out slack, then fly back round the side the tether went down; flying while tight or the wrong way adds tension; hauling parts it. | added |
+| F106 | — | feature | A dive window was launch-now or hold. | Dive plan: pick a start hour (any whose 3 hours stay at sea state 3 or below; none: hold) and a tether (400 m right; 360 too short, 600 snags). A later start launches when its hour comes (20 s an hour). | added |
+| F107 | — | feature | No sonar work. | Sonar search (ship, ROV on deck): sweep 3 of 4 lanes, read shadows (length = height, straight = man-made), mark the 2 m frame; a drum or boulder is wrong, lane 1 is a wasted pass. | added |
 
 ## Story answers
 
