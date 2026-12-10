@@ -155,8 +155,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F97 | — | feature | Outstations had no way to practise one skill. | Drills tab (not during the check ride): five coached drills (landing checklist, runway change for the wind, bird patrol, ALERT 1 turnaround, jammer hunt) on a quiet airfield and relay. The coach points at each step, a wrong move offers a retry, nothing counts, and the shift comes back exactly as it was. | added |
 | F98 | — | feature | Handing back Outstations said nothing about the shift. | End-of-shift report on hand-back: grade, a line from Kade, counts (landings, scrambles) and a tip for each kind of call you got wrong. | added |
 | F99 | — | feature | Outstations had one medal. | Four medals: Clean Night (8+ calls, A), Foxhunter (jammer found), Crosswind (alert pair home on 04/22), Quick Turn (turnaround within a minute of landing). | added |
-| F100 | Site Command evacuation was one click: no doors, no muster count | Evacuate now opens escape doors (smoke/device door is wrong), sounds the alarm, animates people to the muster point, then asks what to do about the one missing person | tests/cmd.test.js | fixed |
-| F101 | Threat call had no call: the device place was given | The threat card is a live call: ask up to 3 questions; where and when are required; "Is this a joke?" ends it; the device door is marked once asked | tests/cmd.test.js | fixed |
+| F100 | — | feature | Site Command evacuation was one click: no doors, no muster count. | Evacuate is live: open escape doors (the smoke or device door is wrong), sound the alarm, people move to the muster point, then decide about the one person missing (fire service, by name). | added |
+| F101 | — | feature | The threat call gave the device place for free. | The threat card is a live call: up to 3 questions; where and when are required; "Is this a joke?" ends it; the device door is marked once asked. | added |
 
 ## Story answers
 
