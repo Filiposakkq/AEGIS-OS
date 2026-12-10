@@ -87,6 +87,7 @@ function careerHtml() {
          .join('')}</div>`
      : '<p>None yet.</p>'
  }
+ ${incLogHtml()}
  <h3>Infractions</h3>${inf.length ? `<ul>${inf.map(x => `<li><b>${esc(x.at || '')}</b> ${esc(x.what || '')}</li>`).join('')}</ul>` : '<p>None on file.</p>'}
  <div class="cls-auth">Kept by: H. Arendt, Independent Review<br>One copy. Return to a container or destroy.</div><div class="cls-banner cls-s">SECRET//NOFORN</div></article></div></div>`;
 }

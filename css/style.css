@@ -16913,3 +16913,22 @@ body.mobile
   min-height: 44px;
   min-width: 44px;
 }
+.inc-log {
+  width: 100%;
+  border-collapse: collapse;
+}
+.inc-log th {
+  text-align: left;
+  font-weight: normal;
+  color: var(--muted);
+  padding: 6px 8px 6px 0;
+  white-space: nowrap;
+}
+.inc-log td {
+  padding: 6px 4px;
+  white-space: nowrap;
+}
+.inc-log td:first-of-type {
+  width: 100%;
+  white-space: normal;
+}
