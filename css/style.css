@@ -14330,6 +14330,32 @@ body.no-help .term {
   stroke: #2e5a40;
   stroke-width: 0.4;
 }
+.cm-site .lb.red {
+  fill: #e8705a;
+}
+.cm-site .ex {
+  font-size: 3px;
+  font-weight: 700;
+  fill: #6f8592;
+}
+.cm-site .ex.on {
+  fill: #5fd39a;
+}
+.cm-site .ex.bad {
+  fill: #e8705a;
+}
+.cm-site .pp {
+  fill: #5fd39a;
+}
+.cm-call {
+  border-left: 2px solid #e8705a;
+  padding-left: 8px;
+  margin: 6px 0;
+}
+.cm-ev button.on {
+  border-color: #5fd39a;
+  color: #5fd39a;
+}
 .cm-site .must.on {
   stroke: #5fd39a;
   stroke-width: 0.8;
