@@ -384,7 +384,7 @@ const guideApps = [
   ],
   [
     'radar',
-    'Air Watch: the live air picture over Outpost VANTA-3 and the coast. Reach case rank ANALYST, then qualify: simulator, duty read-in, check ride. Identify each track against the flight plans; call pilots on guard and pick what you say; scramble the alert pair and steer it by tapping the scope; close the range when something uncleared is about to enter a hot R-4808. Flight strips sort tracks into New, Watching and Done (drag them or use the arrows). Some transponders lie.'
+    'Air Watch: the live air picture over Outpost VANTA-3 and the coast. Reach case rank ANALYST, then qualify: simulator, duty read-in, check ride. Identify each track against the flight plans; radio pilots on the guard frequency and pick what you say; talk down emergencies; scramble the alert pair and steer it by tapping the scope; close the range when something uncleared is about to enter a hot R-4808. Flight strips sort tracks into New, Watching and Done (drag them or use the arrows). Some transponders lie.'
   ],
   [
     'site',
@@ -938,12 +938,14 @@ const guideHow = {
       'Opening it takes the watch (or press Take the watch after a hand-over): planes appear and move even when the window is closed. Hand over the watch to stop.',
       'Each plane (track) gets a flight strip. Move it from New to Watching or Done.',
       'Pick a track and compare its squawk (transponder code), height, speed and heading with Plans & notices.',
-      'No flight plan and squawk 7000? Call it on guard (the emergency radio channel) and pick what you say. Lost pilots turn away.',
+      'No flight plan and squawk 7000? Press Radio it: that calls it on the guard frequency, the emergency channel every pilot listens to. Pick what you say. Lost pilots turn away.',
+      'Red codes next to a callsign are emergencies: 7700 mayday (radio it and talk it down at VANTA-3), 7600 radio failure (log it), 7500 hijack (report it).',
       'A transponder can lie: an "airliner" at 600 ft and 85 knots is not an airliner.',
-      'Scramble the alert pair (two fighters) and tap the scope to steer them.',
+      'Scramble the alert pair (two fighters): they roll down runway 27, then tap the scope to steer them. A storm over VANTA-3 grounds them.',
+      'Jammers (a bright line along one bearing), hijacks and aircraft photographing the range go to Report to Security.',
       'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.'
     ],
-    'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank.'
+    'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank. Hand over the watch to get a graded report.'
   ],
   site: [
     'The K-17 building desk: doors, cameras, power and air. Issued at case rank SENIOR ANALYST once you are qualified on Air Watch, after a qualification with Varga.',

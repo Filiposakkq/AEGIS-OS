@@ -106,6 +106,11 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F48 | 2 | minor | Threats did not stand out; strips had no column names; action buttons explained themselves only on hover. | Pulsing ring on threats, predicted path for the selected track, strip headers, button hints. | fixed |
 | F49 | 1 | major | Phone: tapping in an app jumped inner lists (stations, people, Watchfloor, Air Watch side panel, Handbook) back to the top. | Redraws keep every scrolled pane in place; unchanged apps are not redrawn. | fixed |
 | F50 | 1 | major | Phone flicker: Time Sync redrew itself every second; switching back to an app replayed its slide-in; the page snap-back fought the iPhone bounce. | Live bars update in place; slide-in only on open; snap-back waits until the scroll settles, page overscroll off. | fixed |
+| F51 | 1 | major | The scroll fix crashed a redraw when a scrolled pane had no class (the Air Watch side panel). | Selector built only from a real class. Test: radar asideKeep. | fixed |
+| F52 | 2 | minor | "Call on guard" meant nothing to players. | "Radio it" with a line on the guard frequency (121.5 MHz); the radio panel is labelled. | fixed |
+| F53 | — | feature | Air Watch had one kind of threat. | Emergency squawks 7700 (talk it down), 7600 (log), 7500 (report); jammers and a range-photographing light aircraft (report); multi-turn radio talks. | added |
+| F54 | — | feature | No weather or after-action on the radar. | Storm cells (hide tracks, more clutter, ground the pair over VANTA-3); graded end-of-watch report on hand-over. | added |
+| F55 | — | feature | Flat scope. | Sweep afterglow, longer trails, glow, spin-up on taking the watch, two jets that roll before take-off, scramble and visual-ID cards, height side view. | added |
 
 ## Story answers
 

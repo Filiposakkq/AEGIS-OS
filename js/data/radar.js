@@ -17,7 +17,7 @@ const RADAR_MAP = {
   met: { x: 12, y: 40 } // Coastal Met balloon station
 };
 // The truth of each kind of track: what it is, the right classification and the right actions.
-// acts: log = no action, radio = hail on guard, intercept = scramble the alert pair, close = stop the range, report = to Security
+// acts: log = no action, radio = call it on the guard frequency, intercept = scramble the alert pair, close = stop the range, report = to Security
 const RADAR_KINDS = {
   civil: { name: 'Airliner on J-19', cls: 'airliner', acts: ['log'], why: 'On the airway with a flight plan: log it.' },
   mil: {
@@ -43,7 +43,7 @@ const RADAR_KINDS = {
     cls: 'light',
     acts: ['log'],
     radio: true,
-    why: 'A lost pilot: call it on guard, turn it away, then log it.'
+    why: 'A lost pilot: radio it, turn it away, then log it.'
   },
   drone: {
     name: 'Small drone heading for the airfield',
@@ -68,6 +68,38 @@ const RADAR_KINDS = {
     cls: 'unknown',
     acts: ['report'],
     why: 'Seen before it flew: report it to Security.'
+  },
+  // emergency squawks: 7700 mayday, 7600 radio failure, 7500 hijack
+  mayday: {
+    name: 'Light aircraft in an emergency (squawk 7700)',
+    cls: 'emergency',
+    acts: ['assist'],
+    why: 'Squawk 7700 is a mayday: radio it and talk it down at VANTA-3.'
+  },
+  nordo: {
+    name: 'Airliner whose radio has failed (squawk 7600)',
+    cls: 'airliner',
+    acts: ['log'],
+    why: 'Squawk 7600: its radio is dead, so it flies its flight plan. Log it. Never scramble on a silent airliner.'
+  },
+  hijack: {
+    name: 'Hijacked airliner (squawk 7500)',
+    cls: 'airliner',
+    acts: ['report'],
+    why: 'Squawk 7500 is the hijack code. Do not let on over the radio: report it to Security.'
+  },
+  // hostile, but nothing a fighter can shoot
+  jam: {
+    name: 'Radar jammer on a ship offshore',
+    cls: 'jamming',
+    acts: ['report'],
+    why: 'A bright line along one bearing with a slow ship at its end: a jammer. Report it to Security.'
+  },
+  loiter: {
+    name: 'Light aircraft photographing the range',
+    cls: 'light',
+    acts: ['report'],
+    why: 'Circling beside R-4808 with a story that does not hold up: report it to Security.'
   }
 };
 const RADAR_CLASSES = [
@@ -79,6 +111,8 @@ const RADAR_CLASSES = [
   ['clutter', 'Clutter'],
   ['test', 'Range test'],
   ['drone', 'Drone'],
+  ['emergency', 'Emergency'],
+  ['jamming', 'Jamming'],
   ['unknown', 'Unknown']
 ];
 const RADAR_ACTS = [
@@ -88,24 +122,113 @@ const RADAR_ACTS = [
   ['report', 'Report to Security', 'For something that should not be possible.']
 ];
 // spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
-const RADAR_MIX = { civil: 30, mil: 14, balloon: 8, clutter: 12, stray: 11, drone: 7, spoof: 5, veil: 12, ghost: 3 };
+const RADAR_MIX = {
+  civil: 30,
+  mil: 14,
+  balloon: 8,
+  clutter: 12,
+  stray: 11,
+  drone: 7,
+  spoof: 5,
+  veil: 12,
+  ghost: 3,
+  mayday: 4,
+  nordo: 4,
+  hijack: 2,
+  jam: 3,
+  loiter: 3
+};
+// only one of each of these on the scope at a time; the last three never in the simulator
+const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter'];
+const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter'];
 const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
 const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
 // Guard frequency: what each kind of track says, and what you can say back: [you, reply, effect].
 // effect: turn = a lost pilot turns away (dealt with); lie = it has just contradicted the radar.
+// A 4th element is what you can say next. Spoken words for headings: 270 → "two seven zero".
+const RADAR_SAY = n =>
+  [...String(Math.round(n) % 360).padStart(3, '0')]
+    .map(d => 'zero one two three four five six seven eight nine'.split(' ')[d])
+    .join(' ');
 const RADAR_TALK = {
   civil: c => ({
     open: `${c}, flight level ${c.length % 2 ? 'three seven zero' : 'three five zero'}, on J-19. Go ahead.`,
     opts: [
       ['Roger, continue on the airway.', 'Continuing. Good day.', ''],
-      ['Confirm your altitude.', 'Steady at our level. Good day.', '']
+      ['Confirm your altitude.', 'Steady at our level. Good day.', ''],
+      [
+        'Say your destination.',
+        `Halden International, ${c}. About forty minutes.`,
+        'more',
+        [['Roger. Good flight.', 'Thank you, good night.', '']]
+      ]
     ]
   }),
   mil: c => ({
     open: `${c}, working SABLE, flight level one five zero block.`,
     opts: [
       ['Roger, remain within SABLE.', 'Wilco.', ''],
-      ['Say intentions.', 'Forty minutes more in the area, then home to VANTA-3.', '']
+      ['Say intentions.', 'Forty minutes more in the area, then home to VANTA-3.', ''],
+      [
+        'Can you take a look at a contact for me?',
+        'Negative, we are on a training card and low on fuel. Ask the alert pair.',
+        ''
+      ]
+    ]
+  }),
+  mayday: (c, t) => {
+    const h = RADAR_SAY(rdBearing(t, RADAR_MAP.base)),
+      land = [
+        `${c}, VANTA-3 is ${rdNm(t)} miles. Turn heading ${h}, cleared straight in, runway two seven. Fire crews are standing by.`,
+        `Heading ${h}, cleared to land. Thank you. Thank you.`,
+        'land'
+      ];
+    return {
+      open: `MAYDAY MAYDAY MAYDAY, ${c}, engine failing, losing height, two on board. Request the nearest field!`,
+      opts: [
+        land,
+        [
+          `${c}, divert to Aske. There is a strip by the town.`,
+          'Aske has no lights! I will not make it that far. Say again, nearest field!',
+          'more',
+          [land]
+        ],
+        [
+          `${c}, VANTA-3 is a military field. Remain clear.`,
+          'Then where do I put it down? I am losing height!',
+          'more',
+          [land]
+        ]
+      ]
+    };
+  },
+  hijack: c => ({
+    open: `${c}, flight level three five zero… everything is normal. Just a small problem with the transponder.`,
+    opts: [
+      [
+        `${c}, confirm you are squawking seven five zero zero.`,
+        'Affirm… negative. Transponder fault. Everything is normal on board.',
+        'lie'
+      ],
+      [`Roger ${c}. Maintain present heading, report any change.`, 'Wilco.', '']
+    ]
+  }),
+  loiter: () => ({
+    open: 'Hello, VANTA… just a private flight. Taking some photos of the hills. Lovely evening for it.',
+    opts: [
+      [
+        'You are beside an active range. Turn north and leave the area now.',
+        'Just one more circle and I will be gone. Promise.',
+        'more',
+        [
+          [
+            'Say your registration and departure field.',
+            'Er… G-ORBT. Out of Aske. Nobody else up tonight, is there?',
+            'lie'
+          ]
+        ]
+      ],
+      ['Say your registration and departure field.', 'Er… G-ORBT. Out of Aske.', 'lie']
     ]
   }),
   stray: () => ({
@@ -129,8 +252,26 @@ const RADAR_TALK = {
   })
 };
 const RADAR_NO_REPLY = '(Guard frequency. No reply.)';
+// what you hear from things that cannot answer
+const RADAR_HEAR = {
+  nordo: '(Only a carrier hiss. Squawk 7600: their radio has failed. They cannot hear you.)',
+  jam: '(Guard frequency. Only a rising whine: someone is transmitting noise.)'
+};
+// the alert pair's report when they catch something: [what it looks like, what they did]
+const RADAR_TALLY = {
+  drone: [
+    'A small quadcopter, no markings, camera pod under the nose.',
+    'Splashed it into the sea, clear of the coast.'
+  ],
+  spoof: [
+    'A long-range drone with an airliner transponder bolted under the wing.',
+    'It is down in the water. Somebody built that on purpose.'
+  ]
+};
+// storms: how often one blows in (scope seconds), and how fast it moves
+const RADAR_STORM = { every: 600, chance: 0.35, r: 13, drift: 0.12 };
 // The VANTA-3 alert pair: how fast it flies and turns, how long it can stay up (scope seconds), and how close counts
-const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4 };
+const RADAR_PAIR = { spd: 480, turn: 9, fuel: 300, catch: 2.4, roll: 4 }; // roll: seconds on the runway before they lift
 // R-4808 is hot for six minutes, cold for six
 const RADAR_HOT_MS = 360000;
 const RADAR_TIERS = [

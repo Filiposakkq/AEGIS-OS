@@ -16,7 +16,7 @@ const refreshApp = id => {
     html = content(id);
   if (html === w._html) return;
   w._html = html;
-  const key = e => e.tagName + '.' + (e.classList[0] || ''),
+  const key = e => e.tagName + (e.classList[0] ? '.' + CSS.escape(e.classList[0]) : ''),
     kept = [...body.querySelectorAll('*')]
       .filter(e => e.scrollTop || e.scrollLeft)
       .map(e => [key(e), [...body.querySelectorAll(key(e))].indexOf(e), e.scrollTop, e.scrollLeft]);
