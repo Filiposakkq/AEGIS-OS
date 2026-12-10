@@ -56,6 +56,20 @@ const { chromium } = require('playwright');
     }),
     'I1: a warm farewell leaves that mentor’s keepsake on the desk'
   );
+  ok(
+    await p.evaluate(() => {
+      const leg = res => ({ app: 'site', name: 'x', ask: 'x', res }),
+        say = id => storyMessages.find(s => s.id === id).msg()[3],
+        keep = progress.incs;
+      progress.incs = [{ kind: 'final', legs: [true, true, false, false, false].map(leg) }];
+      const messy = say('fin-proved').includes(FIN_WEAK) && say('fin-unproved').endsWith(FIN_WEAK + ' — H. Arendt');
+      progress.incs = [{ kind: 'final', legs: [true, true, true, true, false].map(leg) }];
+      const tidy = !say('fin-proved').includes(FIN_WEAK);
+      progress.incs = keep;
+      return messy && tidy;
+    }),
+    'I2: a switch-off graded C or lower weakens Arendt’s report; a B does not'
+  );
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
 })();
