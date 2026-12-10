@@ -16501,6 +16501,16 @@ body.mobile .rd-scope * {
     outline-color: rgba(255, 211, 77, 0.25);
   }
 }
+/* the drill coach pointing at a door or breaker on Site Control's drawings */
+g.rd-hl {
+  filter: drop-shadow(0 0 1.2px #ffd34d) drop-shadow(0 0 0.6px #ffd34d);
+  animation: sp-hl 1.2s ease-in-out infinite;
+}
+@keyframes sp-hl {
+  50% {
+    opacity: 0.55;
+  }
+}
 /* Site Control: footage before a door alarm, and the intruder */
 .sp-frame {
   width: 100%;

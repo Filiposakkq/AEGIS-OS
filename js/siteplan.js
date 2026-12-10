@@ -136,9 +136,10 @@ function siteIntrEnd(ok, note, what) {
   siteIntr = null;
   if (!a || a.res) return;
   a.res = { act: 'report', ok };
-  siteLog(`${a.id} ${a.title}: ${note}`, ok, 'Security');
+  siteLog(`${a.id} ${a.title}: ${note}`, ok, 'Security', 'intruder');
   if (ok) {
     ST().ok++;
+    siteFeat('dock');
     storyEvent('site:intruder');
   } else {
     ST().bad++;

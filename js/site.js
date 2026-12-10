@@ -29,10 +29,14 @@ let siteAlarms = [],
   siteGhostNext = 0,
   siteBadges = [], // the front desk: temporary badges and visitor passes waiting for you
   siteBadgeNext = 0,
+  siteDrill = null, // a guided drill running: {id, i (step), t (what it grades), end, keep...}
+  siteReport = null, // the end-of-shift report, shown after a hand-back
   siteSig = '';
 const ST = () => progress.site;
 const siteMode = () => qualMode('site');
-const siteIssued = () => siteMode() === 'live';
+const siteIssued = () => siteMode() === 'live' && !siteDrill; // nothing in a drill counts
+const siteScore = (ok, what) => siteDrill || qualScore('site', ok, what);
+const siteFeat = k => siteIssued() && ((ST().feats ||= {})[k] = true);
 const siteToday = () => new Date().toISOString().slice(0, 10);
 const siteOpen = () => siteAlarms.filter(a => !a.res);
 const siteAirOf = ([n, , f]) => ST().air[n] ?? f;
@@ -48,9 +52,8 @@ function siteSpot(a) {
 }
 
 // ---------- alarms ----------
-function siteSpawn(kind) {
-  const [sys, title, text, right] = SITE_ALARMS[kind],
-    place = pick(SITE_PLACES[kind]);
+function siteSpawn(kind, place = pick(SITE_PLACES[kind])) {
+  const [sys, title, text, right] = SITE_ALARMS[kind];
   const a = {
     id: 'AL-' + (2200 + (progress.site.seq = ++siteSeq) - 1),
     kind,
@@ -80,7 +83,9 @@ function sitePickKind() {
   for (const [k, v] of mix) if ((n -= v[4]) < 0) return k;
   return 'held';
 }
-function siteLog(what, ok, note = '') {
+// k: what kind of call, for the shift tally and the end-of-shift report
+function siteLog(what, ok, note = '', k = '') {
+  if (k && siteIssued()) (ST().w ||= { at: Date.now(), calls: [] }).calls.push({ k, ok });
   ST().log.unshift({ at: zNow(), what, ok, note });
   ST().log.length = Math.min(ST().log.length, 40);
 }
@@ -92,9 +97,9 @@ function siteInfraction(what) {
 }
 // a wrong move with consequences on the live station; in training it is just a wrong call
 function siteFault(what, ev) {
-  if (!siteIssued()) return qualScore('site', false, what + '.');
+  if (!siteIssued()) return siteScore(false, what + '.');
   ST().bad++;
-  siteLog(what, false);
+  siteLog(what, false, '', ev.slice(5));
   siteInfraction(what);
   storyEvent(ev);
 }
@@ -148,7 +153,7 @@ function siteName(a, who) {
   });
   if (siteIssued()) {
     ST()[ok ? 'ok' : 'bad']++;
-    siteLog(`${a.id} footage: named ${siteWho(who)}`, ok, a.clip.cam);
+    siteLog(`${a.id} footage: named ${siteWho(who)}`, ok, a.clip.cam, 'name');
     checkRank();
   }
   toast(ok ? 'NAMED · THE CLIP GOES WITH THE REPORT' : 'WRONG PERSON NAMED');
@@ -171,17 +176,13 @@ function siteResolve(a, act) {
   if (a.kind === 'sl4' && act === 'secure') siteLock('D-10', true);
   if (siteIssued()) {
     ST()[ok ? 'ok' : 'bad']++;
-    siteLog(`${a.id} ${a.title}: ${act}`, ok, a.place);
+    siteLog(`${a.id} ${a.title}: ${act}`, ok, a.place, a.kind);
     toast(ok ? `${a.id}: ${act.toUpperCase()} · CORRECT` : `${a.id}: WRONG CALL`);
     checkRank();
   } else {
     toast(ok ? `${a.id}: CORRECT` : `${a.id}: WRONG · RIGHT WAS ${a.right.toUpperCase()}`);
     const A = x => SITE_ACTS.find(y => y[0] === x) || [x, x, ''];
-    qualScore(
-      'site',
-      ok,
-      `${a.title} (${a.place}): ${A(act)[1]}.${ok ? '' : ` Right: ${A(a.right)[1]}. ${A(a.right)[2]}`}`
-    );
+    siteScore(ok, `${a.title} (${a.place}): ${A(act)[1]}.${ok ? '' : ` Right: ${A(a.right)[1]}. ${A(a.right)[2]}`}`);
   }
   save();
   siteDraw(true);
@@ -226,7 +227,7 @@ function siteGenEnd() {
   // the daily test counts once a day
   if (siteIssued() && ST().gen !== siteToday()) ST().ok++;
   ST().gen = siteToday();
-  siteLog('Generator test', true, '41 kW did not drop');
+  siteLog('Generator test', true, '41 kW did not drop', 'gen');
   logAccess('SITE', 'GENERATOR TEST', { src: 'SITE CONTROL' });
   if (siteIssued()) storyEvent('site:gentest');
   save();
@@ -238,10 +239,10 @@ function siteTick(t = Date.now()) {
   for (const a of siteOpen())
     if (t - a.born > SITE_MISS_MS) {
       a.res = { act: 'missed', ok: false };
-      if (!siteIssued()) qualScore('site', false, `${a.title} (${a.place}): left unanswered for four minutes.`);
+      if (!siteIssued()) siteScore(false, `${a.title} (${a.place}): left unanswered for four minutes.`);
       else {
         ST().bad++;
-        siteLog(`${a.id} ${a.title}: missed`, false, a.place);
+        siteLog(`${a.id} ${a.title}: missed`, false, a.place, a.kind);
         if (a.sys === 'Doors' && a.right !== 'log') {
           siteInfraction('Perimeter alarm left unanswered');
           storyEvent('site:missed');
@@ -265,7 +266,7 @@ function siteTick(t = Date.now()) {
     if (siteNext) siteSpawn(sitePickKind());
     siteNext = t + (siteMode() === 'sim' ? rnd(10, 16) : rnd(35, 70)) * 1000;
   }
-  if (siteIssued() && t > siteBadgeNext && siteBadges.filter(b => !b.res).length < 2) {
+  if (siteIssued() && !siteDrill && t > siteBadgeNext && siteBadges.filter(b => !b.res).length < 2) {
     if (siteBadgeNext) siteBadgeMake();
     siteBadgeNext = t + rnd(60, 120) * 1000;
   }
@@ -414,14 +415,15 @@ function siteBadgeDecide(b, yes) {
   const ok = yes === b.ok,
     why = b.err || 'Every line matched the list';
   b.res = { yes, ok };
+  toast(ok ? `${b.id}: CORRECT` : `${b.id}: WRONG · ${why.toUpperCase()}`);
+  if (!siteIssued()) return;
   ST()[ok ? 'ok' : 'bad']++;
-  siteLog(`${b.id} ${b.kind}, ${b.name}: ${yes ? 'issued' : 'refused'}`, ok, ok ? '' : why);
+  siteLog(`${b.id} ${b.kind}, ${b.name}: ${yes ? 'issued' : 'refused'}`, ok, ok ? '' : why, 'badge');
   logAccess('SITE', `${b.id} ${yes ? 'BADGE ISSUED' : 'BADGE REFUSED'}`, {
     src: 'FRONT DESK',
     ...(ok ? {} : { flag: 'Wrong call' })
   });
   if (yes && !b.ok) siteInfraction(`Issued a badge against the list (${b.id})`);
-  toast(ok ? `${b.id}: CORRECT` : `${b.id}: WRONG · ${why.toUpperCase()}`);
   save();
   checkRank();
 }
@@ -448,6 +450,92 @@ function siteBadgeHtml() {
  <h3>Staff roster</h3><table class="st-table"><tr><th>Name</th><th>Cleared for</th></tr>${SITE_STAFF.map(([p, r]) => `<tr><th>${esc(holder(p))}</th><td>${r.filter(x => x !== 'LOBBY').join(', ')}</td></tr>`).join('')}</table>
  <h3>Visitors booked today</h3><table class="st-table"><tr><th>Name</th><th>Host</th><th>Room</th><th>Hours</th></tr>${SITE_VISITORS.map(([n, h, r, t]) => `<tr><th>${esc(n)}</th><td>${esc(holder(h))}</td><td>${r}</td><td>${t}</td></tr>`).join('')}</table></div>`;
 }
+// ---------- the end-of-shift report: how it went, and what to read again ----------
+function siteFeats(w) {
+  const c = w.calls.filter(x => x.k !== 'gen' && x.k !== 'skew'),
+    b = c.filter(x => x.k === 'badge');
+  if (c.length >= 8 && c.filter(x => x.ok).length / c.length >= 0.9) siteFeat('clean');
+  if (b.length >= 5 && b.every(x => x.ok)) siteFeat('desk');
+}
+function siteReportHtml(w) {
+  const c = w.calls,
+    ok = c.filter(x => x.ok).length,
+    pct = c.length ? ok / c.length : 1,
+    g = !c.length ? '–' : pct >= 0.9 ? 'A' : pct >= 0.75 ? 'B' : pct >= 0.6 ? 'C' : pct >= 0.4 ? 'D' : 'F',
+    mins = Math.max(1, Math.round((Date.now() - w.at) / 60000)),
+    A = x => SITE_ACTS.find(y => y[0] === x),
+    tips = [...new Set(c.filter(x => !x.ok).map(x => x.k))].map(
+      k => SITE_TIPS[k] || [SITE_ALARMS[k][1], `${A(SITE_ALARMS[k][3])[1]}. ${A(SITE_ALARMS[k][3])[2]}`]
+    );
+  return `<div class="rd-report"><div class="label">END OF SHIFT · K-17 / SITE CONTROL · ${zNow()}</div>
+ <div class="rd-grade g-${g === '–' ? 'n' : g}">${g}</div>
+ <p class="rd-kade">“${esc(SITE_SAY[g])}” <small>— E. Varga, Systems Director</small></p>
+ <div class="rd-nums"><span><b>${mins}</b> min on station</span><span><b>${c.length}</b> calls</span><span class="ok"><b>${ok}</b> right</span><span class="bad"><b>${c.length - ok}</b> wrong or missed</span><span><b>${c.filter(x => x.k === 'badge').length}</b> at the badge desk</span></div>
+ ${tips.length ? `<h3>Read these again</h3><ul>${tips.map(([n, why]) => `<li><b>${esc(n)}</b> ${esc(why)}</li>`).join('')}</ul>` : ''}
+ <div class="toolbar"><button class="action" data-srep>Close the report</button><button data-sdesk>Take the station again</button></div></div>`;
+}
+// ---------- guided drills (SITE_DRILLS): one skill at a time, nothing counts ----------
+function siteDrillsHtml() {
+  const done = ST().drills || [];
+  return `<div class="pad rd-drills"><p class="muted small">Practice one skill at a time on a quiet board. A coach tells you each step and points at what to press. Nothing in a drill counts: no score, no simulator streak, no infractions.</p>${SITE_DRILLS.map(
+    (x, i) =>
+      `<div class="rd-drill${done.includes(x.id) ? ' done' : ''}"><span class="n">${done.includes(x.id) ? '✓' : i + 1}</span><div><b>${esc(x.name)}</b><small>${esc(x.skill)}</small></div><button class="action" data-sdrill="${x.id}">${done.includes(x.id) ? 'Again' : 'Start'}</button></div>`
+  ).join('')}</div>`;
+}
+function siteCoachHtml() {
+  const d = siteDrill;
+  if (!d) return '';
+  const x = SITE_DRILLS.find(y => y.id === d.id),
+    bad = siteDrillBad(x, d);
+  return `<div class="rd-coach${bad ? ' bad' : d.end ? ' ok' : ''}"><div class="label">DRILL · ${esc(x.name.toUpperCase())} · ${d.end ? 'DONE' : `STEP ${d.i + 1} OF ${x.steps.length}`}</div><p>${esc(bad ? `Not quite. ${x.why}` : d.end ? 'Done. That is the whole of it.' : x.steps[d.i][0])}</p><div class="toolbar">${bad ? `<button class="action" data-sdrill="${d.id}">Try again</button>` : ''}<button${d.end ? ' class="action"' : ''} data-sdrill-end>${d.end ? 'Back to drills' : 'End drill'}</button></div></div>`;
+}
+function siteDrillGo(id) {
+  if (siteDrill) siteDrillEnd(true);
+  siteDrill = { id, i: 0, keep: siteAlarms, keepB: siteBadges, brk: ST().brk, on: ST().on };
+  siteAlarms = [];
+  siteBadges = [];
+  ST().brk = {};
+  ST().on = true;
+  siteNext = Infinity; // nothing else arrives during a drill
+  siteSelD = siteReport = null;
+  siteTab = 'plan';
+  siteLvl = 1;
+  if (!sitePeople.length) sitePeopleInit();
+  SITE_DRILLS.find(x => x.id === id).setup(siteDrill);
+  siteDraw(true);
+}
+function siteDrillEnd(quiet) {
+  const d = siteDrill;
+  if (!d) return;
+  siteDrill = null;
+  Object.assign(ST(), { brk: d.brk, on: d.on });
+  siteAlarms = d.keep;
+  siteBadges = d.keepB;
+  siteNext = Date.now() + 5000;
+  siteSelD = null;
+  if (!quiet) ((siteTab = 'drill'), siteDraw(true));
+}
+const siteDrillBad = (x, d) => (x.bad ? x.bad(d) : d.t.res && !d.t.res.ok);
+// each moment: move to the next step once this one is done, and point at what to press
+function siteDrillTick() {
+  const d = siteDrill,
+    w = windows.get('site');
+  if (!d || !w) return;
+  const x = SITE_DRILLS.find(y => y.id === d.id),
+    st = !d.end && x.steps[d.i];
+  if (st && !siteDrillBad(x, d) && st[1](d)) {
+    if (++d.i >= x.steps.length) {
+      d.end = true;
+      ST().drills = [...new Set([...(ST().drills || []), d.id])];
+      toast('DRILL DONE');
+      save();
+    }
+    return siteDraw(true);
+  }
+  w.querySelectorAll('.rd-hl').forEach(e => e.classList.remove('rd-hl'));
+  if (st) w.querySelector(st[2](d))?.classList.add('rd-hl');
+}
+setInterval(siteDrillTick, 400);
 function siteTimeHtml() {
   return `<div class="st-pane"><h3>Time service</h3><table class="st-table">
  <tr><th>Site master</th><td>SR-11 optical clock</td><td>±0.000 s</td></tr>
@@ -477,11 +565,12 @@ function siteApp() {
     ['time', 'Time & log']
   ];
   const nb = siteBadges.filter(b => !b.res).length;
-  if (m === 'live') tabs.splice(2, 0, ['badge', `Badges${nb ? ` (${nb})` : ''}`]);
+  if (m === 'live' || siteDrill) tabs.splice(2, 0, ['badge', `Badges${nb ? ` (${nb})` : ''}`]);
+  if (m !== 'ride') tabs.push(['drill', 'Drills']);
   const s = ST();
-  return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+  return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${siteDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !siteDrill ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-stab="${k}" class="${siteTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
- ${{ power: sitePowerHtml, time: siteTimeHtml, badge: siteBadgeHtml }[siteTab]?.() || sitePlanTab()}</div>`;
+ ${siteCoachHtml()}${siteReport ? siteReportHtml(siteReport) : { power: sitePowerHtml, time: siteTimeHtml, badge: siteBadgeHtml, drill: siteDrillsHtml }[siteTab]?.() || sitePlanTab()}</div>`;
 }
 // redraw when something visible changed; people and doors move in place so their animation runs
 function siteDraw(force) {
@@ -501,7 +590,9 @@ function siteDraw(force) {
     ST().ghostRep,
     !!siteIntr,
     siteAlarms.find(a => a.guards && !a.res)?.id,
-    siteBadges.length + ':' + siteBadges.filter(b => !b.res).length
+    siteBadges.length + ':' + siteBadges.filter(b => !b.res).length,
+    siteDrill &&
+      siteDrill.i + (siteDrill.end ? 'e' : '') + (siteDrill.t?.res ? 'r' : '') + (siteDrill.t?.named ? 'n' : '')
   ].join('|');
   if (force || sig !== siteSig) {
     siteSig = sig;
@@ -517,11 +608,14 @@ function siteDraw(force) {
 
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-sbadge],[data-sfoot],[data-sclip],[data-sname],[data-sintr],[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
+    '[data-sdrill],[data-sdrill-end],[data-srep],[data-sbadge],[data-sfoot],[data-sclip],[data-sname],[data-sintr],[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
   );
   if (!b || !b.closest('[data-id="site"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
-  if (d.sbadge) {
+  if (d.sdrill) return siteDrillGo(d.sdrill);
+  if ('sdrillEnd' in d) return siteDrillEnd();
+  if ('srep' in d) siteReport = null;
+  else if (d.sbadge) {
     const x = siteBadges.find(y => y.id === d.sbadge && !y.res);
     if (x) siteBadgeDecide(x, !!d.yes);
   } else if ('sfoot' in d) ((siteSelD = d.sfoot ? 'clip:' + d.sfoot : null), (siteClipI = 0));
@@ -545,6 +639,12 @@ document.addEventListener('click', e => {
   else if ('sdesk' in d) {
     ST().on = !ST().on;
     if (ST().on) siteStart();
+    else if (siteIssued() && ST().w) {
+      // handing back: the report, and a fresh tally for the next shift
+      siteReport = ST().w;
+      ST().w = null;
+      siteFeats(siteReport);
+    }
     save();
   } else if (d.sact) {
     const a = siteAlarms.find(x => x.id === d.sal && !x.res);
@@ -561,7 +661,7 @@ document.addEventListener('click', e => {
   } else if ('sskew' in d) {
     ST().skew = true;
     if (siteIssued()) ST().ok++;
-    siteLog('CAM-10 clock skew flagged', true, '+660 s');
+    siteLog('CAM-10 clock skew flagged', true, '+660 s', 'skew');
     logAccess('SITE', 'CAM-10 FLAGGED', { src: 'SITE CONTROL', flag: 'Clock 660 s ahead' });
     if (siteIssued()) storyEvent('site:skew');
     save();
@@ -570,6 +670,8 @@ document.addEventListener('click', e => {
   siteDraw(true);
 });
 function siteStart() {
+  siteReport = null;
+  if (siteIssued()) ST().w ||= { at: Date.now(), calls: [] };
   if (!sitePeople.length) sitePeopleInit();
   if (!siteOpen().length) siteSpawn('held');
   siteNext = Date.now() + (siteMode() === 'sim' ? 10000 : 30000);

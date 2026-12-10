@@ -27,12 +27,18 @@ function siteDerateTick(t) {
 }
 function siteDerateEnd(a, ok, note) {
   a.res = { act: 'shed', ok };
-  ST()[ok ? 'ok' : 'bad']++;
-  siteLog(`${a.id} ${a.title}: ${note}`, ok, 'G1');
-  logAccess('SITE', `${a.id} ${ok ? 'LOAD SHED' : 'G1 FAULT'}`, { src: 'SITE CONTROL', ...(ok ? {} : { flag: note }) });
   toast(ok ? 'G1 HELD · MAINS BACK · CLOSE THE BREAKERS YOU OPENED' : note.toUpperCase());
-  save();
-  checkRank();
+  if (siteIssued()) {
+    ST()[ok ? 'ok' : 'bad']++;
+    siteLog(`${a.id} ${a.title}: ${note}`, ok, 'G1', 'derate');
+    logAccess('SITE', `${a.id} ${ok ? 'LOAD SHED' : 'G1 FAULT'}`, {
+      src: 'SITE CONTROL',
+      ...(ok ? {} : { flag: note })
+    });
+    if (ok) siteFeat('shed');
+    save();
+    checkRank();
+  }
   siteDraw(true);
 }
 // live readings: mains, UPS battery, the generator panel, the site meter

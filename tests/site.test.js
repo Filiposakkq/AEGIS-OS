@@ -295,6 +295,83 @@ const { chromium } = require('playwright');
     }),
     'badge desk: requests check against roster and bookings, graded'
   );
+  // guided drills: a quiet board, a coach that points at each step, nothing counts, the board comes back
+  const drills = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      until = async f => {
+        for (let i = 0; i < 30 && !f(); i++) await wait(100);
+        return !!f();
+      },
+      q = s => windows.get('site').querySelector(s),
+      tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+      keep = siteAlarms.length,
+      score = [ST().ok, ST().bad],
+      out = {};
+    siteTab = 'drill';
+    siteDraw(true);
+    out.list = document.querySelectorAll('.rd-drill').length === SITE_DRILLS.length;
+    for (const x of SITE_DRILLS) {
+      tap(q(`[data-sdrill="${x.id}"]`));
+      out[x.id + 'Quiet'] = siteAlarms.length + siteBadges.length === 1;
+      for (let n = 0; n < 12 && !siteDrill.end; n++) {
+        if (!(await until(() => q('.rd-hl') || siteDrill.end))) break;
+        const el = q('.rd-hl');
+        if (!el) continue;
+        if (el.matches('[data-swho]')) {
+          el.value = siteDrill.t.clip.who;
+          tap(q(`[data-sname="${siteDrill.t.id}"]`));
+        } else tap(el);
+        await wait(600);
+      }
+      out[x.id] = await until(() => ST().drills?.includes(x.id));
+      tap(q('[data-sdrill-end]'));
+    }
+    // a wrong move offers a retry
+    tap(q('[data-sdrill="held"]'));
+    tap(q(`[data-sact="log"][data-sal="${siteDrill.t.id}"]`));
+    out.retry = await until(() => q('.rd-coach.bad [data-sdrill="held"]'));
+    tap(q('[data-sdrill-end]'));
+    out.counted = ST().ok !== score[0] || ST().bad !== score[1];
+    out.back = !siteDrill && siteAlarms.length === keep && siteTab === 'drill' && !Object.keys(ST().brk).length;
+    siteTab = 'plan';
+    return out;
+  });
+  const drillsOk =
+    drills.list &&
+    ['held', 'tailgate', 'shed', 'badge'].every(k => drills[k] && drills[k + 'Quiet']) &&
+    drills.retry &&
+    !drills.counted &&
+    drills.back;
+  if (!drillsOk) console.log(JSON.stringify(drills));
+  ok(drillsOk, 'drills: each runs to done on its own board, a wrong move offers a retry, nothing counts');
+  // handing back shows the end-of-shift report; a clean shift and a clean badge desk earn medals
+  ok(
+    await p.evaluate(() => {
+      const q = s => windows.get('site').querySelector(s),
+        tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      ST().on = true;
+      ST().feats = {};
+      ST().w = {
+        at: Date.now() - 600000,
+        calls: [...Array(8).fill({ k: 'held', ok: true }), { k: 'badge', ok: false }, { k: 'derate', ok: false }]
+      };
+      siteDraw(true);
+      tap(q('[data-sdesk]'));
+      const rep =
+        !ST().on &&
+        q('.rd-grade')?.textContent === 'B' &&
+        q('.rd-report').querySelectorAll('li').length === 2 &&
+        !ST().w &&
+        !ST().feats.clean;
+      siteFeats({ calls: [...Array(9).fill({ k: 'held', ok: true }), ...Array(5).fill({ k: 'badge', ok: true })] });
+      const got = MEDALS.filter(m => ['siteclean', 'sitedesk'].includes(m.id)).every(m => m.got());
+      tap(q('.rd-report [data-sdesk]'));
+      const again = ST().on && !siteReport && !!ST().w && !q('.rd-report');
+      ST().feats = {};
+      return rep && got && again;
+    }),
+    'hand-back: end-of-shift report with grade and tips; site medals'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();
