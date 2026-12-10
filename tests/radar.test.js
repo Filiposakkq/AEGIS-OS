@@ -90,6 +90,23 @@ const { chromium } = require('playwright');
     w.querySelector(`[data-rbay="${t.id}"]`).click();
     return t.bay === 'watch' && !!w.querySelector(`[data-bay="watch"] [data-strip="${t.id}"]`);
   });
+  // the scope explains itself: map key, status line, and plain hints that flag a low drone closing on the airfield
+  o.explain = await p.evaluate(() => {
+    const t = Object.assign(rdSpawn('drone'), { x: 50, y: 70, hdg: 0 });
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar'),
+      cues = w.querySelector('.rd-cues')?.textContent || '';
+    const ok =
+      w.querySelectorAll('.rd-key li').length >= 8 &&
+      /R-4808 (HOT|COLD)/.test(w.querySelector('.rd-hud')?.textContent || '') &&
+      /No flight plan/.test(cues) &&
+      /Heading for VANTA-3/.test(cues) &&
+      !!w.querySelector(`[data-rtk="${t.id}"] .thr`) &&
+      !!w.querySelector('.rd-pred.warn');
+    t.gone = true;
+    return ok;
+  });
   o.strayRadio = await decide('stray', 'light', 'log', 'radio');
   o.strayNoRadio = !(await decide('stray', 'light', 'log'));
   const inf0 = await p.evaluate(() => progress.infractions.length);

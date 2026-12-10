@@ -15427,3 +15427,223 @@ body.mobile .window.bigtitle:not(.scrolled) .titlebar .title:has(.tb-next) > :no
 #lockscreen[data-auth]:not([data-auth='done']) .consent {
   display: none;
 }
+/* Air Watch: status line, map key, plain hints, threat rings, predicted path, phosphor glass */
+.rd-hud {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  right: 120px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  pointer-events: none;
+}
+.rd-hud span {
+  padding: 2px 6px;
+  background: rgba(5, 12, 8, 0.85);
+  border: 1px solid #1f3a29;
+  color: #8fd0a2;
+}
+.rd-hud .hot {
+  border-color: #8a3b30;
+  color: #ff9a80;
+}
+.rd-hud .up {
+  border-color: #2b5d8a;
+  color: #8cc8ff;
+}
+.rd-hud .warn {
+  border-color: #c0432e;
+  color: #fff;
+  background: rgba(160, 40, 20, 0.85);
+  animation: rd-blink 1.2s steps(2) infinite;
+}
+@keyframes rd-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.rd-scopebox::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.rd-scope .lbl.sub {
+  font-size: 1.5px;
+  opacity: 0.75;
+}
+.rd-scope .rng-st {
+  fill: #c98a78;
+}
+.rd-scope .range.hot {
+  animation: rd-hotpulse 2.4s ease-in-out infinite;
+}
+@keyframes rd-hotpulse {
+  50% {
+    stroke-width: 0.8;
+    stroke-opacity: 0.6;
+  }
+}
+.rd-tk .thr {
+  fill: none;
+  stroke: #ff5a3c;
+  stroke-width: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rd-thr 1.4s ease-out infinite;
+}
+@keyframes rd-thr {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.rd-pred {
+  stroke: #cfe8d6;
+  stroke-width: 0.3;
+  stroke-dasharray: 0.9 0.7;
+  opacity: 0.8;
+}
+.rd-pred.warn {
+  stroke: #ff6a4a;
+}
+.rd-key {
+  border: 1px solid #1f3a29;
+  background: #07100b;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.rd-key summary {
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #8fd0a2;
+}
+.rd-key ul {
+  margin: 0;
+  padding: 0 10px 8px;
+  list-style: none;
+}
+.rd-key li {
+  margin: 0 0 6px;
+}
+.rd-key li b {
+  font-family: var(--mono);
+  color: #cfe8d6;
+  margin-right: 4px;
+}
+.rd-sw {
+  width: 14px;
+  height: 14px;
+  vertical-align: -3px;
+  margin-right: 6px;
+  fill: none;
+  stroke-width: 1;
+}
+.rd-sw.base {
+  fill: #c9e6d2;
+}
+.rd-sw.airway {
+  stroke: #4a86b0;
+  stroke-dasharray: 2 1;
+}
+.rd-sw.moa {
+  stroke: #5a86c0;
+  stroke-dasharray: 1 1;
+}
+.rd-sw.range {
+  stroke: #8a5040;
+}
+.rd-sw.range.hot {
+  stroke: #e0603c;
+  fill: rgba(230, 80, 50, 0.3);
+}
+.rd-sw.met {
+  fill: #6a8f7a;
+}
+.rd-sw.wx {
+  fill: rgba(59, 143, 90, 0.5);
+}
+.rd-sw.ring {
+  stroke: #2f6a42;
+}
+.rd-sw.tk {
+  fill: #f2c14e;
+  stroke: #f2c14e;
+}
+.rd-sw.thr {
+  stroke: #ff5a3c;
+}
+.rd-dots {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 6px;
+}
+.rd-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f2c14e;
+}
+.rd-dots .ok {
+  background: #6fcf8a;
+}
+.rd-dots .bad {
+  background: #e8705a;
+}
+.rd-dots .chase {
+  background: #ff9f43;
+}
+.rd-dots .ghost {
+  background: #b9a4ff;
+}
+.rd-cues {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #2f5a3b;
+  background: #0b130e;
+}
+.rd-cues ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+.rd-cues li {
+  margin: 0 0 3px;
+}
+.rd-acts button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px 8px;
+}
+.rd-acts button small {
+  font-size: 11px;
+  opacity: 0.7;
+  line-height: 1.3;
+  font-weight: normal;
+}
+.rd-strip-h {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 0.6fr 0.7fr;
+  gap: 0 6px;
+  padding: 0 34px 0 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #999);
+}
