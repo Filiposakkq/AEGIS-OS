@@ -72,7 +72,7 @@ const inductSteps = [
   {
     id: 'readin',
     t: 'Get read in to NIGHTGLASS',
-    why: 'Your clearance lets you hold secrets. A compartment is a secret you may hold. Your billet comes with NIGHTGLASS; you are read in once you take its briefing.',
+    why: 'Your clearance says how secret a record you may read. A compartment is one named secret programme on top of that, and you must be read in to it by name. Your post here comes with NIGHTGLASS: you are read in once you take its briefing.',
     how: [
       'Open the Security Office, Read-ins tab.',
       'Find NIGHTGLASS, marked BRIEFING READY, and press Start briefing.',
@@ -102,7 +102,7 @@ const inductSteps = [
     why: 'An unlocked, unattended workstation is an infraction, even for a minute. Lock it every time you stand up.',
     how: [
       'On a computer press ⏻ in the top bar (or Lock in the Start menu). On the phone, pull down the status bar and tap Lock.',
-      'Unlock again with your PIN (local mode accepts any phrase). Never type your PIN backwards: that is the duress code, and Security comes.'
+      'Unlock again with your PIN (in this game any PIN works). Never type your PIN backwards: that is the duress code, and Security comes.'
     ],
     issue: []
   }

@@ -68,7 +68,7 @@ const achEvidence = [
   },
   {
     id: 'e-clock',
-    t: 'Time peer 10.17.4.11 sits at exactly +660 s and never drifts',
+    t: 'Time server 10.17.4.11 sits at exactly +660 s and never drifts',
     rec: 'AU-069',
     key: 'INNC',
     found: () => !!progress.syncGhost,

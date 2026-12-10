@@ -33,7 +33,7 @@ const ACTS = [
         'Deal with the forecast track when it shows',
         () => !!ACT().fcOk,
         'radar',
-        'Eleven minutes after her call a track appears with her squawk. Classify it and act on it.'
+        'Eleven minutes after her call a track appears with the squawk (transponder code) she named. Classify it and act on it.'
       ]
     ]
   },
@@ -47,10 +47,10 @@ const ACTS = [
       ['Qualify on Site Control', () => Q('site').done, 'site', 'Site Control: simulator, read-in, check ride.'],
       ['Keep the site station', () => !!ACT().bo, 'site', 'Open Site Control: that takes the station. Stay on it.'],
       [
-        'Get G1 onto the board',
+        'Put the generator on the switchboard',
         () => !!ACT().boOk,
         'site',
-        'Site Control → Power & air: start G1, wait, then close QG.'
+        'Site Control → Power & air: start generator G1, wait for it to run up, then close its breaker QG.'
       ],
       [
         'Find who used a Hall C terminal in the dark',
@@ -311,14 +311,14 @@ every(() => {
     x.boAt ||= now + 30000;
     if (now >= x.boAt) {
       progress.mainsFixed = false;
-      mainsLoss('Mains lost: feeder QA-3 tripped');
+      mainsLoss('Mains lost: the incoming power line (feeder QA-3) tripped');
       progress.access.unshift({
         at: now + 20000,
         u: 'petrov',
         a: 'EXPORT',
         o: 'FCST-311',
         src: 'K17-WS-031',
-        flag: 'Export to removable media during the blackout, on UPS power'
+        flag: 'Export to removable media during the blackout, on battery (UPS) power'
       });
       x.bo = now;
       save();
@@ -328,7 +328,7 @@ every(() => {
   if (a.id === 'final' && x.off && now >= x.off && !x.t0) {
     x.t0 = now;
     logAccess('POWER', 'Room 4-11 switched off', { src: 'SITE MASTER', flag: 'SL4 feeder opened' });
-    pushAlert('SITE CONTROL', `${zAtMin(now)}. SL4 feeder open. Room 4-11 is dark.`);
+    pushAlert('SITE CONTROL', `${zAtMin(now)}. Sublevel 4 power cut (feeder SL4 open). Room 4-11 is dark.`);
     setTimeout(() => pushAlert('SIGNALS', 'Channel 03 is still transmitting.'), 6000);
     save();
   }

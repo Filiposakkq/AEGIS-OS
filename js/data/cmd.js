@@ -22,7 +22,7 @@ const CMD_ACTS = [
 const CMD_SIT = {
   fire: {
     title: 'Smoke in Hall C',
-    text: 'Two smoke heads in Hall C, row C. The gas suppression system starts its 60-second countdown.',
+    text: 'Two smoke detectors in Hall C, row C. The gas suppression system starts its 60-second countdown.',
     right: 'evac',
     why: 'People first. Evacuation is immediate and needs no countersign.',
     w: 3
@@ -74,7 +74,7 @@ const CMD_SIT = {
     title: 'The archive clock jumped 660 s',
     text: 'The archive time service just stepped every black-network clock 660 seconds ahead. The change came from room 4-11.',
     right: 'cut',
-    why: 'Cut JANUS off the clocks, but print the clock log first: once the clocks are cut, the second clock is gone and only paper keeps it.',
+    why: 'Cut JANUS off the clocks, but print the clock log first: once the clocks are cut, the eleven-minute-ahead time (the second clock) is gone from the network, and only the printout keeps it.',
     w: 3,
     stage: 1
   }

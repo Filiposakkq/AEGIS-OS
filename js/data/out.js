@@ -45,7 +45,7 @@ const OUT_AF_TASKS = {
   },
   snow: {
     title: 'Snow on the runway',
-    text: 'Braking action poor. Close the runway, send the plough, open the runway again when it is clear.',
+    text: 'Braking action poor: the runway is too slippery to stop on. Close the runway, send the plough, open the runway again when it is clear.',
     need: [
       ['snow', 0, 'Snow cleared'],
       ['clear', true, 'Plough off the runway'],

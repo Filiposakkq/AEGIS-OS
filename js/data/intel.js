@@ -196,7 +196,7 @@ const reels = [
         play: 'rev',
         filt: 'notch',
         hidden: true,
-        text: 'If this is K-17 listening: the room is four eleven. It never powered down, because it is not ours to power down. Ask what it wants before fifteen hundred.',
+        text: 'If this is K-17 listening: the room is four eleven. It never powered down, because it is not ours to power down. Ask what it wants before you switch it off.',
         masked: '(backwards speech, buried under the carrier)'
       }
     ]

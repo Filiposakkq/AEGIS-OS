@@ -353,8 +353,7 @@ const data = [
     subject: 'Secondary infrared track review',
     body: "Track 11 is a second long-range infrared sighting, made on a night of poor visibility. Moisture in the air made the target glow and spread (bloom), and the camera's automatic lock kept jumping on and off it. The operator wrote down the gain settings, how much the camera was amplifying the picture, so the frames could be checked later.",
     evidence: 'Infrared stills, operator notation, sensor gain settings.',
-    assessment:
-      'Insufficient range data prevents a definitive kinematic assessment. Atmospheric bloom is the most likely cause.',
+    assessment: 'Without range data nobody can work out how it moved. Atmospheric bloom is the most likely cause.',
     annex: 'Frame timing differs from Track 07 by less than one second.'
   },
   {
