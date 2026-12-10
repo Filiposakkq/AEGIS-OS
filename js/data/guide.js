@@ -973,6 +973,7 @@ const guideHow = {
       'Opening it takes the station (or press Take the station after a hand-over). Tasks arrive for the airfield and the relay; each tab shows how many wait.',
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
       'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
+      'Wind: the crosswind on the runway in use must stay under 15 kt. When the wind shifts, switch to the runway (09/27 or 04/22) that points closest into it. Gulls or deer on the runway: send the bird patrol.',
       'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
       'Hangar 2 belongs to IRON VEIL: report it, never operate it.',
       'Field trip tab: take the supply flight to VANTA-3 (runway clear, no storm) and look at what the records point at.'

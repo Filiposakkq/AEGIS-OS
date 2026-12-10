@@ -147,6 +147,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F89 | — | feature | Site Control had no way to practise one skill. | Drills tab (not during the check ride): four coached drills (held door, footage tailgater, generator overload, badge desk) on a quiet board. The coach points at each step; a wrong move offers a retry; nothing counts, and the board, breakers and badges come back after. | added |
 | F90 | — | feature | Handing back the station said nothing about the shift. | End-of-shift report on hand-back: grade A–F, a line from Varga, counts, and a "Read these again" tip for each kind of call you got wrong. Every graded live call is tallied (alarms, footage, intruder, overload, badges, escape routes, vital feeders). | added |
 | F91 | — | feature | Site Control had one medal. | Four site medals: Clean Shift (8+ calls, A grade), Caught at the Dock (intruder caught), Load Shed (overload handled right), Front Desk (5+ badge calls on a shift, all right). | added |
+| F92 | — | feature | The airfield had one runway and a painted-on wind. | Crosswind runway: a second runway 04/22, a live wind sock and a "Runway in use" control. Landing and take-off checklists need the crosswind on the runway in use under 15 kt; a wind-shift task brings a wind the current runway cannot take. Clearing a jet past the limit is an infraction. | added |
+| F93 | — | feature | Nothing living ever crossed the airfield. | Wildlife: gulls or deer on runway 09/27 block landings and take-offs. Send the bird patrol (from the fire station): it drives to them, scares them off and leaves via A2. | added |
 
 ## Story answers
 

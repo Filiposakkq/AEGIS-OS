@@ -8,12 +8,37 @@ const OUT_MISS_MS = 180000; // a task left this long is missed
 // ---------- VANTA-3 airfield ----------
 // controls: [key, label, values]
 const OUT_AF_CTRL = [
-  ['rwy', 'Runway 09/27', ['open', 'closed']],
+  ['use', 'Runway in use', ['09/27', '04/22']],
+  ['rwy', 'Open or closed', ['open', 'closed']],
   ['lights', 'Runway lights', ['off', 'low', 'high']],
   ['arr', 'Arrester cables', ['down', 'up']],
   ['h1', 'Hangar 1 doors (alert pair)', ['closed', 'open']]
 ];
-const OUT_AF_START = { rwy: 'open', lights: 'low', arr: 'down', h1: 'closed' };
+const OUT_AF_START = { use: '09/27', rwy: 'open', lights: 'low', arr: 'down', h1: 'closed' };
+// the two runways and their headings; crosswind on one = wind speed × |sin(wind − heading)|
+const OUT_RWYS = { '09/27': 90, '04/22': 40 };
+// the wind: where it starts, the crosswind limit, and the shifts a wind task brings (direction °, knots)
+const OUT_WIND = {
+  base: [240, 12],
+  limit: 15,
+  shifts: [
+    [30, 26],
+    [10, 28],
+    [200, 30],
+    [100, 26],
+    [280, 25],
+    [260, 28]
+  ]
+};
+// wildlife on the runway: what it is, and where the bird patrol drives from (the fire station)
+const OUT_WILD = [
+  [
+    'gulls',
+    'Gulls on the runway',
+    'A flock of gulls has settled on runway 09/27. A jet that hits them can lose an engine.'
+  ],
+  ['deer', 'Deer on the runway', 'Two deer came through a gap in the fence and are standing on runway 09/27.']
+];
 // tasks. need: [key, value, what it means]; 'clear' = nothing on the runway, 'snow' = runway clear of snow.
 // opts instead of need: a choice, one right.
 const OUT_AF_TASKS = {
@@ -25,7 +50,9 @@ const OUT_AF_TASKS = {
       ['lights', 'high', 'Lights on HIGH'],
       ['arr', 'up', 'Arrester cables UP: the jet lands on its hook'],
       ['clear', true, 'Nothing on the runway'],
-      ['snow', 0, 'No snow on the runway']
+      ['snow', 0, 'No snow on the runway'],
+      ['birds', 0, 'No birds or animals on the runway'],
+      ['xwind', true, 'Crosswind on the runway in use under 15 kt']
     ],
     ok: 'Clear to land',
     w: 4
@@ -38,7 +65,9 @@ const OUT_AF_TASKS = {
       ['rwy', 'open', 'Runway open'],
       ['lights', 'high', 'Lights on HIGH'],
       ['arr', 'down', 'Arrester cables DOWN: a raised cable would catch it on the take-off run'],
-      ['clear', true, 'Nothing on the runway']
+      ['clear', true, 'Nothing on the runway'],
+      ['birds', 0, 'No birds or animals on the runway'],
+      ['xwind', true, 'Crosswind on the runway in use under 15 kt']
     ],
     ok: 'Clear for take-off',
     w: 3
@@ -62,6 +91,25 @@ const OUT_AF_TASKS = {
       ['rwy', 'open', 'Runway open']
     ],
     ok: 'Report the runway safe',
+    w: 3
+  },
+  wind: {
+    title: 'Wind shift',
+    text: 'The wind has swung round and picked up. Put the runway that points closest into the wind in use, and open it.',
+    need: [
+      ['xwind', true, 'Crosswind on the runway in use under 15 kt'],
+      ['rwy', 'open', 'Runway open']
+    ],
+    ok: 'Report the runway in use',
+    w: 3
+  },
+  wild: {
+    title: 'Wildlife on the runway',
+    need: [
+      ['birds', 0, 'Runway clear of wildlife: send the bird patrol'],
+      ['clear', true, 'Patrol off the runway']
+    ],
+    ok: 'Report the runway clear',
     w: 3
   },
   hangar2: {
@@ -89,6 +137,15 @@ const OUT_VEH = {
     [138, 68],
     [80, 60],
     [80, 45]
+  ],
+  // the bird patrol: out of the fire station, along the runway to the wildlife (x filled in), back via A2
+  patrol: [
+    [30, 60],
+    [30, 45],
+    [0, 45],
+    [80, 45],
+    [80, 60],
+    [14, 66]
   ],
   fuelBack: [
     [80, 60],
