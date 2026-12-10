@@ -196,6 +196,128 @@ const SITE_VISITORS = [
   ['J. Halloran (courier)', 'ward', 'INTAKE BAY', '08:00–18:00']
 ];
 const SITE_BADGE_FAKES = ['K. Marsh (contractor)', 'P. Dunne (IT support)', 'L. Varo (cleaning)'];
+// End-of-shift report: what Varga says for each grade, and what to read again for calls that are not alarms
+const SITE_SAY = {
+  A: 'Clean shift. The building was safe with you.',
+  B: 'Good. Read the ones below and it is an A next time.',
+  C: 'Passable. Too many guesses for a building with a vault in it.',
+  D: 'Not good enough. Read every line below before your next shift.',
+  F: 'That shift put people and records at risk. Back to the notices.',
+  '–': 'Nothing happened. Write that down too.'
+};
+const SITE_TIPS = {
+  intruder: [
+    'Someone at the loading dock',
+    'Report to Security at once, then lock the doors ahead of them (never an escape route) until Security gets there.'
+  ],
+  derate: [
+    'Generator overloaded',
+    'Shed in order: offices, then intake bay. Keep the archive vault; never open Q1 or Q2.'
+  ],
+  badge: [
+    'Badge desk',
+    'Issue only when every line matches: the roster for staff, the bookings for visitors (name, host, room, hours).'
+  ],
+  name: ['Footage', 'Name the person whose swipe time matches the frame where it happened.'],
+  exit: ['Escape routes', 'D-01, D-02 and D-06 stay unlocked at all times.'],
+  cut: ['Vital feeders', 'Never open Q1 (Hall C) or Q2 (watchfloor).']
+};
+// Guided drills: setup(d) puts one thing on a quiet board as d.t; steps are [what to do, done(d), what to point at(d)]
+const SITE_DRILLS = [
+  {
+    id: 'held',
+    name: 'Find and close a held door',
+    skill: 'The everyday alarm: find it on the plan, close it from the desk.',
+    why: 'A door held open is closed and secured remotely. It opens to a badge again as normal.',
+    setup: d => (d.t = siteSpawn('held', 'D-04 Archive vault')),
+    steps: [
+      [
+        'A door alarm came in. Find it on the plan: tap the flashing door D-04 (Archive vault).',
+        () => siteSelD === 'D-04',
+        () => '[data-sdoor="D-04"]'
+      ],
+      [
+        'The close-up shows it held open. On the alarm card, press Close and secure.',
+        d => d.t.res?.ok,
+        d => `[data-sact="secure"][data-sal="${d.t.id}"]`
+      ]
+    ]
+  },
+  {
+    id: 'tailgate',
+    name: 'Name a tailgater from the footage',
+    skill: 'Two through on one swipe: the camera and the reader log tell you who.',
+    why: 'Match the time on the frame where it happened to one swipe: that person let the other in. Then report it.',
+    bad: d => (d.t.res && !d.t.res.ok) || d.t.named?.ok === false,
+    setup: d => (d.t = siteSpawn('tailgate', 'D-05 Hall C (compute)')),
+    steps: [
+      [
+        'Two people went through D-05 on one swipe. On the alarm card, press 🎞 Footage.',
+        d => siteSelD === 'clip:' + d.t.id,
+        d => `[data-sfoot="${d.t.id}"]`
+      ],
+      [
+        'Step through the frames to the one where it happened. Its time matches one swipe in the reader log: pick that name and press Name them in the report.',
+        d => d.t.named?.ok,
+        () => '[data-swho]'
+      ],
+      [
+        'Now press Report to Security on the alarm card.',
+        d => d.t.res?.ok,
+        d => `[data-sact="report"][data-sal="${d.t.id}"]`
+      ]
+    ]
+  },
+  {
+    id: 'shed',
+    name: 'Keep an overloaded generator up',
+    skill: 'Mains gone, G1 short of power: shed feeders in order.',
+    why: 'Shed in order: offices, then intake bay. The archive vault keeps its cooling, and Q1 and Q2 are never opened.',
+    setup: d => ((d.t = siteSpawn('derate')).born += 60000), // a minute longer than on the live station
+    steps: [
+      ['G1 is overloaded. Open the Power & air tab.', () => siteTab === 'power', () => '[data-stab="power"]'],
+      [
+        'Shedding order: offices first. Tap breaker Q5 (Offices) to open it.',
+        () => ST().brk.Offices,
+        () => '[data-sbrk="Offices"]'
+      ],
+      ['Still over the limit. Next in order: tap Q4 (Intake bay).', d => d.t.res?.ok, () => '[data-sbrk="Intake bay"]'],
+      [
+        'G1 held and mains are back. Close Q4 and Q5 again.',
+        () => !ST().brk.Offices && !ST().brk['Intake bay'],
+        () => `[data-sbrk="${ST().brk.Offices ? 'Offices' : 'Intake bay'}"]`
+      ]
+    ]
+  },
+  {
+    id: 'badge',
+    name: 'Check a visitor at the badge desk',
+    skill: 'A pass is issued only when every line matches the bookings.',
+    why: 'Nobody of that name is booked, so the pass is refused, whatever the host says.',
+    setup: d =>
+      siteBadges.unshift(
+        (d.t = {
+          id: 'BR-300',
+          kind: 'Visitor pass',
+          name: SITE_BADGE_FAKES[0],
+          why: 'Here to see their host',
+          host: holder('rusk'),
+          room: 'HALL C',
+          hours: '10:00–12:00',
+          ok: false,
+          err: 'Nobody of that name is booked'
+        })
+      ),
+    steps: [
+      ['Someone is at the front desk. Open the Badges tab.', () => siteTab === 'badge', () => '[data-stab="badge"]'],
+      [
+        `Look for ${SITE_BADGE_FAKES[0]} under Visitors booked today. Not there? Press Refuse.`,
+        d => d.t.res?.ok,
+        d => `[data-sbadge="${d.t.id}"][data-yes=""]`
+      ]
+    ]
+  }
+];
 // Sublevel 4, from stage 2: someone with no badge walks stairwell → room 4-11 → back, now and then.
 const SITE_GHOST_EVERY = [180, 360]; // seconds between walks
 // Power one-line diagram: feeders you can switch, and the ones you must not

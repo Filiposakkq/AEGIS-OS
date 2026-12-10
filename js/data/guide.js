@@ -965,7 +965,7 @@ const guideHow = {
       'Power & air: tap a breaker to open it, but never the Hall C or watchfloor feeders. Run the generator test once a day. If G1 overloads, open breakers in the shedding order until it is under its limit.',
       "Badges: check each request against the staff roster and today's visitor bookings. Issue it only if every line matches."
     ],
-    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction. A selected door has "Badge in with your card": the reader says why it refuses you. If the mains fail, Power & air shows how to start G1 and put it on the board.'
+    'An alarm left four minutes is missed. A locked escape route or a cut vital feeder is an infraction. A selected door has "Badge in with your card": the reader says why it refuses you. If the mains fail, Power & air shows how to start G1 and put it on the board. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],
   out: [
     'The remote sites K-17 runs at night: the VANTA-3 airfield and the North Relay radio links. Issued at case rank INVESTIGATOR once you are qualified on Site Control, after a qualification with Kade.',

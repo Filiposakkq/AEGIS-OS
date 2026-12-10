@@ -189,6 +189,38 @@ const MEDALS = [
     got: () => !!Q('site').done
   },
   {
+    id: 'siteclean',
+    name: 'Clean Shift',
+    shape: 'coin',
+    c: ['#ff6d1f', '#2a1a10'],
+    how: 'Hand back Site Control after eight or more calls with an A grade.',
+    got: () => !!progress.site?.feats?.clean
+  },
+  {
+    id: 'sitedock',
+    name: 'Caught at the Dock',
+    shape: 'pin',
+    c: ['#e0574a', '#2a1412'],
+    how: 'Have Security catch an intruder from the loading dock before they reach a room.',
+    got: () => !!progress.site?.feats?.dock
+  },
+  {
+    id: 'siteshed',
+    name: 'Load Shed',
+    shape: 'pin',
+    c: ['#ffd34d', '#2a2410'],
+    how: 'Keep an overloaded generator up by shedding the right feeders on Site Control.',
+    got: () => !!progress.site?.feats?.shed
+  },
+  {
+    id: 'sitedesk',
+    name: 'Front Desk',
+    shape: 'coin',
+    c: ['#e8e8e8', '#3a3530'],
+    how: 'Hand back Site Control after five or more badge desk calls, all right.',
+    got: () => !!progress.site?.feats?.desk
+  },
+  {
     id: 'flash',
     name: 'Outstation Flash',
     shape: 'medal',
