@@ -29,6 +29,7 @@ let rdTracks = [],
   rdRwy = 0, // runway 27 is occupied until this time
   rdTxAt = 0, // a radio call going out: the scope shows it leaving VANTA-3
   rdVec = null, // an airliner's new heading being dragged out on the scope
+  rdDrill = null, // a guided drill running: {id, i (step), t, b (its tracks), keep (the watch's tracks), on}
   rdWx = [
     { x: 8, y: 30, r: 9 },
     { x: 70, y: 12, r: 6 }
@@ -38,7 +39,7 @@ const ASKE = { x: 23.5, y: 44 };
 const rdInStorm = t => !!rdStorm && rdDist(t, rdStorm) < rdStorm.r;
 // no take-off in a storm: the shared storm front, or a cell over the airfield
 const rdGrounded = () => stormOn() || rdInStorm(RADAR_MAP.base);
-const rdMode = () => qualMode('air');
+const rdMode = () => (rdDrill ? 'drill' : qualMode('air'));
 const rdIssued = () => rdMode() === 'live';
 const rdHot = (t = Date.now()) => Math.floor(t / RADAR_HOT_MS) % 2 === 0;
 // when R-4808 next changes state
@@ -541,7 +542,7 @@ function rdJetTick(p, now, dt) {
     Object.assign(p, { hold: tg.id, holdAt: now, aim: null, vid: !RADAR_PHOTO[tg.kind], sig: 0, miss: [] });
     tg.held = true;
     if (p.vid) rdFx = { k: 'tally', at: now, kind: tg.kind };
-    if (RD().w) RD().w.caught++;
+    if (RD().w && !rdDrill) RD().w.caught++;
     rdJet = p.id; // the panel follows the jet that needs you
     toast(`${p.cs} ON ITS WING · ${p.vid ? 'GIVE YOUR ORDER' : 'A PHOTO IS IN'}`);
   } else if (!tg || tg.gone || tg.res || now > p.fuel || rdOut(p)) {
@@ -725,11 +726,12 @@ function rdArrive(t, now) {
   if (!t.clr || now < rdRwy) return rdGoAround(t, t.clr ? 'the runway was still occupied' : 'no landing clearance');
   rdRwy = now + RADAR_RWY.busy * 1000;
   t.gone = true;
+  if (RD().w && !rdDrill) RD().w.land = (RD().w.land || 0) + 1;
   if (['mayday', 'divert'].includes(t.kind) && !t.res) {
     rdFx = { k: 'landed', at: now, cs: t.cs };
     rdGrade(t, 'assist', 'emergency', true, 'Talked down: landed safely at VANTA-3');
   } else if (t.kind === 'vip') {
-    if (t.escorted) rdFx = { k: 'escort', at: now };
+    if (t.escorted) ((rdFx = { k: 'escort', at: now }), rdFeat('escort'));
     else if (!t.res) rdOutcome(t, 'unescorted');
   }
 }
@@ -801,7 +803,7 @@ function rdOutcome(t, how) {
   rdStat(t, false);
   if (rdMode() !== 'live') {
     toast(`${t.id}: MISSED · ${note.toUpperCase()}`);
-    return qualScore('air', false, `${t.cs || t.id}: missed. ${note}. ${RADAR_KINDS[t.kind].why}`);
+    return rdDrill || qualScore('air', false, `${t.cs || t.id}: missed. ${note}. ${RADAR_KINDS[t.kind].why}`);
   }
   RD().bad++;
   RD().log.unshift({ at: zNow(), tk: t.id, cs: t.cs, act: 'missed', ok: false, note });
@@ -812,6 +814,13 @@ function rdOutcome(t, how) {
   toast(`${t.id}: MISSED · ${note.split('.')[0].toUpperCase()}`);
   storyEvent('radar:' + how);
   save();
+}
+// Air Watch medals (MEDALS in js/data/ladder.js) read these flags
+const rdFeat = k => rdMode() === 'live' && ((RD().feats ||= {})[k] = true);
+function rdFeats(w) {
+  const ok = w.calls.filter(c => c.ok).length;
+  if (w.calls.length >= 8 && ok / w.calls.length >= 0.9) rdFeat('clean');
+  if ((w.land || 0) >= 3 && !w.calls.some(c => c.k === 'rwy')) rdFeat('rwy');
 }
 // this watch's calls, for the end-of-watch report
 function rdStat(t, ok, act) {
@@ -1078,7 +1087,7 @@ function rdLaunch(t) {
   rdJet = rdTracks[rdTracks.length - 1].id;
   rdFx = { k: 'launch', at: Date.now() };
   rdSnd('rdjet');
-  if (RD().w) RD().w.up++;
+  if (RD().w && !rdDrill) RD().w.up++;
   logAccess('RANGE', `${t.id} SCRAMBLE`, { src: 'AIR WATCH' });
   toast('ALERT PAIR ROLLING · TAP THE SCOPE TO STEER THEM');
 }
@@ -1112,11 +1121,13 @@ function rdGrade(t, act, cls, ok, note) {
   if (rdMode() !== 'live') {
     toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG · IT WAS ${k.name.toUpperCase()}`);
     const an = [...RADAR_ACTS, ...RADAR_ORDERS].find(x => x[0] === act)?.[1] || act;
-    qualScore('air', ok, `${t.cs || t.id}: ${an}.${ok ? '' : ` It was: ${k.name.toLowerCase()}. ${k.why}`}`);
+    if (!rdDrill)
+      qualScore('air', ok, `${t.cs || t.id}: ${an}.${ok ? '' : ` It was: ${k.name.toLowerCase()}. ${k.why}`}`);
     return rdDraw(true);
   }
   RD()[ok ? 'ok' : 'bad']++;
   rdStat(t, ok, act);
+  if (ok && t.kind === 'smuggle') rdFeat('smuggle');
   RD().log.unshift({ at: zNow(), tk: t.id, cs: t.cs, cls, act, ok, note: note || k.name });
   RD().log.length = Math.min(RD().log.length, 40);
   if (act === 'intercept' && t.kind === 'veil') {
@@ -1199,7 +1210,7 @@ function rdTrackSvg(t) {
         : '';
   // the echo brightens as the sweep passes its bearing, then fades until the next turn
   const paint = `animation-delay:-${Math.round((Date.now() - (rdBearing(B, t) / 360) * RD_SWEEP + RD_SWEEP * 10) % RD_SWEEP)}ms`;
-  return `${pin}${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}${t.kind === 'swarm' ? [0, 72, 144, 216, 288].map(a => `<circle class="sw" cx="${(t.x + Math.sin((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" cy="${(t.y - Math.cos((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" r="0.45"/>`).join('') : ''}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text>${rdIffSvg(t)}</g>`;
+  return `${pin}${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}${rdDrillHl() === `[data-rtk="${t.id}"]` ? ' rd-hl' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}${t.kind === 'swarm' ? [0, 72, 144, 216, 288].map(a => `<circle class="sw" cx="${(t.x + Math.sin((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" cy="${(t.y - Math.cos((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" r="0.45"/>`).join('') : ''}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text>${rdIffSvg(t)}</g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
 // what the knobs let through: 0 not shown, 1 faint, 2 clear
@@ -1737,11 +1748,12 @@ function radarApp() {
     ['scope', 'Scope'],
     ['notes', 'Plans & notices'],
     ['log', 'Watch log'],
-    ['tiers', 'Controls']
+    ['tiers', 'Controls'],
+    ...(m === 'ride' ? [] : [['drills', 'Drills']])
   ];
   const r = RD(),
     p = rdPair();
-  return `<div class="radar">${qualBanner('air')}<div class="rd-top"><div><small>VANTA-3 / AIR WATCH · 60 NM</small><b>${m === 'sim' ? 'SIMULATOR' : r.on ? 'ON WATCH' : 'OFF WATCH'}</b></div>${m === 'live' ? `<span class="rd-score">${r.ok} right · ${r.bad} wrong</span><button data-rwatch>${r.on ? 'Hand over the watch' : 'Take the watch'}</button>` : ''}</div>
+  return `<div class="radar">${qualBanner('air')}<div class="rd-top"><div><small>VANTA-3 / AIR WATCH · 60 NM</small><b>${m === 'drill' ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : r.on ? 'ON WATCH' : 'OFF WATCH'}</b></div>${m === 'live' ? `<span class="rd-score">${r.ok} right · ${r.bad} wrong</span><button data-rwatch>${r.on ? 'Hand over the watch' : 'Take the watch'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-rtab="${k}" class="${rdTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
  ${
    rdTab === 'notes'
@@ -1750,11 +1762,74 @@ function radarApp() {
        ? rdLogHtml()
        : rdTab === 'tiers'
          ? rdTiers()
-         : rdReport
-           ? rdReportHtml(rdReport)
-           : `<div class="rd-split"><div class="rd-left"><div class="rd-scopebox"><div class="rd-hud">${rdHud()}</div>${rdScope()}${p ? `<div class="rd-steer" data-k="${rdOrdKey(p)}">${rdJetsHtml(p)}${rdOrdHtml(p)}</div>` : ''}${rdBootHtml()}${rdFxHtml()}</div>${rdKnobs()}<div class="rd-rwy-box" data-k="${rdRwyKey()}">${rdRwyHtml()}</div>${rdProf()}</div><aside>${rdKey()}<div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
+         : rdTab === 'drills'
+           ? rdDrillsHtml()
+           : rdReport
+             ? rdReportHtml(rdReport)
+             : `${rdCoachHtml()}<div class="rd-split"><div class="rd-left"><div class="rd-scopebox"><div class="rd-hud">${rdHud()}</div>${rdScope()}${p ? `<div class="rd-steer" data-k="${rdOrdKey(p)}">${rdJetsHtml(p)}${rdOrdHtml(p)}</div>` : ''}${rdBootHtml()}${rdFxHtml()}</div>${rdKnobs()}<div class="rd-rwy-box" data-k="${rdRwyKey()}">${rdRwyHtml()}</div>${rdProf()}</div><aside>${rdKey()}<div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
  }</div>`;
 }
+// ---------- guided drills (RADAR_DRILLS) ----------
+function rdDrillsHtml() {
+  const done = RD().drills || [];
+  return `<div class="pad rd-drills"><p class="muted small">Practice one skill at a time on a cleared scope. A coach tells you each step and points at what to press. Nothing in a drill counts: no score, no simulator streak, no infractions.</p>${RADAR_DRILLS.map(
+    (x, i) =>
+      `<div class="rd-drill${done.includes(x.id) ? ' done' : ''}"><span class="n">${done.includes(x.id) ? '✓' : i + 1}</span><div><b>${esc(x.name)}</b><small>${esc(x.skill)}</small></div><button class="action" data-rdrill="${x.id}">${done.includes(x.id) ? 'Again' : 'Start'}</button></div>`
+  ).join('')}</div>`;
+}
+function rdCoachHtml() {
+  const d = rdDrill;
+  if (!d) return '';
+  const x = RADAR_DRILLS.find(y => y.id === d.id),
+    bad = d.t.res && !d.t.res.ok;
+  return `<div class="rd-coach${bad ? ' bad' : d.end ? ' ok' : ''}"><div class="label">DRILL · ${esc(x.name.toUpperCase())} · ${d.end ? 'DONE' : `STEP ${d.i + 1} OF ${x.steps.length}`}</div><p>${esc(bad ? `Not quite. It was: ${RADAR_KINDS[d.t.kind].name.toLowerCase()}. ${RADAR_KINDS[d.t.kind].why}` : d.end ? 'Done. That is the whole of it.' : x.steps[d.i][0])}</p><div class="toolbar">${bad ? `<button class="action" data-rdrill="${d.id}">Try again</button>` : ''}<button${d.end ? ' class="action"' : ''} data-rdrill-end>${d.end ? 'Back to drills' : 'End drill'}</button></div></div>`;
+}
+function rdDrillGo(id) {
+  if (rdDrill) rdDrillEnd(true);
+  rdDrill = { id, i: 0, keep: rdTracks, on: RD().on, next: rdNext };
+  rdTracks = [];
+  Object.assign(RD(), { on: true });
+  rdSel = rdCallIn = rdBuild = rdFx = null;
+  rdNext = Infinity; // nothing else spawns during a drill
+  RADAR_DRILLS.find(x => x.id === id).setup(rdDrill);
+  rdTab = 'scope';
+  refreshApp('radar');
+}
+function rdDrillEnd(quiet) {
+  const d = rdDrill;
+  if (!d) return;
+  rdDrill = null;
+  rdTracks = d.keep;
+  RD().on = d.on;
+  rdNext = Date.now() + 5000;
+  rdSel = rdCallIn = rdBuild = rdFx = rdJet = null;
+  if (!quiet) ((rdTab = 'drills'), refreshApp('radar'));
+}
+const rdDrillHl = () => {
+  const d = rdDrill,
+    st = d && !d.end && RADAR_DRILLS.find(y => y.id === d.id).steps[d.i];
+  return st ? st[2](d) : '';
+};
+// each moment: move to the next step once this one is done, and point at what to press
+function rdDrillTick() {
+  const d = rdDrill,
+    w = windows.get('radar');
+  if (!d || !w) return;
+  const x = RADAR_DRILLS.find(y => y.id === d.id),
+    st = x.steps[d.i];
+  if (!d.end && st && !(d.t.res && !d.t.res.ok) && st[1](d)) {
+    if (++d.i >= x.steps.length) {
+      d.end = true;
+      RD().drills = [...new Set([...(RD().drills || []), d.id])];
+      toast('DRILL DONE');
+      save();
+    }
+    return refreshApp('radar');
+  }
+  w.querySelectorAll('.rd-hl').forEach(e => e.classList.remove('rd-hl'));
+  if (rdTab === 'scope') w.querySelector(rdDrillHl() || null)?.classList.add('rd-hl');
+}
+setInterval(rdDrillTick, 400);
 // redraw the moving parts only, so the controls keep their state; full=true redraws the whole app
 function rdDraw(full) {
   const w = windows.get('radar');
@@ -1947,6 +2022,9 @@ document.addEventListener('click', e => {
       windows.get('radar')?.querySelector('.rd-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return;
   }
+  const dr = e.target.closest('[data-rdrill]');
+  if (dr) return rdDrillGo(dr.dataset.rdrill);
+  if (e.target.closest('[data-rdrill-end]')) return rdDrillEnd();
   const tb = e.target.closest('[data-rtab]');
   if (tb) {
     rdTab = tb.dataset.rtab;
@@ -1959,6 +2037,7 @@ document.addEventListener('click', e => {
       // handing over: the report, and a fresh tally for the next watch
       rdReport = RD().w;
       RD().w = null;
+      rdFeats(rdReport);
       rdTab = 'scope';
     }
     save();
