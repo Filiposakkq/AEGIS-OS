@@ -533,6 +533,8 @@ function makeWindow(id, title, icon, content, opts = {}) {
   offset = (offset + 1) % 7;
   Object.assign(w.style, { width: width + 'px', height: height + 'px', left: left + 'px', top: top + 'px' });
   w.innerHTML = `<div class="titlebar"><button class="back" data-control="close" aria-label="Back">‹ Back</button><div class="title">${img(icon)}<span>${esc(title)}</span></div><div class="controls"><button data-control="min" aria-label="Minimize">−</button><button data-control="max" aria-label="Maximize">□</button><button data-control="close" class="close" aria-label="Close">×</button></div></div><div class="body">${content}</div>${winFoot(id, title, opts.mark)}`;
+  w.classList.add('opening'); // the phone slide-in plays once, not every time the window comes back to the front
+  setTimeout(() => w.classList.remove('opening'), 400);
   desk.append(w);
   windows.set(id, w);
   focus(w);
@@ -911,8 +913,7 @@ function openApp(id) {
 function openMessage(k) {
   markRead(k);
   renderMessages();
-  const cw = windows.get('comms');
-  if (cw) cw.querySelector('.body').innerHTML = content('comms');
+  refreshApp('comms');
   const m = inbox().find(x => x.key === k);
   if (!m) return;
   makeWindow(
@@ -930,8 +931,7 @@ function runFile(id) {
 function setIsolation(v) {
   isolated = v;
   renderSys();
-  let w = windows.get('network');
-  if (w) w.querySelector('.body').innerHTML = content('network');
+  refreshApp('network');
   toast(v ? 'AIR-GAP ENABLED' : 'SECURE LINK RESTORED');
 }
 function aiAnswer(q) {
@@ -1226,12 +1226,12 @@ document.addEventListener('click', e => {
   }
   if (b.dataset.tech !== undefined) {
     const w2 = windows.get('tech');
-    if (w2) w2.querySelector('.body').innerHTML = techApp(b.dataset.tech);
+    if (w2) ((w2.querySelector('.body').innerHTML = techApp(b.dataset.tech)), (w2._html = null));
     return;
   }
   if (b.dataset.place) {
     const w2 = windows.get('map');
-    if (w2) w2.querySelector('.body').innerHTML = mapApp(b.dataset.place);
+    if (w2) ((w2.querySelector('.body').innerHTML = mapApp(b.dataset.place)), (w2._html = null));
     return;
   }
   if (b.dataset.task) {

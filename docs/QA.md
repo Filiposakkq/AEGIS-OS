@@ -104,6 +104,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F46 | 2 | major | Air Watch scope never said what SABLE, R-4808, HOT, J-19, MET or the colours meant. | Map key beside the scope, zone names on the map, status line with the range countdown and alert pair state. | fixed |
 | F47 | 2 | major | A selected track showed numbers only; players could not tell what to look for. | "What the radar tells you": plain facts (plan, squawk, zone, low, closing, entering the hot range). | fixed |
 | F48 | 2 | minor | Threats did not stand out; strips had no column names; action buttons explained themselves only on hover. | Pulsing ring on threats, predicted path for the selected track, strip headers, button hints. | fixed |
+| F49 | 1 | major | Phone: tapping in an app jumped inner lists (stations, people, Watchfloor, Air Watch side panel, Handbook) back to the top. | Redraws keep every scrolled pane in place; unchanged apps are not redrawn. | fixed |
+| F50 | 1 | major | Phone flicker: Time Sync redrew itself every second; switching back to an app replayed its slide-in; the page snap-back fought the iPhone bounce. | Live bars update in place; slide-in only on open; snap-back waits until the scroll settles, page overscroll off. | fixed |
 
 ## Story answers
 

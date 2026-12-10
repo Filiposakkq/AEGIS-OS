@@ -167,6 +167,24 @@ const { chromium } = require('playwright');
     markTerms(w);
     return [...w.querySelectorAll('.term')].map(e => e.dataset.term).join('|') === 'squawk|UPS|DUTY COMMANDER';
   });
+  // a redraw keeps an inner list where you scrolled it, and an unchanged app is not redrawn (no flicker)
+  out.refreshKeep = await p.evaluate(() => {
+    const w = openApp('people'),
+      l = w.querySelector('.people-list');
+    if (!l) return 'no list';
+    l.style.maxHeight = '120px';
+    l.style.overflow = 'auto';
+    l.scrollTop = 80;
+    const before = l.scrollTop;
+    w._html = null;
+    refreshApp('people');
+    const l2 = w.querySelector('.people-list'),
+      kept = l2 !== l && l2.scrollTop === before;
+    refreshApp('people');
+    const same = w.querySelector('.people-list') === l2;
+    closeWindow(w);
+    return before > 0 && kept && same;
+  });
   // Stuck? gives one hint per tap; Settings can hide the button
   await p.evaluate(() => {
     document.querySelector('.term-tip')?.remove();

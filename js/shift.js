@@ -164,8 +164,22 @@ function slew(h) {
   save();
   refreshApp('sync');
 }
+// the drift grows every second: move the bars and numbers in place instead of redrawing the app
+function syncLive(w) {
+  const rows = w.querySelectorAll('.sync-list .sync-row:not(.ghost)');
+  if (rows.length !== syncPeers.length) return refreshApp('sync');
+  syncPeers.forEach((p, i) => {
+    const o = syncOff(p);
+    rows[i].classList.toggle('bad', o > SYNC_TOL);
+    rows[i].querySelector('.sync-bar i').style.width = Math.min(100, (o / SYNC_TOL) * 50) + '%';
+    rows[i].querySelector(':scope > .mono').textContent = `+${o} ms`;
+  });
+  const h = w.querySelector('.sync-health b');
+  if (h) h.textContent = `${syncPeers.filter(p => syncOff(p) <= SYNC_TOL).length} / ${syncPeers.length}`;
+}
 every(() => {
-  if (windows.get('sync')) refreshApp('sync');
+  const sw = windows.get('sync');
+  if (sw) syncLive(sw);
   if (!simLoud() || isLocked()) return;
   for (const p of syncPeers)
     if (syncOff(p) > SYNC_TOL * 2 && !warned.has(p[1])) {

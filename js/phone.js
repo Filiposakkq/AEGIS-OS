@@ -332,4 +332,10 @@ window.addEventListener('load', () => {
 });
 
 // Nothing should scroll the page itself (focus or scrollIntoView can on phones): it hides the status bar until a reload.
-addEventListener('scroll', () => scrollY && isPhone() && scrollTo(0, 0));
+// Snap back only once the scroll has settled: correcting it mid-gesture fights the iPhone bounce and flickers.
+let pageSnap;
+addEventListener('scroll', () => {
+  if (!isPhone()) return;
+  clearTimeout(pageSnap);
+  pageSnap = setTimeout(() => scrollY && scrollTo(0, 0), 250);
+});
