@@ -125,6 +125,13 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F67 | — | feature | The radio was only scripted lines. | Build a call (who, turn/climb-descend/land, the number) and Transmit; aircraft read back and comply or refuse; the wrong callsign makes the wrong aircraft do it. | added |
 | F68 | 2 | minor | Two airliners could share a callsign, so a call reached the wrong one. | New airliners take a callsign nobody on the scope is using. | fixed |
 | F69 | 2 | minor | On a phone the order panel was cut off inside the square scope. | On a phone it sits below the scope. | fixed |
+| F70 | — | feature | The pair could only chase one thing. | A second scramble while the pair flies together sends ALERT 2 after it; tabs under the scope (or a tap on a jet) pick which one your taps steer. | added |
+| F71 | — | feature | Fuel only ever ran out. | ⛽ Call the tanker once per sortie: TEXACO 51 flies to the jet, a hose line shows, and the jet is full again. | added |
+| F72 | — | feature | Nothing to adjust on the radar itself. | Gain (high sees into storms but adds speckle) and clutter filter (sea, rain, slow: hides drones too) as knobs under the scope, saved. | added |
+| F73 | — | feature | Headings only through the radio menus. | Drag a line out of a selected aircraft; the heading goes out as a radio call and is read back. | added |
+| F74 | — | feature | Landings needed no control. | Runway 27 queue: trainers coming home, REACH 41, maydays and forced smugglers need a clearance; no clearance or a busy runway is a go-around; clearing ahead of a waiting mayday is a wrong call. | added |
+| F75 | — | feature | New actions had no feedback on the scope. | IFF rings and a FRIEND / CIVIL / NO REPLY tag, a radio wave from VANTA-3 to the called aircraft, call, flare, warning-shot, refuel and split cards, a runway strip with the landing plane. | added |
+| F76 | 3 | minor | Bingo warning showed for nearly the whole flight (fuel is about 75 s). | Bingo under 20 s. | fixed |
 
 ## Story answers
 

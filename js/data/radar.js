@@ -111,6 +111,13 @@ const RADAR_KINDS = {
     order: 'land',
     why: 'Its transponder went off as it crossed the coast. Send the pair and force it to land, or mark where it went down and call the police with the mark.'
   },
+  // a VANTA-3 trainer finished in SABLE, coming home to runway 27
+  arr: {
+    name: 'VANTA-3 trainer coming home to land',
+    cls: 'military',
+    acts: ['log'],
+    why: 'One of ours, going home: log it, and clear it to land when the runway is free.'
+  },
   // an escort order: the pair meets a friendly transport and brings it in
   vip: {
     name: 'REACH 41, a VIP transport under escort orders',
@@ -262,6 +269,21 @@ const RADAR_INSTR = [
   ['lvl', 'Climb or descend to'],
   ['land', 'Cleared to land runway 27']
 ];
+// runway 27: seconds it stays occupied after a landing
+const RADAR_RWY = { busy: 20 };
+// the scope's two knobs: [what it is, level names, what it does]
+const RADAR_KNOBS = {
+  gain: [
+    'Gain',
+    ['LOW', 'NORMAL', 'HIGH'],
+    'How strong an echo must be to show. High sees into storms but fills the scope with speckle; low loses small, low things.'
+  ],
+  filt: [
+    'Clutter filter',
+    ['OFF', 'SEA', 'RAIN', 'SLOW'],
+    'Hides what barely moves: sea echoes, then rain and balloons, then anything under 100 knots. Too far and slow drones vanish too.'
+  ]
+};
 const RADAR_HDGS = [0, 45, 90, 135, 180, 225, 270, 315];
 const RADAR_LVLS = [3000, 5000, 25000, 33000, 35000, 37000, 39000];
 // spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
@@ -282,11 +304,12 @@ const RADAR_MIX = {
   loiter: 3,
   smuggle: 4,
   vip: 3,
+  arr: 6,
   conflict: 6 // not a kind: two airliners at the same level, head-on along J-19
 };
 // only one of each of these on the scope at a time; the last three never in the simulator
 const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter', 'smuggle', 'vip'];
-const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter', 'smuggle', 'vip', 'conflict'];
+const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter', 'smuggle', 'vip', 'conflict', 'arr'];
 const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
 const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
 // Guard frequency: what each kind of track says, and what you can say back: [you, reply, effect].
@@ -387,6 +410,13 @@ const RADAR_TALK = {
       ],
       ['You are clear, continue present heading.', 'Continuing. Thanks.', ''],
       ['Squawk 7700 and land at VANTA-3.', 'Land at… a military field? I would rather not. Continuing.', '']
+    ]
+  }),
+  arr: c => ({
+    open: `${c}, ten miles out for runway two seven, request landing.`,
+    opts: [
+      [`${c}, cleared to land runway two seven.`, `Cleared to land, ${c}.`, 'clr'],
+      [`${c}, hold present position, runway busy.`, `Holding, ${c}.`, 'hold']
     ]
   }),
   vip: c => ({

@@ -948,6 +948,9 @@ const guideHow = {
       'Call it in for what the fighters cannot fix: Security for hijacks, spies and the impossible, the Coast Guard for jammer ships, the police for smugglers. Send proof, or it comes back.',
       'IFF challenge asks a transponder for the military friend code. After you radio a track you can build an instruction: who, what, the number.',
       'When the pair catches something they send a photo: tap what gives it away. To force a plane down, rock the wings, then flares, then a warning shot.',
+      'Scramble at a second target while the pair flies together and ALERT 2 breaks off. Call the tanker when fuel runs short.',
+      'Drag a line out of a selected aircraft to give it a new heading. Clear landings one at a time in the Runway 27 queue; a mayday goes first.',
+      'Gain and the clutter filter clean up the scope, but turned too far they hide storms, or slow drones.',
       'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.'
     ],
     'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank. The plain hints fade as you get better: urgent ones only after 15 right calls, none unless you ask after 40. The evening rush brings more traffic. Hand over the watch to get a graded report.'

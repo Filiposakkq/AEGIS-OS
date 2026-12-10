@@ -364,7 +364,10 @@ const { chromium } = require('playwright');
     rdTick();
     document.querySelector('.rd-steer button[data-rvid="0"]').click();
     document.querySelector('.rd-steer [data-rord="shadow"]').click();
-    const ok = t.res?.ok && t.escorted && !pr.gone;
+    rdRwy = 0;
+    refreshApp('radar');
+    document.querySelector(`[data-rclr="${t.id}"]`).click(); // runway 27: cleared to land
+    const ok = t.res?.ok && t.escorted && !pr.gone && t.clr;
     Object.assign(t, { x: 50.5, y: 50.5 });
     rdTick();
     rdTick();
@@ -412,6 +415,123 @@ const { chromium } = require('playwright');
     q('[data-rpf="mark"]').click();
     q('[data-rsend]').click();
     return low && marked && t.res?.ok;
+  });
+  // two jets: a second scramble while they fly together sends ALERT 2 after it
+  o.split = await p.evaluate(() => {
+    const a = Object.assign(rdSpawn('drone'), { x: 20, y: 20 }),
+      b = Object.assign(rdSpawn('drone'), { x: 80, y: 30 });
+    rdLaunch(a);
+    rdPair().spd = 480;
+    rdSel = b.id;
+    refreshApp('radar');
+    const q = s => windows.get('radar').querySelector(s);
+    q('[data-rcls]').value = 'drone';
+    q('[data-ract="intercept"]').click();
+    const P = rdPairs(),
+      two = P.length === 2 && P[1].cs === 'ALERT 2' && P[1].target === b.id && rdJet === P[1].id && P[0].solo;
+    const tabs = document.querySelectorAll('.rd-steer .rd-jets button').length === 2;
+    document.querySelector(`.rd-steer .rd-jets [data-rjet="${P[0].id}"]`).click();
+    const pick = rdJet === P[0].id;
+    for (const x of [...P, a, b]) x.gone = true;
+    return two && tabs && pick;
+  });
+  // the tanker finds the jet and fills it up
+  o.tanker = await p.evaluate(() => {
+    const d = Object.assign(rdSpawn('drone'), { x: 20, y: 80 });
+    rdLaunch(d);
+    const j = rdPair();
+    Object.assign(j, { spd: 480, fuel: Date.now() + 5000 });
+    refreshApp('radar');
+    document.querySelector('[data-rtank]').click();
+    const k = rdTanker();
+    Object.assign(k, { x: j.x + 1, y: j.y });
+    rdTick();
+    const ok = !!k && j.fuel > Date.now() + 30000 && rdFx?.k === 'refuel' && !document.querySelector('[data-rtank]');
+    j.gone = d.gone = k.gone = true;
+    return ok;
+  });
+  // the knobs: the clutter filter at SLOW hides a drone; gain HIGH sees into a storm
+  o.knobs = await p.evaluate(() => {
+    const d = Object.assign(rdSpawn('drone'), { x: 30, y: 30 });
+    refreshApp('radar');
+    const sc = () => !!document.querySelector(`.rd-scope [data-rtk="${d.id}"]`),
+      seen = sc();
+    RD().filt = 3;
+    rdDraw();
+    const hid = !sc();
+    document.querySelector('[data-rknob="filt"]').click(); // round to OFF
+    const back = RD().filt === 0 && sc();
+    rdStorm = { x: 30, y: 30, r: 13 };
+    rdDraw();
+    const faint = !!document.querySelector(`[data-rtk="${d.id}"].wx`);
+    RD().gain = 2;
+    rdDraw();
+    const clear = !document.querySelector(`[data-rtk="${d.id}"].wx`) && !!document.querySelector('.rd-noise circle');
+    RD().gain = 1;
+    rdStorm = null;
+    d.gone = true;
+    return seen && hid && back && faint && clear && document.querySelectorAll('.rd-knob').length === 2;
+  });
+  // drag a heading out of a selected airliner: it turns, and the call is in the radio log
+  o.vector = await p.evaluate(() => {
+    const t = Object.assign(rdSpawn('civil'), { x: 40, y: 60, hdg: 90 });
+    rdSel = t.id;
+    refreshApp('radar');
+    const el = document.querySelector(`.rd-scope [data-rtk="${t.id}"] .hit`),
+      r = el.getBoundingClientRect(),
+      x = r.x + r.width / 2,
+      y = r.y + r.height / 2,
+      ev = (k, x, y, on) =>
+        on.dispatchEvent(new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 7 }));
+    ev('pointerdown', x, y, el);
+    ev('pointermove', x, y - 40, document);
+    ev('pointermove', x, y - 80, document);
+    ev('pointerup', x, y - 80, document);
+    const ok = t.hdg === 0 && t.talk?.some(([w, s]) => w === 'you' && /turn heading zero zero zero/.test(s));
+    t.gone = true;
+    return ok;
+  });
+  // runway 27: no clearance is a go-around; cleared, it lands and the runway is busy; a mayday goes first
+  o.runway = await p.evaluate(() => {
+    rdRwy = 0;
+    const a = rdSpawn('arr');
+    Object.assign(a, { x: 50.5, y: 50.5 });
+    rdTick();
+    const ga = !a.gone && a.ga === 1 && RD().log[0].act === 'go-around';
+    refreshApp('radar');
+    document.querySelector(`[data-rclr="${a.id}"]`).click();
+    Object.assign(a, { x: 50.5, y: 50.5 });
+    rdTick();
+    const landed = a.gone && rdRwy > Date.now() && /OCCUPIED/.test(document.querySelector('.rd-rwy').textContent);
+    const b = rdSpawn('arr');
+    rdClear(b);
+    Object.assign(b, { x: 50.5, y: 50.5 });
+    rdTick();
+    const busy = !b.gone && b.ga === 1;
+    const m = Object.assign(rdSpawn('mayday'), { landing: true }),
+      c = rdSpawn('arr');
+    rdClear(c);
+    const first = RD().log[0].act === 'clear' && !RD().log[0].ok;
+    rdRwy = 0;
+    for (const x of [b, m, c]) x.gone = true;
+    return ga && landed && busy && first;
+  });
+  // the new moments show on the scope: the radio call leaving VANTA-3, and an IFF question
+  o.visuals = await p.evaluate(() => {
+    const t = rdSpawn('civil');
+    rdSel = t.id;
+    refreshApp('radar');
+    document.querySelector('[data-rradio]').click();
+    rdDraw();
+    const tx = !!document.querySelector('.rd-txw circle');
+    document.querySelector('[data-riff]').click();
+    rdDraw();
+    const iff = !!document.querySelector('.rd-iffp');
+    t.iff.at -= 3000;
+    rdDraw();
+    const tag = /IFF · CIVIL/.test(document.querySelector(`[data-rtk="${t.id}"]`).textContent);
+    t.gone = true;
+    return tx && iff && tag;
   });
   // hints fade with your record: urgent only, then on request
   o.hints = await p.evaluate(() => {
