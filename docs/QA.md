@@ -159,6 +159,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F101 | — | feature | The threat call gave the device place for free. | The threat card is a live call: up to 3 questions; where and when are required; "Is this a joke?" ends it; the device door is marked once asked. | added |
 | F102 | — | feature | The two-person rule was only a code lookup. | Lockdown and the clock cut first ask who countersigns: a code card holder who is here (one of the two is away each time). Yourself, someone away or someone without a card is a wrong call. | added |
 | F103 | — | feature | Major actions left no paperwork. | Every evacuation, lockdown and clock cut queues an incident write-up on the Log tab (what, what you did, countersign, time). Each line is checked; the archive time (660 s ahead) is wrong. Five wait at most; older ones are logged as never written. Choices survive redraws. | added |
+| F104 | — | feature | SKATE-4 was never flown, only launched and recovered. | Survey run: an arrow pad flies SKATE-4 in a close side view to a ring, then takes the picture. Modules block, the tether limits reach, the seabed raises silt (picture spoiled), and the module C hatch is a wrong call. Closes itself if the ROV is recovered. | added |
+| F105 | — | feature | No tether emergency. | Tether snagged: tension climbs to 100% and parts it (ROV floats up). Pay out slack, then fly back round the side the tether went down; flying while tight or the wrong way adds tension; hauling parts it. | added |
 
 ## Story answers
 

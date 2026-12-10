@@ -44,6 +44,7 @@ const kesSea = () => kesTasks.find(t => t.fc)?.fc[0] ?? 2;
 function kesSpawn(kind) {
   const t = { id: 'SV-' + (1180 + (progress.kes.seq = ++kesSeq) - 1), kind, born: Date.now() };
   if (kind === 'window') t.fc = kesForecast();
+  kesFlyStart(t);
   kesTasks.unshift(t);
   kesTasks.length = Math.min(kesTasks.length, 30);
   pushAlert('SURVEY CONTROL', `${t.id}: ${KES_SIT[kind].title}.`);
@@ -91,8 +92,80 @@ function kesDo(t, act) {
   logAccess('SURVEY CONTROL', name.toUpperCase(), { src: 'KESTREL' });
   kesGrade(t, ok, `${KES_SIT[t.kind].title}: ${name}.${ok ? '' : ` Right: ${kesAct(right)[1]}. ${why}`}`);
 }
+// ---------- flying SKATE-4 by hand (survey run) and freeing a snagged tether ----------
+const kesInMod = ([x, y]) => KES_FLY.mods.find(([, mx, my, w, h]) => x > mx && x < mx + w && y > my && y < my + h);
+function kesFlyStart(t) {
+  if (t.kind === 'survey') Object.assign(t, { pos: KES_FLY.start.slice(), tgt: pick(KES_TARGETS), silt: 0, moves: 0 });
+  if (t.kind === 'snag') Object.assign(t, { ten: KES_SNAG.start, side: pick(['left', 'right']), slack: false });
+}
+function kesFly(t, dir) {
+  const [dx, dy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir],
+    p = [t.pos[0] + dx * KES_FLY.step, t.pos[1] + dy * KES_FLY.step],
+    m = kesInMod(p);
+  if (p[1] < 4) return toast('SKATE-4 IS AT THE TOP OF ITS WORKING DEPTH');
+  if (Math.abs(p[0] - KES_FLY.ship) > KES_FLY.reach) return toast('TETHER TAUT: NO FURTHER FROM THE SHIP');
+  if (m && !(m[0] === 'C' && p[0] === KES_FLY.hatch)) return toast(`MODULE ${m[0]} IS IN THE WAY`);
+  t.pos = p;
+  t.moves++;
+  if (m)
+    return kesGrade(
+      t,
+      false,
+      `${KES_SIT.survey.title}: flew in through the hatch of module C. Nobody flies a tethered ROV into a flooded hull: the tether snags and the ROV stays there.`
+    );
+  if (p[1] >= KES_FLY.bed - 2) {
+    t.silt++;
+    toast('ON THE SEABED: SILT CLOUD, CAMERA BLIND');
+  }
+  kesDraw(true);
+}
+function kesShot(t) {
+  if (t.pos[0] !== t.tgt[1] || t.pos[1] !== t.tgt[2]) return toast('NOT THERE YET: FLY TO THE MARK');
+  kesGrade(
+    t,
+    !t.silt,
+    `${KES_SIT.survey.title}: picture of ${t.tgt[0]} in ${t.moves} moves.${t.silt ? ` SKATE-4 touched the seabed ${t.silt === 1 ? 'once' : t.silt + ' times'}: the silt spoils every picture for minutes. Keep a few metres off the bottom.` : ''}`
+  );
+}
+function kesSnag(t, a) {
+  const S = KES_SNAG;
+  if (a === 'haul') t.ten = 100;
+  else if (a === 'slack') {
+    t.slack = true;
+    t.ten = Math.max(0, t.ten - S.slackDrop);
+  } else if (!t.slack) {
+    t.ten += S.tight;
+    toast('TOO TIGHT TO FLY: PAY OUT SLACK FIRST');
+  } else if (a !== t.side) {
+    t.ten += S.worse;
+    toast('THE WRAP TIGHTENS: WRONG WAY ROUND');
+  } else
+    return kesGrade(
+      t,
+      true,
+      `${KES_SIT.snag.title}: slack paid out, flown back round the ${t.side} of the post. The tether came free.`
+    );
+  if (t.ten >= 100) return kesPart(t, a === 'haul');
+  kesDraw(true);
+}
+// the tether parts: SKATE-4 drops its weights and floats up; the deck crew fish it out
+function kesPart(t, hauled) {
+  kesSetRov('deck');
+  kesGrade(
+    t,
+    false,
+    `${KES_SIT.snag.title}: the tether parted${hauled ? ' when the winch hauled on it' : ''}. SKATE-4 dropped its weights and floated up. Never haul on a snag: pay out slack, then fly back the way the tether went round.`
+  );
+}
 function kesTick(t = Date.now()) {
   if (!KS().on || !qualRuns('kes') || isLocked()) return;
+  for (const k of kesOpen())
+    if (KES_SIT[k.kind].fly && kesRov() !== 'down')
+      k.res = { ok: true, gone: true }; // recovered meanwhile: nothing to fly
+    else if (k.kind === 'snag') {
+      k.ten += k.slack ? KES_SNAG.slackRate : KES_SNAG.rate;
+      if (k.ten >= 100) kesPart(k);
+    }
   for (const k of kesOpen())
     if (!k.fin && t - k.born > KES_MISS_MS) kesGrade(k, false, `${KES_SIT[k.kind].title}: left for three minutes.`);
   if (t > kesNext && kesOpen().length < 3) {
@@ -155,9 +228,49 @@ function kesWeatherHtml() {
   return `<div class="st-pane"><h3>Sea-state forecast · ${t.id}</h3><p class="muted small">Hourly sea state at Contact 118 (0 calm, 6 very rough). The first ${KES_DIVE_H} hours are the dive. SKATE-4 is launched and flown at ${KES_SEA_MAX} or below.</p>
  <svg class="ks-fc" viewBox="0 0 156 72" role="img" aria-label="Sea-state forecast"><rect class="dive-bg" x="4" y="2" width="${KES_DIVE_H * 18 + 2}" height="60"/><text class="lb dim" x="6" y="7">dive</text><path class="lim" d="M2 ${60 - KES_SEA_MAX * 9} H154"/><text class="lb ok" x="120" y="${57 - KES_SEA_MAX * 9}">limit ${KES_SEA_MAX}</text>${bars}</svg></div>`;
 }
+function kesFlySvg(t) {
+  const F = KES_FLY,
+    [x, y] = t.pos || (t.side === 'left' ? [56, 24] : [36, 24]),
+    blind = t.silt && t.pos[1] >= F.bed - 2,
+    post = 46,
+    // the snag: the tether goes down one side of the railing post on module B and round it to the ROV
+    teth =
+      t.kind === 'snag'
+        ? t.side === 'left'
+          ? `M${F.ship} 0 C40 8 40 18 ${post - 1.5} 26 Q${post} 31 ${post + 1.5} 27 L${x} ${y}`
+          : `M${F.ship} 0 C56 8 52 18 ${post + 1.5} 26 Q${post} 31 ${post - 1.5} 27 L${x} ${y}`
+        : `M${F.ship} 0 Q${(F.ship + x) / 2} ${y / 2 + 6} ${x} ${y}`;
+  return `<svg class="ks-fly${blind ? ' blind' : ''}" viewBox="0 0 100 50" role="img" aria-label="SKATE-4 at the station, close side view">
+ <rect class="sea" width="100" height="50"/><path class="bed" d="M0 ${F.bed} H100 V50 H0 Z"/>
+ ${F.mods.map(([n, mx, my, w, h]) => `<rect class="md${n === 'C' ? ' c' : ''}" x="${mx}" y="${my}" width="${w}" height="${h}"/><text class="lb" x="${mx + 1.5}" y="${F.bed - 1.5}">${n}</text>`).join('')}
+ <rect class="hatch" x="${F.hatch - 2}" y="27" width="4" height="2"/><text class="lb red" x="${F.hatch}" y="25.5" text-anchor="middle">hatch · keep out</text>
+ ${t.kind === 'snag' ? `<path class="post" d="M${post} 32 V26"/>` : ''}
+ <path class="teth${t.kind === 'snag' && t.ten > 70 ? ' taut' : ''}" d="${teth}"/>
+ <g transform="translate(${x} ${y})"><rect class="rov" x="-2.5" y="-1.5" width="5" height="3" rx="0.6"/><circle class="lt" cx="2.6" cy="0" r="0.6"/></g>
+ ${t.tgt ? `<circle class="tgt" cx="${t.tgt[1]}" cy="${t.tgt[2]}" r="3"/>` : ''}
+ ${blind ? '<rect class="silt" width="100" height="50"/><text class="lb" x="50" y="25" text-anchor="middle">SILT · CAMERA BLIND</text>' : ''}
+ <text class="lb dim" x="1" y="4">${t.pos ? `${(F.bed - y) / 2} m off the bottom · ${Math.round(Math.abs(x - F.ship) / 2)} m from under the ship` : 'module B railing post'}</text>
+ </svg>`;
+}
+function kesFlyHtml(t) {
+  if (t.kind === 'snag') {
+    const ten = Math.min(100, Math.round(t.ten));
+    return `${kesFlySvg(t)}<div class="ks-ten"><span style="width:${ten}%" class="${ten > 70 ? 'hi' : ''}"></span></div><p class="small">Winch tension <b>${ten}%</b>${t.slack ? ' · slack paid out' : ''}. At 100% the tether parts. The tether runs down the <b>${t.side}</b> side of the post and round it.</p><div class="st-acts"><button data-ksnag="${t.id}:slack" ${t.slack ? 'disabled' : ''}>Pay out slack</button><button data-ksnag="${t.id}:left">Fly back round the left</button><button data-ksnag="${t.id}:right">Fly back round the right</button><button data-ksnag="${t.id}:haul">Haul in on the winch</button></div>`;
+  }
+  return `${kesFlySvg(t)}<p class="small">Fly to the ring: <b>${esc(t.tgt[0])}</b>. ${t.moves} moves.</p><div class="ks-pad">${[
+    ['up', '▲'],
+    ['left', '◀'],
+    ['down', '▼'],
+    ['right', '▶']
+  ]
+    .map(([d, n]) => `<button class="${d}" data-kfly="${t.id}:${d}" aria-label="Fly ${d}">${n}</button>`)
+    .join('')}</div><div class="st-acts"><button data-kshot="${t.id}">📷 Take the picture</button></div>`;
+}
 function kesTaskHtml(t) {
   const s = KES_SIT[t.kind],
     age = Math.round((Date.now() - t.born) / 60000);
+  if (s.fly)
+    return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${kesFlyHtml(t)}</div>`;
   return `<div class="st-alarm os-task"><div class="label">${t.id} · ${age} min</div><b>${esc(s.title)}</b><p>${esc(s.text)}</p>${t.fc ? `<div class="st-acts"><button data-ktab="weather">Weather tab ›</button></div>` : ''}<div class="st-acts">${KES_ACTS.filter(
     ([k]) => (t.fin && t.kind === 'light' ? k === 'hold' || k === 'inside' : k !== 'inside')
   )
@@ -188,13 +301,18 @@ function kesApp() {
  <div class="toolbar apptabs">${tabs.map(([t, nm]) => `<button data-ktab="${t}" class="${kesTab === t ? 'on' : ''}">${nm}</button>`).join('')}</div>${body}</div>`;
 }
 function kesDraw(force) {
-  const sig = [kesMode(), kesRov(), kesTasks.map(t => t.id + (t.res ? 1 : 0)).join(), JSON.stringify(KS())].join('|');
+  const sig = [
+    kesMode(),
+    kesRov(),
+    kesTasks.map(t => t.id + (t.res ? 1 : 0) + JSON.stringify([t.pos, t.silt, Math.round(t.ten || 0), t.slack])).join(),
+    JSON.stringify(KS())
+  ].join('|');
   if (!force && sig === kesSig) return;
   kesSig = sig;
   if (windows.get('kes')) refreshApp('kes');
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ktab],[data-kdesk],[data-kact]');
+  const b = e.target.closest('[data-ktab],[data-kdesk],[data-kact],[data-kfly],[data-kshot],[data-ksnag]');
   if (!b || !b.closest('[data-id="kes"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
   if (d.ktab) kesTab = d.ktab;
@@ -202,6 +320,10 @@ document.addEventListener('click', e => {
     KS().on = !KS().on;
     if (KS().on) kesStart();
     save();
+  } else if (d.kfly || d.ksnag || d.kshot) {
+    const [id, a] = (d.kfly || d.ksnag || d.kshot).split(':'),
+      t = kesOpen().find(x => x.id === id);
+    if (t) return d.kfly ? kesFly(t, a) : d.ksnag ? kesSnag(t, a) : kesShot(t);
   } else if (d.kact) {
     const [id, act] = d.kact.split(':'),
       t = kesOpen().find(x => x.id === id);

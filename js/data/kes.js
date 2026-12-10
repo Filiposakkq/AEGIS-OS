@@ -82,6 +82,21 @@ const KES_SIT = {
     w: 1,
     stage: 2
   },
+  // flown by hand on the Dive tab panel (js/kes.js kesFly), no one-button answer
+  survey: {
+    title: 'Survey run',
+    text: 'Sato wants a picture. Fly SKATE-4 to the marked spot and take it. Stay a few metres off the seabed (the silt blinds the camera) and out of module C.',
+    w: 3,
+    rov: 'down',
+    fly: true
+  },
+  snag: {
+    title: 'Tether snagged',
+    text: 'The tether has caught round the railing post on module B. Tension is rising at the winch. Free it before it parts.',
+    w: 2,
+    rov: 'down',
+    fly: true
+  },
   hydro: {
     title: 'Hydrophone check',
     text: 'The routine 12-hourly check of the hull hydrophones is complete. All six channels are recording.',
@@ -90,6 +105,31 @@ const KES_SIT = {
     w: 2
   }
 };
+// ---------- flying SKATE-4 by hand: a close side view of the station, 100 × 50 ----------
+// modules [name, x, y, w, h]; the open hatch is on module C's roof at x = hatch; the tether comes down at x = ship
+const KES_FLY = {
+  step: 4,
+  start: [50, 8],
+  bed: 46,
+  reach: 44, // how far the tether lets SKATE-4 go either side of the ship
+  ship: 50,
+  hatch: 58,
+  mods: [
+    ['A', 20, 36, 14, 10],
+    ['B', 36, 32, 14, 14],
+    ['C', 52, 28, 14, 18],
+    ['D', 68, 34, 14, 12]
+  ]
+};
+// where Sato wants a picture: [what, x, y] (on the step grid from the start)
+const KES_TARGETS = [
+  ['the nameplate on module A', 18, 40],
+  ['the crack in module D’s hull', 86, 36],
+  ['the borehole head (channel 03)', 94, 40],
+  ['the railing on module B', 42, 28]
+];
+// the snag: tension in % (100 parts it), per second, and what each move does
+const KES_SNAG = { start: 35, rate: 2, slackRate: 0.5, slackDrop: 20, tight: 30, worse: 25 };
 
 callScript.push(
   {
