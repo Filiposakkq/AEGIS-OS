@@ -132,6 +132,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F74 | — | feature | Landings needed no control. | Runway 27 queue: trainers coming home, REACH 41, maydays and forced smugglers need a clearance; no clearance or a busy runway is a go-around; clearing ahead of a waiting mayday is a wrong call. | added |
 | F75 | — | feature | New actions had no feedback on the scope. | IFF rings and a FRIEND / CIVIL / NO REPLY tag, a radio wave from VANTA-3 to the called aircraft, call, flare, warning-shot, refuel and split cards, a runway strip with the landing plane. | added |
 | F76 | 3 | minor | Bingo warning showed for nearly the whole flight (fuel is about 75 s). | Bingo under 20 s. | fixed |
+| F77 | 2 | major | Phones: the turning radar sweep and track fades re-laid out the whole scope every frame (about 210 ms a second at 4× CPU slowdown). | The sweep turns in its own svg over the scope (GPU); on phones animations inside the scope step 4 times per cycle. Layout about 22 ms a second. | fixed |
+| F78 | 2 | major | The wallpaper rules (`.wall`: 70 s drift, `position: fixed`, darkening filter on phones) also hit the room outlines in Site Control and the site plan: walls slowly scaled off their labels and cost layout every frame. | Room outlines use their own class `rwall`. | fixed |
+| F79 | 3 | minor | Small ID badges in People cut "TS//SCI" to "TS//S". | Smaller label on the small badge. | fixed |
 
 ## Story answers
 

@@ -100,7 +100,7 @@ function planHtml(rows) {
     rooms = P.rooms
       .map(
         ([n, num, x, y, w, h, k]) =>
-          `<g class="rm${n === 'ROOM 4-11' ? ' sl4' : ''}">${siteFurn(k, x, y, w, h)}<rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="rn" x="${x + 2}" y="${y + 3.8}">${n}</text><text class="rnum" x="${x + 2}" y="${y + 6.6}">${num}</text></g>`
+          `<g class="rm${n === 'ROOM 4-11' ? ' sl4' : ''}">${siteFurn(k, x, y, w, h)}<rect class="rwall" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="rn" x="${x + 2}" y="${y + 3.8}">${n}</text><text class="rnum" x="${x + 2}" y="${y + 6.6}">${num}</text></g>`
       )
       .join(''),
     opens = P.opens.map(([a, b, c, d]) => `<line class="opening" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join(''),
