@@ -175,6 +175,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F117 | — | feature | Jamming on the North Relay had no effect on KESTREL. | Relay down, ship blind: a live jam with Survey Control on duty opens a linked incident; KESTREL loses its data link and must recover SKATE-4 (or keep it on deck). | added |
 | F118 | — | feature | A closed incident gave no feedback on how it went. | After-action report on the closed Incident board: grade, minutes taken and the call that mattered for that kind. | added |
 | F119 | — | feature | Linked incidents earned nothing and were not in the Handbook. | Four medals (Storm Night, Everyone Counted, Doors Shut, Eyes Back) for an incident with every part handled; Handbook lines on the board and on the lost link. | added |
+| F120 | — | minor | On phone, almost every station button is 32–37 px tall, under the 44 px tap target (task actions, tab buttons, Got it, More in the Handbook, Hand back, End drill, dive-plan and runway controls, incident board parts). | Found by the G1 sweep (tests/sweep.test.js); fix in G3. | open |
+| F121 | — | minor | On phone, the map zoom buttons (+ − ⟲) are 32×32 px and the North Relay route circles 34×30 px. | Found by the G1 sweep; fix in G3. | open |
+| F122 | — | feature | Nothing checked every station tab in every state for layout problems. | tests/sweep.test.js opens the five stations, every tab, on duty, in a drill, in a live incident, evacuated and locked down, on PC and phone. It fails on page errors and sideways scroll and lists overlapping panels and small tap targets. First run: no errors, no sideways scroll, no overlaps. | added |
 
 ## Story answers
 
