@@ -25,7 +25,7 @@ every(() => {
     document.body.classList.remove('storm');
     pushAlert('COASTAL MET', 'The front has passed. Alert pair released.');
   }
-  if (progress.rank >= 1 && Date.now() - progress.started > 15 * 60000 && Math.random() < 1 / 90) stormStart();
+  if (progress.rank >= 1 && Date.now() - progress.started > 15 * 60000 && Math.random() < 1 / 60) stormStart(); // a check every 20 s: about one storm in 20 minutes
 }, 20000);
 
 // ---------- blackout: mains lost; UPS-1 holds the critical bus, everything else dies one window at a time ----------
