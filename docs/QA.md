@@ -191,6 +191,7 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F133 | — | feature | Incidents left no record once the board cleared, and the story incidents earned nothing. | Incident log (id, title, time, parts handled, grade) in the Case File and on the printed career record; medals Dark Hours, Line Owner and Last Watch for a clean blackout, relay and switch-off; the Handbook explains story incidents and the log. | added |
 | F134 | — | feature | Mentors went silent after the switch-off; nothing showed how the relationship ended. | Each mentor you qualified under writes a farewell three minutes after the switch-off. Trust 3 or more: reference signed with a personal note and a keepsake on the desk (Kade’s patch, Varga’s slide rule, Sato’s watch, new Petrov’s Night Roster and Quill’s Old Lanyard). Trust −2 or less: reference refused. Handbook line added. | added |
 | F135 | — | feature | A messy switch-off made no difference to how the story ended. | When the switch-off incident is graded C or lower, H. Arendt’s last message (proved or not) adds that the Inspector General will use the incident log against her report. Handbook line added. | added |
+| F136 | — | feature | The story stopped at the switch-off messages; nothing told you what your choices led to. | “One month later” arrives six minutes after the switch-off, built from your Petrov choice, the module C dive, whether Arendt’s report was proved (and weakened), and your mentor references; channel 03 has the last line. Handbook line added. | added |
 
 ## Story answers
 

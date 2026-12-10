@@ -1010,7 +1010,7 @@ const guideHow = {
       'The buoy and the old data cable belong to the Independent Review: report, never switch off or cut.',
       'Link lost (the North Relay is jammed): nobody ashore can see the dive. Recover SKATE-4, or keep it on deck.',
       'A linked incident (storm night, an evacuation, an intruder, a jammed relay) shows the Incident board at the top of every station on duty. Each station has its part; tap a part to open that station. When it closes, the board shows the after-action report. The story’s events (the blackout, the relay line, the switch-off) are incidents too: your mentor and H. Arendt write to you about each one. The Case File keeps the incident log.',
-      'After the switch-off, each mentor you qualified under writes a farewell. With trust of 3 or more they sign your reference and leave a keepsake on your desk; with trust of −2 or less they refuse to sign it. A switch-off graded C or lower on the Incident board weakens H. Arendt’s report.'
+      'After the switch-off, each mentor you qualified under writes a farewell. With trust of 3 or more they sign your reference and leave a keepsake on your desk; with trust of −2 or less they refuse to sign it. A switch-off graded C or lower on the Incident board weakens H. Arendt’s report. A few minutes later, “One month later” tells you what your choices changed.'
     ],
     'A situation left three minutes is missed. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],

@@ -304,6 +304,9 @@ every(() => {
   if (!progress.endAt) ((progress.endAt = Date.now()), save());
   if (progress.spy && !progress.got.includes('spy-board-' + progress.spy)) storyEvent('spy:end:' + progress.spy);
   if (!progress.refs && Date.now() - progress.endAt > 180000) endFarewells();
+  // three minutes after the farewells: one month later (js/data/story.js)
+  if (progress.refs && Date.now() - progress.endAt > 360000 && !progress.got.includes('end-month'))
+    storyEvent('end:month', true);
 }, 5000);
 // three minutes after the switch-off: each mentor you qualified under writes once. Trust sets the reference:
 // 3 or more signs it and leaves a keepsake (js/data/ladder.js), -2 or less refuses
