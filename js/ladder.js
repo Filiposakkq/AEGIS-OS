@@ -80,6 +80,7 @@ function careerHtml() {
  <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>INDEPENDENT REVIEW · SITE K-17</small></div></div><div class="doc-ref"><b>CAREER RECORD</b><small>A-7742-06 · printed ${esc(zNow())}</small></div></div>
  <h1>OPERATOR A-7742-06</h1><div class="doc-subject">${esc(WHO_YOU_ARE)}</div>
  <table class="doc-meta2">${row('Case rank', `${progress.rank ? rankPips() : ''} ${esc(ranks[progress.rank].name)}`)}${row('Duty grade', esc(DUTY[dutyGrade()].name))}${row('Qualified on', quals.length ? quals.map(esc).join(', ') : 'No station yet')}${row('Read into', (progress.briefed || []).length ? progress.briefed.map(esc).join(', ') : 'None')}${row('Records read', `${progress.seen.filter(isRecord).length} / ${data.length + sealed.length}`)}${row('Sealed records restored', `${stage()} / ${sealed.length}`)}${row('Board theories proven', `${(progress.theories || []).length} / ${theories.length}`)}${row('Score', score())}${progress.spy === 'expose' ? row('Security Office', 'Commended: information that led to a detention on the night watch (D. Quill)') : ''}</table>
+ ${finalLink()}
  <h3>Medals and desk items</h3>${
    got.length
      ? `<div class="medal-desk">${MEDALS.filter(m => got.includes(m.id))
@@ -111,6 +112,40 @@ function printCareer() {
   refreshApp('printer');
 }
 document.addEventListener('click', e => e.target.closest('[data-career]') && printCareer());
+
+// ---------- final report: the whole posting on one card, after the epilogue (js/world.js opens it once) ----------
+const REF_WORD = { warm: 'Signed, with a personal note', signed: 'Signed', refused: 'Not signed: missing' };
+function finalHtml() {
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`,
+    inc = k => {
+      const i = (progress.incs || []).find(x => x.kind === k);
+      if (!i) return 'Not on file';
+      const ok = i.legs.filter(l => l.res).length;
+      return `Grade ${incGrade(ok, i.legs.length)} · ${ok} of ${i.legs.length} handled`;
+    },
+    spy = SPY_CHOICES.find(c => c[0] === progress.spy),
+    report = progress.got.includes('fin-proved')
+      ? finMessy()
+        ? 'Accepted, after the Inspector General read the switch-off incident log'
+        : 'Accepted'
+      : 'Not ruled on: gaps on the Evidence Board',
+    refs = Object.entries(progress.refs || {})
+      .map(([m, r]) => row('Reference: ' + mentorShort(m), REF_WORD[r]))
+      .join('');
+  return `<div class="rec-outer"><div class="rec-wrap"><article class="doc"><div class="cls-banner cls-s">SECRET//NOFORN</div>
+ <div class="doc-head"><div class="doc-org"><img src="img/aegis-logo.png" alt=""><div><b>AEGIS DIRECTORATE</b><small>INDEPENDENT REVIEW · SITE K-17</small></div></div><div class="doc-ref"><b>FINAL REPORT</b><small>A-7742-06 · ${esc(zNow())}</small></div></div>
+ <h1>OPERATOR A-7742-06</h1><div class="doc-subject">The K-17 posting, from your first login to one month after the switch-off.</div>
+ <table class="doc-meta2">${row('Case rank', `${progress.rank ? rankPips() : ''} ${esc(ranks[progress.rank].name)}`)}${row('Duty grade', esc(DUTY[dutyGrade()].name))}${row('The blackout', inc('blackout'))}${row('The relay line', inc('ch03'))}${row('The switch-off', inc('final'))}${refs}${row('Medals and desk items', `${(progress.medals || []).length} of ${MEDALS.length}`)}${row('Petrov', spy ? esc(spy[1]) : 'No choice made')}${row('Module C', ACT().dive === 'inside' ? 'SKATE-4 flew in and stayed' : 'SKATE-4 held outside')}${row('Evidence Board', `${(progress.theories || []).length} of ${theories.length} theories proven`)}${row('Independent Review report', report)}</table>
+ <p>${esc(EPI.end)}</p>
+ <div class="cls-auth">Signed: H. Arendt, Independent Review<br>One copy. Return to a container or destroy.</div><div class="cls-banner cls-s">SECRET//NOFORN</div></article></div></div>`;
+}
+function openFinal() {
+  windows.get('final') && closeWindow(windows.get('final'));
+  makeWindow('final', 'Final report A-7742-06', 'printer', finalHtml(), { width: 760, height: 640 });
+}
+document.addEventListener('click', e => e.target.closest('[data-final]') && openFinal());
+const finalLink = () =>
+  progress.finalSeen ? '<p><button class="rec-link" data-final>Open the final report ›</button></p>' : '';
 
 // ---------- medals and desk items ----------
 function medalSvg(m, got) {

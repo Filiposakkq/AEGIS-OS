@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     DUTY_DESKS.forEach(k => (Q(k).done = true));
     progress.trust = { kade: 4, varga: 0, petrov: -3, sato: 3 };
     ACTS.forEach(a => (ACT().done[a.id] = true));
-    ACT().dive = 'held';
+    Object.assign(ACT(), { dive: 'held', t0: Date.now() - 600000 });
     progress.endAt = Date.now() - 200000; // the switch-off was over three minutes ago
   });
   await p.waitForTimeout(6000);
@@ -90,6 +90,35 @@ const { chromium } = require('playwright');
       );
     }),
     'I3: one month later is put together from the choice, the dive, the report and the references'
+  );
+  // half a minute after the epilogue the final report card opens once; the career record and Mission Control link to it
+  await p.evaluate(() => (progress.endAt = Date.now() - 400000));
+  await p.waitForTimeout(6000);
+  ok(
+    await p.evaluate(() => {
+      const t = document.querySelector('.window[data-id="final"]')?.textContent || '';
+      return (
+        progress.finalSeen &&
+        /FINAL REPORT/.test(t) &&
+        /Reference: A\. PetrovNot signed: missing/.test(t) &&
+        /Reference: O\. KadeSigned, with a personal note/.test(t) &&
+        /PetrovConfront her/.test(t) &&
+        /Module CSKATE-4 held outside/.test(t) &&
+        /Independent Review reportAccepted/.test(t) &&
+        /data-final/.test(careerHtml())
+      );
+    }),
+    'I4: the final report card opens after the epilogue, with references, choices and the report'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-final-report.png' });
+  ok(
+    await p.evaluate(() => {
+      closeWindow(windows.get('final'));
+      openApp('mission');
+      document.querySelector('.window[data-id="mission"] [data-final]')?.click();
+      return !!document.querySelector('.window[data-id="final"]');
+    }),
+    'I4: Mission Control reopens the final report'
   );
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

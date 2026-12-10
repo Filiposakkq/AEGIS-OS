@@ -168,7 +168,7 @@ function actHtml() {
     x0 = ACT();
   // after the last act: what happened, and what is still open
   if (!a && x0.done.final)
-    return `<div class="winbox act"><div class="label">The switch-off · done</div><p>Room 4-11 went dark at ${zAtMin(x0.t0)}. ${x0.dive === 'inside' ? 'SKATE-4 flew into module C and is still down there, with the lamp.' : 'SKATE-4 held outside module C and saw the lamp, still lit.'} Channel 03 is still transmitting.</p><p class="small">Still open: your memo in Case Closure, and any theory left unproved on the Evidence Board.</p></div>`;
+    return `<div class="winbox act"><div class="label">The switch-off · done</div><p>Room 4-11 went dark at ${zAtMin(x0.t0)}. ${x0.dive === 'inside' ? 'SKATE-4 flew into module C and is still down there, with the lamp.' : 'SKATE-4 held outside module C and saw the lamp, still lit.'} Channel 03 is still transmitting.</p><p class="small">Still open: your memo in Case Closure, and any theory left unproved on the Evidence Board.</p>${finalLink()}</div>`;
   if (!a) return '';
   const i = actStep(a),
     x = ACT();
