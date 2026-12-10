@@ -341,6 +341,38 @@ const MEDALS = [
     got: () => !!Q('kes').done
   },
   {
+    id: 'incstorm',
+    name: 'Storm Night',
+    shape: 'medal',
+    c: ['#3a5a7a', '#e8e2d4'],
+    how: 'Handle every station’s part of a live storm night.',
+    got: () => incClean('storm')
+  },
+  {
+    id: 'incevac',
+    name: 'Everyone Counted',
+    shape: 'medal',
+    c: ['#a83a2a', '#f2e6c8'],
+    how: 'Handle a live evacuation with Site Control finding the missing person.',
+    got: () => incClean('evac')
+  },
+  {
+    id: 'incchase',
+    name: 'Doors Shut',
+    shape: 'medal',
+    c: ['#2b2a28', '#e8705a'],
+    how: 'Catch a live intruder with Site Control and a Site Command lockdown.',
+    got: () => incClean('chase')
+  },
+  {
+    id: 'increlay',
+    name: 'Eyes Back',
+    shape: 'medal',
+    c: ['#2a4a3a', '#9fd3b0'],
+    how: 'Find the jammer and keep SKATE-4 safe while KESTREL is blind.',
+    got: () => incClean('relay')
+  },
+  {
     id: 'field',
     name: 'Field Boots',
     shape: 'pin',

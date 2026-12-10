@@ -16877,3 +16877,31 @@ g.rd-hl {
 .inc-legs .leg.bad b {
   color: #e8705a;
 }
+.inc-aar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.inc-aar p {
+  margin: 0;
+}
+.inc-aar .g {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font: bold 17px var(--mono);
+  color: #f2c14e;
+}
+.inc-aar .g-A,
+.inc-aar .g-B {
+  color: #6fcf8a;
+}
+.inc-aar .g-F {
+  color: #e8705a;
+}

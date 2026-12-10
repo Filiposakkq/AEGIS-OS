@@ -78,7 +78,15 @@ function incStrip() {
       l =>
         `<button class="leg ${st(l)}" data-incgo="${l.app}"><b>${l.res === null ? '…' : l.res ? '✓' : '✗'} ${esc(l.name)}</b><small>${esc(l.res === false && l.late ? 'missed: time ran out' : l.ask)}</small></button>`
     )
-    .join('')}</div></div>`;
+    .join('')}</div>${n.over ? incAarHtml(n) : ''}</div>`;
+}
+// after-action report: grade, time taken and the call that mattered
+const incGrade = (ok, n) => (ok === n ? 'A' : ok / n >= 0.66 ? 'B' : ok / n >= 0.5 ? 'C' : 'F');
+function incAarHtml(n) {
+  const ok = n.legs.filter(l => l.res).length,
+    g = incGrade(ok, n.legs.length),
+    mins = Math.max(1, Math.round((n.over - n.at) / 60000));
+  return `<div class="inc-aar"><span class="g g-${g}">${g}</span><p><b>After action · ${mins} min.</b> ${esc(INC_LESSON[n.kind])}</p></div>`;
 }
 function incDraw() {
   const n = incNow,
@@ -185,3 +193,5 @@ function incRelay(t) {
     k && { app: 'kes', name: 'KESTREL', ask: INC_KINDS.relay.ask[k], task: kesSpawn(k) }
   ]);
 }
+// medals (js/data/ladder.js): a linked incident of this kind with every station's part handled
+const incClean = k => !!progress.incs?.some(i => i.kind === k && i.legs.every(l => l.res));

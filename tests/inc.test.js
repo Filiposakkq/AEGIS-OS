@@ -179,6 +179,25 @@ const { chromium } = require('playwright');
     }),
     'jamming on the relay blinds KESTREL: recovering SKATE-4 settles its leg'
   );
+  // after-action report on the closed board, and a medal for each kind handled cleanly
+  ok(
+    await p.evaluate(() => {
+      openApp('out');
+      refreshApp('out');
+      const aar = document.querySelector('.window[data-id="out"] .inc-strip.done .inc-aar');
+      medalTick();
+      const m = progress.medals;
+      return (
+        !!aar &&
+        aar.querySelector('.g').textContent === 'A' &&
+        /jammed relay/.test(aar.textContent) &&
+        ['incevac', 'incchase', 'increlay'].every(id => m.includes(id)) &&
+        !m.includes('incstorm')
+      );
+    }),
+    'a closed incident shows the after-action report; clean incidents earn their medals, a missed leg does not'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc-aar.png' });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

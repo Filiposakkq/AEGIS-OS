@@ -41,5 +41,15 @@ INC_KINDS.relay = {
     blindDeck: 'Link lost: keep SKATE-4 on deck'
   }
 };
+// after-action report: the call that mattered, by kind
+const INC_LESSON = {
+  storm:
+    'A storm reaches every station at once: snow, swell and the lightning strike come within minutes. Work them in the order they bite.',
+  evac: 'An evacuation is done only when everyone is counted. The badge log is how Site Control finds the one who is missing.',
+  chase:
+    'Site Control sees where an intruder is; Site Command shuts the doors. Lock down early and the chase ends in a corridor.',
+  relay:
+    'A jammed relay blinds more than the airfield. Find the jammer fast, and nobody flies SKATE-4 without the link.'
+};
 // the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
 const INC_READS_MIN = [3, 22, 47];

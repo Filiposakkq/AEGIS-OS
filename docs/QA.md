@@ -173,6 +173,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F115 | — | feature | Intruders on Site Control had nothing to do with Site Command. | Intruder chase: a live intruder opens a linked incident with Site Control and Site Command legs; the lockdown makes every door refuse them. | added |
 | F116 | — | feature | Site Command could not see where Site Control was tracking the intruder. | The fence task card says where Site Control has them on the plan. | added |
 | F117 | — | feature | Jamming on the North Relay had no effect on KESTREL. | Relay down, ship blind: a live jam with Survey Control on duty opens a linked incident; KESTREL loses its data link and must recover SKATE-4 (or keep it on deck). | added |
+| F118 | — | feature | A closed incident gave no feedback on how it went. | After-action report on the closed Incident board: grade, minutes taken and the call that mattered for that kind. | added |
+| F119 | — | feature | Linked incidents earned nothing and were not in the Handbook. | Four medals (Storm Night, Everyone Counted, Doors Shut, Eyes Back) for an incident with every part handled; Handbook lines on the board and on the lost link. | added |
 
 ## Story answers
 
