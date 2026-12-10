@@ -117,6 +117,7 @@ function caseApp() {
  <div class="case-rank"><div><div class="label">CASE RANK</div><b>${ranks[r].name}</b></div><div class="muted">${next ? `Next: ${next.name}: ${rankNeedTxt(r + 1)}` : 'Highest rank reached'}<br>Score ${s}</div></div>
  <table class="case-table">${row('Records read', progress.seen.filter(isRecord).length, total, 'archive')}${row('Sealed records restored', stage(), sealed.length, 'internal')}${row('Image findings', progress.finds.length, comparePairs.length, 'compare')}${row('Board theories', progress.theories.length, theories.length, 'board')}${row('Cases accepted', casesWon(), boardCases.length, 'board')}</table>
  ${caseSoFar()}
+ ${typeof incLogHtml === 'function' ? incLogHtml() : ''}
  <p class="muted">Points: ${SCORE_RULE}</p>
  ${typeof clearanceHtml === 'function' ? clearanceHtml() : ''}
  <h3>Review memos</h3>${ranks

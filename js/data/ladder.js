@@ -373,6 +373,30 @@ const MEDALS = [
     got: () => incClean('relay')
   },
   {
+    id: 'incblackout',
+    name: 'Dark Hours',
+    shape: 'medal',
+    c: ['#1a1a2a', '#f2c14e'],
+    how: 'Handle every part of the Act 2 blackout.',
+    got: () => incClean('blackout')
+  },
+  {
+    id: 'incch03',
+    name: 'Line Owner',
+    shape: 'medal',
+    c: ['#3a2a4a', '#c9b8e8'],
+    how: 'Trace channel 03 with Hall C shut and the watch clean.',
+    got: () => incClean('ch03')
+  },
+  {
+    id: 'incfinal',
+    name: 'Last Watch',
+    shape: 'medal',
+    c: ['#0d2a3a', '#e8e2d4'],
+    how: 'Every station holds through the switch-off, and SKATE-4 holds outside module C.',
+    got: () => incClean('final')
+  },
+  {
     id: 'field',
     name: 'Field Boots',
     shape: 'pin',

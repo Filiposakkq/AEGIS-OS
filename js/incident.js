@@ -278,3 +278,18 @@ function incFinal() {
   if (n) n.dark = x.off; // the board counts down to it
   return n;
 }
+
+// the incident log (Case File, career record): every incident kept, newest first
+function incLogHtml() {
+  const l = progress.incs || [];
+  return `<h3>Incident log</h3>${
+    l.length
+      ? `<table class="inc-log">${l
+          .map(i => {
+            const ok = i.legs.filter(x => x.res).length;
+            return `<tr><th>${esc(i.id)}</th><td>${esc(i.title)}${INC_KINDS[i.kind]?.story ? ' · story' : ''}</td><td>${zAtMin(i.at)}</td><td>${ok} / ${i.legs.length}</td><td><b>${incGrade(ok, i.legs.length)}</b></td></tr>`;
+          })
+          .join('')}</table>`
+      : '<p class="muted">No incidents yet. One opens when an event lands on two or more stations on duty.</p>'
+  }`;
+}

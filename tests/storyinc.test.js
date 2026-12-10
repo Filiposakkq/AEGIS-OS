@@ -141,6 +141,24 @@ const { chromium } = require('playwright');
     }),
     'the stations settle when the room goes dark; holding SKATE-4 outside module C closes it'
   );
+  // the incident log in the Case File and the career record, and a medal for each story incident handled cleanly
+  ok(
+    await p.evaluate(async () => {
+      for (const w of [...windows.values()]) closeWindow(w);
+      openApp('casefile');
+      await new Promise(r => setTimeout(r, 300));
+      const rows = [...document.querySelectorAll('.window[data-id="casefile"] .inc-log tr')].map(r => r.textContent);
+      medalTick();
+      return (
+        rows.length === 3 &&
+        /The switch-off · story/.test(rows[0]) &&
+        /Blackout/.test(rows[2]) &&
+        /Incident log/.test(careerHtml()) &&
+        ['incblackout', 'incch03', 'incfinal'].every(id => progress.medals.includes(id))
+      );
+    }),
+    'the Case File and career record list the incidents; each clean story incident earns its medal'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();
