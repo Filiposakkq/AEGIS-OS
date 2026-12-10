@@ -31,6 +31,7 @@ const { chromium } = require('playwright');
     drill: () => ((CM().lock = false), (incNow = null))
   };
   const found = { scroll: [], overlap: [], small: [] };
+  let seen = 0; // screens checked: a tab selector that finds nothing shows up here
   for (const [st, fn] of Object.entries(STATES)) {
     await p.evaluate(`(${fn})()`);
     for (const app of APPS) {
@@ -38,13 +39,17 @@ const { chromium } = require('playwright');
         for (const w of [...windows.values()]) closeWindow(w);
         [RD, ST, OT, CM, KS].forEach(s => (s().on = true));
         openApp(app);
-        return [...windows.get(app).querySelectorAll('.apptabs button, .tabbar button')].map(b => b.textContent.trim());
+        return [...windows.get(app).querySelectorAll('.apptabs button, .tabbar button, .ws-list button')].map(b =>
+          b.textContent.trim()
+        );
       }, app);
       if (st === 'drill') {
         // the Drills tab, then the first drill's Start button
         const started = await p.evaluate(app => {
           const win = windows.get(app),
-            t = [...win.querySelectorAll('.apptabs button, .tabbar button')].find(b => /drill/i.test(b.textContent));
+            t = [...win.querySelectorAll('.apptabs button, .tabbar button, .ws-list button')].find(b =>
+              /drill/i.test(b.textContent)
+            );
           if (!t) return false;
           t.click();
           const s = [...windows.get(app).querySelectorAll('button')].find(b =>
@@ -56,11 +61,12 @@ const { chromium } = require('playwright');
         if (!started) continue;
       }
       for (const tab of st === 'drill' ? [null] : tabs) {
+        seen++;
         const r = await p.evaluate(
           async ([app, tab, mob]) => {
             const win = windows.get(app);
             if (tab)
-              [...win.querySelectorAll('.apptabs button, .tabbar button')]
+              [...win.querySelectorAll('.apptabs button, .tabbar button, .ws-list button')]
                 .find(b => b.textContent.trim() === tab)
                 ?.click();
             await new Promise(r => setTimeout(r, 150));
@@ -74,7 +80,9 @@ const { chromium } = require('playwright');
                 (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '') +
                 (e.textContent.trim() ? ' "' + e.textContent.trim().slice(0, 24) + '"' : '');
             const out = { scroll: [], overlap: [], small: [] };
-            if (document.documentElement.scrollWidth > innerWidth + 1) out.scroll.push('page');
+            const wide = () => document.documentElement.scrollWidth > innerWidth + 1;
+            // a window or banner sliding in overflows for a moment: only a second look counts
+            if (wide() && (await new Promise(r => setTimeout(r, 400)), wide())) out.scroll.push('page');
             // sideways scroll inside the window: something wider than the window that does not scroll on purpose
             for (const e of body.querySelectorAll('*')) {
               const cs = getComputedStyle(e);
@@ -136,12 +144,13 @@ const { chromium } = require('playwright');
   const uniqApp = l => [...new Map(l.map(x => [x.replace(/\/[^:]*:/, ':'), x])).values()];
   const res = {
     size: `${w}x${h}`,
+    screens: seen,
     errs: [...new Set(errs)],
     scroll: uniq(found.scroll),
     overlap: uniq(found.overlap),
     small: uniqApp(found.small)
   };
   console.log(JSON.stringify(res, null, 1));
-  if (res.errs.length || res.scroll.length || res.overlap.length || res.small.length) process.exitCode = 1;
+  if (seen < 60 || res.errs.length || res.scroll.length || res.overlap.length || res.small.length) process.exitCode = 1;
   await b.close();
 })();

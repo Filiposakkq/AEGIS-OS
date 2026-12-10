@@ -34,7 +34,8 @@ const plan = [
     'world',
     'quals',
     'guide',
-    'sweep'
+    'sweep',
+    'saves'
   ].map(n => [n, [D, P]]),
   ['display', [['2560', '1440']]]
 ];
