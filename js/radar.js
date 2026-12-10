@@ -1195,8 +1195,7 @@ function rdScope() {
  <circle class="range${rdHot() ? ' hot' : ''}" cx="${r.x}" cy="${r.y}" r="${r.r}"/><text class="lbl rng-st" x="${r.x - 6}" y="${r.y + r.r - 4.4}">${rdRangeTxt()}</text><text class="lbl sub" x="${r.x - 6}" y="${r.y + r.r - 2}">TEST RANGE</text>
  <circle class="met" cx="${M.met.x}" cy="${M.met.y}" r="0.8"/><text class="lbl" x="${M.met.x + 1.5}" y="${M.met.y + 1}">MET</text>
  <path class="base" d="M48 51.5l4-3"/><circle class="base-r" cx="50" cy="50" r="2.4"/><text class="lbl base" x="52.5" y="53">VANTA-3</text>
- <g class="rd-sweep" style="animation-delay:-${Date.now() % RD_SWEEP}ms">${[8, 22, 45].map((d, i) => `<path class="glow g${i}" d="M50 50 L50 1.5 A48.5 48.5 0 0 0 ${(50 - Math.sin((d * Math.PI) / 180) * 48.5).toFixed(2)} ${(50 - Math.cos((d * Math.PI) / 180) * 48.5).toFixed(2)} Z"/>`).join('')}<line x1="50" y1="50" x2="50" y2="1.5"/></g>
- <g class="rd-tracks">${rdTracksSvg()}</g><g class="rd-vecl"></g></svg>${zpCtl('scope')}</div>`;
+ <g class="rd-tracks">${rdTracksSvg()}</g><g class="rd-vecl"></g></svg><svg class="rd-sweepl" viewBox="0 0 100 100" aria-hidden="true" style="animation-delay:-${Date.now() % RD_SWEEP}ms"><g class="rd-sweep">${[8, 22, 45].map((d, i) => `<path class="glow g${i}" d="M50 50 L50 1.5 A48.5 48.5 0 0 0 ${(50 - Math.sin((d * Math.PI) / 180) * 48.5).toFixed(2)} ${(50 - Math.cos((d * Math.PI) / 180) * 48.5).toFixed(2)} Z"/>`).join('')}<line x1="50" y1="50" x2="50" y2="1.5"/></g></svg>${zpCtl('scope')}</div>`;
 }
 const rdRangeTxt = () => `${RADAR_MAP.range.name} ${rdHot() ? 'HOT ' : 'COLD '}${rdLeft()}`;
 // the status line over the scope: the range, the alert pair, what needs you

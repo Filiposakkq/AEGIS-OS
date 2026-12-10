@@ -164,7 +164,7 @@ function siteFurn(k, x, y, w, h) {
     T = (a, b, s, cls = '') => `<text class="ft${cls}" x="${f1(a)}" y="${f1(b)}">${s}</text>`;
   let s = '';
   if (k === 'desks') {
-    s += R(x + 4, y + 9, w - 8, 1.2, ' wall') + T(x + w / 2, y + 12.4, 'VIDEO WALL', ' mid');
+    s += R(x + 4, y + 9, w - 8, 1.2, ' rwall') + T(x + w / 2, y + 12.4, 'VIDEO WALL', ' mid');
     for (const r of [16, 24, 32]) {
       s += R(x + 5, y + r, w - 10, 2.4);
       for (let i = 0; i < 6; i++) s += C(x + 7.5 + i * ((w - 15) / 5), y + r + 4.2);
@@ -184,7 +184,7 @@ function siteFurn(k, x, y, w, h) {
       R(x + w - 9, y + 21, 5, 7) +
       T(x + w - 6.5, y + 25.4, 'CRAC', ' mid');
   } else if (k === 'office') {
-    s += R(x + 3, y + 9, w - 6, 1.2, ' wall') + T(x + w / 2, y + 12.4, 'MONITOR WALL', ' mid');
+    s += R(x + 3, y + 9, w - 6, 1.2, ' rwall') + T(x + w / 2, y + 12.4, 'MONITOR WALL', ' mid');
     s += R(x + 5, y + 16, w - 10, 3) + C(x + 9, y + 21.5) + C(x + w / 2, y + 21.5) + C(x + w - 9, y + 21.5);
     s +=
       R(x + 5, y + h - 10, 9, 5) +
@@ -315,7 +315,7 @@ function sitePlanSvg(lvl) {
   const rooms = P.rooms
     .map(([n, num, x, y, w, h, k]) => {
       const alarm = hot.some(s => s.room === n);
-      return `<g class="rm${alarm ? ' alarm' : ''}${n === 'ROOM 4-11' ? ' sl4' : ''}">${alarm ? `<rect class="alarm-fill" x="${x}" y="${y}" width="${w}" height="${h}"/>` : ''}${siteFurn(k, x, y, w, h)}<rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="rn" x="${x + 2}" y="${y + 3.8}">${n}</text><text class="rnum" x="${x + 2}" y="${y + 6.6}">${num}</text><text class="ri" x="${x + w - 2}" y="${y + h - 2}" data-rm="${n}">${siteRoomInfo(n)}</text></g>`;
+      return `<g class="rm${alarm ? ' alarm' : ''}${n === 'ROOM 4-11' ? ' sl4' : ''}">${alarm ? `<rect class="alarm-fill" x="${x}" y="${y}" width="${w}" height="${h}"/>` : ''}${siteFurn(k, x, y, w, h)}<rect class="rwall" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="rn" x="${x + 2}" y="${y + 3.8}">${n}</text><text class="rnum" x="${x + 2}" y="${y + 6.6}">${num}</text><text class="ri" x="${x + w - 2}" y="${y + h - 2}" data-rm="${n}">${siteRoomInfo(n)}</text></g>`;
     })
     .join('');
   const opens = P.opens
