@@ -137,6 +137,21 @@ document.addEventListener('click', e => {
   incTick();
 });
 
+// ---------- intruder chase: Site Control tracks them, a Site Command lockdown shuts every door on them ----------
+function incChase(a) {
+  if (incLive()) return null;
+  const A = INC_KINDS.chase.ask;
+  return incStart('chase', [
+    { app: 'site', name: 'Site Control', ask: A.site, task: a },
+    incOn('cmd', CM) && { app: 'cmd', name: 'Site Command', ask: A.cmd, task: cmdSpawn('fence') }
+  ]);
+}
+// where Site Control has the intruder, for the Site Command card
+const incChaseSeen = t =>
+  incNow?.kind === 'chase' &&
+  incNow.legs.some(l => l.task === t) &&
+  `Site Control has them ${!siteIntr ? 'no longer on the plan' : siteIntr.inside ? 'inside ' + siteIntr.room : 'in the corridor, heading for ' + (siteIntr.tgt[0] || 'the loading dock')}.`;
+
 // ---------- storm night: the airfield snows over, the sea builds over KESTREL, lightning takes the mains ----------
 function incStorm() {
   if (incLive()) return null;
