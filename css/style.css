@@ -16432,3 +16432,11 @@ body.mobile .rd-knobs {
 body.mobile .rd-scope * {
   animation-timing-function: steps(4) !important;
 }
+/* night events and story echoes */
+.rd-tk .sw {
+  stroke: none;
+}
+.rd-echo {
+  margin: 2px 0 6px;
+  color: #9fb8a8;
+}

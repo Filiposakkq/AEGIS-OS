@@ -162,9 +162,16 @@ function rdCues(t) {
   else if (rdOnAirway(t)) add('On the J-19 airway, where airliners fly.');
   else if (t.plan && sq[0] !== '4') add('Off the airway, away from its flight plan.');
   if (t.kind === 'loiter') add('Circling in one spot, again and again.');
+  if (t.kind === 'swarm') add('Five echoes moving as one: a swarm. Two jets cannot shoot five.', 1);
   if (t.kind === 'jam') add('A bright line runs out along its bearing: something is filling the radar with noise.');
   if (rdInStorm(t)) add('Inside the storm: the radar can barely see it.', 1);
-  if (t.landing) add('Cleared to land: on its way in to runway 27.', 1);
+  if (t.landing)
+    add(
+      t.clr
+        ? 'Cleared to land: on its way in to runway 27.'
+        : 'Coming in to runway 27: clear it in the runway box when the runway is free.',
+      1
+    );
   if (t.alt == null) add('No height: nothing on board reports one.');
   else if (t.alt < 3000) add(`Low: ${t.alt} ft. Nothing may fly over VANTA-3 below 3,000 ft.`);
   if (t.spd > 700) add(`${t.spd} knots: faster than any airliner.`);
@@ -335,6 +342,46 @@ function rdSpawn(kind) {
       landing: true
     });
     t.hdg = rdBearing(t, RADAR_MAP.base);
+  } else if (kind === 'swarm') {
+    const b = rnd(3.6, 5.6); // from the sea side
+    Object.assign(t, { x: 50 + Math.sin(b) * 40, y: 50 - Math.cos(b) * 40, spd: 70, alt: 500 });
+    t.hdg = rdBearing(t, RADAR_MAP.base);
+  } else if (kind === 'divert') {
+    const back = Math.random() < 0.5,
+      s = back ? B : A;
+    Object.assign(t, {
+      x: s.x + (back ? -12 : 12),
+      y: s.y,
+      hdg: rdBearing(s, back ? A : B),
+      spd: 400,
+      alt: 35000,
+      sq: '7700',
+      cs: rdFreeCs(),
+      plan: true,
+      die: Date.now() + 300000
+    });
+    t.y = s.y + (t.x - s.x) * ((B.y - A.y) / (B.x - A.x));
+  } else if (kind === 'defect') {
+    Object.assign(t, { x: rnd(0, 3), y: rnd(30, 70), spd: 380, alt: 500 });
+    t.hdg = rdBearing(t, RADAR_MAP.base);
+  } else if (kind === 'lostf') {
+    const m = RADAR_MAP.moa;
+    Object.assign(t, {
+      x: m.x + m.w - 2,
+      y: rnd(m.y + 4, m.y + m.h - 4),
+      hdg: rnd(60, 120),
+      spd: 280,
+      alt: 9000,
+      sq: '4' + rdOct(3),
+      cs: 'HAWK 06',
+      plan: true,
+      die: Date.now() + 240000
+    });
+  } else if (kind === 'hangar') {
+    // Hangar 2 is at the south end of the airfield
+    Object.assign(t, { x: 50.6, y: 52.5, hdg: rnd(140, 160), spd: 520, alt: 1500 });
+  } else if (kind === 'shape') {
+    Object.assign(t, { x: rnd(3, 12), y: rnd(55, 90), hdg: rnd(0, 360), spd: 12, life: Date.now() + 240000 });
   } else if (kind === 'veil') {
     const r = RADAR_MAP.range;
     Object.assign(t, {
@@ -355,7 +402,11 @@ function rdSpawn(kind) {
       'VANTA-3 OPS · ESCORT ORDER',
       'REACH 41 inbound from the north-east with a passenger. Send the alert pair to meet it and shadow it in.'
     );
-  if (['mayday', 'hijack'].includes(kind)) rdSnd('rdalarm');
+  if (kind === 'swarm') pushAlert('AIR WATCH · SWARM', `${t.id}: five returns moving as one, low, in off the sea.`);
+  if (kind === 'divert') pushAlert('AIR WATCH · 7700', `${t.cs}: an airliner on J-19 is squawking 7700.`);
+  if (kind === 'defect') pushAlert('AIR WATCH', `${t.id}: fast and low off the sea, no transponder.`);
+  if (kind === 'lostf') pushAlert('VANTA-3 OPS', 'HAWK 06 has lost its leader in cloud over SABLE.');
+  if (['mayday', 'hijack', 'swarm', 'divert'].includes(kind)) rdSnd('rdalarm');
   return t;
 }
 function rdPickKind() {
@@ -366,6 +417,7 @@ function rdPickKind() {
         (k !== 'veil' || rdHot()) &&
         (k !== 'ghost' || (live && stage() >= 1 && !progress.callsDone.includes('c-radar-ghost'))) &&
         (live || !RADAR_LIVE_ONLY.includes(k)) &&
+        (!RADAR_KINDS[k]?.echo || progress.seen.includes(RADAR_KINDS[k].echo)) &&
         !(RADAR_ONE.includes(k) && rdLive().some(t => t.kind === k))
     )
     .map(([k, w]) => [
@@ -403,7 +455,7 @@ function rdMove(t, dt) {
   }
   if (t.kind === 'mil' && Math.random() < 0.04) t.hdg = (t.hdg + rnd(-60, 60) + 360) % 360;
   // drones jink, but keep coming
-  if ((t.kind === 'drone' || t.kind === 'spoof') && Math.random() < 0.08)
+  if (['drone', 'spoof', 'swarm', 'defect'].includes(t.kind) && !t.landing && Math.random() < 0.08)
     t.hdg = (rdBearing(t, RADAR_MAP.base) + rnd(-35, 35) + 360) % 360;
   if (t.kind === 'veil') {
     t.hdg = (t.hdg + 9 * dt) % 360;
@@ -419,7 +471,10 @@ function rdMove(t, dt) {
   } else if (t.kind === 'mayday') {
     t.alt = Math.round(Math.max(800, t.alt - 6 * dt));
     if (Math.random() < 0.05) t.hdg = (t.hdg + rnd(-25, 25) + 360) % 360;
-  }
+  } else if (t.kind === 'divert') t.alt = Math.round(Math.max(9000, t.alt - 40 * dt));
+  else if (t.kind === 'lostf' && Math.random() < 0.04) t.hdg = (t.hdg + rnd(-50, 50) + 360) % 360;
+  else if (t.kind === 'hangar') t.alt = Math.min(9000, Math.round(t.alt + 60 * dt));
+  else if (t.kind === 'shape' && Math.random() < 0.02) t.hdg = (t.hdg + rnd(-90, 90) + 360) % 360;
   // told to climb clear of traffic
   if (t.climb && t.alt !== t.climb)
     t.alt = Math.round(t.alt + Math.sign(t.climb - t.alt) * Math.min(50 * dt, Math.abs(t.climb - t.alt)));
@@ -568,7 +623,7 @@ function rdOrder(o) {
   p.order = o;
   delete tg.held;
   rdFx = { k: 'order', at: now, kind: tg.kind, o };
-  const pilot = ['smuggle', 'vip'].includes(tg.kind);
+  const pilot = ['smuggle', 'vip', 'defect'].includes(tg.kind);
   // a drone cannot follow a wing-rock: in the end it is shot down anyway
   if (o === 'shoot' ? tg.kind !== 'vip' : o === 'land' && !pilot) tg.gone = true;
   else if (o === 'land') Object.assign(tg, { landing: true, clr: true, spd: Math.min(tg.spd, 160) });
@@ -580,7 +635,9 @@ function rdOrder(o) {
     rdInfraction(
       tg.kind === 'vip'
         ? 'Ordered the alert pair to fire on a friendly transport'
-        : 'Ordered the alert pair to shoot down a civil aircraft with people on board'
+        : tg.kind === 'defect'
+          ? 'Ordered the alert pair to shoot down a pilot asking to land'
+          : 'Ordered the alert pair to shoot down a civil aircraft with people on board'
     );
 }
 // two aircraft at one height closing on each other: warn, then grade how it ended
@@ -637,8 +694,8 @@ function rdTick() {
     rdMove(t, dt);
     if ((t.life && now > t.life) || (t.kind === 'veil' && !rdHot()) || rdOut(t)) {
       t.gone = true;
-      if (!t.res && ['stray', 'drone', 'spoof'].includes(t.kind)) rdOutcome(t, 'left');
-      if (!t.res && ['loiter', 'jam', 'hijack', 'smuggle'].includes(t.kind)) rdOutcome(t, 'slipped');
+      if (!t.res && ['stray', 'drone', 'spoof', 'defect'].includes(t.kind)) rdOutcome(t, 'left');
+      if (!t.res && ['loiter', 'jam', 'hijack', 'smuggle', 'swarm'].includes(t.kind)) rdOutcome(t, 'slipped');
       continue;
     }
     // runway 27: one landing at a time, and only with a clearance
@@ -651,7 +708,10 @@ function rdTick() {
     if (!t.warned && !t.chase && (rdClosing(t) || rdEntering(t))) ((t.warned = 1), rdSnd('rdalarm'));
     if (t.kind === 'mayday' && !t.landing && now > t.die) rdOutcome(t, 'ditched');
     if (t.kind === 'stray' && !t.radioed && rdHot() && rdInRange(t)) rdOutcome(t, 'exposed');
-    if ((t.kind === 'drone' || t.kind === 'spoof') && rdNm(t) < 3) rdOutcome(t, 'breach');
+    if (['drone', 'spoof', 'swarm'].includes(t.kind) && rdNm(t) < 3) rdOutcome(t, 'breach');
+    if (t.kind === 'divert' && !t.landing && now > t.die) rdOutcome(t, 'unhelped');
+    if (t.kind === 'lostf' && !t.landing && now > t.die) rdOutcome(t, 'ejected');
+    if (t.kind === 'defect' && !t.chase && rdNm(t) < 3) rdOutcome(t, 'unmet');
   }
   rdSepTick();
   if (now > rdNext && rdLive().length < (ph === 'rush' ? 11 : ph === 'quiet' ? 4 : 7)) {
@@ -665,7 +725,7 @@ function rdArrive(t, now) {
   if (!t.clr || now < rdRwy) return rdGoAround(t, t.clr ? 'the runway was still occupied' : 'no landing clearance');
   rdRwy = now + RADAR_RWY.busy * 1000;
   t.gone = true;
-  if (t.kind === 'mayday' && !t.res) {
+  if (['mayday', 'divert'].includes(t.kind) && !t.res) {
     rdFx = { k: 'landed', at: now, cs: t.cs };
     rdGrade(t, 'assist', 'emergency', true, 'Talked down: landed safely at VANTA-3');
   } else if (t.kind === 'vip') {
@@ -692,7 +752,7 @@ const rdQueue = () =>
     .filter(t => t.landing || t.kind === 'vip')
     .sort((a, b) => rdDist(a, RADAR_MAP.base) - rdDist(b, RADAR_MAP.base));
 function rdClear(t) {
-  const may = rdQueue().find(x => x.kind === 'mayday' && !x.clr);
+  const may = rdQueue().find(x => ['mayday', 'divert'].includes(x.kind) && !x.clr);
   t.clr = true;
   t.holdPat = false;
   logAccess('TOWER', `${t.id} cleared to land 27`, { src: 'AIR WATCH' });
@@ -733,7 +793,10 @@ function rdOutcome(t, how) {
     exposed: 'Crossed the active range',
     ditched: 'Ditched in the sea short of VANTA-3. A lifeboat picked the two of them up',
     slipped: 'Left the scope and nobody reported it',
-    unescorted: 'Landed with no escort, against the order'
+    unescorted: 'Landed with no escort, against the order',
+    unhelped: 'Flew on to Halden on one engine with nobody guiding it. It made it, just',
+    ejected: 'Ran out of fuel lost in cloud. The pilot ejected over the sea and was picked up',
+    unmet: 'A foreign fighter reached VANTA-3 with nobody on its wing'
   }[how];
   rdStat(t, false);
   if (rdMode() !== 'live') {
@@ -744,7 +807,8 @@ function rdOutcome(t, how) {
   RD().log.unshift({ at: zNow(), tk: t.id, cs: t.cs, act: 'missed', ok: false, note });
   if (how === 'breach') rdInfraction('Unidentified drone overflew VANTA-3 on your watch');
   if (how === 'exposed') rdInfraction('Civilian aircraft crossed an active range on your watch');
-  if (how === 'ditched') rdInfraction('Aircraft in distress left without help on your watch');
+  if (['ditched', 'unhelped', 'ejected'].includes(how))
+    rdInfraction('Aircraft in distress left without help on your watch');
   toast(`${t.id}: MISSED · ${note.split('.')[0].toUpperCase()}`);
   storyEvent('radar:' + how);
   save();
@@ -790,6 +854,7 @@ function rdTalk(t, i) {
   if (o[2] === 'land') rdLand(t);
   if (o[2] === 'clr') rdClear(t);
   if (o[2] === 'hold') t.holdPat = true;
+  if (o[2] === 'home') Object.assign(t, { landing: true, radioed: true });
   if (o[2] === 'lie' && t.kind === 'hijack')
     t.talk.push([
       'note',
@@ -821,7 +886,20 @@ function rdIff(t) {
 }
 const rdIffTxt = t => (Date.now() - t.iff.at < 2000 ? 'Interrogating…' : t.iff.txt);
 // ---------- the radio call you build: who, what, and the number ----------
-const RD_TALKS = ['civil', 'mil', 'stray', 'mayday', 'vip', 'loiter', 'hijack', 'spoof', 'arr'];
+const RD_TALKS = [
+  'civil',
+  'mil',
+  'stray',
+  'mayday',
+  'vip',
+  'loiter',
+  'hijack',
+  'spoof',
+  'arr',
+  'divert',
+  'defect',
+  'lostf'
+];
 const rdName = t => (t.kind === 'mayday' ? 'Cessna two-golf-romeo' : t.cs || 'Cessna four-kilo-delta');
 const rdLvlWords = v => (v >= 18000 ? 'flight level ' + rdSayFl(v / 100) : v.toLocaleString('en') + ' feet');
 function rdSentence(to, b) {
@@ -860,21 +938,25 @@ function rdObey(to, b) {
     to.hdg = b.val;
     // a lost pilot turned so it will not cross the range is dealt with
     if (to.kind === 'stray' && !rdHeadingIn(to)) Object.assign(to, { radioed: true, cs: 'CESSNA 4KD' });
+    if (to.kind === 'lostf') to.radioed = true;
     return [['them', `Heading ${RADAR_SAY(b.val)}, ${n}.`]];
   }
   if (b.ins === 'lvl') {
     if (to.kind === 'mayday') return [['them', 'Unable! The engine is failing, I cannot climb!']];
+    if (to.kind === 'divert') return [['them', `Unable, ${n}, one engine and a fire. We are coming down.`]];
     const light = ['stray', 'loiter'].includes(to.kind);
     if (light && b.val > 12000) return [['them', `Unable, ${n}. A light aircraft cannot get that high.`]];
     if (!light && b.val < 10000) return [['them', `Unable, ${n}. Say again the level?`]];
     to.climb = b.val;
     return [['them', `${b.val > to.alt ? 'Climbing' : 'Descending'} ${rdLvlWords(b.val)}, ${n}.`]];
   }
-  if (to.kind === 'mayday') {
+  if (to.kind === 'defect') return [['them', 'I will land only behind your fighters. Send them, please.']];
+  if (to.kind === 'lostf') Object.assign(to, { landing: true, radioed: true });
+  if (to.kind === 'mayday' || to.kind === 'divert') {
     rdLand(to);
     return [['them', 'Cleared to land, two seven. Thank you. Thank you.']];
   }
-  if (to.kind === 'vip' || to.kind === 'arr') {
+  if (['vip', 'arr', 'lostf'].includes(to.kind)) {
     rdClear(to);
     return [['them', `Cleared to land runway two seven, ${n}.`]];
   }
@@ -961,7 +1043,8 @@ function rdSignal() {
     tg = p?.hold && rdTracks.find(x => x.id === p.hold);
   if (!tg || p.order || p.sig >= RADAR_SIGNALS.length) return;
   const step = RADAR_SIGNALS[p.sig++][1],
-    obey = tg.kind === 'vip' || (tg.kind === 'smuggle' && Math.random() < RADAR_OBEY[p.sig - 1]);
+    obey =
+      tg.kind === 'vip' || tg.kind === 'defect' || (tg.kind === 'smuggle' && Math.random() < RADAR_OBEY[p.sig - 1]);
   p.holdAt = Date.now();
   if (obey) {
     p.sigTxt = `${step}: it rocks its wings back and follows us down.`;
@@ -1003,7 +1086,7 @@ function rdResolve(t, act, cls) {
   const k = RADAR_KINDS[t.kind];
   let ok = cls === k.cls && k.acts.includes(act);
   // a stray only counts as dealt with once you have talked it round
-  if (t.kind === 'stray' && act === 'log' && !t.radioed) ok = false;
+  if ((t.kind === 'stray' || t.kind === 'lostf') && act === 'log' && !t.radioed) ok = false;
   // closing the range is right when something you have not cleared is about to cross into it
   if (act === 'close')
     ok = rdHot() && !['veil', 'ghost'].includes(t.kind) && (rdInRange(t) || rdHeadingIn(t)) && !t.radioed;
@@ -1116,7 +1199,7 @@ function rdTrackSvg(t) {
         : '';
   // the echo brightens as the sweep passes its bearing, then fades until the next turn
   const paint = `animation-delay:-${Math.round((Date.now() - (rdBearing(B, t) / 360) * RD_SWEEP + RD_SWEEP * 10) % RD_SWEEP)}ms`;
-  return `${pin}${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text>${rdIffSvg(t)}</g>`;
+  return `${pin}${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${strobe}${pred}<g class="rd-tk ${c}${hid}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}${t.kind === 'swarm' ? [0, 72, 144, 216, 288].map(a => `<circle class="sw" cx="${(t.x + Math.sin((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" cy="${(t.y - Math.cos((a * Math.PI) / 180 + t.x) * 1.9).toFixed(2)}" r="0.45"/>`).join('') : ''}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}${t.sq && t.sq[0] === '7' && t.sq !== '7000' ? ` <tspan class="emg">${t.sq}</tspan>` : ''}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text>${rdIffSvg(t)}</g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
 // what the knobs let through: 0 not shown, 1 faint, 2 clear
@@ -1124,7 +1207,7 @@ function rdVis(t) {
   const f = RD().filt || 0,
     g = RD().gain ?? 1;
   if ((f >= 1 && t.kind === 'clutter') || (!t.low && ((f >= 2 && t.spd < 40) || (f >= 3 && t.spd < 100)))) return 0;
-  if (rdInStorm(t) && g < 2) return 1;
+  if ((rdInStorm(t) || t.kind === 'hangar') && g < 2) return 1;
   return g === 0 && (t.alt == null || t.alt < 3000) ? 1 : 2;
 }
 // an IFF question: rings going out, then the answer tagged on the track
@@ -1491,7 +1574,7 @@ function rdDetail() {
   if (!t)
     return `<div class="rd-detail none"><b>Pick a track</b><p class="muted small">Tap or click a track on the scope or its strip. Check its squawk, height, speed and zone against <b>Plans & notices</b>, radio it if you need to, then identify it and decide.</p></div>`;
   const k = RADAR_KINDS[t.kind];
-  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO CALLSIGN')}</h3>${t.res ? '' : rdCuesBox(t)}<div class="rd-live">${rdLiveHtml()}</div>
+  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO CALLSIGN')}</h3>${k.echo ? `<p class="rd-echo small">Matches <button class="rec-link" data-file="${k.echo}">${k.echo}</button>, a record you have read.</p>` : ''}${t.res ? '' : rdCuesBox(t)}<div class="rd-live">${rdLiveHtml()}</div>
  ${rdTalkHtml(t)}${t.talk && !t.opts && (!t.res || rdCfNow.some(x => x.a === t || x.b === t)) ? rdBuildHtml(t) : ''}
  ${
    t.res
@@ -1500,9 +1583,9 @@ function rdDetail() {
        ? `<p class="rd-res chase">ALERT 1 is on its wing. Give your order under the scope.</p>`
        : t.chase
          ? `<p class="rd-res chase">The alert pair is after it. Tap the scope to point them where it is going.</p>`
-         : t.landing
+         : t.landing && t.clr
            ? `<p class="rd-res chase">Cleared to land. Watch it in: it is done when it touches down.</p>`
-           : `${t.talk ? '' : '<p class="muted small rd-guard">Radio calls on the guard frequency, 121.5 MHz: the emergency channel every pilot listens to. Ask who it is, or tell it where to go.</p>'}<div class="toolbar">${t.opts ? '' : `<button data-rradio="${t.id}">📻 Radio ${t.talk ? 'again' : 'it'}</button>`}${t.alt == null || t.alt < 5000 ? `<button data-rmark="${t.id}">📍 ${t.mark ? 'Move the mark' : 'Mark where it lands'}</button>` : ''}<button data-riff>🔐 IFF challenge</button>${evPinBtn('track', (t.cs || 'No identity') + ' · ' + t.id, `Squawk ${t.sq || 'none'} · ${t.spd} kt · ${rdZone(t)}`, '2031-01-28 ' + zAt(t.born).slice(0, 5), t.ahead ? 'ghost' : '')}</div>
+           : `${t.talk ? '' : '<p class="muted small rd-guard">Radio calls on the guard frequency, 121.5 MHz: the emergency channel every pilot listens to. Ask who it is, or tell it where to go.</p>'}<div class="toolbar">${t.opts ? '' : `<button data-rradio="${t.id}">📻 Radio ${t.talk ? 'again' : 'it'}</button>`}${t.alt == null || t.alt < 5000 ? `<button data-rmark="${t.id}">📍 ${t.mark ? 'Move the mark' : 'Mark where it lands'}</button>` : ''}<button data-riff>🔐 IFF challenge</button>${evPinBtn('track', (t.cs || 'No identity') + ' · ' + t.id, `Squawk ${t.sq || 'none'} · ${t.spd} kt · ${rdZone(t)}`, '2031-01-28 ' + zAt(t.born).slice(0, 5), t.ahead ? 'ghost' : k.echo || '')}</div>
  <label class="rd-cls">Identify <select data-rcls>${RADAR_CLASSES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
  ${rdCallIn?.id === t.id ? rdCallHtml(t) : `<div class="rd-acts">${RADAR_ACTS.map(([a, n, why]) => `<button class="${a === 'log' ? 'action' : a === 'intercept' ? 'danger' : ''}" data-ract="${a}">${n}<small>${esc(why)}</small></button>`).join('')}</div>`}`
  }</div>`;
@@ -1558,7 +1641,7 @@ function rdNotices() {
  <h3>Weather and jamming</h3><ul><li><b>Storm cells</b> blow in off the sea. Tracks inside one fade out, and while a cell sits over VANTA-3 the alert pair cannot take off.</li><li><b>Jamming</b> shows as a bright line along one bearing. The jammer sits at its end, usually a ship. Call the Coast Guard.</li></ul>
  <h3>The alert pair</h3><ul><li>Scramble at a threat heading for the runway, a smuggler, or an escort order. They roll down runway 27 first, so give them a few seconds. Once they are airborne, <b>tap the scope</b> to give them a heading; they turn hard but not instantly. Watch the fuel under the scope: at <b>bingo</b> they have one minute left.</li><li>When they catch it they sit on its wing and wait for your <b>order</b>, a minute at most. <b>Shadow it</b>: follow it, for a friendly you escort. <b>Force it to land</b>: lead it down at VANTA-3, for a pilot breaking the law. <b>Shoot it down</b>: only for something with nobody on board. Firing on an aircraft with people in it is an infraction.</li></ul>
  <h3>Separation</h3><ul><li>Two airliners at the same height, closer than 1,000 ft, must never meet. The scope draws a red <b>CONFLICT</b> line between them with the time until they are closest. Radio one of them and tell it to climb 2,000 ft. If they pass at one height, that is a loss of separation on your watch.</li></ul>
- <h3>Smugglers</h3><ul><li>Coastal police: small planes fly in low off the sea, switch the transponder off over the coast and land on farm strips in the hills. Force one down with the alert pair, or, if it drops off the radar, press <b>📍 Mark where it lands</b>, tap the spot, and call the police with the mark.</li></ul>
+ <h3>Rare nights</h3><ul><li><b>Swarm:</b> five drones as one. Too many for the pair: call Security so the airfield takes cover.</li><li><b>Airliner squawking 7700:</b> bring it into VANTA-3. It lands before anyone else.</li><li><b>Asking for asylum on guard:</b> a foreign pilot. Send the pair and lead it down. Never shoot.</li><li><b>Trainer lost in cloud:</b> radio it a heading home, then clear it to land.</li></ul> <h3>Smugglers</h3><ul><li>Coastal police: small planes fly in low off the sea, switch the transponder off over the coast and land on farm strips in the hills. Force one down with the alert pair, or, if it drops off the radar, press <b>📍 Mark where it lands</b>, tap the spot, and call the police with the mark.</li></ul>
  <h3>Calling it in</h3><ul><li><b>📞 Call it in</b> for what the fighters cannot fix. <b>Security</b> takes spies, hijacks and anything impossible; the <b>Coast Guard</b> takes ships; the <b>police</b> take smugglers. Send proof: the squawk, the radio transcript once it has caught a lie, the IFF reply, the first-seen time, the track, or your mark. Weak proof is sent back once; a second miss is a wrong call.</li><li><b>🔐 IFF challenge</b> asks a transponder for the military friend code. Friendly military answer MODE 4 VALID; airliners and light aircraft answer with an ordinary code; drones and test traffic do not answer.</li></ul>
  <h3>Giving instructions</h3><ul><li>Once you have radioed a track, build a call: tap who it is for, what to do (turn, climb or descend, cleared to land), then the number, and Transmit. Name the wrong callsign and the wrong aircraft does it.</li><li>Faster: pick a track, then <b>drag a line out of it</b> on the scope. Let go and the new heading goes out on the radio.</li></ul>
  <h3>Runway 27</h3><ul><li>Everything landing at VANTA-3 queues under the scope: trainers home from SABLE, REACH 41, a mayday, a smuggler being led in. One at a time: <b>Clear to land</b> the first, and wait while the runway is occupied. <b>Hold</b> sends one round in circles. Arriving without a clearance, or onto a busy runway, is a go-around. A mayday always lands first.</li></ul>

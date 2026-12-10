@@ -135,6 +135,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F77 | 2 | major | Phones: the turning radar sweep and track fades re-laid out the whole scope every frame (about 210 ms a second at 4× CPU slowdown). | The sweep turns in its own svg over the scope (GPU); on phones animations inside the scope step 4 times per cycle. Layout about 22 ms a second. | fixed |
 | F78 | 2 | major | The wallpaper rules (`.wall`: 70 s drift, `position: fixed`, darkening filter on phones) also hit the room outlines in Site Control and the site plan: walls slowly scaled off their labels and cost layout every frame. | Room outlines use their own class `rwall`. | fixed |
 | F79 | 3 | minor | Small ID badges in People cut "TS//SCI" to "TS//S". | Smaller label on the small badge. | fixed |
+| F80 | — | feature | Every watch drew from the same kinds of traffic. | Rare nights: a drone swarm (call Security, too many to shoot), an airliner squawking 7700 (bring it in, it lands first), a defector (scramble, read the photo, lead it down, never shoot), a trainer lost in cloud (radio it home, clear it, log it). | added |
+| F81 | — | feature | Records never showed up in Air Watch. | Story echoes: after IMG-004 a faint no-squawk track out of Hangar 2; after UA-013 a slow, flat return at sea. They say which record they match, the Pin card carries it, and nothing needs them. | added |
+| F82 | 3 | minor | A trainer coming home showed "Cleared to land" and no buttons before you had cleared it, so it could not be logged. | The landing note shows only once cleared; until then the cue says to clear it in the runway box. | fixed |
 
 ## Story answers
 

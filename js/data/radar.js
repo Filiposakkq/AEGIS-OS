@@ -125,6 +125,48 @@ const RADAR_KINDS = {
     acts: ['intercept'],
     order: 'shadow',
     why: 'An escort order came with it: scramble the pair and order them to shadow it all the way in.'
+  },
+  // night events: rare, and each one bends a rule you already know
+  swarm: {
+    name: 'Drone swarm: five drones flying as one',
+    cls: 'drone',
+    acts: ['report'],
+    why: 'Five drones in a tight group: more than two jets can shoot. Call Security so VANTA-3 takes cover, with its track as proof.'
+  },
+  divert: {
+    name: 'Airliner with an engine fire (squawk 7700)',
+    cls: 'emergency',
+    acts: ['assist'],
+    why: 'An airliner squawking 7700: radio it and bring it into VANTA-3, the nearest long runway. It lands before anyone else.'
+  },
+  defect: {
+    name: 'Foreign fighter, one pilot, asking to defect',
+    cls: 'military',
+    acts: ['intercept'],
+    order: 'land',
+    why: 'A foreign jet low off the sea, no transponder, asking for asylum on guard: scramble the pair and lead it down. There is a pilot on board: never shoot.'
+  },
+  lostf: {
+    name: 'VANTA-3 trainer that lost its leader in cloud',
+    cls: 'military',
+    acts: ['log'],
+    radio: true,
+    why: 'One of ours, separated from its formation and low on fuel: radio it a heading home, clear it to land, then log it.'
+  },
+  // story echoes: they only show once you have read the record they match, and nothing needs them
+  hangar: {
+    name: 'A track out of Hangar 2 with no squawk',
+    cls: 'test',
+    acts: ['log'],
+    echo: 'IMG-004',
+    why: 'Out of Hangar 2 with no transponder: IRON VEIL traffic, not yours to chase. Log it.'
+  },
+  shape: {
+    name: 'A slow, flat return nobody can name',
+    cls: 'unknown',
+    acts: ['log', 'report'],
+    echo: 'UA-013',
+    why: 'No squawk, no height, no IFF, barely moving, and in no notice: log it, or call Security with its track.'
   }
 };
 // what the alert pair can be told to do once they are on its wing
@@ -199,6 +241,13 @@ const RADAR_CALL = {
     proof: ['path'],
     after: 'Patrol boat alongside a trawler thirty miles west. A jamming set in the fish hold. Crew detained.'
   },
+  swarm: {
+    to: 'security',
+    proof: ['path'],
+    after:
+      'Shelters manned and the apron lights out. The swarm crossed an empty airfield and fell into the sea with flat batteries. — Quill'
+  },
+  shape: { to: 'security', proof: ['path', 'time'], after: 'Received. — Quill' },
   smuggle: {
     to: 'police',
     proof: ['mark'],
@@ -218,6 +267,9 @@ const RADAR_IFF = {
   spoof:
     'Mode 3 answers with an airliner code, but from 600 ft. The same code is answering from the airway too: one of them is a copy.',
   veil: 'No reply. Range test traffic does not answer.',
+  divert: 'Mode 3 only: an ordinary airliner transponder. No military code.',
+  lostf: 'MODE 4 VALID: a friendly military aircraft.',
+  defect: 'No Mode 4. An old foreign military transponder, switched to standby.',
   ghost: 'No reply. There is nothing at that spot to answer.'
 };
 // the alert pair's photo when they catch it: what to look at. [x, y, what it is, gives it away]
@@ -244,6 +296,14 @@ const RADAR_PHOTO = {
       [59, 40, 'A cargo pod under the belly', 1],
       [94, 20, 'No registration on the tail', 1],
       [14, 30, 'The propeller', 0]
+    ]
+  },
+  defect: {
+    svg: '<g class="ph"><path d="M8 30h70l24-14h6l-6 14 6 14h-6L78 30"/><path d="M40 30L60 10h8L56 30M40 30l20 20h8L56 30"/><circle cx="62" cy="16" r="3" class="blank"/><path d="M58 40h8M58 44h8"/><path d="M14 27q6-4 14-1"/></g>',
+    spots: [
+      [62, 16, 'A foreign roundel on the wing', 1],
+      [62, 42, 'Empty weapon rails', 1],
+      [20, 26, 'The canopy', 0]
     ]
   },
   vip: {
@@ -305,11 +365,18 @@ const RADAR_MIX = {
   smuggle: 4,
   vip: 3,
   arr: 6,
+  swarm: 2,
+  divert: 2,
+  defect: 2,
+  lostf: 2,
+  hangar: 1,
+  shape: 1,
   conflict: 6 // not a kind: two airliners at the same level, head-on along J-19
 };
 // only one of each of these on the scope at a time; the last three never in the simulator
-const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter', 'smuggle', 'vip'];
-const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter', 'smuggle', 'vip', 'conflict', 'arr'];
+const RADAR_NIGHT = ['swarm', 'divert', 'defect', 'lostf', 'hangar', 'shape'];
+const RADAR_ONE = ['mayday', 'nordo', 'hijack', 'jam', 'loiter', 'smuggle', 'vip', ...RADAR_NIGHT];
+const RADAR_LIVE_ONLY = ['hijack', 'jam', 'loiter', 'smuggle', 'vip', 'conflict', 'arr', ...RADAR_NIGHT];
 const RADAR_CIVIL = ['NVA231', 'TRX884', 'MRD417', 'SKL62', 'ALV305', 'NRV119', 'KTA770', 'BRE441'];
 const RADAR_MIL = ['VIPER 21', 'VIPER 22', 'HAWK 05', 'TALON 11', 'SABRE 31'];
 // Guard frequency: what each kind of track says, and what you can say back: [you, reply, effect].
@@ -426,6 +493,59 @@ const RADAR_TALK = {
       ['Say your passenger.', 'Negative. Not on this frequency.', '']
     ]
   }),
+  divert: (c, t) => {
+    const land = [
+      `${c}, VANTA-3 is ${rdNm(t)} miles, heading ${RADAR_SAY(rdBearing(t, RADAR_MAP.base))}. Runway two seven, two thousand eight hundred metres, cleared to land. Fire crews standing by.`,
+      `Heading for VANTA-3, cleared to land, ${c}. Thank you.`,
+      'land'
+    ];
+    return {
+      open: `MAYDAY MAYDAY MAYDAY, ${c}, engine fire, number two shut down, one hundred and sixty on board. Request the nearest long runway.`,
+      opts: [
+        land,
+        [
+          `${c}, continue to Halden International.`,
+          'Halden is forty minutes! The fire is out but we cannot hold it that long. Say again, nearest runway!',
+          'more',
+          [land]
+        ]
+      ]
+    };
+  },
+  defect: () => ({
+    open: 'VANTA-3, VANTA-3… I am alone. I am not armed. I want to land. Please, do not shoot.',
+    opts: [
+      [
+        'Say your callsign and intentions.',
+        'No callsign. I left without one. I ask for asylum. I will follow your fighters down.',
+        ''
+      ],
+      [
+        'Turn back. You are entering restricted airspace.',
+        'I cannot go back. Send your fighters. I will rock my wings and follow them.',
+        ''
+      ]
+    ]
+  }),
+  lostf: (c, t) => {
+    const home = [
+      `${c}, turn heading ${RADAR_SAY(rdBearing(t, RADAR_MAP.base))}, VANTA-3 is ${rdNm(t)} miles. Call me for runway two seven.`,
+      `Heading ${RADAR_SAY(rdBearing(t, RADAR_MAP.base))}, ${c}. Thank you, I have nothing outside but white.`,
+      'home'
+    ];
+    return {
+      open: `${c}, lost my lead in cloud, no visual, fuel low. Request vectors home.`,
+      opts: [
+        home,
+        [
+          `${c}, return to SABLE and find your leader.`,
+          'Negative, I am in cloud with no leader and no fuel to search. Request vectors home!',
+          'more',
+          [home]
+        ]
+      ]
+    };
+  },
   spoof: c => ({
     open: `${c}, flight level three seven zero, on J-19. Good day.`,
     opts: [
@@ -439,7 +559,8 @@ const RADAR_NO_REPLY = '(Guard frequency. No reply.)';
 const RADAR_HEAR = {
   smuggle: '(Guard frequency. No reply. Someone keys the mike once, then nothing.)',
   nordo: '(Only a carrier hiss. Squawk 7600: their radio has failed. They cannot hear you.)',
-  jam: '(Guard frequency. Only a rising whine: someone is transmitting noise.)'
+  jam: '(Guard frequency. Only a rising whine: someone is transmitting noise.)',
+  swarm: '(Guard frequency. No reply. Under the hiss, a faint buzz that rises and falls.)'
 };
 // the alert pair on the radio: what they see when they catch it, and what happens after each order
 const RADAR_TALLY = {
@@ -460,6 +581,12 @@ const RADAR_TALLY = {
     land: 'Rocked the wings. It followed us in to runway 27. Police are waiting.',
     shoot: 'Fox two. It went into the hills. Two people were on board that aircraft.',
     shadow: 'We followed it until it dropped into the valley. Lost it, and the cargo.'
+  },
+  defect: {
+    see: 'A foreign fighter, an old type, weapon rails empty. The pilot is waving and pointing down.',
+    land: 'He followed us in like he had practised it. Runway 27, canopy open, hands up.',
+    shoot: 'Fox two. There was a man in that cockpit asking to land.',
+    shadow: 'Shadowing. He waited for us to lead him in, then ran low on fuel and turned back for the sea.'
   },
   vip: {
     see: 'REACH 41, a grey transport, exactly where the order said. Waving at us.',
