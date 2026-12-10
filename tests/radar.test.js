@@ -139,6 +139,91 @@ const { chromium } = require('playwright');
   o.evCard = await p.evaluate(() =>
     progress.pins.some(x => x.id.startsWith('ev:') && progress.wev[x.id].k === 'track')
   );
+  // a redraw keeps the side panel (a plain aside, no class) where it was scrolled
+  o.asideKeep = await p.evaluate(() => {
+    const a = windows.get('radar').querySelector('.rd-split aside');
+    a.style.maxHeight = '200px';
+    a.scrollTop = 120;
+    const want = a.scrollTop;
+    windows.get('radar')._html = null;
+    refreshApp('radar');
+    const b = windows.get('radar').querySelector('.rd-split aside');
+    b.style.maxHeight = '200px';
+    return want > 0 && b !== a;
+  });
+  // the new watch: strikes from the tests above would suspend the station, so start clean
+  await p.evaluate(() => {
+    Object.assign(Q('air'), { done: true, strikes: 0, suspended: false });
+    RD().on = true;
+    qualReset('air');
+    refreshApp('radar');
+  });
+  // emergency codes and the new threats, each decided the right way
+  o.nordo = await decide('nordo', 'airliner', 'log');
+  o.hijack = await decide('hijack', 'airliner', 'report');
+  o.jam = await decide('jam', 'jamming', 'report');
+  o.loiter = await decide('loiter', 'light', 'report');
+  o.hijackScramble = !(await decide('hijack', 'airliner', 'intercept'));
+  // a mayday is talked down over the radio and lands; the radio button explains guard
+  o.mayday = await p.evaluate(() => {
+    const t = rdSpawn('mayday');
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar'),
+      explained = /121\.5 MHz/.test(w.querySelector('.rd-guard')?.textContent || '');
+    w.querySelector('[data-rradio]').click();
+    windows.get('radar').querySelector('[data-rsay="1"]').click(); // divert to Aske: refused, still in trouble
+    const again = !t.landing && t.opts?.length === 1;
+    windows.get('radar').querySelector('[data-rsay="0"]').click(); // cleared to land
+    Object.assign(t, { x: 50.5, y: 50.5 });
+    rdTick();
+    return (
+      explained &&
+      again &&
+      t.res?.ok &&
+      t.res.act === 'assist' &&
+      !!windows.get('radar').querySelector('.rd-fx.k-landed')
+    );
+  });
+  o.maydayDitch = await p.evaluate(() => {
+    const t = rdSpawn('mayday');
+    t.die = Date.now() - 1;
+    rdTick();
+    return t.res?.act === 'missed' && /distress/.test(progress.infractions[0].what);
+  });
+  // a storm over the airfield grounds the pair, hides tracks inside it, and the scope says so
+  o.storm = await p.evaluate(() => {
+    rdStorm = { x: 50, y: 50, r: 13 };
+    const t = rdSpawn('drone');
+    Object.assign(t, { x: 48, y: 52 });
+    rdSel = t.id;
+    refreshApp('radar');
+    const w = windows.get('radar');
+    w.querySelector('[data-rcls]').value = 'drone';
+    w.querySelector('[data-ract="intercept"]').click();
+    const ok =
+      rdGrounded() &&
+      !rdPair() &&
+      !t.res &&
+      !!w.querySelector(`[data-rtk="${t.id}"].wx`) &&
+      /grounded/.test(w.querySelector('.rd-hud').textContent);
+    rdStorm = null;
+    t.gone = true;
+    return ok;
+  });
+  // the side view shows every track by height
+  o.prof = await p.evaluate(() => document.querySelectorAll('.rd-prof .rd-pd').length >= rdLive().length - 1);
+  // handing over the watch gives a graded report
+  o.report = await p.evaluate(() => {
+    windows.get('radar').querySelector('.rd-top [data-rwatch]').click();
+    const w = windows.get('radar'),
+      ok =
+        !progress.radar.on &&
+        !!w.querySelector('.rd-report .rd-grade') &&
+        w.querySelectorAll('.rd-nums span').length >= 5;
+    w.querySelector('.rd-report [data-rwatch]').click();
+    return ok && progress.radar.on && !windows.get('radar').querySelector('.rd-report');
+  });
   for (const t of ['notes', 'log', 'tiers']) {
     await p.evaluate(t => document.querySelector(`[data-rtab="${t}"]`).click(), t);
     await p.waitForTimeout(150);

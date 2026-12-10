@@ -36,7 +36,7 @@ const QUALS = {
     q: [
       {
         q: 'A light aircraft squawking 7000 is heading for the hot range. What do you do first?',
-        a: ['Scramble the alert pair', 'Call it on guard', 'Nothing, it will turn'],
+        a: ['Scramble the alert pair', 'Radio it on the guard frequency', 'Nothing, it will turn'],
         ok: 1
       },
       {

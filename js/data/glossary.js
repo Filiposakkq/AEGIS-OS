@@ -602,6 +602,19 @@ const glossary = [
     'Coastal Met',
     'A weather station on the coast west of VANTA-3. It launches weather balloons every hour.'
   ],
+  ['mayday', 'TERM', 'Mayday', 'The distress call. Squawk 7700 means the same: the aircraft is in serious trouble.'],
+  [
+    'jammer',
+    'TERM',
+    'Jammer',
+    'A transmitter that fills the radar with noise along one bearing to hide what is behind it.'
+  ],
+  [
+    'hijack code',
+    'TERM',
+    'Hijack code',
+    'Squawk 7500: the crew are telling you, silently, that the aircraft has been seized.'
+  ],
   ['Z', 'TERM', 'Z (Zulu)', 'UTC, the time used on every Directorate system. Your local time is shown in the taskbar.']
 ];
 
