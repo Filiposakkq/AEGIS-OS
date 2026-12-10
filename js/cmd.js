@@ -87,6 +87,7 @@ function cmdInfraction(what, ev) {
 function cmdGrade(t, ok, what) {
   t.res = { ok };
   t.auth = null;
+  if (cmdIssued() && CMD_REP_ACTS.includes(t.act)) cmdRepDue(t);
   logAccess('SITE COMMAND', `${t.id} ${cmdSit(t).title.toUpperCase()}`, {
     src: 'SITE COMMAND',
     ...(ok ? {} : { flag: 'Wrong call' })
@@ -108,10 +109,28 @@ function cmdChoose(t, act) {
     return cmdDraw(true);
   }
   if (cmdAct(act)[3]) {
-    t.auth = act;
+    Object.assign(t, { auth: act, who: null, away: pick(['lead', 'quill']), awayAt: pick(CMD_AWAY) });
     return cmdDraw(true);
   }
   cmdDo(t, act);
+}
+const cmdWhoName = k => (k === 'lead' ? nightLead() : k === 'self' ? 'You' : holder(k));
+// the two-person rule: the second person holds a code card, is at hand, and is not you
+function cmdWho(t, k) {
+  const r = CMD_SECOND.find(x => x[0] === k);
+  if (!r[2] || k === t.away) {
+    logAccess('SITE COMMAND', `${cmdAct(t.auth)[1].toUpperCase()}: COUNTERSIGN REFUSED`, {
+      src: 'NIGHT WATCH',
+      flag: 'Two-person rule'
+    });
+    return cmdGrade(
+      t,
+      false,
+      `${cmdSit(t).title}: ${k === 'self' ? 'you signed both lines yourself. Two people means two people.' : k === t.away ? `${cmdWhoName(k)} was ${t.awayAt}; a countersign is given in person.` : `${cmdWhoName(k)} holds no code card and cannot countersign.`} The countersign comes from a card holder who is here: the night watch supervisor or the security officer.`
+    );
+  }
+  t.who = k;
+  cmdDraw(true);
 }
 function cmdAuthPick(t, g) {
   if (g !== cmdAuth(t.ch)) {
@@ -119,7 +138,7 @@ function cmdAuthPick(t, g) {
     return cmdGrade(
       t,
       false,
-      `${cmdSit(t).title}: wrong authenticator for ${t.ch}. ${nightLead().slice(3)} would not countersign. Read row ${t.ch[0]}, column ${t.ch[1]} of today's card.`
+      `${cmdSit(t).title}: wrong authenticator for ${t.ch}. ${cmdWhoName(t.who || 'lead').replace(/^\w\. /, '')} would not countersign. Read row ${t.ch[0]}, column ${t.ch[1]} of today's card.`
     );
   }
   cmdDo(t, t.auth);
@@ -127,6 +146,7 @@ function cmdAuthPick(t, g) {
 function cmdDo(t, act) {
   const s = cmdSit(t),
     name = cmdAct(act)[1];
+  t.act = act;
   let ok = act === s.right,
     note = ok ? '' : ` Right: ${cmdAct(s.right)[1]}. ${s.why}`;
   if (ok && t.kind === 'slew' && !t.paper) {
@@ -178,6 +198,7 @@ function cmdGo(t) {
 }
 // someone is missing at the muster point: the last call of the evacuation
 function cmdMiss(t, k) {
+  t.act = 'evac';
   const s = cmdSit(t),
     b = cmdBlocked(t),
     m = CMD_MISS_ACTS.find(a => a[0] === k),
@@ -202,6 +223,58 @@ function cmdMiss(t, k) {
     !notes.length,
     `${s.title}: evacuated by ${t.ev.exits.map(e => cmdExit(e)[1]).join(', ')}.${notes.length ? ' ' + notes.join(' ') : ''}`
   );
+}
+// ---------- the incident write-up ----------
+function cmdRepDue(t) {
+  const now = new Date(),
+    tm = d => d.toISOString().slice(11, 16) + 'Z',
+    others = Object.entries(CMD_SIT)
+      .filter(([k, s]) => s.title !== cmdSit(t).title && k !== 'drill')
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2)
+      .map(([, s]) => s.title);
+  const reps = (CM().reps ||= []);
+  reps.unshift({
+    id: t.id,
+    what: cmdSit(t).title,
+    did: cmdAct(t.act)[1],
+    who: t.who ? cmdWhoName(t.who) : CMD_REP_NOBODY,
+    at: tm(now),
+    // the second clock: the archive time service runs 660 s ahead until JANUS is cut off
+    opts: {
+      what: [cmdSit(t).title, ...others].sort(),
+      at: [tm(now), tm(new Date(+now + 660000))]
+    }
+  });
+  if (reps.length > CMD_REP_MAX) {
+    const late = reps.pop();
+    cmdLog(`Incident report ${late.id}: never written.`, false);
+  }
+}
+const cmdRepFields = r => [
+  ['what', 'What happened', r.opts.what],
+  ['did', 'What you did', CMD_REP_ACTS.map(a => cmdAct(a)[1])],
+  ['who', 'Countersigned by', [nightLead(), holder('quill'), holder('timea'), CMD_REP_NOBODY]],
+  ['at', 'Time (site master clock)', r.opts.at]
+];
+// file a write-up: every line is checked against what happened
+function cmdFile(id, vals) {
+  const reps = CM().reps || [],
+    r = reps.find(x => x.id === id);
+  if (!r) return;
+  if (Object.values(vals).some(v => !v)) return toast('FILL IN EVERY LINE OF THE REPORT');
+  const wrong = cmdRepFields(r)
+    .filter(([k]) => vals[k] !== r[k])
+    .map(([k, n]) => `${n.replace(/ \(.*/, '').toLowerCase()}: it was ${r[k]}`);
+  reps.splice(reps.indexOf(r), 1);
+  logAccess('SITE COMMAND', `INCIDENT REPORT ${id} FILED`, { src: 'SITE COMMAND' });
+  cmdLog(
+    `Incident report ${id}: ${wrong.length ? 'wrong on ' + wrong.join('; ') + '.' : 'filed, every line right.'}${wrong.some(w => /^time/.test(w)) ? ' Times come from the site master clock, not the archive time service.' : ''}`,
+    !wrong.length
+  );
+  toast(wrong.length ? `REPORT ${id}: ${wrong.length} WRONG` : `REPORT ${id}: FILED`);
+  save();
+  cmdDraw(true);
 }
 function cmdPaper(t) {
   t.paper = true;
@@ -303,13 +376,16 @@ function cmdTaskHtml(t) {
   const s = cmdSit(t),
     age = Math.round((Date.now() - t.born) / 60000);
   let acts;
-  if (t.auth) {
+  if (t.auth && !t.who) {
+    const here = k => (k === t.away ? t.awayAt : k === 'self' ? 'at this desk' : 'on the watchfloor');
+    acts = `<p><b>Two-person rule.</b> ${esc(cmdAct(t.auth)[1])} needs a second person to countersign. Who signs the second line?</p><div class="st-acts cm-ev">${CMD_SECOND.map(([k, role, card]) => `<button data-cwho="${t.id}:${k}"><b>${esc(k === 'self' ? 'You' : cmdWhoName(k))}</b> · ${esc(role)}<br><small>${esc(here(k))}${k === 'self' ? '' : card ? ' · holds a code card' : ' · no code card'}</small></button>`).join('')}<button data-cback="${t.id}">Back</button></div>`;
+  } else if (t.auth) {
     const right = cmdAuth(t.ch),
       flat = cmdCard()
         .flat()
         .filter(g => g !== right),
       opts = [right, ...flat.sort(() => Math.random() - 0.5).slice(0, 3)].sort();
-    acts = `<p><b>Authenticate ${t.ch}.</b> ${esc(cmdAct(t.auth)[1])} needs a second person. Read the group at row ${t.ch[0]}, column ${t.ch[1]} of today’s code card (Code card tab).</p><div class="st-acts">${opts.map(g => `<button class="mono" data-cauth="${t.id}:${g}">${g}</button>`).join('')}<button data-cback="${t.id}">Back</button></div>`;
+    acts = `<p><b>Authenticate ${t.ch}.</b> ${esc(cmdWhoName(t.who))} countersigns ${esc(cmdAct(t.auth)[1].toLowerCase())} if the letters match. Read the group at row ${t.ch[0]}, column ${t.ch[1]} of today’s code card (Code card tab).</p><div class="st-acts">${opts.map(g => `<button class="mono" data-cauth="${t.id}:${g}">${g}</button>`).join('')}<button data-cback="${t.id}">Back</button></div>`;
   } else if (t.ev) acts = cmdEvacHtml(t);
   else
     acts = `${t.kind === 'threat' ? cmdCallHtml(t) : ''}${t.kind === 'slew' ? `<div class="st-acts"><button data-cpaper="${t.id}" ${t.paper ? 'disabled' : ''}>${t.paper ? 'Clock log printed ✓' : '🖨 Print the clock log'}</button></div>` : ''}<div class="st-acts cm-acts">${CMD_ACTS.map(([k, n, why, auth]) => `<button data-cact="${t.id}:${k}" title="${esc(why)}">${n}${auth ? ' 🔑' : ''}</button>`).join('')}</div>`;
@@ -348,9 +424,20 @@ function cmdEvacHtml(t) {
       : CMD_EVAC[t.kind][1];
   return `<p><b>Evacuation: open the escape doors.</b> ${esc(why)} Send people out by the doors that are safe, then sound the alarm.</p><div class="st-acts cm-ev">${CMD_EXITS.map(([id, n]) => `<button data-cexit="${t.id}:${id}" class="${ev.exits.includes(id) ? 'on' : ''}">${ev.exits.includes(id) ? '✓ ' : ''}${esc(n)}</button>`).join('')}</div><div class="st-acts"><button data-cgo="${t.id}" ${ev.exits.length ? '' : 'disabled'}>🔔 Sound the alarm</button><button data-cback="${t.id}">Back</button></div>`;
 }
+function cmdRepHtml(r) {
+  return `<div class="st-alarm os-task cm-rep" data-rep="${r.id}"><div class="label">INCIDENT REPORT · ${r.id}</div>${cmdRepFields(
+    r
+  )
+    .map(
+      ([k, n, o]) =>
+        `<label class="cm-line">${esc(n)} <select data-k="${k}"><option value="">choose…</option>${o.map(v => `<option ${r.v?.[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`
+    )
+    .join('')}<div class="st-acts"><button data-cfile="${r.id}">File the report</button></div></div>`;
+}
 function cmdLogHtml() {
-  const L = CM().log;
-  return `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${L.length ? L.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`;
+  const L = CM().log,
+    R = CM().reps || [];
+  return `<div class="st-pane">${R.length ? `<h3>Write-ups due</h3><p class="muted small">Every evacuation, lockdown and clock cut gets a write-up. Each line is checked against what happened. Times come from the site master clock: the time shown in the station log.</p>${R.map(cmdRepHtml).join('')}` : ''}<h3>Station log</h3><div class="rd-log">${L.length ? L.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`;
 }
 function cmdApp() {
   const m = cmdMode();
@@ -363,10 +450,10 @@ function cmdApp() {
       ['site', `Site${n ? ' (' + n + ')' : ''}`],
       ['clocks', 'Clocks'],
       ['card', 'Code card'],
-      ['log', 'Log']
+      ['log', `Log${c.reps?.length ? ' (' + c.reps.length + ')' : ''}`]
     ];
   const state = c.evac ? 'EVACUATED' : c.lock ? 'LOCKED DOWN' : 'NORMAL';
-  const side = `<aside class="st-pane"><h3>Situations</h3>${n ? cmdOpen().map(cmdTaskHtml).join('') : '<p class="muted small">Nothing waiting.</p>'}${c.lock || c.evac ? `<div class="st-acts"><button data-cclear>All clear: ${c.evac ? 'back inside' : 'lift the lockdown'}</button></div>` : ''}<h3>Rules</h3><ul class="st-notes"><li>People first. A fire always lifts a lockdown.</li><li>Lockdown and the clock cut need the authenticator (🔑).</li><li>Print the clock log before you cut the clocks.</li></ul></aside>`;
+  const side = `<aside class="st-pane"><h3>Situations</h3>${n ? cmdOpen().map(cmdTaskHtml).join('') : '<p class="muted small">Nothing waiting.</p>'}${c.lock || c.evac ? `<div class="st-acts"><button data-cclear>All clear: ${c.evac ? 'back inside' : 'lift the lockdown'}</button></div>` : ''}<h3>Rules</h3><ul class="st-notes"><li>People first. A fire always lifts a lockdown.</li><li>Lockdown and the clock cut need the authenticator (🔑).</li><li>Print the clock log before you cut the clocks.</li><li>Write up every evacuation, lockdown and clock cut (Log tab).</li></ul></aside>`;
   const body =
     cmdTab === 'log'
       ? cmdLogHtml()
@@ -386,7 +473,7 @@ function cmdDraw(force) {
           (t.res ? 1 : 0) +
           (t.auth || '') +
           (t.paper ? 'p' : '') +
-          JSON.stringify([t.call, t.ev]) +
+          JSON.stringify([t.call, t.ev, t.who, t.away]) +
           (t.ev?.phase === 'go' ? Math.floor((Date.now() - t.ev.at) / 1000) : '')
       )
       .join(),
@@ -398,7 +485,7 @@ function cmdDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear],[data-cq],[data-cexit],[data-cgo],[data-cmiss]'
+    '[data-ctab],[data-cdesk],[data-cact],[data-cauth],[data-cback],[data-cpaper],[data-cclear],[data-cq],[data-cexit],[data-cgo],[data-cmiss],[data-cwho],[data-cfile]'
   );
   if (!b || !b.closest('[data-id="cmd"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset,
@@ -419,7 +506,17 @@ document.addEventListener('click', e => {
     if (t) return cmdAuthPick(t, g);
   } else if (d.cback) {
     const t = task(d.cback);
-    if (t) t.auth = t.ev = null;
+    if (t) t.auth = t.who = t.ev = null;
+  } else if (d.cfile) {
+    const v = {};
+    b.closest('.cm-rep')
+      .querySelectorAll('select')
+      .forEach(s => (v[s.dataset.k] = s.value));
+    return cmdFile(d.cfile, v);
+  } else if (d.cwho) {
+    const [id, k] = d.cwho.split(':'),
+      t = task(id);
+    if (t) return cmdWho(t, k);
   } else if (d.cq || d.cexit || d.cmiss) {
     const [id, k] = (d.cq || d.cexit || d.cmiss).split(':'),
       t = task(id);
@@ -432,6 +529,12 @@ document.addEventListener('click', e => {
     if (t) return cmdPaper(t);
   }
   cmdDraw(true);
+});
+// keep what is chosen on a write-up, so a redraw does not clear it
+document.addEventListener('change', e => {
+  const s = e.target.closest('.cm-rep select'),
+    r = s && (CM().reps || []).find(x => x.id === s.closest('.cm-rep').dataset.rep);
+  if (r) (((r.v ||= {})[s.dataset.k] = s.value), save());
 });
 function cmdStart() {
   if (!cmdOpen().length) cmdSpawn('drill');

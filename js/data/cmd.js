@@ -139,6 +139,25 @@ const CMD_CALL = {
     E: 'On the east stair, by the archive.'
   }
 };
+// ---------- the two-person rule: who countersigns a lockdown or a clock cut ----------
+// [key, role, holds a code card]; 'lead' is whoever runs the night watch (js/world.js nightLead)
+const CMD_SECOND = [
+  ['lead', 'Night watch supervisor', true],
+  ['quill', 'Security officer', true],
+  ['timea', 'Watch officer', false],
+  ['self', 'Sign the second line yourself', false]
+];
+// where the card holder who is not at hand has gone
+const CMD_AWAY = [
+  'out at the north fence with the patrol',
+  'on the secure phone to VANTA-3',
+  'down on Sublevel 4 with the engineers',
+  'at the gatehouse with the fire inspector'
+];
+// ---------- the incident write-up: every evacuation, lockdown and clock cut ----------
+const CMD_REP_ACTS = ['evac', 'lock', 'cut'];
+const CMD_REP_NOBODY = 'Nobody: it needs no countersign';
+const CMD_REP_MAX = 5; // write-ups waiting; older ones drop off as late
 // the code card: five rows (A–E) by five columns (1–5); a new card each day
 const CMD_ROWS = 'ABCDE',
   CMD_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';

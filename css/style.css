@@ -14352,6 +14352,16 @@ body.no-help .term {
   padding-left: 8px;
   margin: 6px 0;
 }
+.cm-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+  font-size: 12px;
+}
+.cm-line select {
+  max-width: 100%;
+}
 .cm-ev button.on {
   border-color: #5fd39a;
   color: #5fd39a;

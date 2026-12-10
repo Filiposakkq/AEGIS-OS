@@ -987,7 +987,8 @@ const guideHow = {
     [
       'Opening it takes the station (or press Take the station after a hand-over). Situations arrive: smoke, a threat call, a copied badge, a test, an alarm that is not ours, the clock jumping.',
       'Pick one action for each. Evacuate for fire or a device; lock down for an intruder inside the site; report what belongs to Security or IRON VEIL; log what is expected.',
-      'Lockdown and the clock cut (🔑) need a second person: read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
+      'Lockdown and the clock cut (🔑) need a second person: a code card holder who is here (the night watch supervisor or the security officer; never yourself). Then read the authenticator at the grid square shown (like C4) off the Code card tab. Evacuation never waits.',
+      'Every evacuation, lockdown and clock cut gets a write-up on the Log tab: what happened, what you did, who countersigned, and the time from the site master clock (as in the station log), not the archive time service.',
       'Evacuating is live: open the escape doors away from the smoke or the device, sound the alarm, then deal with the muster count. Anyone missing goes to the fire service by name; nobody goes back in.',
       'A threat call: keep the caller talking. Ask where, then when, before they hang up; where tells you which door not to use.',
       'A fire always lifts a lockdown. Before you cut the clocks, print the clock log: once they are cut, only paper keeps the second clock.',
