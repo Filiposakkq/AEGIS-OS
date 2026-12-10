@@ -34,7 +34,7 @@ const SITE_ALARMS = {
     'Someone at the loading dock',
     () => 'Motion in the Intake Bay from the loading dock. No badge was read at the dock.',
     'report',
-    3
+    6 // about one in every 15 minutes on a live station, so an intruder chase comes up (Batch G4)
   ],
   // live station only: both incomers down and G1 short of a cylinder bank; shed load on the Power page
   derate: [

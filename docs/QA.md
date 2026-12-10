@@ -180,6 +180,7 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F122 | — | feature | Nothing checked every station tab in every state for layout problems. | tests/sweep.test.js opens the five stations, every tab, on duty, in a drill, in a live incident, evacuated and locked down, on PC and phone. It fails on page errors and sideways scroll and lists overlapping panels and small tap targets. First run: no errors, no sideways scroll, no overlaps. | added |
 | F123 | — | minor | On phone, alert banners sit on top of the Qualified card, hiding its title and insignia. | Found by the G2 playthrough. G3: the Qualified card now sits above the alert feed. | fixed |
 | F124 | — | feature | No repeatable fresh-start playthrough of the station ladder. | tools/playthrough.js: a fresh save through all five station qualifications (simulator, read-in, check ride) with screenshots and the task list at each step. First run on PC and phone: all five reach live, no page errors. | added |
+| F125 | — | polish | With every station on duty, an intruder chase came about every 29 minutes and a storm night about every 30, after the first 15 minutes, so many sessions never met them. | Intruder weight 3 → 6 (about every 15 min on a live Site Control) and storm chance 1 in 60 per 20 s check (about every 20 min). Evacuation (~6 min) and relay jamming (~10 min) left as they are. Phone at 4× CPU slowdown: about 60 fps on all five stations with an incident on the board; the only long task is opening Air Watch. | fixed |
 
 ## Story answers
 
