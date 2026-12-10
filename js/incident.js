@@ -176,3 +176,12 @@ function incStorm() {
   if (n && site) setTimeout(() => incLive() && mainsLoss('Lightning strike on the 11 kV line'), INC_STRIKE_MS);
   return n;
 }
+// relay down, ship blind: jamming on the North Relay cuts KESTREL's data link (js/out.js outSpawn)
+function incRelay(t) {
+  if (incLive() || !incOn('kes', KS)) return null;
+  const k = kesRov() === 'down' ? 'blind' : kesRov() === 'deck' ? 'blindDeck' : null;
+  return incStart('relay', [
+    { app: 'out', name: 'North Relay', ask: INC_KINDS.relay.ask.out, task: t },
+    k && { app: 'kes', name: 'KESTREL', ask: INC_KINDS.relay.ask[k], task: kesSpawn(k) }
+  ]);
+}

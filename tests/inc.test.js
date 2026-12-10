@@ -161,6 +161,24 @@ const { chromium } = require('playwright');
     }),
     'an intruder links Site Control and Site Command; the lockdown shuts every door; caught in the corridor'
   );
+  // relay down, ship blind: jamming on the North Relay cuts KESTREL's data link; recover SKATE-4
+  ok(
+    await p.evaluate(() => {
+      incNow = null;
+      outJam = null;
+      KS().on = true;
+      KS().rov = 'down';
+      const t = outSpawn('jam'),
+        n = incNow,
+        k = n?.legs[1]?.task;
+      const linked = n?.kind === 'relay' && n.legs.map(l => l.app).join() === 'out,kes' && k?.kind === 'blind';
+      kesDo(k, 'recover');
+      t.res = { ok: true };
+      incTick();
+      return linked && KS().rov === 'deck' && !!incNow.over && progress.incs[0].legs.every(l => l.res);
+    }),
+    'jamming on the relay blinds KESTREL: recovering SKATE-4 settles its leg'
+  );
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();

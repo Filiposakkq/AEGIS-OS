@@ -118,7 +118,7 @@ function kesPickKind() {
   const open = kesOpen().map(t => t.kind),
     rov = kesRov();
   const mix = Object.entries(KES_SIT).filter(
-    ([k, s]) => !open.includes(k) && stage() >= (s.stage || 0) && (!s.rov || s.rov === rov)
+    ([k, s]) => s.w && !open.includes(k) && stage() >= (s.stage || 0) && (!s.rov || s.rov === rov)
   );
   if (!mix.length) return null;
   let n = Math.random() * mix.reduce((s, [, v]) => s + v.w, 0);
