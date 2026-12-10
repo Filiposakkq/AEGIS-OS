@@ -300,9 +300,39 @@ function spyRipple() {
 spyRipple();
 // the endings wait for the final act (js/acts.js), which needs your choice
 every(() => {
-  if (progress.act?.done?.final && progress.spy && !progress.got.includes('spy-board-' + progress.spy))
-    storyEvent('spy:end:' + progress.spy);
+  if (!progress.act?.done?.final) return;
+  if (!progress.endAt) ((progress.endAt = Date.now()), save());
+  if (progress.spy && !progress.got.includes('spy-board-' + progress.spy)) storyEvent('spy:end:' + progress.spy);
+  if (!progress.refs && Date.now() - progress.endAt > 180000) endFarewells();
 }, 5000);
+// three minutes after the switch-off: each mentor you qualified under writes once. Trust sets the reference:
+// 3 or more signs it and leaves a keepsake (js/data/ladder.js), -2 or less refuses
+const refOf = t => (t >= 3 ? 'warm' : t <= -2 ? 'refused' : 'signed');
+function endFarewells() {
+  const ks = DUTY_DESKS.filter(k => Q(k).done || Q(k).suspended),
+    who = [...new Set(ks.map(k => QUALS[k].mentor))];
+  progress.refs = {};
+  for (const m of who) {
+    const r = (progress.refs[m] = refOf(trustOf(m))),
+      q = QUALS[ks.find(k => QUALS[k].mentor === m)];
+    (progress.reviews ||= []).unshift({
+      key: 'bye-' + m,
+      desk: q.desk,
+      subject: FAREWELL_HEAD[r][0],
+      time: zNow().slice(0, 5) + ' Z',
+      body: [FAREWELL[m][r], '', FAREWELL_HEAD[r][1], '', '— ' + q.mentorName].join('\n')
+    });
+  }
+  progress.reviews && (progress.reviews.length = Math.min(progress.reviews.length, 12));
+  save();
+  renderMessages();
+  refreshApp('comms');
+  if (who.length)
+    pushAlert(
+      'NEW MESSAGE / [FAREWELL]',
+      `Your mentors wrote after the switch-off: ${who.length} reference${who.length > 1 ? 's' : ''}.`
+    );
+}
 // Petrov on the phone after your choice (a detained Petrov has no extension: js/ops.js)
 const petrovCall = callBack.petrov;
 callBack.petrov = s =>

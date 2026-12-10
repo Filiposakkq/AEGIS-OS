@@ -405,3 +405,48 @@ const storyMessages = [
     ]
   }
 ];
+
+// ---------- after the switch-off: each mentor you qualified under writes once (js/world.js endFarewells) ----------
+// warm: trust 3 or more, reference signed and a keepsake on your desk. refused: trust -2 or less, no reference.
+const FAREWELL = {
+  kade: {
+    warm: 'Room 4-11 is dark and my scopes are still up, so somebody did their job. You did. The patch off my jacket is on your desk. It has flown more hours than you have, so look after it. If you ever want a posting at VANTA-3, you only have to ask.',
+    signed:
+      'The switch-off is done and VANTA-3 kept its watch. You did what was asked of you, no more and no less. My reference says you are competent. From me, that is not a small word.',
+    refused:
+      'The switch-off is done. I have flown with you long enough to know I cannot put my name on your reference. Too many calls made late, too many I had to cover. Prove me wrong somewhere else.'
+  },
+  varga: {
+    warm: 'The mains held through the switch-off, and Hall C was locked when it mattered. My slide rule is on your desk. I sized this site’s power with it, and you kept that power on. That seems fair. My reference says you can be trusted with a building.',
+    signed:
+      'The plant ran clean through the switch-off. You followed the procedures, which is all I ask of anyone. Reference signed.',
+    refused:
+      'The site came through the switch-off, but I spent the night checking your work. I will not sign a reference that says I did not have to. Learn the plant before the next one.'
+  },
+  petrov: {
+    warm: 'Night watch, Petrov. You ran Site Command as if you had done it for years. My night roster is on your desk: every name that ever stood this watch. Yours is at the bottom now. Reference signed.',
+    signed:
+      'Your command shifts were steady. I have signed your reference. Night shifts are long, and you stayed awake for yours.',
+    refused:
+      'I will not sign your reference. A watch officer who loses the room loses people, and you lost the room more than once. I am sorry. It is not personal.'
+  },
+  quill: {
+    warm: 'I do not write letters. This is an exception. You ran Site Command without a single breach of the rules I have to enforce. My old lanyard is on your desk. It opens nothing now, which is the point. Reference signed.',
+    signed:
+      'Your command record is clean enough. Reference signed. Security has no further interest in you, which is the best thing I can say about anyone.',
+    refused:
+      'I will not sign. Your command record has infractions I had to write up myself. Security will keep your file open a while longer.'
+  },
+  sato: {
+    warm: 'SKATE-4 and I have one thing to say: thank you. My spare dive watch is on your desk, still on SKATE-4 time. Whatever is in module C, you were at the console when we found it. Reference signed, with a note to the KESTREL programme.',
+    signed:
+      'The survey is closed. You ran the dives by the book, and the book is what keeps an ROV off the seabed. Reference signed.',
+    refused:
+      'I cannot sign your reference. A survey depends on the pilot trusting the console, and my pilots stopped trusting yours. I hope the next station suits you better.'
+  }
+};
+const FAREWELL_HEAD = {
+  warm: ['A last word, and something for your desk', 'Reference: signed, with a personal note.'],
+  signed: ['Your reference', 'Reference: signed.'],
+  refused: ['No reference', 'Reference: not signed. Your final report will show it as missing.']
+};

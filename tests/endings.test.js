@@ -1,0 +1,61 @@
+// Endings that remember (Batch I): mentor farewells and references after the switch-off.
+const { chromium } = require('playwright');
+(async () => {
+  const [, , url, w, h, out = __dirname + '/out'] = process.argv;
+  const b = await chromium.launch();
+  const mob = +w < 700;
+  const p = await b.newPage({ viewport: { width: +w, height: +h }, isMobile: mob, hasTouch: mob });
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto(url);
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => (document.querySelector('#lockscreen').style.display = 'none'));
+  const ok = (c, m) => {
+    console.log((c ? 'PASS ' : 'FAIL ') + m);
+    if (!c) process.exitCode = 1;
+  };
+  // the whole story done: every station qualified, the confront choice, mentors at different trust
+  await p.evaluate(() => {
+    progress.rank = 4;
+    progress.open = sealed.map(s => s.id);
+    progress.spy = 'confront';
+    DUTY_DESKS.forEach(k => (Q(k).done = true));
+    progress.trust = { kade: 4, varga: 0, petrov: -3, sato: 3 };
+    ACTS.forEach(a => (ACT().done[a.id] = true));
+    ACT().dive = 'held';
+    progress.endAt = Date.now() - 200000; // the switch-off was over three minutes ago
+  });
+  await p.waitForTimeout(6000);
+  ok(
+    await p.evaluate(() => {
+      const r = progress.refs || {},
+        mail = m => progress.reviews.find(x => x.key === 'bye-' + m),
+        box = inbox().map(x => x.key);
+      return (
+        r.kade === 'warm' &&
+        r.varga === 'signed' &&
+        r.petrov === 'refused' &&
+        r.sato === 'warm' &&
+        Object.keys(r).length === 4 &&
+        /patch off my jacket/.test(mail('kade').body) &&
+        /Reference: not signed/.test(mail('petrov').body) &&
+        mail('petrov').desk === QUALS.cmd.desk &&
+        ['kade', 'varga', 'petrov', 'sato'].every(m => box.includes('bye-' + m))
+      );
+    }),
+    'I1: each mentor writes once after the switch-off; trust decides warm, signed or refused'
+  );
+  ok(
+    await p.evaluate(() => {
+      medalTick();
+      const m = progress.medals;
+      return m.includes('patch') && m.includes('watch') && !m.includes('roster') && !m.includes('rule');
+    }),
+    'I1: a warm farewell leaves that mentor’s keepsake on the desk'
+  );
+  ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+})();

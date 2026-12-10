@@ -447,9 +447,9 @@ const MEDALS = [
     shape: 'item',
     c: ['#2b4a7a', '#e8b04a'],
     art: ['M20 5l14 8v14l-14 8-14-8V13z', 'M20 12l8 5v6l-8 5-8-5v-6z'],
-    how: 'Earn O. Kade’s trust (a mentor gift).',
+    how: 'Earn O. Kade’s trust (a mentor gift, or a warm farewell).',
     note: 'Off Kade’s own jacket. “Do not make me regret it.”',
-    got: () => trustOf('kade') >= 4
+    got: () => trustOf('kade') >= 4 || progress.refs?.kade === 'warm'
   },
   {
     id: 'rule',
@@ -457,9 +457,9 @@ const MEDALS = [
     shape: 'item',
     c: ['#d8cfb8', '#3a3633'],
     art: ['M3 15h34v10H3z', 'M3 19h34v2H3z'],
-    how: 'Earn Dr. Varga’s trust (a mentor gift).',
+    how: 'Earn Dr. Varga’s trust (a mentor gift, or a warm farewell).',
     note: 'Varga sized the K-17 mains with it in 2009.',
-    got: () => trustOf('varga') >= 4
+    got: () => trustOf('varga') >= 4 || progress.refs?.varga === 'warm'
   },
   {
     id: 'watch',
@@ -467,9 +467,29 @@ const MEDALS = [
     shape: 'item',
     c: ['#1f2a2a', '#4ad0c0'],
     art: ['M15 2h10v36H15z', 'M20 9a11 11 0 1 1-.1 0z'],
-    how: 'Earn E. Sato’s trust (a mentor gift).',
+    how: 'Earn E. Sato’s trust (a mentor gift, or a warm farewell).',
     note: 'Rated to 3,000 m. Sato’s spare. Still on SKATE-4 time.',
-    got: () => trustOf('sato') >= 4
+    got: () => trustOf('sato') >= 4 || progress.refs?.sato === 'warm'
+  },
+  {
+    id: 'roster',
+    name: 'Petrov’s Night Roster',
+    shape: 'item',
+    c: ['#e8e2d4', '#2b2a28'],
+    art: ['M8 4h24v32H8z', 'M12 10h16v2H12zM12 16h16v2H12zM12 22h16v2H12zM12 28h10v2H12z'],
+    how: 'A warm farewell from your Site Command mentor.',
+    note: 'Every name that ever stood the K-17 night watch. Yours is at the bottom.',
+    got: () => progress.refs?.petrov === 'warm'
+  },
+  {
+    id: 'lanyard',
+    name: 'Quill’s Old Lanyard',
+    shape: 'item',
+    c: ['#8a2b2b', '#c8c6c3'],
+    art: ['M12 2l8 18 8-18', 'M14 20h12v16H14z'],
+    how: 'A warm farewell from your Site Command mentor.',
+    note: 'A Security Office lanyard. It opens nothing now, which is the point.',
+    got: () => progress.refs?.quill === 'warm'
   },
   {
     id: 'thermos',
