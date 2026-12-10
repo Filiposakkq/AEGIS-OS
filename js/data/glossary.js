@@ -577,6 +577,31 @@ const glossary = [
   ['ping', 'TERM', 'Ping', 'A tiny network message that asks a computer: are you there?'],
   ['pings', 'TERM', 'Pings', 'Tiny network messages that ask a computer: are you there?'],
   ['Silent Room', 'TERM', 'Silent Room', 'Night-shift name for room 4-11.'],
+  [
+    'flight plan',
+    'TERM',
+    'Flight plan',
+    'A note filed before a flight: who, from where, to where and when. No plan means nobody expected it.'
+  ],
+  [
+    'Notices to airmen',
+    'TERM',
+    'Notices to airmen',
+    'Warnings for pilots: closed areas, hazards, tests and balloon launches.'
+  ],
+  [
+    'anomalous propagation',
+    'TERM',
+    'Anomalous propagation',
+    'Radar waves bent by warm air over the sea. They make false echoes that jump about and vanish.'
+  ],
+  ['HOT', 'TERM', 'Hot (range)', 'A test is running in the range right now. Cold means no test.'],
+  [
+    'Coastal Met',
+    'PLACE',
+    'Coastal Met',
+    'A weather station on the coast west of VANTA-3. It launches weather balloons every hour.'
+  ],
   ['Z', 'TERM', 'Z (Zulu)', 'UTC, the time used on every Directorate system. Your local time is shown in the taskbar.']
 ];
 

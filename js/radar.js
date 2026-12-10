@@ -13,6 +13,7 @@ let rdTracks = [],
   rdNext = 0,
   rdT = Date.now(),
   rdDrag = null, // a flight strip being dragged
+  rdKeyOpen = !progress.radar.keyShut, // the map key stays open until you close it
   rdWx = [
     { x: 8, y: 30, r: 9 },
     { x: 70, y: 12, r: 6 }
@@ -42,14 +43,64 @@ const rdZone = t =>
       : rdNm(t) < 6
         ? 'VANTA-3 airfield'
         : 'Open airspace';
-// will this track cross into the range soon, on its present heading?
+// will this track cross into the range soon, on its present heading? Returns how many scope units away (0 = no)
 function rdHeadingIn(t) {
   for (let s = 1; s <= 30; s++) {
     const h = (t.hdg * Math.PI) / 180,
       p = { x: t.x + Math.sin(h) * s, y: t.y - Math.cos(h) * s };
-    if (rdInRange(p)) return true;
+    if (rdInRange(p)) return s;
   }
-  return false;
+  return 0;
+}
+// minutes on the wall clock to cover n scope units at the track's speed
+const rdMin = (t, n) => Math.max(1, Math.round((((n * RADAR_NM) / Math.max(t.spd, 1)) * 60) / RADAR_TIMEX));
+// low and pointed at the airfield: what the VANTA-3 notice says to intercept
+const rdClosing = t =>
+  !t.res &&
+  t.alt != null &&
+  t.alt < 3000 &&
+  rdNm(t) < 40 &&
+  Math.abs(((rdBearing(t, RADAR_MAP.base) - t.hdg + 540) % 360) - 180) < 30;
+const rdEntering = t => !t.res && rdHot() && !rdInRange(t) && rdHeadingIn(t);
+const rdOnAirway = t => {
+  const [[ax, ay], [bx, by]] = RADAR_MAP.airway;
+  return Math.abs((by - ay) * t.x - (bx - ax) * t.y + bx * ay - by * ax) / Math.hypot(by - ay, bx - ax) < 3;
+};
+const rdLeft = () => {
+  const s = Math.max(0, Math.round((rdFlip() - Date.now()) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+// what the radar tells you about a track, in plain words; facts only, never the answer
+function rdCues(t) {
+  const c = [];
+  const sq = t.sq || '';
+  c.push(t.plan ? `Flight plan on file as ${t.cs}: it was expected.` : 'No flight plan: nobody told us it was coming.');
+  c.push(
+    !sq
+      ? 'No transponder. Balloons, rain or sea echoes, drones and the range test traffic have none.'
+      : sq === '7000'
+        ? 'Squawk 7000: a small private plane flying by sight.'
+        : sq[0] === '4'
+          ? `Squawk ${sq}: a military code.`
+          : `Squawk ${sq}: an airliner code.`
+  );
+  if (rdInRange(t))
+    c.push(
+      rdHot()
+        ? 'Inside R-4808 while it is HOT: a secret test is running, and what flies in there is cleared by the range.'
+        : 'Inside R-4808, but it is cold: no test now.'
+    );
+  else if (rdInMoa(t)) c.push('Inside SABLE, where the VANTA-3 trainers practise.');
+  else if (rdOnAirway(t)) c.push('On the J-19 airway, where airliners fly.');
+  if (t.alt == null) c.push('No height: nothing on board reports one.');
+  else if (t.alt < 3000) c.push(`Low: ${t.alt} ft. Nothing may fly over VANTA-3 below 3,000 ft.`);
+  if (t.spd > 700) c.push(`${t.spd} knots: faster than any airliner.`);
+  else if (t.spd > 0 && t.spd < 40) c.push(`${t.spd} knots: barely moving, drifting with the wind.`);
+  if (rdClosing(t)) c.push(`Heading for VANTA-3: about ${rdMin(t, rdDist(t, RADAR_MAP.base))} min out.`);
+  const n = rdEntering(t);
+  if (n) c.push(`On this heading it flies into the HOT range in about ${rdMin(t, n)} min.`);
+  if (t.ahead) c.push('Its first-seen time is later than the radar clock. That should not be possible.');
+  return c;
 }
 
 // ---------- tracks ----------
@@ -371,7 +422,8 @@ function rdTrackSvg(t) {
   if (t.kind === 'pair')
     return `<g class="rd-tk pair">${trail}<path d="M${t.x} ${t.y - 1.8}l1.4 3h-2.8z" transform="rotate(${t.hdg} ${t.x} ${t.y})"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${t.aim ? `<line class="aim" x1="${t.x}" y1="${t.y}" x2="${t.aim.x}" y2="${t.aim.y}"/><circle class="aim" cx="${t.aim.x}" cy="${t.aim.y}" r="1.2"/>` : ''}<text x="${t.x + 2}" y="${t.y + 3.5}">${t.cs}</text></g>`;
   const c = t.res ? (t.res.ok ? 'ok' : 'bad') : t.chase ? 'chase' : t.ahead ? 'ghost' : 'new',
-    sh = RD_CLS_SHAPE[t.res?.cls] || 'ci';
+    sh = RD_CLS_SHAPE[t.res?.cls] || 'ci',
+    warn = !t.chase && (rdClosing(t) || rdEntering(t));
   const g =
     sh === 'sq'
       ? `<rect x="${t.x - 1.1}" y="${t.y - 1.1}" width="2.2" height="2.2"/>`
@@ -380,10 +432,16 @@ function rdTrackSvg(t) {
         : `<circle cx="${t.x}" cy="${t.y}" r="1.1"/>`;
   const B = RADAR_MAP.base,
     sel = rdSel === t.id,
-    db2 = (t.alt ? String(Math.round(t.alt / 100)).padStart(3, '0') : '---') + ' ' + Math.round(t.spd / 10);
+    db2 = (t.alt ? String(Math.round(t.alt / 100)).padStart(3, '0') : '---') + ' ' + Math.round(t.spd / 10),
+    // where it will be in 90 seconds on the scope
+    ahead = (t.spd / 3600 / RADAR_NM) * RADAR_TIMEX * 90,
+    pred =
+      sel && !t.res && t.spd > 0
+        ? `<line class="rd-pred${warn ? ' warn' : ''}" x1="${t.x}" y1="${t.y}" x2="${(t.x + Math.sin(h) * ahead).toFixed(2)}" y2="${(t.y - Math.cos(h) * ahead).toFixed(2)}"/>`
+        : '';
   // the echo brightens as the sweep passes its bearing, then fades until the next turn
   const paint = `animation-delay:-${Math.round((Date.now() - (rdBearing(B, t) / 360) * RD_SWEEP + RD_SWEEP * 10) % RD_SWEEP)}ms`;
-  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}<g class="rd-tk ${c}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
+  return `${sel ? `<g class="rd-brg"><line x1="${B.x}" y1="${B.y}" x2="${t.x}" y2="${t.y}"/><text x="${(B.x + t.x) / 2 + 1}" y="${(B.y + t.y) / 2}">${String(Math.round(rdBearing(B, t))).padStart(3, '0')}° ${rdNm(t)} NM</text></g>` : ''}${pred}<g class="rd-tk ${c}${sel ? ' sel' : ''}" data-rtk="${t.id}" style="${paint}">${warn ? `<circle class="thr" cx="${t.x}" cy="${t.y}" r="2.6"/>` : ''}${trail}<circle class="hit" cx="${t.x}" cy="${t.y}" r="3.5"/><line x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${y2}"/>${g}<line class="ld" x1="${t.x + 0.9}" y1="${t.y - 0.9}" x2="${t.x + 2.3}" y2="${t.y - 2.3}"/><text x="${t.x + 2.5}" y="${t.y - 3}">${esc(t.cs || t.id)}</text><text class="db2" x="${t.x + 2.5}" y="${t.y - 0.6}">${db2}</text></g>`;
 }
 const rdAll = () => rdTracks.filter(t => !t.gone);
 const RD_SWEEP = 4000; // one turn of the antenna, ms
@@ -412,12 +470,69 @@ function rdScope() {
  ${[15, 30, 45].map((r, i) => `<text class="rng" x="${(50 + r * 0.72).toFixed(1)}" y="${(50 + r * 0.72).toFixed(1)}">${(i + 1) * 20}${i === 2 ? ' NM' : ''}</text>`).join('')}${ticks}
  <path class="coast" d="${M.coast}"/><text class="lbl sea" x="3" y="6">SEA</text>
  <line class="airway" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><text class="lbl" x="${ax + 4}" y="${ay - 1.5}">J-19</text>
- <rect class="moa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}"/><text class="lbl" x="${m.x + 1}" y="${m.y + 3}">${m.name}</text>
- <circle class="range${rdHot() ? ' hot' : ''}" cx="${r.x}" cy="${r.y}" r="${r.r}"/><text class="lbl" x="${r.x - 5}" y="${r.y + r.r - 2}">${r.name} ${rdHot() ? 'HOT' : 'COLD'}</text>
+ <rect class="moa" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}"/><text class="lbl" x="${m.x + 1}" y="${m.y + 3}">${m.name}</text><text class="lbl sub" x="${m.x + 1}" y="${m.y + 5.4}">TRAINING AREA</text>
+ <circle class="range${rdHot() ? ' hot' : ''}" cx="${r.x}" cy="${r.y}" r="${r.r}"/><text class="lbl rng-st" x="${r.x - 6}" y="${r.y + r.r - 4.4}">${rdRangeTxt()}</text><text class="lbl sub" x="${r.x - 6}" y="${r.y + r.r - 2}">TEST RANGE</text>
  <circle class="met" cx="${M.met.x}" cy="${M.met.y}" r="0.8"/><text class="lbl" x="${M.met.x + 1.5}" y="${M.met.y + 1}">MET</text>
  <path class="base" d="M48 51.5l4-3"/><circle class="base-r" cx="50" cy="50" r="2.4"/><text class="lbl base" x="52.5" y="53">VANTA-3</text>
  <g class="rd-sweep" style="animation-delay:-${Date.now() % RD_SWEEP}ms"><path class="glow" d="M50 50 L50 1.5 A48.5 48.5 0 0 0 33.4 4.5 Z"/><line x1="50" y1="50" x2="50" y2="1.5"/></g>
  <g class="rd-tracks">${rdAll().map(rdTrackSvg).join('')}</g></svg>${zpCtl('scope')}</div>`;
+}
+const rdRangeTxt = () => `${RADAR_MAP.range.name} ${rdHot() ? 'HOT ' : 'COLD '}${rdLeft()}`;
+// the status line over the scope: the range, the alert pair, what needs you
+function rdHud() {
+  const p = rdPair(),
+    warn = rdLive().filter(t => !t.chase && (rdClosing(t) || rdEntering(t))).length,
+    open = rdLive().filter(t => !t.res).length;
+  return `<span class="${rdHot() ? 'hot' : ''}">R-4808 ${rdHot() ? 'HOT' : 'COLD'} · ${rdHot() ? 'cold' : 'hot'} in ${rdLeft()}</span><span>${open} to identify</span><span class="${p ? 'up' : ''}">Alert pair: ${p ? 'AIRBORNE' : stormOn() ? 'grounded (storm)' : 'ready'}</span>${warn ? `<span class="warn">⚠ ${warn} need a look</span>` : ''}`;
+}
+// the map key: what each line, box and colour on the scope means
+function rdKey() {
+  const sw = (cls, svg) => `<svg class="rd-sw ${cls}" viewBox="0 0 10 10" aria-hidden="true">${svg}</svg>`;
+  const k = [
+    [
+      sw('base', '<circle cx="5" cy="5" r="2"/>'),
+      'VANTA-3',
+      'The airfield you guard. Nothing unknown may reach it low.'
+    ],
+    [
+      sw('airway', '<line x1="0" y1="7" x2="10" y2="3"/>'),
+      'J-19',
+      'The airway: a fixed route along the coast. Airliners on it are high, fast and expected.'
+    ],
+    [
+      sw('moa', '<rect x="1" y="1" width="8" height="8"/>'),
+      'SABLE',
+      'Military training area. The VANTA-3 trainers circle in here.'
+    ],
+    [
+      sw('range' + (rdHot() ? ' hot' : ''), '<circle cx="5" cy="5" r="4"/>'),
+      `R-4808 · now ${rdHot() ? 'HOT' : 'cold'}`,
+      'Weapons test range. HOT (red) means a secret test is running: whatever flies inside is cleared, so leave it. Cold means empty. Close the range only when something uncleared is about to fly in.'
+    ],
+    [
+      sw('met', '<circle cx="5" cy="5" r="1.5"/>'),
+      'MET',
+      'Coastal Met. Launches weather balloons: slow, climbing, drifting east.'
+    ],
+    [sw('wx', '<circle cx="5" cy="5" r="4"/>'), 'Green haze', 'Rain cells drifting in off the sea.'],
+    [sw('ring', '<circle cx="5" cy="5" r="4"/>'), 'Rings', '20, 40 and 60 NM from VANTA-3. One NM is 1.85 km.'],
+    [
+      sw('tk', '<circle cx="5" cy="5" r="1.6"/><line x1="5" y1="5" x2="9" y2="1"/>'),
+      'Track',
+      'Something the radar sees. The line points where it is going. Its label: callsign, then height in hundreds of feet and speed in tens of knots (370 46 = 37,000 ft, 460 knots).'
+    ],
+    [
+      sw('thr', '<circle cx="5" cy="5" r="3.5"/>'),
+      'Pulsing ring',
+      'Low and heading for VANTA-3, or about to fly into the HOT range. Look at it now.'
+    ],
+    [
+      `<span class="rd-dots"><i class="new"></i><i class="ok"></i><i class="bad"></i><i class="chase"></i><i class="ghost"></i></span>`,
+      'Colours',
+      'Yellow: not dealt with. Green: right call. Red: wrong call or missed. Orange: the alert pair is chasing it. Violet: its time is wrong.'
+    ]
+  ];
+  return `<details class="rd-key"${rdKeyOpen ? ' open' : ''}><summary>Map key: what is what</summary><ul>${k.map(([s, n, d]) => `<li>${s}<b>${n}</b> ${d}</li>`).join('')}</ul></details>`;
 }
 const rdWxSvg = () =>
   rdWx.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y}" r="${c.r}" fill="url(#rd-wxg)"/>`).join('');
@@ -445,12 +560,16 @@ function rdTalkHtml(t) {
   if (!t.talk) return '';
   return `<div class="rd-talk">${t.talk.map(([w, s]) => `<p class="${w}">${w === 'you' ? '<b>You:</b> ' : w === 'them' ? `<b>${esc(t.cs || t.id)}:</b> ` : ''}${esc(s)}</p>`).join('')}${t.opts ? `<div class="rd-say-opts">${t.opts.map((o, i) => `<button data-rsay="${i}">${esc(o[0])}</button>`).join('')}</div>` : ''}</div>`;
 }
+const rdCuesHtml = t =>
+  rdCues(t)
+    .map(x => `<li>${esc(x)}</li>`)
+    .join('');
 function rdDetail() {
   const t = rdTracks.find(x => x.id === rdSel && !x.gone);
   if (!t)
     return `<div class="rd-detail none"><b>Pick a track</b><p class="muted small">Tap or click a track on the scope or its strip. Check its squawk, height, speed and zone against <b>Plans & notices</b>, talk to it on guard if you need to, then identify it and decide.</p></div>`;
   const k = RADAR_KINDS[t.kind];
-  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO IDENTITY')}</h3><div class="rd-live">${rdLiveHtml()}</div>
+  return `<div class="rd-detail"><div class="label">TRACK ${t.id}${t.res ? ' · DEALT WITH' : t.chase ? ' · ALERT PAIR CHASING' : ''}</div><h3>${esc(t.cs || 'NO CALLSIGN')}</h3>${t.res ? '' : `<div class="rd-cues"><div class="label">WHAT THE RADAR TELLS YOU</div><ul>${rdCuesHtml(t)}</ul></div>`}<div class="rd-live">${rdLiveHtml()}</div>
  ${rdTalkHtml(t)}
  ${
    t.res
@@ -459,19 +578,20 @@ function rdDetail() {
        ? `<p class="rd-res chase">The alert pair is after it. Tap the scope to point them where it is going.</p>`
        : `<div class="toolbar">${t.talk ? '' : `<button data-rradio="${t.id}">📻 Call on guard</button>`}${evPinBtn('track', (t.cs || 'No identity') + ' · ' + t.id, `Squawk ${t.sq || 'none'} · ${t.spd} kt · ${rdZone(t)}`, '2031-01-28 ' + zAt(t.born).slice(0, 5), t.ahead ? 'ghost' : '')}</div>
  <label class="rd-cls">Identify <select data-rcls>${RADAR_CLASSES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
- <div class="rd-acts">${RADAR_ACTS.map(([a, n, why]) => `<button class="${a === 'log' ? 'action' : a === 'intercept' ? 'danger' : ''}" data-ract="${a}" title="${esc(why)}">${n}</button>`).join('')}</div>`
+ <div class="rd-acts">${RADAR_ACTS.map(([a, n, why]) => `<button class="${a === 'log' ? 'action' : a === 'intercept' ? 'danger' : ''}" data-ract="${a}">${n}<small>${esc(why)}</small></button>`).join('')}</div>`
  }</div>`;
 }
 // the strip board: Pending (new), Watching (you moved it there), Done (dealt with, still on the scope)
 function rdStrip(t) {
   const st = t.res ? (t.res.ok ? ' ok' : ' bad') : t.chase ? ' chase' : '';
-  return `<div class="rd-strip${rdSel === t.id ? ' on' : ''}${st}" data-rtk="${t.id}" data-strip="${t.id}"><b>${esc(t.cs || 'no identity')}</b><span>${t.sq || '----'}</span><span>${rdAltTxt(t).replace(' ft', '')}</span><span>${t.spd} kt</span><small>${t.id} · ${rdNm(t)} NM · ${esc(rdZone(t))}</small>${t.res ? '' : `<button class="rd-mv" data-rbay="${t.id}" title="${t.bay === 'watch' ? 'Back to Pending' : 'Move to Watching'}">${t.bay === 'watch' ? '↑' : '↓'}</button>`}</div>`;
+  return `<div class="rd-strip${rdSel === t.id ? ' on' : ''}${st}" data-rtk="${t.id}" data-strip="${t.id}"><b>${esc(t.cs || 'no callsign')}</b><span>${t.sq || '----'}</span><span>${t.alt ? rdAltTxt(t).replace(' ft', '') : '----'}</span><span>${t.spd} kt</span><small>${t.id} · ${rdNm(t)} NM · ${esc(rdZone(t))}</small>${t.res ? '' : `<button class="rd-mv" data-rbay="${t.id}" title="${t.bay === 'watch' ? 'Back to Pending' : 'Move to Watching'}">${t.bay === 'watch' ? '↑' : '↓'}</button>`}</div>`;
 }
 function rdStrips() {
   const L = rdLive(),
     bay = (k, n, list) =>
       `<div class="rd-bay" data-bay="${k}"><h4>${n} <small>${list.length}</small></h4>${list.map(rdStrip).join('') || '<p class="muted small">Empty.</p>'}</div>`;
   return (
+    '<div class="rd-strip-h"><span>Callsign</span><span>Squawk</span><span>Height</span><span>Speed</span></div>' +
     bay(
       'new',
       'Pending',
@@ -500,7 +620,7 @@ function rdNotices() {
     ])
   ];
   return `<div class="rd-notes"><h3>Notices to airmen</h3><ul>
- <li><b>R-4808</b> ${rdHot() ? `ACTIVE until ${flip}Z` : `cold, next active ${flip}Z`}. Surface to unlimited. Purpose withheld (compartmented). Traffic inside the range while active is cleared by the range; do not intercept.</li>
+ <li><b>R-4808</b> ${rdHot() ? `HOT (a test is running) until ${flip}Z` : `cold (no test), next hot ${flip}Z`}. Surface to unlimited. Purpose withheld (compartmented). Traffic inside the range while active is cleared by the range; do not intercept.</li>
  <li><b>Coastal Met</b> releases weather balloons hourly. Slow, drifting east, climbing, no transponder.</li>
  <li><b>Anomalous propagation</b> likely along the coast tonight: false echoes that jump about and vanish.</li>
  <li><b>VANTA-3</b> airfield: no overflight below 3,000 ft. Unidentified traffic heading for the runway is to be intercepted.</li>
@@ -548,7 +668,7 @@ function radarApp() {
        ? rdLogHtml()
        : rdTab === 'tiers'
          ? rdTiers()
-         : `<div class="rd-split"><div class="rd-scopebox">${rdScope()}${p ? `<div class="rd-steer">${rdSteerTxt(p)}</div>` : ''}</div><aside><div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
+         : `<div class="rd-split"><div class="rd-scopebox"><div class="rd-hud">${rdHud()}</div>${rdScope()}${p ? `<div class="rd-steer">${rdSteerTxt(p)}</div>` : ''}</div><aside>${rdKey()}<div class="rd-strips">${rdStrips()}</div>${rdDetail()}</aside></div>`
  }</div>`;
 }
 // redraw the moving parts only, so the controls keep their state; full=true redraws the whole app
@@ -564,9 +684,18 @@ function rdDraw(full) {
   w.querySelector('.rd-wx').innerHTML = rdWxSvg();
   w.querySelector('.rd-scope').classList.toggle('steer', !!p);
   w.querySelector('.rd-scope .range')?.classList.toggle('hot', rdHot());
+  const rs = w.querySelector('.rng-st'),
+    hud = w.querySelector('.rd-hud');
+  if (rs) rs.textContent = rdRangeTxt();
+  if (hud) hud.innerHTML = rdHud();
   if (!rdDrag) w.querySelector('.rd-strips').innerHTML = rdStrips();
   const live = w.querySelector('.rd-live');
   if (live) live.innerHTML = rdLiveHtml();
+  const cu = w.querySelector('.rd-cues ul'),
+    ct = cu && rdTracks.find(x => x.id === rdSel && !x.gone && !x.res),
+    ch = ct && rdCuesHtml(ct);
+  // only when a hint changes, so a tapped definition is not wiped every second
+  if (ch && cu.dataset.h !== ch) ((cu.innerHTML = ch), (cu.dataset.h = ch), markTerms(cu.closest('.rd-cues')));
   else if (rdSel && rdTracks.find(x => x.id === rdSel)?.gone) refreshApp('radar');
 }
 function rdMoveBay(id, bay) {
@@ -586,6 +715,17 @@ document.addEventListener('click', e => {
   p.aim = at;
   rdDraw();
 });
+// remember whether the map key is open across redraws (toggle does not bubble)
+document.addEventListener(
+  'toggle',
+  e => {
+    if (!e.target.matches?.('.rd-key') || rdKeyOpen === e.target.open) return;
+    rdKeyOpen = e.target.open;
+    RD().keyShut = !rdKeyOpen;
+    save();
+  },
+  true
+);
 // drag a strip between bays with a mouse; on touch, the arrow button moves it
 document.addEventListener('pointerdown', e => {
   const s = e.target.closest?.('.rd-strip');

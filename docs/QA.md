@@ -101,6 +101,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F43 | 2 | minor | Induction steps, read-in briefings and station alarms did not mark terms. | Tap-to-define reaches them. | fixed |
 | F44 | 2 | minor | Opaque sentences (clearance vs compartment, "local mode accepts any phrase", feeder/QG steps, "time peer", sealed 0x01). | Rewritten in plain words. | fixed |
 | F45 | 2 | minor | Hale's tape still said "before fifteen hundred" after the fixed time was dropped. | Line rewritten and re-voiced. | fixed |
+| F46 | 2 | major | Air Watch scope never said what SABLE, R-4808, HOT, J-19, MET or the colours meant. | Map key beside the scope, zone names on the map, status line with the range countdown and alert pair state. | fixed |
+| F47 | 2 | major | A selected track showed numbers only; players could not tell what to look for. | "What the radar tells you": plain facts (plan, squawk, zone, low, closing, entering the hot range). | fixed |
+| F48 | 2 | minor | Threats did not stand out; strips had no column names; action buttons explained themselves only on hover. | Pulsing ring on threats, predicted path for the selected track, strip headers, button hints. | fixed |
 
 ## Story answers
 

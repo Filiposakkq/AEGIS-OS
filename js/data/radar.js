@@ -82,10 +82,10 @@ const RADAR_CLASSES = [
   ['unknown', 'Unknown']
 ];
 const RADAR_ACTS = [
-  ['log', 'Log, no action', 'Identified and harmless. Leave it.'],
-  ['intercept', 'Scramble intercept', 'Send the alert pair. Expensive, and loud.'],
-  ['close', 'Close the range', 'Stop the R-4808 test because something is heading in.'],
-  ['report', 'Report to Security', 'For what should not be possible.']
+  ['log', 'Log, no action', 'It is what it should be. Note it and leave it.'],
+  ['intercept', 'Scramble intercept', 'Send the alert pair after it. For something unknown heading for the runway.'],
+  ['close', 'Close the range', 'Stop the R-4808 test: something uncleared is about to fly in.'],
+  ['report', 'Report to Security', 'For something that should not be possible.']
 ];
 // spawn weights; veil only while R-4808 is hot, ghost only from sealed stage 1
 const RADAR_MIX = { civil: 30, mil: 14, balloon: 8, clutter: 12, stray: 11, drone: 7, spoof: 5, veil: 12, ghost: 3 };

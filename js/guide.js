@@ -572,7 +572,7 @@ const termKey = s =>
 // records, cables and messages, plus each app's "what this is" box, the act in Mission Control, station alarms,
 // induction steps and the read-in briefings
 const TERM_AREAS =
-  '.doc h3 ~ div, .doc h3 ~ p, pre.cable, [data-id^="msg:"] .pad > p, .app-intro > p, .app-intro li, .winbox.act > p, .os-task > p, .ind-why, .ind-how li, .ql-brief > p, .ql-brief li, .ql-q > p, .sec-text p, .sec-text li';
+  '.doc h3 ~ div, .doc h3 ~ p, .rd-notes li, .rd-key li, .rd-cues li, pre.cable, [data-id^="msg:"] .pad > p, .app-intro > p, .app-intro li, .winbox.act > p, .os-task > p, .ind-why, .ind-how li, .ql-brief > p, .ql-brief li, .ql-q > p, .sec-text p, .sec-text li';
 // wraps the first use of each term in each area; runs after every window draw (afterRender)
 function markTerms(w) {
   for (const area of w.querySelectorAll(TERM_AREAS)) {
