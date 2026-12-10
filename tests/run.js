@@ -32,6 +32,7 @@ const plan = [
     'kes',
     'inc',
     'storyinc',
+    'endings',
     'world',
     'quals',
     'guide',
