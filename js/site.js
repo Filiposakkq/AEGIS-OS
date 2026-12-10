@@ -24,6 +24,8 @@ let siteAlarms = [],
   siteSwipes = [], // the live swipe ticker
   sitePeople = [],
   siteGhost = null, // Sublevel 4: the walker with no badge
+  siteIntr = null, // someone in through the loading dock with a cloned badge
+  siteClipI = 0, // the footage frame you are looking at
   siteGhostNext = 0,
   siteSig = '';
 const ST = () => progress.site;
@@ -32,11 +34,13 @@ const siteIssued = () => siteMode() === 'live';
 const siteToday = () => new Date().toISOString().slice(0, 10);
 const siteOpen = () => siteAlarms.filter(a => !a.res);
 const siteAirOf = ([n, , f]) => ST().air[n] ?? f;
+const siteWho = id => (id === 'intr' ? 'Unknown badge' : holder(id));
 // where an alarm is on the plan: a door, a room, or nowhere (power)
 function siteSpot(a) {
   const d =
     /^(D-\d\d)/.exec(a.place)?.[1] || (a.kind === 'camfail' && SITE_CAMS.find(c => a.place.startsWith(c[0]))?.[2]);
   if (d) return { door: d };
+  if (a.kind === 'intruder') return { room: 'INTAKE BAY' };
   if (a.kind === 'hot') return { room: a.place.startsWith('Hall C') ? 'HALL C' : 'WATCHFLOOR' };
   return null;
 }
@@ -55,14 +59,19 @@ function siteSpawn(kind) {
     place,
     born: Date.now()
   };
+  if (kind === 'held' || kind === 'tailgate') a.clip = siteClipMake(a);
   siteAlarms.unshift(a);
   siteAlarms.length = Math.min(siteAlarms.length, 30);
+  if (kind === 'intruder') siteIntrSpawn(a);
   if (kind === 'sl4') siteOpenUntil['D-10'] = Date.now() + 6000;
   pushAlert('SITE CONTROL', `${a.id}: ${a.title}. ${a.text}`);
   return a;
 }
 function sitePickKind() {
-  const mix = Object.entries(SITE_ALARMS).filter(([k]) => k !== 'sl4' || (sl4Known() && siteIssued()));
+  const mix = Object.entries(SITE_ALARMS).filter(
+    ([k]) =>
+      (k !== 'sl4' || (sl4Known() && siteIssued())) && (k !== 'intruder' || (siteIssued() && !siteIntr && !siteGhost))
+  );
   let n = Math.random() * mix.reduce((s, [, v]) => s + v[4], 0);
   for (const [k, v] of mix) if ((n -= v[4]) < 0) return k;
   return 'held';
@@ -85,7 +94,71 @@ function siteFault(what, ev) {
   siteInfraction(what);
   storyEvent(ev);
 }
+// ---------- footage before a door alarm: the frame where it happened, and the reader's log at that minute ----------
+function siteClipMake(a) {
+  const door = a.place.slice(0, 4),
+    cam = SITE_CAMS.find(c => c[2] === door),
+    who = SITE_STAFF.map(x => x[0])
+      .filter(id => !(id === 'petrov' && typeof petrovGone === 'function' && petrovGone()))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3),
+    k = 1 + Math.floor(Math.random() * (SITE_CLIP.frames - 2)),
+    frames = Array.from({ length: SITE_CLIP.frames }, (_, i) => ({
+      at: a.born - (SITE_CLIP.frames - 1 - i) * SITE_CLIP.step * 1000 - 4000,
+      n: i === k ? (a.kind === 'tailgate' ? 2 : 1) : i === k - 1 || i === k + 1 ? 0 : 1,
+      prop: i >= k && a.kind === 'held'
+    }));
+  // one swipe per frame with somebody in it; the culprit's is the one at the frame where it happened
+  let o = 0;
+  const swipes = frames
+    .filter(f => f.n)
+    .map((f, i) => [f.at - 2000, frames.indexOf(f) === k ? who[0] : who[1 + (o++ % 2)]]);
+  return { cam: cam?.[0] || 'CAM-01', door, k, who: who[0], cands: who.slice().sort(), frames, swipes };
+}
+function siteFrameSvg(a, i) {
+  const f = a.clip.frames[i],
+    fig = x =>
+      `<g class="fig"><circle cx="${x}" cy="22" r="4.5"/><path d="M${x - 6} 52 v-16 q0-8 6-8 q6 0 6 8 v16 z"/></g>`;
+  return `<svg class="sp-frame" viewBox="0 0 120 68" role="img" aria-label="Camera frame ${i + 1}"><rect class="bg" width="120" height="68"/><rect class="frame" x="40" y="8" width="34" height="50"/><path class="leaf" d="${f.prop || f.n ? 'M42 10 L58 14 L58 54 L42 56 Z' : 'M42 10 H72 V56 H42 Z'}"/>${f.prop ? '<rect class="crate" x="40" y="48" width="9" height="8"/>' : ''}${f.n >= 1 ? fig(f.n === 2 ? 62 : 66) : ''}${f.n === 2 ? fig(76) : ''}<text x="4" y="8">${a.clip.cam} ${zAt(f.at).slice(0, 8)}</text><text x="4" y="64">${i + 1}/${a.clip.frames.length}</text></svg>`;
+}
+function siteClipHtml(a) {
+  const c = a.clip,
+    i = Math.max(0, Math.min(c.frames.length - 1, siteClipI));
+  return `<div class="sp-sel clip"><div class="label">${c.cam} · FOOTAGE BEFORE ${a.id}</div><h3>${esc(a.title)} · ${esc(a.place)}</h3>${siteFrameSvg(a, i)}
+ <div class="toolbar sp-scrub"><button data-sclip="-1"${i ? '' : ' disabled'}>◀ Earlier</button><span>${zAt(c.frames[i].at).slice(0, 8)}</span><button data-sclip="1"${i < c.frames.length - 1 ? '' : ' disabled'}>Later ▶</button></div>
+ <p class="muted small">Find the frame where it happened, then match its time to the ${c.door} reader:</p>
+ <ul class="sp-swipes">${c.swipes.map(([t, w]) => `<li><small>${zAt(t).slice(0, 8)}</small> ${esc(siteWho(w))}</li>`).join('')}</ul>
+ ${
+   a.named
+     ? `<p class="rd-res ${a.named.ok ? 'ok' : 'bad'}">${a.named.ok ? '✓' : '✗'} You named ${esc(siteWho(a.named.who))}.${a.named.ok ? ' The clip went with the report.' : ` It was ${esc(siteWho(c.who))}: their swipe is the one at the frame where it happened.`}</p>`
+     : `<label class="rd-cls">Who was it? <select data-swho><option value="">Pick a name…</option>${c.cands.map(w => `<option value="${w}">${esc(siteWho(w))}</option>`).join('')}</select></label><div class="toolbar"><button class="action" data-sname="${a.id}">Name them in the report</button><button data-sfoot="">Close</button></div>`
+ }</div>`;
+}
+function siteName(a, who) {
+  if (!who) return toast('PICK A NAME FIRST');
+  const ok = who === a.clip.who;
+  a.named = { who, ok };
+  logAccess('SITE', `${a.id} FOOTAGE: ${siteWho(who).toUpperCase()}`, {
+    src: 'SITE CONTROL',
+    ...(ok ? {} : { flag: 'Wrong person named' })
+  });
+  if (siteIssued()) {
+    ST()[ok ? 'ok' : 'bad']++;
+    siteLog(`${a.id} footage: named ${siteWho(who)}`, ok, a.clip.cam);
+    checkRank();
+  }
+  toast(ok ? 'NAMED · THE CLIP GOES WITH THE REPORT' : 'WRONG PERSON NAMED');
+  save();
+}
 function siteResolve(a, act) {
+  // the intruder: your call sends Security; it is graded when they get there
+  if (a.kind === 'intruder' && act === 'report' && !a.guards) {
+    a.guards = Date.now() + SITE_INTRUDER.guards;
+    logAccess('SITE', `${a.id} SECURITY DISPATCHED`, { src: 'SITE CONTROL' });
+    toast('SECURITY ON THE WAY · LOCK THE DOORS AHEAD OF THEM');
+    save();
+    return siteDraw(true);
+  }
   const ok = act === a.right;
   a.res = { act, ok };
   logAccess('SITE', `${a.id} ${act.toUpperCase()}`, { src: 'SITE CONTROL', ...(ok ? {} : { flag: 'Wrong call' }) });
@@ -189,6 +262,7 @@ function siteTick(t = Date.now()) {
   }
   sitePeopleTick(t);
   siteGhostTick(t);
+  siteIntrTick(t);
   siteDraw();
 }
 
@@ -208,7 +282,7 @@ const siteTicker = () =>
     .map(s =>
       s.ghost
         ? `<span class="ghost">${s.at} ${s.door} NO BADGE · OPEN</span>`
-        : `<span class="${s.ok ? '' : 'bad'}">${s.at} ${s.door} ${esc(holder(s.who))} ${s.ok ? '✓' : '✗'}</span>`
+        : `<span class="${s.ok ? '' : 'bad'}">${s.at} ${s.door} ${esc(siteWho(s.who))} ${s.ok ? '✓' : '✗'}</span>`
     )
     .join('');
 // a close-up of the selected door: the reader and its light, the bolt, the leaf and the exit button
@@ -232,6 +306,16 @@ function siteDoorCloseup(id) {
  </svg>`;
 }
 function siteSelHtml() {
+  const ca = siteSelD?.startsWith('clip:') && siteAlarms.find(a => a.id === siteSelD.slice(5));
+  if (ca) return siteClipHtml(ca);
+  if (siteSelD === 'intr' && siteIntr)
+    return `<div class="sp-sel ghost"><div class="label">GROUND FLOOR · UNKNOWN BADGE</div><h3>Someone who should not be here</h3>${spec(
+      [
+        ['In', siteIntr.room || 'the corridor'],
+        ['Badge', 'a clone: it opens unlocked doors'],
+        ['Refused at', siteIntr.refused.join(', ') || 'nothing yet']
+      ]
+    )}<p class="muted small">Lock the doors ahead of them (never an escape route) and call Security from the alarm.</p></div>`;
   if (siteSelD === 'ghost' && siteGhost)
     return `<div class="sp-sel ghost"><div class="label">SUBLEVEL 4 · NO BADGE</div><h3>Someone is walking</h3>${spec([
       ['Badge', 'none read'],
@@ -242,7 +326,7 @@ function siteSelHtml() {
   if (d) {
     const l = !!ST().locks[d.id],
       sw = siteSwipes.filter(s => s.door === d.id).slice(0, 4);
-    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${siteDoorCloseup(d.id)}${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button><button data-myswipe="${d.id}" title="Try your own badge on this reader">Badge in with your card</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(holder(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
+    return `<div class="sp-sel"><div class="label">DOOR ${d.id} · ${siteDoorState(d.id).toUpperCase()}</div><h3>${esc(doorName(d))}</h3>${siteDoorCloseup(d.id)}${SITE_EXITS.includes(d.id) ? '<p class="st-tag small">Escape route: never lock it.</p>' : ''}<div class="toolbar"><button class="action" data-slock="${d.id}">${l ? 'Release the lock' : 'Lock the door'}</button><button data-myswipe="${d.id}" title="Try your own badge on this reader">Badge in with your card</button></div>${sw.length ? `<p class="muted small">${sw.map(s => `${s.at} ${esc(siteWho(s.who))} ${s.ok ? 'through' : 'REFUSED'}`).join('<br>')}</p>` : ''}</div>`;
   }
   const c = SITE_CAMS.find(x => x[0] === siteSelD);
   if (c) {
@@ -267,7 +351,7 @@ function siteAlarmCards() {
     ? open
         .map(
           a =>
-            `<div class="st-alarm"><div class="label">${a.id} · ${esc(a.sys.toUpperCase())} · ${siteAgo(a)} ago</div><b>${esc(a.title)}</b><p>${esc(a.text)}</p><div class="st-acts">${SITE_ACTS.map(([k, n, why]) => `<button data-sact="${k}" data-sal="${a.id}" title="${esc(why)}">${n}</button>`).join('')}</div></div>`
+            `<div class="st-alarm"><div class="label">${a.id} · ${esc(a.sys.toUpperCase())} · ${siteAgo(a)} ago</div><b>${esc(a.title)}</b><p>${esc(a.text)}</p>${a.clip ? `<div class="toolbar"><button data-sfoot="${a.id}">🎞 Footage${a.named ? (a.named.ok ? ' ✓' : ' ✗') : ''}</button></div>` : ''}${a.guards ? `<p class="rd-res chase">Security is on the way. Lock the doors ahead of them, never an escape route.</p>` : `<div class="st-acts">${SITE_ACTS.map(([k, n, why]) => `<button data-sact="${k}" data-sal="${a.id}" title="${esc(why)}">${n}</button>`).join('')}</div>`}</div>`
         )
         .join('')
     : '<p class="muted small">No alarms. The site is quiet.</p>';
@@ -327,7 +411,9 @@ function siteDraw(force) {
     siteSelD,
     siteLvl,
     !!siteGhost,
-    ST().ghostRep
+    ST().ghostRep,
+    !!siteIntr,
+    siteAlarms.find(a => a.guards && !a.res)?.id
   ].join('|');
   if (force || sig !== siteSig) {
     siteSig = sig;
@@ -343,11 +429,17 @@ function siteDraw(force) {
 
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
+    '[data-sfoot],[data-sclip],[data-sname],[data-sintr],[data-sghostrep],[data-sghost],[data-stab],[data-sdesk],[data-sact],[data-slock],[data-sair],[data-sgen],[data-sresync],[data-sskew],[data-sdisc],[data-sdoor],[data-scam],[data-slvl],[data-sbrk]'
   );
   if (!b || !b.closest('[data-id="site"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
-  if ('sghostrep' in d) siteGhostReport();
+  if ('sfoot' in d) ((siteSelD = d.sfoot ? 'clip:' + d.sfoot : null), (siteClipI = 0));
+  else if (d.sclip) siteClipI += +d.sclip;
+  else if (d.sname) {
+    const a = siteAlarms.find(x => x.id === d.sname);
+    if (a) siteName(a, windows.get('site')?.querySelector('[data-swho]')?.value);
+  } else if ('sintr' in d) siteSelD = siteSelD === 'intr' ? null : 'intr';
+  else if ('sghostrep' in d) siteGhostReport();
   else if ('sghost' in d) siteSelD = siteSelD === 'ghost' ? null : 'ghost';
   else if (d.stab) siteTab = d.stab;
   else if (d.sdoor || d.scam) {

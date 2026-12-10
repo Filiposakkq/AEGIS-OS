@@ -16501,3 +16501,57 @@ body.mobile .rd-scope * {
     outline-color: rgba(255, 211, 77, 0.25);
   }
 }
+/* Site Control: footage before a door alarm, and the intruder */
+.sp-frame {
+  width: 100%;
+  max-width: 360px;
+  display: block;
+  margin: 6px 0;
+  border: 1px solid #2b3b4a;
+  border-radius: 3px;
+  font-family: var(--mono);
+}
+.sp-frame .bg {
+  fill: #0c1116;
+}
+.sp-frame .frame {
+  fill: none;
+  stroke: #5d7488;
+  stroke-width: 1.2;
+}
+.sp-frame .leaf {
+  fill: #1b2733;
+  stroke: #5d7488;
+  stroke-width: 0.6;
+}
+.sp-frame .crate {
+  fill: #8a6a3a;
+}
+.sp-frame .fig {
+  fill: #b9c6d2;
+  opacity: 0.85;
+}
+.sp-frame text {
+  font-size: 4px;
+  fill: #9fb4c6;
+}
+.sp-scrub {
+  align-items: center;
+}
+.sp-scrub span {
+  font-family: var(--mono);
+  min-width: 70px;
+  text-align: center;
+}
+.sp-swipes {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.sp-p.intr circle:not(.hit) {
+  fill: #ff5a3c;
+}
+.sp-p.intr .halo {
+  fill: none;
+  stroke: #ff5a3c;
+}
