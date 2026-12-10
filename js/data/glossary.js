@@ -328,6 +328,255 @@ const glossary = [
     'Check ride',
     'The graded shift you work to qualify on a station, after the simulator and the read-in.'
   ],
+  [
+    'squawk',
+    'TERM',
+    'Squawk',
+    "The four-digit code an aircraft's transponder sends so radar knows who it is. 7000: flying with no flight plan. 7700: emergency."
+  ],
+  [
+    'transponder',
+    'TERM',
+    'Transponder',
+    'A radio box on an aircraft that answers the radar with its squawk, height and identity. It can be switched off, or faked.'
+  ],
+  ['flight level', 'TERM', 'Flight level', 'Height in hundreds of feet: flight level 370 is about 37,000 ft.'],
+  [
+    'guard frequency',
+    'TERM',
+    'Guard frequency',
+    'The emergency radio channel every pilot listens to. Calling a plane on guard reaches it even without a flight plan.'
+  ],
+  ['alert pair', 'TERM', 'Alert pair', 'Two armed fighters kept ready at VANTA-3 to take off within minutes.'],
+  ['scramble', 'TERM', 'Scramble', 'Order the alert pair to take off now and intercept.'],
+  ['airway', 'TERM', 'Airway', 'A fixed air route that airliners follow, like a motorway in the sky.'],
+  ['clutter', 'TERM', 'Clutter', 'False radar echoes from weather, sea or birds.'],
+  ['knots', 'TERM', 'Knots', 'Nautical miles per hour. 85 knots is about 160 km/h.'],
+  [
+    'arrester cables',
+    'TERM',
+    'Arrester cables',
+    "Steel cables across the runway that catch a landing jet's tail hook. Up for hook landings, down for take-offs."
+  ],
+  [
+    'HF',
+    'TERM',
+    'HF',
+    'High-frequency radio: long range, but open. Anyone with a receiver can listen, so nothing secret goes over it.'
+  ],
+  ['in the clear', 'TERM', 'In the clear', 'Sent without encryption: anyone listening can read it.'],
+  [
+    'microwave link',
+    'TERM',
+    'Microwave link',
+    'A radio link between two dishes that can see each other. Snow and heavy rain weaken it.'
+  ],
+  ['repeater', 'TERM', 'Repeater', 'A relay station on high ground that picks up a signal and sends it on.'],
+  ['watchfloor', 'TERM', 'Watchfloor', 'The K-17 operations room where the day and night watches sit.'],
+  [
+    'authenticator',
+    'TERM',
+    'Authenticator',
+    "A short code read off today's code card. It proves a second person agrees to a lockdown or the clock cut."
+  ],
+  [
+    'countersign',
+    'TERM',
+    'Countersign',
+    "A second person's signature that confirms the first. Shift logs and major actions need one."
+  ],
+  ['A-frame', 'TERM', 'A-frame', 'The crane at the back of the ship that lifts the ROV over the side.'],
+  ['thruster', 'TERM', 'Thruster', 'A propeller that pushes the ship sideways or holds it in place.'],
+  [
+    'dynamic positioning',
+    'TERM',
+    'Dynamic positioning',
+    'Thrusters steered by computer to hold the ship over one spot.'
+  ],
+  ['acoustic modem', 'TERM', 'Acoustic modem', 'A device that sends data through the water as sound.'],
+  [
+    'buoy',
+    'TERM',
+    'Buoy',
+    'The survey buoy floating beside KESTREL. It relays data from the seabed onto the black network.'
+  ],
+  [
+    'UPS',
+    'TERM',
+    'UPS',
+    'Uninterruptible power supply: batteries that keep vital equipment running for a few minutes when the mains fail.'
+  ],
+  [
+    'mains',
+    'TERM',
+    'Mains',
+    'Power from the public grid. When it fails, the UPS holds the load until the generator takes over.'
+  ],
+  [
+    'feeder',
+    'TERM',
+    'Feeder',
+    'A cable that carries power from the switchboard to one part of the site. Opening its breaker cuts that part off.'
+  ],
+  [
+    'switchboard',
+    'TERM',
+    'Switchboard',
+    'Where incoming power is split into feeders for each part of the site. Staff call it the board.'
+  ],
+  [
+    'breaker',
+    'TERM',
+    'Breaker',
+    'A switch that cuts power to a circuit, by hand or by itself when something goes wrong.'
+  ],
+  [
+    'generator',
+    'TERM',
+    'Generator',
+    "K-17's standby diesel generator, G1. It must run up to speed before its breaker QG puts it on the switchboard."
+  ],
+  [
+    'time service',
+    'TERM',
+    'Time service',
+    'The K-17 server that tells every clock on the black network what time it is.'
+  ],
+  [
+    'second clock',
+    'TERM',
+    'Second clock',
+    'Staff name for a clock that runs exactly eleven minutes ahead of K-17 time and never drifts. Some logs carry its time.'
+  ],
+  ['reference clock', 'TERM', 'Reference clock', 'A clock that other clocks set themselves by.'],
+  [
+    'checksum',
+    'TERM',
+    'Checksum',
+    "A short code worked out from a file's contents. Change one byte and the checksum changes, so it shows tampering."
+  ],
+  ['timestamp', 'TERM', 'Timestamp', 'The date and time a system writes on a record or event.'],
+  ['handover', 'TERM', 'Handover', 'The signed note one shift leaves for the next.'],
+  ['hostname', 'TERM', 'Hostname', "A computer's name on the network, like k17-sl4-11."],
+  [
+    'service account',
+    'TERM',
+    'Service account',
+    'An account a program uses instead of a person. It can sign and file things on a schedule.'
+  ],
+  ['cron job', 'TERM', 'Cron job', 'A task a computer runs by itself on a fixed schedule.'],
+  ['readback', 'TERM', 'Readback', "A machine voice that reads a station's status aloud over the radio."],
+  ['microfiche', 'TERM', 'Microfiche', 'Tiny photographs of pages on a film card, read under a magnifying reader.'],
+  ['fiche', 'TERM', 'Fiche', 'Short for microfiche: tiny photographs of pages on a film card.'],
+  ['apron', 'TERM', 'Apron', 'The paved part of an airfield where aircraft park, load and refuel.'],
+  ['taxiway', 'TERM', 'Taxiway', 'The path aircraft use between the runway and the apron.'],
+  ['failover', 'TERM', 'Failover', 'Switching to a backup system when the main one fails.'],
+  [
+    'operator slot',
+    'TERM',
+    'Operator slot',
+    'A numbered sign-in position on the watchfloor, like 47-8. Each operator holds one.'
+  ],
+  [
+    'removable media',
+    'TERM',
+    'Removable media',
+    'A USB stick, disk or anything else that carries data out of a computer.'
+  ],
+  [
+    'carbon copy',
+    'TERM',
+    'Carbon copy',
+    'A paper copy made through carbon paper as the original is written. Nobody can edit it afterwards.'
+  ],
+  [
+    'compartment',
+    'TERM',
+    'Compartment',
+    'One named secret programme, such as NIGHTGLASS. Clearance is not enough: you must be read in to it by name.'
+  ],
+  [
+    'clearance',
+    'TERM',
+    'Clearance',
+    'How secret a record you may read, up to TOP SECRET. Compartments need a read-in on top.'
+  ],
+  [
+    'Inspector General',
+    'TERM',
+    'Inspector General',
+    'The official who investigates the Directorate itself. The Independent Review reports to them.'
+  ],
+  ['tasking', 'TERM', 'Tasking', 'A request for a satellite to photograph a place on one of its passes.'],
+  ['downlink', 'TERM', 'Downlink', 'When a satellite sends its pictures down to a ground station.'],
+  [
+    'tier',
+    'TERM',
+    'Tier',
+    'The five K-17 stations in the order you qualify on them: 1 Air Watch, 2 Site Control, 3 Outstations, 4 Site Command, 5 Survey Control.'
+  ],
+  ['change request', 'TERM', 'Change request', 'A signed request to change a live system. Each needs an approver.'],
+  ['change board', 'TERM', 'Change board', 'The meeting that approves change requests. Dr. Varga chairs it.'],
+  [
+    'reinvestigation',
+    'TERM',
+    'Reinvestigation',
+    'The form you fill in so Security can recheck your clearance. A false answer on it is a crime.'
+  ],
+  ['borehole', 'TERM', 'Borehole', 'A hole drilled into the seabed to hold an instrument.'],
+  ['splice', 'TERM', 'Splice', 'A joint where two cables are connected.'],
+  ['Morse', 'TERM', 'Morse code', 'Letters sent as short and long pulses. The Morse pad has the chart.'],
+  [
+    'gas suppression',
+    'TERM',
+    'Gas suppression',
+    'A system that floods a room with gas to put out a fire. Everyone must be out before it fires.'
+  ],
+  ['smoke heads', 'TERM', 'Smoke heads', 'Smoke detectors in the ceiling.'],
+  ['klystrons', 'TERM', 'Klystrons', 'Valves that power a radar transmitter.'],
+  ['transient', 'TERM', 'Transient', 'A short burst of sound in the water.'],
+  ['tonal', 'TERM', 'Tonal', 'A steady tone in the water, often a machine.'],
+  ['biologic', 'TERM', 'Biologic', 'Made by an animal, like whale song.'],
+  ['flapped', 'TERM', 'Flapped', 'Went down and came back up, again and again.'],
+  ['CRC', 'TERM', 'CRC errors', 'Data that arrived damaged on a link.'],
+  ['retask', 'TERM', 'Retask', 'Point a satellite at something else on its next pass.'],
+  ['C-130', 'TERM', 'C-130', 'A four-engine transport aircraft that flies supplies to the remote sites.'],
+  ['SL4', 'TERM', 'SL4', 'Short for Sublevel 4.'],
+  ['NM', 'TERM', 'NM', 'Nautical miles. One is 1.85 km.'],
+  [
+    'R-4808',
+    'TERM',
+    'R-4808',
+    'A restricted test range near VANTA-3. When it is hot (active), other aircraft must stay out.'
+  ],
+  ['SABLE', 'TERM', 'SABLE', 'A military training area near VANTA-3.'],
+  ['J-19', 'TERM', 'J-19', 'The airway along the coast that airliners follow.'],
+  ['TRAINEE', 'RANK', 'Trainee', 'Case rank 1, where everyone starts.'],
+  ['ANALYST', 'RANK', 'Analyst', 'Case rank 2. Air Watch can be issued.'],
+  ['SENIOR ANALYST', 'RANK', 'Senior Analyst', 'Case rank 3. Site Control can be issued.'],
+  ['INVESTIGATOR', 'RANK', 'Investigator', 'Case rank 4. Outstations and Site Command can be issued.'],
+  ['OBSERVER', 'RANK', 'Observer', 'Duty grade 0: no watch duty yet. You read and analyse.'],
+  ['WATCHSTANDER', 'RANK', 'Watchstander', 'Duty grade 1: qualified on Air Watch.'],
+  ['WATCH OFFICER', 'RANK', 'Watch Officer', 'Duty grade 2: qualified on Site Control.'],
+  ['SENIOR WATCH OFFICER', 'RANK', 'Senior Watch Officer', 'Duty grade 3: qualified on Outstations.'],
+  ['DUTY COMMANDER', 'RANK', 'Duty Commander', 'Duty grade 4: qualified on Site Command.'],
+  ['Duty Commander', 'RANK', 'Duty Commander', 'Duty grade 4: qualified on Site Command.'],
+  ['SURVEY CONTROLLER', 'RANK', 'Survey Controller', 'Duty grade 5: qualified on Survey Control.'],
+  ['firmware', 'TERM', 'Firmware', 'Software built into a device, like a door reader or a clock.'],
+  ['attestation', 'TERM', 'Attestation', 'A signed check that a device runs exactly the firmware it should.'],
+  ['transect', 'TERM', 'Transect', 'A survey line run across an area, measuring as you go.'],
+  [
+    'waterfall',
+    'TERM',
+    'Waterfall',
+    'A scrolling picture of a signal: frequency across, time down, strength as brightness.'
+  ],
+  ['decommissioned', 'TERM', 'Decommissioned', 'Officially taken out of service.'],
+  ['manifest', 'TERM', 'Manifest', 'The list of what a shipment, a system or a file contains.'],
+  ['peer', 'TERM', 'Peer', 'Another clock on the network that this one compares itself with.'],
+  ['ping', 'TERM', 'Ping', 'A tiny network message that asks a computer: are you there?'],
+  ['pings', 'TERM', 'Pings', 'Tiny network messages that ask a computer: are you there?'],
+  ['Silent Room', 'TERM', 'Silent Room', 'Night-shift name for room 4-11.'],
   ['Z', 'TERM', 'Z (Zulu)', 'UTC, the time used on every Directorate system. Your local time is shown in the taskbar.']
 ];
 

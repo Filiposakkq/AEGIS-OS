@@ -151,7 +151,7 @@ function slew(h) {
     toast('SLEW REFUSED BY 10.17.4.11');
     if (!progress.syncGhost) {
       progress.syncGhost = true;
-      logAccess('FINDING', 'Time peer 10.17.4.11 refuses to slew: +660 s');
+      logAccess('FINDING', 'Time server 10.17.4.11 refuses to slew: +660 s');
       storyEvent('sync660');
     }
   } else {

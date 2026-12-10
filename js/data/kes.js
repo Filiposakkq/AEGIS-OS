@@ -44,7 +44,7 @@ const KES_SIT = {
   },
   tether: {
     title: 'Tether wear',
-    text: 'The deck crew report flattened armour on the tether where it runs over the A-frame sheave.',
+    text: 'The deck crew report flattened armour on the tether where it runs over the pulley on the A-frame.',
     right: 'recover',
     why: 'A worn tether can part under load. Recover the ROV and change the tether.',
     w: 2,

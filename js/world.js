@@ -80,7 +80,7 @@ every(() => {
 // the Site Control power page during a blackout
 function blackoutHtml() {
   if (!mainsOff) return '';
-  return `<div class="st-alarm bo"><div class="label">MAINS LOST · <span data-pw="ups">${Math.round((Date.now() - mainsOff) / 1000)} s</span> ON UPS-1</div><b>Section B is dark</b><p>UPS-1 holds the watchfloor and Hall C for a few minutes. Start the generator, wait for it to run up, then close QG to put it on the board.</p><div class="st-acts"><button data-g1="start" ${g1 ? 'disabled' : ''}>1. Start G1</button><button data-g1="close" ${g1 === 'run' ? '' : 'disabled'}>2. Close QG: G1 onto the board</button></div></div>`;
+  return `<div class="st-alarm bo"><div class="label">MAINS LOST · <span data-pw="ups">${Math.round((Date.now() - mainsOff) / 1000)} s</span> ON UPS-1</div><b>Section B is dark</b><p>UPS-1 holds the watchfloor and Hall C for a few minutes. Start the generator, wait for it to run up, then close its breaker QG to put it on the switchboard.</p><div class="st-acts"><button data-g1="start" ${g1 ? 'disabled' : ''}>1. Start G1</button><button data-g1="close" ${g1 === 'run' ? '' : 'disabled'}>2. Close QG: G1 onto the switchboard</button></div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-g1]');
@@ -91,7 +91,7 @@ document.addEventListener('click', e => {
     setTimeout(() => mainsOff && ((g1 = 'run'), refreshApp('site'), toast('G1 AT SPEED · CLOSE QG')), 6000);
   } else {
     progress.mainsFixed = true;
-    mainsBack('G1 took the board until the grid came back. Section B is lit again.');
+    mainsBack('G1 carried the site until the grid came back. Section B is lit again.');
   }
   refreshApp('site');
 });

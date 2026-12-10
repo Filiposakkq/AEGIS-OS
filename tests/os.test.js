@@ -159,6 +159,14 @@ const { chromium } = require('playwright');
     const t = [...w.querySelectorAll('.term')].map(e => e.dataset.term).join('|');
     return t === 'North Annex|channel 03|Ward';
   });
+  // plain-language pass: station, radio and rank words explain themselves in induction steps too, and the
+  // ordinary word "ups" is not taken for the UPS
+  out.termPlain = await p.evaluate(() => {
+    const w = document.createElement('div');
+    w.innerHTML = '<p class="ind-why">Check the squawk. The UPS holds; ups and downs. You are DUTY COMMANDER.</p>';
+    markTerms(w);
+    return [...w.querySelectorAll('.term')].map(e => e.dataset.term).join('|') === 'squawk|UPS|DUTY COMMANDER';
+  });
   // Stuck? gives one hint per tap; Settings can hide the button
   await p.evaluate(() => {
     document.querySelector('.term-tip')?.remove();

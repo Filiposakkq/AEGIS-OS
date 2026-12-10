@@ -96,6 +96,11 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F38 | 4 | major | Places, programmes and people (North Annex, VANTA-3, NIGHTGLASS, Orlov…) and story terms (channel 03, room 4-11, Review hold, duty grade…) could not be tapped for a meaning; only records had a side panel. | All glossary entries tap to define, names only as written; 13 new terms; also in app intros, the act box and station alarms. | fixed, test |
 | F39 | 2 | minor | North Annex microfiche frames said MIGRATED 2021; the index moved in 2010. | INDEX MIGRATED 2010. | fixed |
 | F40 | 2 | minor | VANTA-3 was a "desert airfield" with snow and −12 °C. | High-desert, freezing in winter. | fixed |
+| F41 | 2 | major | Radar, power, radio, records and admin jargon (squawk, UPS, breaker, watchfloor, fiche, clearance…) had no explanation. | About 83 plain definitions added; tap any dotted word. | fixed |
+| F42 | 2 | minor | Ranks and grades (SENIOR ANALYST, WATCH OFFICER, DUTY COMMANDER…) were undefined. | New "Ranks and grades" names in the Handbook, tappable. | fixed |
+| F43 | 2 | minor | Induction steps, read-in briefings and station alarms did not mark terms. | Tap-to-define reaches them. | fixed |
+| F44 | 2 | minor | Opaque sentences (clearance vs compartment, "local mode accepts any phrase", feeder/QG steps, "time peer", sealed 0x01). | Rewritten in plain words. | fixed |
+| F45 | 2 | minor | Hale's tape still said "before fifteen hundred" after the fixed time was dropped. | Line rewritten and re-voiced. | fixed |
 
 ## Story answers
 

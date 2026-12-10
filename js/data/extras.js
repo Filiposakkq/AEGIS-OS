@@ -274,7 +274,7 @@ const boardCases = [
     right: 2,
     keys: ['SG-223', 'AR-065', 'EQ-203', 'INC-034', 'SG-213', 'person:hale'],
     need: 2,
-    yes: 'That is my conclusion too, and I hoped someone would prove me wrong. Input 212 carries nearly all of the forecast weight.'
+    yes: 'That is my conclusion too, and I hoped someone would prove me wrong. Its input 212, the channel 03 feed, carries nearly all of the forecast weight.'
   }
 ];
 storyMessages.push({

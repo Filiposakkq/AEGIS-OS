@@ -41,7 +41,7 @@ const sealed = [
     size: '212 KB',
     subject: "NIGHTGLASS seabed station / commander's log, final week",
     photos: ['nightglass-rov-2', 'eq-ng-station'],
-    body: "Recovered from the North Annex by L. Orlov on 2031-01-27. Personal log of Cmdr. R. Hale, station chief of NIGHTGLASS Station LANTERN, a crewed seabed listening post (1984–1991). From 1989 the station's deepest hydrophone, channel 03, picked up a narrowband carrier at 4.218 kHz rising from below the seabed. The carrier repeats on a 660-second cycle. In 1990 the crew noticed that each cycle's modulation matched the station's own microphone recordings of the NEXT cycle. Channel 03 was describing the station eleven minutes before things happened.",
+    body: "Recovered from the North Annex by L. Orlov on 2031-01-27. Personal log of Cmdr. R. Hale, station chief of NIGHTGLASS Station LANTERN, a crewed seabed listening post (1984–1991). From 1989 the station's deepest hydrophone, channel 03, picked up a narrowband carrier at 4.218 kHz rising from below the seabed. The carrier repeats on a 660-second cycle. In 1990 the crew noticed that the sound on each cycle matched what the station's own microphones recorded during the NEXT cycle. Channel 03 was describing the station eleven minutes before things happened.",
     evidence:
       "Handwritten log, 41 pages; tape index for channel 03 (every reel labelled '4.218'); crew roster; flooding report INC-034.",
     assessment:
