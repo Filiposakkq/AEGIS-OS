@@ -568,7 +568,7 @@ function siteApp() {
   if (m === 'live' || siteDrill) tabs.splice(2, 0, ['badge', `Badges${nb ? ` (${nb})` : ''}`]);
   if (m !== 'ride') tabs.push(['drill', 'Drills']);
   const s = ST();
-  return `<div class="radar site">${qualBanner('site')}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${siteDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !siteDrill ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+  return `<div class="radar site">${qualBanner('site')}${incStrip()}<div class="rd-top"><div><small>K-17 / SITE CONTROL</small><b>${siteDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : s.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !siteDrill ? `<span class="rd-score">${s.ok} right · ${s.bad} wrong</span><button data-sdesk>${s.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-stab="${k}" class="${siteTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
  ${siteCoachHtml()}${siteReport ? siteReportHtml(siteReport) : { power: sitePowerHtml, time: siteTimeHtml, badge: siteBadgeHtml, drill: siteDrillsHtml }[siteTab]?.() || sitePlanTab()}</div>`;
 }

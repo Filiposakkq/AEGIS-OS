@@ -1753,7 +1753,7 @@ function radarApp() {
   ];
   const r = RD(),
     p = rdPair();
-  return `<div class="radar">${qualBanner('air')}<div class="rd-top"><div><small>VANTA-3 / AIR WATCH · 60 NM</small><b>${m === 'drill' ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : r.on ? 'ON WATCH' : 'OFF WATCH'}</b></div>${m === 'live' ? `<span class="rd-score">${r.ok} right · ${r.bad} wrong</span><button data-rwatch>${r.on ? 'Hand over the watch' : 'Take the watch'}</button>` : ''}</div>
+  return `<div class="radar">${qualBanner('air')}${incStrip()}<div class="rd-top"><div><small>VANTA-3 / AIR WATCH · 60 NM</small><b>${m === 'drill' ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : r.on ? 'ON WATCH' : 'OFF WATCH'}</b></div>${m === 'live' ? `<span class="rd-score">${r.ok} right · ${r.bad} wrong</span><button data-rwatch>${r.on ? 'Hand over the watch' : 'Take the watch'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-rtab="${k}" class="${rdTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
  ${
    rdTab === 'notes'

@@ -16831,3 +16831,49 @@ g.rd-hl {
   fill: none;
   stroke: #ff5a3c;
 }
+
+/* the incident board strip at the top of every station (js/incident.js) */
+.inc-strip {
+  border: 1px solid #e8705a;
+  background: #1f1210;
+  padding: 6px 8px;
+  margin: 0 0 8px;
+}
+.inc-strip.done {
+  border-color: #3a4d5a;
+  background: #11171b;
+}
+.inc-strip .label {
+  color: #e8705a;
+}
+.inc-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.inc-legs .leg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 4px 8px;
+  border: 1px solid #3a4d5a;
+  background: #121a20;
+  font-size: 12px;
+}
+.inc-legs .leg small {
+  opacity: 0.8;
+}
+.inc-legs .leg.ok {
+  border-color: #5fd39a;
+}
+.inc-legs .leg.ok b {
+  color: #5fd39a;
+}
+.inc-legs .leg.bad {
+  border-color: #e8705a;
+}
+.inc-legs .leg.bad b {
+  color: #e8705a;
+}

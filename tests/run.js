@@ -30,6 +30,7 @@ const plan = [
     'out',
     'cmd',
     'kes',
+    'inc',
     'world',
     'quals',
     'guide'
