@@ -157,6 +157,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F99 | — | feature | Outstations had one medal. | Four medals: Clean Night (8+ calls, A), Foxhunter (jammer found), Crosswind (alert pair home on 04/22), Quick Turn (turnaround within a minute of landing). | added |
 | F100 | — | feature | Site Command evacuation was one click: no doors, no muster count. | Evacuate is live: open escape doors (the smoke or device door is wrong), sound the alarm, people move to the muster point, then decide about the one person missing (fire service, by name). | added |
 | F101 | — | feature | The threat call gave the device place for free. | The threat card is a live call: up to 3 questions; where and when are required; "Is this a joke?" ends it; the device door is marked once asked. | added |
+| F102 | — | feature | The two-person rule was only a code lookup. | Lockdown and the clock cut first ask who countersigns: a code card holder who is here (one of the two is away each time). Yourself, someone away or someone without a card is a wrong call. | added |
+| F103 | — | feature | Major actions left no paperwork. | Every evacuation, lockdown and clock cut queues an incident write-up on the Log tab (what, what you did, countersign, time). Each line is checked; the archive time (660 s ahead) is wrong. Five wait at most; older ones are logged as never written. Choices survive redraws. | added |
 
 ## Story answers
 

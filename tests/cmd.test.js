@@ -42,6 +42,9 @@ const { chromium } = require('playwright');
   // a copied badge: lockdown asks for the authenticator; pick it through the UI
   await p.evaluate(() => (cmdSpawn('clone'), cmdDraw(true)));
   await p.click('.window[data-id="cmd"] [data-cact$=":lock"]');
+  // the two-person rule: the card holder who is here countersigns
+  const here = await p.evaluate(() => (cmdOpen()[0].away === 'lead' ? 'quill' : 'lead'));
+  await p.click(`.window[data-id="cmd"] [data-cwho$=":${here}"]`);
   const g = await p.evaluate(() => cmdAuth(cmdOpen()[0].ch));
   await p.click(`.window[data-id="cmd"] [data-cauth$=":${g}"]`);
   ok(await p.evaluate(() => cmdTasks[0].res.ok && progress.cmd.lock), 'lockdown with the right authenticator');
@@ -128,14 +131,58 @@ const { chromium } = require('playwright');
     await p.evaluate(() => {
       const a = cmdSpawn('slew');
       cmdChoose(a, 'cut');
+      cmdWho(a, a.away === 'lead' ? 'quill' : 'lead');
       cmdAuthPick(a, 'XX');
       const b = cmdSpawn('slew');
       cmdPaper(b);
       cmdChoose(b, 'cut');
+      cmdWho(b, b.away === 'lead' ? 'quill' : 'lead');
       cmdAuthPick(b, cmdAuth(b.ch));
       return !a.res.ok && b.res.ok && cmdCut();
     }),
     'the clock cut needs the authenticator and the printed log'
+  );
+  // the two-person rule: not yourself, not someone away, not someone with no card
+  ok(
+    await p.evaluate(() =>
+      ['self', 'away', 'timea'].every(k => {
+        const t = cmdSpawn('fence');
+        cmdChoose(t, 'lock');
+        cmdWho(t, k === 'away' ? t.away : k);
+        return t.res && !t.res.ok;
+      })
+    ),
+    'the countersign comes from a card holder who is here'
+  );
+  // the write-ups: one per evacuation, lockdown and clock cut; file one right through the UI, one with the archive time
+  ok(
+    await p.evaluate(() => progress.cmd.reps.length === 5 && progress.cmd.log.some(e => /never written/.test(e.what))),
+    'write-ups are due, the oldest drop off as never written'
+  );
+  await p.evaluate(() => {
+    cmdTab = 'log';
+    cmdDraw(true);
+  });
+  const r = await p.evaluate(() => progress.cmd.reps[0]);
+  for (const k of ['what', 'did', 'who', 'at'])
+    await p.selectOption(`.window[data-id="cmd"] .cm-rep[data-rep="${r.id}"] select[data-k="${k}"]`, r[k]);
+  await p.evaluate(() => cmdDraw(true));
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-cmd-rep.png' });
+  await p.click(`.window[data-id="cmd"] [data-cfile="${r.id}"]`);
+  ok(
+    await p.evaluate(
+      id => !progress.cmd.reps.some(x => x.id === id) && /every line right/.test(progress.cmd.log[0].what),
+      r.id
+    ),
+    'an accurate write-up is filed'
+  );
+  ok(
+    await p.evaluate(() => {
+      const r = progress.cmd.reps[0];
+      cmdFile(r.id, { what: r.what, did: r.did, who: r.who, at: r.opts.at[1] });
+      return !progress.cmd.log[0].ok && /site master clock/.test(progress.cmd.log[0].what);
+    }),
+    'the archive time in a write-up is wrong'
   );
   await p.evaluate(() => {
     cmdTab = 'clocks';
