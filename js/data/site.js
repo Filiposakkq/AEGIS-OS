@@ -27,7 +27,15 @@ const SITE_ALARMS = {
     12
   ],
   drill: ['Doors', 'Fire-door test', p => `${p}: scheduled fire-door release test (see Notices).`, 'log', 10],
-  sl4: ['Doors', 'Room 4-11 opened', () => 'D-10 Room 4-11 opened by account op-47-8. Nobody badged in.', 'report', 8]
+  sl4: ['Doors', 'Room 4-11 opened', () => 'D-10 Room 4-11 opened by account op-47-8. Nobody badged in.', 'report', 8],
+  // live station only, one at a time: someone in through the loading dock with a cloned badge
+  intruder: [
+    'Doors',
+    'Someone at the loading dock',
+    () => 'Motion in the Intake Bay from the loading dock. No badge was read at the dock.',
+    'report',
+    3
+  ]
 };
 const SITE_PLACES = {
   held: [
@@ -42,8 +50,13 @@ const SITE_PLACES = {
   camfail: ['CAM-03 Security corridor', 'CAM-05 Hall C', 'CAM-06 Intake bay', 'CAM-07 North Annex link'],
   dip: ['Feeder A', 'Feeder B'],
   drill: ['D-06 Intake bay'],
-  sl4: ['D-10']
+  sl4: ['D-10'],
+  intruder: ['Intake bay, loading dock']
 };
+// The intruder heads for one of these rooms, the other if refused; Security takes this long to get there after your call
+const SITE_INTRUDER = { targets: ['ARCHIVE', 'HALL C'], guards: 20000, inside: 25000 };
+// Footage before a door alarm: frames, seconds apart, from the camera on that door
+const SITE_CLIP = { frames: 6, step: 10 };
 const SITE_MISS_MS = 240000; // an alarm nobody deals with in four minutes counts as missed
 // Cameras: [id, place, door it watches]. CAM-09 and CAM-10 are Sublevel 4.
 const SITE_CAMS = [

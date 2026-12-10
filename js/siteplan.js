@@ -72,6 +72,7 @@ function siteStep(p, t, step) {
 }
 function siteSwipe(p, g, t) {
   const locked = !!ST().locks[g.swipe];
+  if (p.id === 'intr') return siteIntrSwipe(p, g, t, locked);
   siteSwipes.unshift({ at: zNow(), who: p.id, door: g.swipe, ok: !locked });
   siteSwipes.length = Math.min(siteSwipes.length, 12);
   siteReader[g.swipe] = { t: t + 1600, ok: !locked };
@@ -94,6 +95,86 @@ function sitePeopleTick(t) {
   }
 }
 
+// ---------- the intruder: in at the loading dock, a cloned badge that opens what is not locked ----------
+function siteIntrSpawn(a) {
+  const B = siteRoom('INTAKE BAY'),
+    tgt = SITE_INTRUDER.targets.slice().sort(() => Math.random() - 0.5);
+  siteIntr = {
+    id: 'intr',
+    al: a.id,
+    x: 84,
+    y: 98,
+    room: 'INTAKE BAY',
+    tgt,
+    refused: [],
+    path: [{ x: 84, y: 88 }, ...siteOut(B), ...siteInto(siteRoom(tgt[0]))]
+  };
+}
+function siteIntrSwipe(p, g, t, locked) {
+  siteSwipes.unshift({ at: zNow(), who: 'intr', door: g.swipe, ok: !locked });
+  siteSwipes.length = Math.min(siteSwipes.length, 12);
+  siteReader[g.swipe] = { t: t + 1600, ok: !locked };
+  logAccess('DOOR', `${g.swipe} ${locked ? 'REFUSED' : 'GRANTED'} · UNKNOWN BADGE`, {
+    src: 'SITE CONTROL',
+    flag: 'Cloned badge'
+  });
+  if (!locked) {
+    siteOpenUntil[g.swipe] = t + 2500;
+    return Object.assign(p, { room: g.to, inside: t });
+  }
+  siteDenied[g.swipe] = t + 2500;
+  p.refused.push(g.swipe);
+  p.tgt.shift();
+  // the other target, or back out the way they came
+  p.path = p.tgt.length
+    ? siteInto(siteRoom(p.tgt[0]))
+    : [...siteInto(siteRoom('INTAKE BAY'), 'rex'), { x: 84, y: 88 }, { x: 84, y: 98, gone: 1 }];
+}
+function siteIntrEnd(ok, note, what) {
+  const a = siteAlarms.find(x => x.id === siteIntr.al);
+  if (siteSelD === 'intr') siteSelD = null;
+  siteIntr = null;
+  if (!a || a.res) return;
+  a.res = { act: 'report', ok };
+  siteLog(`${a.id} ${a.title}: ${note}`, ok, 'Security');
+  if (ok) {
+    ST().ok++;
+    storyEvent('site:intruder');
+  } else {
+    ST().bad++;
+    siteInfraction(what);
+  }
+  toast(ok ? 'SECURITY HAS THEM' : note.toUpperCase());
+  save();
+  checkRank();
+  siteDraw(true);
+}
+function siteIntrTick(t) {
+  const p = siteIntr;
+  if (!p) return;
+  const a = siteAlarms.find(x => x.id === p.al);
+  if (a?.guards && t > a.guards)
+    return siteIntrEnd(
+      !p.inside,
+      p.inside ? `Caught, but they reached ${p.room} first` : 'Caught in the corridor by Security',
+      `An intruder reached ${p.room} on your shift`
+    );
+  if (p.inside && t - p.inside > SITE_INTRUDER.inside)
+    return siteIntrEnd(
+      false,
+      `They reached ${p.room}. Something left with them`,
+      `An intruder reached ${p.room} on your shift`
+    );
+  if (!p.path.length)
+    return p.inside
+      ? null
+      : siteIntrEnd(
+          false,
+          'Gone back out of the loading dock before anyone came',
+          'An intruder got away on your shift'
+        );
+  siteStep(p, t, 5);
+}
 // ---------- Sublevel 4: someone with no badge ----------
 function siteGhostSpawn(t = Date.now()) {
   const S = siteRoom('STAIRWELL'),
@@ -283,8 +364,10 @@ function siteCamSvg([id, , door]) {
   // the cone stops at the walls of the space it watches
   return `<clipPath id="cc-${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><path class="cone${bad ? ' bad' : ''}" clip-path="url(#cc-${id})" d="M${f1(cx)} ${f1(cy)} L${p(-0.42)} A${f1(L)} ${f1(L)} 0 0 1 ${p(0.42)} Z"/><g class="cam${siteSelD === id ? ' sel' : ''}${bad ? ' bad' : ''}" data-scam="${id}"><circle class="hit" cx="${f1(cx)}" cy="${f1(cy)}" r="3"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="1.1"/><path d="M${f1(cx)} ${f1(cy)} l${f1(Math.cos(a) * 2)} ${f1(Math.sin(a) * 2)}"/></g>`;
 }
-const sitePersonSvg = p =>
-  `<g class="sp-p${p.id === 'ghost' ? ' ghost' + (siteSelD === 'ghost' ? ' sel' : '') : ''}" data-sp="${p.id}"${p.id === 'ghost' ? ' data-sghost' : ''} style="transform:translate(${f1(p.x)}px,${f1(p.y)}px)">${p.id === 'ghost' ? '<circle class="halo" r="3.4"/><circle class="hit" r="4"/>' : ''}<circle r="${p.id === 'ghost' ? 1.6 : 1.3}"/><title>${p.id === 'ghost' ? 'No badge' : esc(holder(p.id))}</title></g>`;
+const sitePersonSvg = p => {
+  const odd = p.id === 'ghost' || p.id === 'intr';
+  return `<g class="sp-p${odd ? ` ${p.id === 'intr' ? 'ghost intr' : 'ghost'}${siteSelD === p.id ? ' sel' : ''}` : ''}" data-sp="${p.id}"${p.id === 'ghost' ? ' data-sghost' : p.id === 'intr' ? ' data-sintr' : ''} style="transform:translate(${f1(p.x)}px,${f1(p.y)}px)">${odd ? '<circle class="halo" r="3.4"/><circle class="hit" r="4"/>' : ''}<circle r="${odd ? 1.6 : 1.3}"/><title>${p.id === 'ghost' ? 'No badge' : p.id === 'intr' ? 'Unknown badge' : esc(holder(p.id))}</title></g>`;
+};
 const siteGhostTrail = () =>
   siteGhost
     ? siteGhost.trail
@@ -332,7 +415,12 @@ function sitePlanSvg(lvl) {
   const cams = SITE_CAMS.filter(([, , d]) => siteLvlOf(d) === lvl)
     .map(siteCamSvg)
     .join('');
-  const ppl = lvl === 1 ? sitePeople.map(sitePersonSvg).join('') : siteGhost ? sitePersonSvg(siteGhost) : '';
+  const ppl =
+    lvl === 1
+      ? [...sitePeople, ...(siteIntr ? [siteIntr] : [])].map(sitePersonSvg).join('')
+      : siteGhost
+        ? sitePersonSvg(siteGhost)
+        : '';
   const labels = P.labels.map(([x, y, t]) => `<text class="ol" x="${x}" y="${y}">${t}</text>`).join('');
   return `<div class="zp-wrap"><svg class="sp-bp lvl-${lvl}" ${zpAttrs('plan' + lvl, 0, 0, 160, 102)} aria-label="Plan of ${lvl === 4 ? 'Sublevel 4' : 'the ground floor'}">
  <defs><pattern id="bp-grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" class="grid"/></pattern>
@@ -357,7 +445,7 @@ function sitePlan() {
 }
 // move people, doors and lights in place between full redraws, so the transitions run
 function sitePlanLive(w) {
-  for (const p of [...sitePeople, ...(siteGhost ? [siteGhost] : [])]) {
+  for (const p of [...sitePeople, ...(siteGhost ? [siteGhost] : []), ...(siteIntr ? [siteIntr] : [])]) {
     const el = w.querySelector(`[data-sp="${p.id}"]`);
     if (el) el.style.transform = `translate(${f1(p.x)}px,${f1(p.y)}px)`;
   }

@@ -140,6 +140,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F82 | 3 | minor | A trainer coming home showed "Cleared to land" and no buttons before you had cleared it, so it could not be logged. | The landing note shows only once cleared; until then the cue says to clear it in the runway box. | fixed |
 | F83 | — | feature | The only way to learn an Air Watch skill was the live scope or the graded simulator. | Drills tab: six drills (log an airliner, talk a lost pilot round, scramble and stop a drone, call it in with proof, separate two airliners, land a trainer) on a cleared scope, with a coach that names each step and highlights what to press. A wrong move offers a retry. Nothing counts; the watch comes back after. | added |
 | F84 | — | feature | Air Watch had one medal (qualifying). | Four desk medals: Top Cover (REACH 41 escorted in), Clean Watch (8+ tracks, A grade), Low and Dark (a smuggler caught), Runway 27 (3+ landings, no runway mistakes in a watch). Live watches only. | added |
+| F85 | — | feature | A door alarm was one button; nothing showed who did it. | 🎞 Footage on held-door and tailgate alarms: scrub six frames from the door camera, find the one where it happened, match its time to the reader log and name the person. Right is a point, wrong is a wrong call. | added |
+| F86 | — | feature | Nobody ever got in who should not. | Live intruder (live station, rare): in through the loading dock with a cloned badge, heading for the Archive or Hall C. Call Security from the alarm (20 s to arrive) and lock the doors ahead; locked doors refuse them. Caught before a room is right; reaching a room or getting away is an infraction. | added |
 
 ## Story answers
 

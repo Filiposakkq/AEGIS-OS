@@ -203,6 +203,46 @@ const { chromium } = require('playwright');
       if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-site-power.png' });
     }
   }
+  // footage before a door alarm: the frame's time matches one reader swipe, and that is who to name
+  ok(
+    await p.evaluate(() => {
+      siteTab = 'plan';
+      siteLvl = 1;
+      const a = siteSpawn('tailgate'),
+        c = a.clip,
+        at = c.frames[c.k].at,
+        sw = c.swipes.filter(([t]) => Math.abs(t - at) < 5000);
+      siteDraw(true);
+      const w = windows.get('site');
+      w.querySelector(`[data-sfoot="${a.id}"]`).click();
+      const shown = !!w.querySelector('.sp-frame') && w.querySelectorAll('.sp-swipes li').length === c.swipes.length;
+      w.querySelector('[data-sclip="1"]').click();
+      const k0 = ST().ok;
+      w.querySelector('[data-swho]').value = c.who;
+      w.querySelector(`[data-sname="${a.id}"]`).click();
+      return shown && siteClipI === 1 && sw.length === 1 && sw[0][1] === c.who && a.named?.ok && ST().ok === k0 + 1;
+    }),
+    'footage: name the one whose swipe matches the frame'
+  );
+  // the intruder: called in and both target doors locked, Security catches them in the corridor
+  const intruder = (report, lock) =>
+    p.evaluate(
+      ([report, lock]) => {
+        for (const d of ['D-04', 'D-05']) delete ST().locks[d];
+        if (lock) for (const d of ['D-04', 'D-05']) ST().locks[d] = true;
+        const a = siteSpawn('intruder');
+        if (report) siteResolve(a, 'report');
+        let t = Date.now();
+        for (let i = 0; i < 120 && !a.res; i++) siteTick((t += 1000));
+        for (const d of ['D-04', 'D-05']) delete ST().locks[d];
+        return [!!a.res, a.res?.ok, !siteIntr];
+      },
+      [report, lock]
+    );
+  const caught = await intruder(true, true),
+    lost = await intruder(false, false);
+  ok(caught[0] && caught[1] && caught[2], 'intruder: called in, doors locked ahead, caught');
+  ok(lost[0] && !lost[1] && lost[2], 'intruder: left alone, they reach a room');
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();
