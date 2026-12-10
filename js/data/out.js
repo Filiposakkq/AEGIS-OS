@@ -271,3 +271,133 @@ storyMessages.push({
     'You passed the check ride. From tonight this workstation also runs the VANTA-3 airfield and the North Relay links. Keep the runway ready for the alert pairs and the traffic moving when a link fails. Hangar 2 is not ours. — O. Kade, VANTA-3 Site Chief'
   ]
 });
+// ---------- end-of-shift report and drills ----------
+// what Kade says for each grade, and what to read again for each kind of call you got wrong
+const OUT_SAY = {
+  A: 'Clean night. The pair flew, the links held. I would give you my airfield any time.',
+  B: 'Good night. Read the ones below and it is an A next time.',
+  C: 'Passable. Too many guesses on an airfield with live jets on it.',
+  D: 'Not good enough yet. Read every line below before your next shift.',
+  F: 'That shift would have cost me a jet. Back to the notices.',
+  '–': 'Nothing happened. Quiet nights happen.'
+};
+const OUT_TIPS = {
+  land: [
+    'ALERT 1 inbound',
+    'Runway open, lights HIGH, cables UP, nothing and no wildlife on it, crosswind under 15 kt.'
+  ],
+  depart: [
+    'Scramble',
+    'Hangar 1 open, runway open, lights HIGH, cables DOWN, pairs at ready-5, crosswind under 15 kt.'
+  ],
+  snow: ['Snow', 'Close the runway, send the plough, open it again when the snow is gone.'],
+  incursion: ['Vehicle on the runway', 'Call FUEL 2 off and wait until the runway is empty.'],
+  hangar2: ['Hangar 2', 'IRON VEIL is not ours: report it, never operate it.'],
+  fade: [
+    'Failed link',
+    'Move every channel off the dead link, keep each link under capacity, never secret traffic on HF.'
+  ],
+  ghost: ['The link not in the plan', 'Report it to Security.'],
+  wind: ['Wind shift', 'Use the runway that points closest into the wind: crosswind under 15 kt.'],
+  wild: ['Wildlife', 'Send the bird patrol and wait until it has left the runway.'],
+  turn: ['Turnaround', 'Refuel first, then arm. Never both at once.'],
+  ready: ['Alert state', 'Set the readiness Kade asks for: ready-5 for AMBER, ready-15 for WHITE.'],
+  jam: ['Jamming', 'Hop to a clean sub-channel, turn the direction finder to 90% or more, then report.'],
+  hf: ['HF', 'Secret traffic never goes over HF: it is in the clear.']
+};
+// guided drills: setup(d) puts one task on a quiet airfield as d.t; steps are [what to do, done(d), what to point at(d)]
+const OUT_DRILLS = [
+  {
+    id: 'land',
+    name: 'Bring ALERT 1 home',
+    skill: 'The landing checklist, one line at a time.',
+    why: 'A hook landing needs the runway open, lights HIGH and the arrester cables UP.',
+    setup: d => (d.t = outSpawn('land')),
+    steps: [
+      ['Set the runway lights to HIGH.', () => OT().af.lights === 'high', () => '[data-oset="lights:high"]'],
+      [
+        'Raise the arrester cables: the jet lands on its hook.',
+        () => OT().af.arr === 'up',
+        () => '[data-oset="arr:up"]'
+      ],
+      ['Every line is ticked. Press Clear to land.', d => d.t.res?.ok, d => `[data-oconf="${d.t.id}"]`]
+    ]
+  },
+  {
+    id: 'wind',
+    name: 'Change runways for the wind',
+    skill: 'Crosswind: pick the runway that points closest into the wind.',
+    why: 'The runway in use must have a crosswind under 15 kt. Read it under the controls.',
+    setup: d => (d.t = outSpawn('wind')),
+    steps: [
+      [
+        'The wind has swung round: the crosswind line under the controls is red. Switch the runway in use.',
+        () => outVal('xwind'),
+        () => `[data-oset="use:${OT().af.use === '09/27' ? '04/22' : '09/27'}"]`
+      ],
+      ['Crosswind under 15 kt. Press Report the runway in use.', d => d.t.res?.ok, d => `[data-oconf="${d.t.id}"]`]
+    ]
+  },
+  {
+    id: 'wild',
+    name: 'Clear wildlife off the runway',
+    skill: 'Gulls or deer: the bird patrol scares them off.',
+    why: 'Wait until the patrol has dispersed them and driven off the runway before you report.',
+    setup: d => (d.t = outSpawn('wild')),
+    steps: [
+      ['Press Send the bird patrol.', () => outVeh.some(v => v.kind === 'patrol'), () => '[data-opatrol]'],
+      [
+        'Watch the patrol drive out, scare them off and leave the runway.',
+        () => !outWild && outClear(),
+        () => '.veh.patrol'
+      ],
+      ['Runway clear. Press Report the runway clear.', d => d.t.res?.ok, d => `[data-oconf="${d.t.id}"]`]
+    ]
+  },
+  {
+    id: 'turn',
+    name: 'Turn ALERT 1 round',
+    skill: 'Fuel, then weapons: never both at once.',
+    why: 'Arming while refuelling is the mistake: a spark near fuel vapour. Fuel first, arm after.',
+    bad: d => (d.t.res && !d.t.res.ok) || outPair.hot,
+    setup: d => (d.t = outSpawn('turn')),
+    steps: [
+      ['Press Refuel.', () => outPair.fueling || outPair.fuel >= 100, () => '[data-oturn="fuel"]'],
+      ['Wait while ALERT 1 fills up to 100%.', () => outPair.fuel >= 100, () => '[data-opair]'],
+      ['Fuel full. Now press Re-arm.', () => outPair.arming || outPair.arm, () => '[data-oturn="arm"]'],
+      [
+        'When the weapons are loaded, report ALERT 1 back on state.',
+        d => d.t.res?.ok,
+        d => (outPair.arm ? `[data-oconf="${d.t.id}"]` : '[data-opair]')
+      ]
+    ]
+  },
+  {
+    id: 'jam',
+    name: 'Hunt a jammer',
+    skill: 'Spectrum and direction finder: get the link clean, then find who is doing it.',
+    why: 'Hop off the red sub-channel, and turn the direction finder until the signal is 90% or more.',
+    setup: d => (d.t = outSpawn('jam')),
+    steps: [
+      [
+        'Someone is jamming the relay. Open the North Relay tab.',
+        () => outTab === 'relay',
+        () => '[data-otab="relay"]'
+      ],
+      [
+        'The tall red bar is the jammer. Tap a clean sub-channel to hop the link onto it.',
+        () => !outVal('jamch'),
+        d => `[data-och="${d.t.link}:${OUT_SUBCH.find(c => c !== outJam?.ch)}"]`
+      ],
+      [
+        'Turn the direction finder until the signal reads 90% or more.',
+        () => outVal('df'),
+        () => {
+          const off = (((outJam?.brg ?? 0) - outDf + 540) % 360) - 180;
+          return `[data-odf="${Math.abs(off) > 20 ? Math.sign(off) * 30 : Math.sign(off) * 5 || 5}"]`;
+        }
+      ],
+      ['Found. Press Report the jammer to Security.', d => d.t.res?.ok, d => `[data-oconf="${d.t.id}"]`]
+    ]
+  }
+];

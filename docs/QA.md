@@ -152,6 +152,9 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F94 | — | feature | The relay only ever failed; nobody attacked it. | Jamming hunt: noise on MW or SAT drags its quality down. The relay tab shows the link spectrum (tap a clean sub-channel to hop) and a direction finder (turn it until the signal is 90% or more; the map draws the bearing and marks the jammer). Report it once both are done. | added |
 | F95 | — | feature | The alert pair never needed fuel or crews. | Fuel and readiness: a good landing leaves ALERT 1 on the apron at 20% fuel with no weapons; refuel, then re-arm, never both at once. Kade changes the alert state (ready-5 / ready-15); scrambles need ready-5. | added |
 | F96 | — | fix | With the jamming panel open, the North Relay map collapsed to a sliver on PC. | The Outstations left column scrolls and its parts keep their size. | fixed |
+| F97 | — | feature | Outstations had no way to practise one skill. | Drills tab (not during the check ride): five coached drills (landing checklist, runway change for the wind, bird patrol, ALERT 1 turnaround, jammer hunt) on a quiet airfield and relay. The coach points at each step, a wrong move offers a retry, nothing counts, and the shift comes back exactly as it was. | added |
+| F98 | — | feature | Handing back Outstations said nothing about the shift. | End-of-shift report on hand-back: grade, a line from Kade, counts (landings, scrambles) and a tip for each kind of call you got wrong. | added |
+| F99 | — | feature | Outstations had one medal. | Four medals: Clean Night (8+ calls, A), Foxhunter (jammer found), Crosswind (alert pair home on 04/22), Quick Turn (turnaround within a minute of landing). | added |
 
 ## Story answers
 

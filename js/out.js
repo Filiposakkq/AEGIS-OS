@@ -30,10 +30,14 @@ let outTasks = [],
   outCh = { SAT: 'A', MW: 'A' }, // sub-channel each radio link is on
   outJam = null, // a jammer on a link: { link, ch, brg, x, y, where }
   outDf = 0, // where the direction finder points, degrees
+  outDrill = null, // a guided drill running: { id, i (step), t (the task it grades), end, keep (the shift's state) }
+  outReport = null, // the end-of-shift report, shown after a hand-back
   outSig = '';
 const OT = () => progress.out;
 const outMode = () => qualMode('out');
-const outIssued = () => outMode() === 'live';
+const outIssued = () => outMode() === 'live' && !outDrill; // nothing in a drill counts
+const outScore = (ok, what) => outDrill || qualScore('out', ok, what);
+const outFeat = k => outIssued() && ((OT().feats ||= {})[k] = true);
 const outOpen = () => outTasks.filter(t => !t.res);
 const outBase = { SAT: 92, MW: 90, FIB: 97, HF: 55 };
 // ---------- state the tasks check ----------
@@ -152,7 +156,9 @@ function outPickKind() {
   for (const [k, w] of mix) if ((n -= w) < 0) return k;
   return mix[0][0];
 }
-function outLog(what, ok, note = '') {
+// k: what kind of call, for the shift tally and the end-of-shift report
+function outLog(what, ok, note = '', k = '') {
+  if (k && outIssued()) (OT().w ||= { at: Date.now(), calls: [] }).calls.push({ k, ok });
   OT().log.unshift({ at: zNow(), what, ok, note });
   OT().log.length = Math.min(OT().log.length, 40);
 }
@@ -175,10 +181,13 @@ function outGrade(t, ok, what) {
   });
   if (!outIssued()) {
     toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG`);
-    qualScore('out', ok, what);
+    outScore(ok, what);
   } else {
     OT()[ok ? 'ok' : 'bad']++;
-    outLog(what, ok);
+    outLog(what, ok, '', t.kind);
+    if (ok && t.kind === 'jam') outFeat('jam');
+    if (ok && t.kind === 'turn' && Date.now() - t.born < 60000) outFeat('turn');
+    if (ok && t.kind === 'land' && OT().af.use === '04/22') outFeat('xwind');
     toast(ok ? `${t.id}: CORRECT` : `${t.id}: WRONG CALL`);
     checkRank();
   }
@@ -231,7 +240,8 @@ function outConfirm(t) {
           ]
     );
   if (ok && t.kind === 'land') outSpawn('turn');
-  if (ok && t.kind === 'jam') outLog(`Jammer on ${t.link}: bearing ${t.brg}°. Security found ${t.where}`, true);
+  if (ok && t.kind === 'jam' && outIssued())
+    outLog(`Jammer on ${t.link}: bearing ${t.brg}°. Security found ${t.where}`, true);
   if (!ok && ['land', 'depart'].includes(t.kind) && !outVal('xwind') && outIssued())
     outInfraction('Cleared a jet onto a runway with the crosswind past its limit');
   if (!ok && ['land', 'depart'].includes(t.kind) && !outClear() && outIssued())
@@ -305,9 +315,9 @@ function outRoute(ch, link) {
   if (link === 'HF' && OUT_CHANS.find(c => c[0] === ch)[3]) {
     if (outIssued()) {
       OT().bad++;
-      outLog(`${ch} routed over HF in the clear`, false);
+      outLog(`${ch} routed over HF in the clear`, false, '', 'hf');
       outInfraction('Secret traffic routed in the clear over HF', 'out:hf');
-    } else qualScore('out', false, `${ch} routed over HF: secret traffic never goes in the clear.`);
+    } else outScore(false, `${ch} routed over HF: secret traffic never goes in the clear.`);
   }
   save();
 }
@@ -359,7 +369,7 @@ function outTick(t = Date.now()) {
 }
 // Air Watch calls this when the alert pair comes home
 function outPairHome() {
-  if (OT().on && qualRuns('out') && !outOpen().some(t => t.kind === 'land')) outSpawn('land');
+  if (OT().on && qualRuns('out') && !outDrill && !outOpen().some(t => t.kind === 'land')) outSpawn('land');
 }
 
 // ---------- drawing: the airfield ----------
@@ -442,7 +452,7 @@ function outCtrlHtml() {
       `<div class="os-ctrl"><span>${n}</span><div class="seg">${vals.map(v => `<button data-oset="${k}:${v}" class="${a[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>`
   ).join(
     ''
-  )}<div class="os-ctrl"><span>Wind ${String(outWind[0]).padStart(3, '0')}° / ${outWind[1]} kt</span><b class="${outVal('xwind') ? 'ok' : 'bad'}">crosswind on ${a.use}: ${outXw(a.use)} kt</b></div><div class="os-ctrl"><span>ALERT 1 · fuel ${Math.round(outPair.fuel)}%${outPair.fueling ? ' ⛽' : ''} · ${outPair.arm ? 'weapons loaded' : outPair.arming ? 'arming…' : 'no weapons'}</span><div class="seg"><button data-oturn="fuel" ${outPair.fuel >= 100 || outPair.fueling ? 'disabled' : ''}>Refuel</button><button data-oturn="arm" ${outPair.arm || outPair.arming ? 'disabled' : ''}>Re-arm</button></div></div><div class="os-ctrl"><span>Vehicles</span><div class="seg"><button data-oplough>Send the plough</button>${outWild ? '<button data-opatrol>Send the bird patrol</button>' : ''}${outVeh.some(v => v.kind === 'fuel') ? '<button data-ofuel>Call FUEL 2 off</button>' : ''}</div></div></div>`;
+  )}<div class="os-ctrl"><span>Wind ${String(outWind[0]).padStart(3, '0')}° / ${outWind[1]} kt</span><b class="${outVal('xwind') ? 'ok' : 'bad'}">crosswind on ${a.use}: ${outXw(a.use)} kt</b></div><div class="os-ctrl"><span data-opair>ALERT 1 · fuel ${Math.round(outPair.fuel)}%${outPair.fueling ? ' ⛽' : ''} · ${outPair.arm ? 'weapons loaded' : outPair.arming ? 'arming…' : 'no weapons'}</span><div class="seg"><button data-oturn="fuel" ${outPair.fuel >= 100 || outPair.fueling ? 'disabled' : ''}>Refuel</button><button data-oturn="arm" ${outPair.arm || outPair.arming ? 'disabled' : ''}>Re-arm</button></div></div><div class="os-ctrl"><span>Vehicles</span><div class="seg"><button data-oplough>Send the plough</button>${outWild ? '<button data-opatrol>Send the bird patrol</button>' : ''}${outVeh.some(v => v.kind === 'fuel') ? '<button data-ofuel>Call FUEL 2 off</button>' : ''}</div></div></div>`;
 }
 // ---------- drawing: the relay ----------
 function outRelaySvg() {
@@ -530,19 +540,23 @@ function outApp() {
       ['air', `VANTA-3 airfield${n('af') ? ' (' + n('af') + ')' : ''}`],
       ['relay', `North Relay${n('nr') ? ' (' + n('nr') + ')' : ''}`],
       ['log', 'Log'],
-      ...(m === 'live' ? [['trip', 'Field trip']] : [])
+      ...(m === 'live' && !outDrill ? [['trip', 'Field trip']] : []),
+      ...(m === 'ride' ? [] : [['drill', 'Drills']])
     ],
     o = OT();
-  const body =
-    outTab === 'trip' && m === 'live'
-      ? fieldTripHtml()
-      : outTab === 'log'
-        ? outLogHtml()
-        : outTab === 'relay'
-          ? `<div class="sp-split"><div class="sp-left">${outRelaySvg()}${outJamHtml()}${outRouteHtml()}<p class="muted small">Tap a circle to move that traffic onto that link. Secret traffic never goes over HF.</p></div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('nr')}</aside></div>`
-          : `<div class="sp-split"><div class="sp-left">${outAfSvg()}${outCtrlHtml()}</div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('af')}<h3>Notices</h3><ul class="st-notes"><li>Hook landings need the arrester cables up; take-offs need them down.</li><li>The plough only drives onto a closed runway.</li><li>Crosswind limit 15 kt: use the runway that points closest into the wind.</li><li>Wildlife on the runway: send the bird patrol before anything moves.</li><li>Turnaround: refuel first, then arm. Never both at once.</li><li>Scrambles go from ready-5 only.</li><li>Hangar 2 is IRON VEIL. Not ours.</li></ul></aside></div>`;
-  return `<div class="radar outst">${qualBanner('out')}<div class="rd-top"><div><small>OUTSTATIONS / VANTA-3 · NORTH RELAY</small><b>${m === 'sim' ? 'SIMULATOR' : o.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${o.ok} right · ${o.bad} wrong</span><button data-odesk>${o.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
- <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-otab="${k}" class="${outTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${body}</div>`;
+  const body = outReport
+    ? outReportHtml(outReport)
+    : outTab === 'drill'
+      ? outDrillsHtml()
+      : outTab === 'trip' && m === 'live'
+        ? fieldTripHtml()
+        : outTab === 'log'
+          ? outLogHtml()
+          : outTab === 'relay'
+            ? `<div class="sp-split"><div class="sp-left">${outRelaySvg()}${outJamHtml()}${outRouteHtml()}<p class="muted small">Tap a circle to move that traffic onto that link. Secret traffic never goes over HF.</p></div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('nr')}</aside></div>`
+            : `<div class="sp-split"><div class="sp-left">${outAfSvg()}${outCtrlHtml()}</div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('af')}<h3>Notices</h3><ul class="st-notes"><li>Hook landings need the arrester cables up; take-offs need them down.</li><li>The plough only drives onto a closed runway.</li><li>Crosswind limit 15 kt: use the runway that points closest into the wind.</li><li>Wildlife on the runway: send the bird patrol before anything moves.</li><li>Turnaround: refuel first, then arm. Never both at once.</li><li>Scrambles go from ready-5 only.</li><li>Hangar 2 is IRON VEIL. Not ours.</li></ul></aside></div>`;
+  return `<div class="radar outst">${qualBanner('out')}<div class="rd-top"><div><small>OUTSTATIONS / VANTA-3 · NORTH RELAY</small><b>${outDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : o.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !outDrill ? `<span class="rd-score">${o.ok} right · ${o.bad} wrong</span><button data-odesk>${o.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+ <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-otab="${k}" class="${outTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${outCoachHtml()}${body}</div>`;
 }
 // full redraw when something visible changed, otherwise move vehicles and readings in place
 function outDraw(force) {
@@ -557,6 +571,8 @@ function outDraw(force) {
       outGhost,
       outWind.join(),
       outDf,
+      outDrill && outDrill.i + (outDrill.end ? 'e' : '') + (outDrill.t?.res ? 'r' : '') + (outDrill.hot ? 'h' : ''),
+      !!outReport,
       JSON.stringify(outCh),
       !!outJam,
       [Math.round(outPair.fuel), outPair.arm, outPair.hot, outPair.fueling, !!outPair.arming].join(),
@@ -590,14 +606,23 @@ function outDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-otab],[data-odesk],[data-oset],[data-oplough],[data-opatrol],[data-oturn],[data-och],[data-odf],[data-ofuel],[data-oroute],[data-oconf],[data-oopt]'
+    '[data-odrill],[data-odrill-end],[data-orep],[data-otab],[data-odesk],[data-oset],[data-oplough],[data-opatrol],[data-oturn],[data-och],[data-odf],[data-ofuel],[data-oroute],[data-oconf],[data-oopt]'
   );
   if (!b || !b.closest('[data-id="out"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
-  if (d.otab) outTab = d.otab;
+  if (d.odrill) return outDrillGo(d.odrill);
+  if ('odrillEnd' in d) return outDrillEnd();
+  if ('orep' in d) outReport = null;
+  else if (d.otab) outTab = d.otab;
   else if ('odesk' in d) {
     OT().on = !OT().on;
     if (OT().on) outStart();
+    else if (outIssued() && OT().w) {
+      // handing back: the report, and a fresh tally for the next shift
+      outReport = OT().w;
+      OT().w = null;
+      outFeats(outReport);
+    }
     save();
   } else if (d.oset) outSet(...d.oset.split(':'));
   else if ('oplough' in d) outPlough();
@@ -620,7 +645,111 @@ document.addEventListener('click', e => {
   }
   outDraw(true);
 });
+// ---------- the end-of-shift report ----------
+function outFeats(w) {
+  const c = w.calls;
+  if (c.length >= 8 && c.filter(x => x.ok).length / c.length >= 0.9) outFeat('clean');
+}
+function outReportHtml(w) {
+  const c = w.calls,
+    ok = c.filter(x => x.ok).length,
+    pct = c.length ? ok / c.length : 1,
+    g = !c.length ? '–' : pct >= 0.9 ? 'A' : pct >= 0.75 ? 'B' : pct >= 0.6 ? 'C' : pct >= 0.4 ? 'D' : 'F',
+    mins = Math.max(1, Math.round((Date.now() - w.at) / 60000)),
+    tips = [...new Set(c.filter(x => !x.ok).map(x => x.k))].map(k => OUT_TIPS[k]).filter(Boolean),
+    n = k => c.filter(x => x.k === k).length;
+  return `<div class="rd-report"><div class="label">END OF SHIFT · VANTA-3 · NORTH RELAY · ${zNow()}</div>
+ <div class="rd-grade g-${g === '–' ? 'n' : g}">${g}</div>
+ <p class="rd-kade">“${esc(OUT_SAY[g])}” <small>— O. Kade, Site Chief</small></p>
+ <div class="rd-nums"><span><b>${mins}</b> min on station</span><span><b>${c.length}</b> calls</span><span class="ok"><b>${ok}</b> right</span><span class="bad"><b>${c.length - ok}</b> wrong or missed</span><span><b>${n('land')}</b> landings · <b>${n('depart')}</b> scrambles</span></div>
+ ${tips.length ? `<h3>Read these again</h3><ul>${tips.map(([t, why]) => `<li><b>${esc(t)}</b> ${esc(why)}</li>`).join('')}</ul>` : ''}
+ <div class="toolbar"><button class="action" data-orep>Close the report</button><button data-odesk>Take the station again</button></div></div>`;
+}
+// ---------- guided drills (OUT_DRILLS): one skill at a time on a quiet airfield; nothing counts ----------
+function outDrillsHtml() {
+  const done = OT().drills || [];
+  return `<div class="pad rd-drills"><p class="muted small">Practice one skill at a time on a quiet airfield and relay. A coach tells you each step and points at what to press. Nothing in a drill counts: no score, no simulator streak, no infractions.</p>${OUT_DRILLS.map(
+    (x, i) =>
+      `<div class="rd-drill${done.includes(x.id) ? ' done' : ''}"><span class="n">${done.includes(x.id) ? '✓' : i + 1}</span><div><b>${esc(x.name)}</b><small>${esc(x.skill)}</small></div><button class="action" data-odrill="${x.id}">${done.includes(x.id) ? 'Again' : 'Start'}</button></div>`
+  ).join('')}</div>`;
+}
+const outDrillBad = (x, d) => (x.bad ? x.bad(d) : d.t.res && !d.t.res.ok);
+function outCoachHtml() {
+  const d = outDrill;
+  if (!d) return '';
+  const x = OUT_DRILLS.find(y => y.id === d.id),
+    bad = outDrillBad(x, d);
+  return `<div class="rd-coach${bad ? ' bad' : d.end ? ' ok' : ''}"><div class="label">DRILL · ${esc(x.name.toUpperCase())} · ${d.end ? 'DONE' : `STEP ${d.i + 1} OF ${x.steps.length}`}</div><p>${esc(bad ? `Not quite. ${x.why}` : d.end ? 'Done. That is the whole of it.' : x.steps[d.i][0])}</p><div class="toolbar">${bad ? `<button class="action" data-odrill="${d.id}">Try again</button>` : ''}<button${d.end ? ' class="action"' : ''} data-odrill-end>${d.end ? 'Back to drills' : 'End drill'}</button></div></div>`;
+}
+// the shift's own state, put aside while a drill runs and given back after
+const outState = () => ({
+  tasks: outTasks,
+  af: { ...OT().af },
+  route: { ...OT().route },
+  on: OT().on,
+  pair: outPair,
+  wind: outWind,
+  wild: outWild,
+  jam: outJam,
+  veh: outVeh,
+  snow: outSnow,
+  ch: outCh,
+  df: outDf,
+  down: outDown
+});
+function outDrillGo(id) {
+  if (outDrill) outDrillEnd(true);
+  outDrill = { id, i: 0, keep: outState() };
+  outTasks = [];
+  Object.assign(OT(), { af: { ...OUT_AF_START }, route: { ...OUT_ROUTE_START }, on: true });
+  outPair = { fuel: 100, arm: true, hot: false, fueling: false, arming: 0 };
+  outWind = [...OUT_WIND.base];
+  outWild = outJam = null;
+  outVeh = [];
+  outSnow = outDf = 0;
+  outCh = { SAT: 'A', MW: 'A' };
+  outDown = {};
+  outNext = Infinity; // nothing else arrives during a drill
+  outReport = null;
+  outTab = 'air';
+  OUT_DRILLS.find(x => x.id === id).setup(outDrill);
+  outDraw(true);
+}
+function outDrillEnd(quiet) {
+  const d = outDrill;
+  if (!d) return;
+  outDrill = null;
+  const k = d.keep;
+  Object.assign(OT(), { af: k.af, route: k.route, on: k.on });
+  ({ tasks: outTasks, pair: outPair, wind: outWind, wild: outWild, jam: outJam, veh: outVeh } = k);
+  ({ snow: outSnow, ch: outCh, df: outDf, down: outDown } = k);
+  outNext = Date.now() + 5000;
+  if (!quiet) ((outTab = 'drill'), outDraw(true));
+}
+// each moment: move to the next step once this one is done, and point at what to press
+function outDrillTick() {
+  const d = outDrill,
+    w = windows.get('out');
+  if (!d || !w) return;
+  const x = OUT_DRILLS.find(y => y.id === d.id),
+    st = !d.end && x.steps[d.i];
+  d.hot = outPair.hot;
+  if (st && !outDrillBad(x, d) && st[1](d)) {
+    if (++d.i >= x.steps.length) {
+      d.end = true;
+      OT().drills = [...new Set([...(OT().drills || []), d.id])];
+      toast('DRILL DONE');
+      save();
+    }
+    return outDraw(true);
+  }
+  w.querySelectorAll('.rd-hl').forEach(e => e.classList.remove('rd-hl'));
+  if (st) w.querySelector(st[2](d))?.classList.add('rd-hl');
+}
+setInterval(outDrillTick, 400);
 function outStart() {
+  outReport = null;
+  if (outIssued()) OT().w ||= { at: Date.now(), calls: [] };
   if (!outOpen().length) outSpawn('land');
   outNext = Date.now() + (outMode() === 'sim' ? 12000 : 30000);
 }

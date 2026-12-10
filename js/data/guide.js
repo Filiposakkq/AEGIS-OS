@@ -980,7 +980,7 @@ const guideHow = {
       'Hangar 2 belongs to IRON VEIL: report it, never operate it.',
       'Field trip tab: take the supply flight to VANTA-3 (runway clear, no storm) and look at what the records point at.'
     ],
-    'A task left three minutes is missed. A storm front snows over the runway.'
+    'A task left three minutes is missed. A storm front snows over the runway. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],
   cmd: [
     'The three actions that change the whole of K-17: a site lockdown, an evacuation, and cutting JANUS off the clocks. Issued at case rank INVESTIGATOR once you are qualified on Outstations, after a qualification: simulator, read-in and check ride.',

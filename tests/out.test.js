@@ -239,6 +239,82 @@ const { chromium } = require('playwright');
     }),
     'the alert pair coming home makes a landing task'
   );
+  // guided drills: a quiet airfield, a coach that points at each step, nothing counts, the shift comes back
+  const drills = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      until = async f => {
+        for (let i = 0; i < 40 && !f(); i++) await wait(100);
+        return !!f();
+      },
+      q = s => windows.get('out').querySelector(s),
+      tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+      keep = outTasks.length,
+      af = JSON.stringify(OT().af),
+      score = [OT().ok, OT().bad],
+      out = {};
+    outTab = 'drill';
+    outDraw(true);
+    out.list = document.querySelectorAll('.rd-drill').length === OUT_DRILLS.length;
+    for (const x of OUT_DRILLS) {
+      tap(q(`[data-odrill="${x.id}"]`));
+      out[x.id + 'Quiet'] = outTasks.length === 1;
+      for (let n = 0; n < 40 && !outDrill.end; n++) {
+        if (!(await until(() => q('.rd-hl') || outDrill.end))) break;
+        const el = q('.rd-hl');
+        if (!el) continue;
+        if (el.matches('button')) tap(el);
+        for (let i = 0; i < 3; i++) outTick(); // vehicles, fuel and arming move on the clock
+        await wait(450);
+      }
+      out[x.id] = await until(() => OT().drills?.includes(x.id));
+      tap(q('[data-odrill-end]'));
+    }
+    // a wrong move offers a retry
+    tap(q('[data-odrill="turn"]'));
+    tap(q('[data-oturn="fuel"]'));
+    tap(q('[data-oturn="arm"]'));
+    out.retry = await until(() => q('.rd-coach.bad [data-odrill="turn"]'));
+    tap(q('[data-odrill-end]'));
+    out.counted = OT().ok !== score[0] || OT().bad !== score[1];
+    out.back = !outDrill && outTasks.length === keep && outTab === 'drill' && JSON.stringify(OT().af) === af;
+    outTab = 'air';
+    return out;
+  });
+  const drillsOk =
+    drills.list &&
+    ['land', 'wind', 'wild', 'turn', 'jam'].every(k => drills[k] && drills[k + 'Quiet']) &&
+    drills.retry &&
+    !drills.counted &&
+    drills.back;
+  if (!drillsOk) console.log(JSON.stringify(drills));
+  ok(drillsOk, 'drills: each runs to done on a quiet airfield, a wrong move offers a retry, nothing counts');
+  // handing back shows the end-of-shift report; medals
+  ok(
+    await p.evaluate(() => {
+      const q = s => windows.get('out').querySelector(s),
+        tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      OT().on = true;
+      OT().feats = {};
+      OT().w = {
+        at: Date.now() - 600000,
+        calls: [...Array(8).fill({ k: 'land', ok: true }), { k: 'turn', ok: false }, { k: 'jam', ok: false }]
+      };
+      outDraw(true);
+      tap(q('[data-odesk]'));
+      const rep =
+        !OT().on &&
+        q('.rd-grade')?.textContent === 'B' &&
+        q('.rd-report').querySelectorAll('li').length === 2 &&
+        !OT().w;
+      outFeats({ calls: Array(9).fill({ k: 'land', ok: true }) });
+      const got = MEDALS.find(m => m.id === 'outclean').got();
+      tap(q('.rd-report [data-odesk]'));
+      const again = OT().on && !outReport && !!OT().w && !q('.rd-report');
+      OT().feats = {};
+      return rep && got && again;
+    }),
+    'hand-back: end-of-shift report with grade and tips; medal'
+  );
   ok(!errs.length, 'no page errors ' + errs.join('; '));
   await b.close();
 })();

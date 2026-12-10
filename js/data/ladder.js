@@ -229,6 +229,38 @@ const MEDALS = [
     got: () => !!Q('out').done
   },
   {
+    id: 'outclean',
+    name: 'Clean Night',
+    shape: 'coin',
+    c: ['#8cc8ff', '#14202c'],
+    how: 'Hand back Outstations after eight or more calls with an A grade.',
+    got: () => !!progress.out?.feats?.clean
+  },
+  {
+    id: 'outjam',
+    name: 'Foxhunter',
+    shape: 'pin',
+    c: ['#e8705a', '#2a1412'],
+    how: 'Find a jammer on the North Relay with the direction finder and report it.',
+    got: () => !!progress.out?.feats?.jam
+  },
+  {
+    id: 'outxwind',
+    name: 'Crosswind',
+    shape: 'pin',
+    c: ['#ff9f43', '#2a1c0e'],
+    how: 'Bring the alert pair home on runway 04/22.',
+    got: () => !!progress.out?.feats?.xwind
+  },
+  {
+    id: 'outturn',
+    name: 'Quick Turn',
+    shape: 'coin',
+    c: ['#7fd18b', '#14301e'],
+    how: 'Turn ALERT 1 round (fuel, then weapons) within a minute of it landing.',
+    got: () => !!progress.out?.feats?.turn
+  },
+  {
     id: 'star',
     name: 'Command Star',
     shape: 'medal',
