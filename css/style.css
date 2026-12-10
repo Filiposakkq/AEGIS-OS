@@ -14674,6 +14674,111 @@ body.calm .ld-rung.cur > i {
 }
 
 /* ---------- Survey Control (js/kes.js): side view of ship, tether and wreck ---------- */
+/* flying SKATE-4 by hand and the tether snag (js/kes.js kesFlySvg) */
+.ks-fly {
+  width: 100%;
+  max-height: 260px;
+  font-family: var(--mono);
+  border: 1px solid #22313a;
+  margin: 6px 0;
+}
+.ks-fly .sea {
+  fill: #06141c;
+}
+.ks-fly .bed {
+  fill: #2a2418;
+}
+.ks-fly .md {
+  fill: #18232a;
+  stroke: #4a5d68;
+  stroke-width: 0.3;
+}
+.ks-fly .md.c {
+  stroke: #e8705a;
+}
+.ks-fly .hatch {
+  fill: #000;
+  stroke: #e8705a;
+  stroke-width: 0.3;
+}
+.ks-fly .lb {
+  font-size: 2.4px;
+  fill: #c9d4db;
+}
+.ks-fly .lb.dim {
+  fill: #6f8592;
+}
+.ks-fly .lb.red {
+  fill: #e8705a;
+}
+.ks-fly .tgt {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 0.5;
+}
+.ks-fly .teth {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 0.35;
+}
+.ks-fly .teth.taut {
+  stroke: #e8705a;
+  stroke-width: 0.6;
+}
+.ks-fly .post {
+  stroke: #9fb3bf;
+  stroke-width: 0.8;
+}
+.ks-fly .rov {
+  fill: #f2c14e;
+}
+.ks-fly .lt {
+  fill: #fff;
+}
+.ks-fly .silt {
+  fill: #5a4a30;
+  opacity: 0.85;
+}
+.ks-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: 40px 40px;
+  gap: 4px;
+  margin: 6px 0;
+}
+.ks-pad button {
+  border: 1px solid #33424c;
+  background: #121a20;
+  font-size: 16px;
+}
+.ks-pad .up {
+  grid-column: 2;
+}
+.ks-pad .left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.ks-pad .down {
+  grid-column: 2;
+  grid-row: 2;
+}
+.ks-pad .right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.ks-ten {
+  height: 8px;
+  background: #1a2329;
+  border: 1px solid #33424c;
+}
+.ks-ten span {
+  display: block;
+  height: 100%;
+  background: #f2c14e;
+}
+.ks-ten span.hi {
+  background: #e8705a;
+}
 .ks-dive,
 .ks-fc {
   width: 100%;

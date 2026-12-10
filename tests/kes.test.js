@@ -85,6 +85,63 @@ const { chromium } = require('playwright');
     }),
     'with the ROV down, recover before the ship moves'
   );
+  // a survey run flown by hand through the UI: to the railing on module B and the picture
+  await p.evaluate(() => {
+    progress.kes.rov = 'down';
+    const t = kesSpawn('survey');
+    t.tgt = KES_TARGETS[3];
+    kesDraw(true);
+  });
+  const sid = await p.evaluate(() => kesOpen()[0].id);
+  for (const d of ['left', 'left', 'down', 'down', 'down', 'down', 'down'])
+    await p.click(`.window[data-id="kes"] [data-kfly="${sid}:${d}"]`);
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-kes-fly.png' });
+  await p.click(`.window[data-id="kes"] [data-kshot="${sid}"]`);
+  ok(await p.evaluate(() => kesTasks[0].res?.ok), 'fly SKATE-4 to the mark and take the picture');
+  ok(
+    await p.evaluate(() => {
+      const fly = (t, ds) => ds.split(' ').forEach(d => !t.res && kesFly(t, d));
+      const a = kesSpawn('survey');
+      fly(a, 'right right down down down down down down');
+      const b = kesSpawn('survey');
+      b.tgt = KES_TARGETS[0];
+      fly(b, 'left left left left left left left left down down down down down down down down down up');
+      kesShot(b);
+      const c = kesSpawn('survey');
+      fly(c, 'left down down down down down down down down');
+      return !a.res.ok && /hatch/.test(progress.kes.log[1].what) && !b.res.ok && b.silt === 1 && c.pos[1] === 32;
+    }),
+    'the hatch of module C and the seabed are wrong; module B is in the way'
+  );
+  // the snag: slack first, then back round the side it went; hauling parts it
+  ok(
+    await p.evaluate(() => {
+      const a = kesSpawn('snag');
+      a.side = 'left';
+      kesSnag(a, 'left');
+      const tight = a.ten > KES_SNAG.start;
+      kesSnag(a, 'slack');
+      kesSnag(a, 'right');
+      kesSnag(a, 'left');
+      const b = kesSpawn('snag');
+      kesSnag(b, 'haul');
+      return tight && a.res.ok && !b.res.ok && progress.kes.rov === 'deck';
+    }),
+    'a snag: pay out slack, fly back round; hauling parts the tether'
+  );
+  ok(
+    await p.evaluate(() => {
+      progress.kes.rov = 'down';
+      const t = kesSpawn('snag');
+      t.ten = 99;
+      kesTick();
+      const parted = t.res && !t.res.ok;
+      const u = kesSpawn('survey');
+      kesTick();
+      return parted && u.res?.gone;
+    }),
+    'a snag left alone parts; a survey closes once the ROV is up'
+  );
   await p.click('.window[data-id="kes"] [data-ktab="weather"]');
   await p.waitForTimeout(200);
   ok(
