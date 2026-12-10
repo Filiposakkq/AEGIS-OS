@@ -112,6 +112,12 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F54 | — | feature | No weather or after-action on the radar. | Storm cells (hide tracks, more clutter, ground the pair over VANTA-3); graded end-of-watch report on hand-over. | added |
 | F55 | — | feature | Flat scope. | Sweep afterglow, longer trails, glow, spin-up on taking the watch, two jets that roll before take-off, scramble and visual-ID cards, height side view. | added |
 | F56 | 1 | major | Reinvestigation gave an infraction for answers the player could not know (a logged copy, local-clock night hours, the exact infraction count) and never said which was wrong. | "Check my record" under each question; a mismatch sends the form back once, marked, with no infraction; only signing a false answer again is an infraction. | fixed |
+| F57 | — | feature | Radar hints never went away, so the radar played itself. | Hints fade with the record: all until 15 right calls, urgent only until 40, then behind Show radar hints. | added |
+| F58 | — | feature | Airliners could fly through each other unnoticed. | Conflict detection (same height, closing): red CONFLICT line with a countdown, alert and sound; radio again to order a climb; separated = right, passed at one height = wrong. | added |
+| F59 | — | feature | A caught target was graded on its own. | The pair holds on its wing and waits for an order (shadow, force to land, shoot down) with a one-minute limit; fuel and bingo under the scope; firing on a crewed aircraft is an infraction. | added |
+| F60 | — | feature | Traffic was the same all watch. | Live watches cycle rush, normal and quiet (eight minutes each) with more airliners and conflicts in the rush. | added |
+| F61 | — | feature | Air Watch was silent. | Guard-radio squelch, warning alarm, conflict alarm and a jet take-off, on the existing sound toggle. | added |
+| F62 | — | feature | Few law-enforcement calls. | Smugglers (transponder off at the coast, down at a hill strip, last-seen mark, 📍 mark-and-report) and REACH 41 escort orders. | added |
 
 ## Story answers
 

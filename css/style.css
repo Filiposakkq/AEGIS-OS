@@ -15968,3 +15968,79 @@ body.mobile .rd-left .rd-scopebox {
   border-left: 2px solid #3a4048;
   background: rgba(255, 255, 255, 0.03);
 }
+/* Air Watch depth: conflicts, last-seen marks, fighter orders, hint levels */
+.rd-cf line {
+  stroke: #ff4a3a;
+  stroke-width: 0.45;
+  stroke-dasharray: 1.2 0.7;
+  animation: rd-strobe 0.8s steps(2) infinite;
+}
+.rd-cf text {
+  fill: #ff7a66;
+  font-family: var(--mono);
+  font-size: 1.8px;
+  font-weight: bold;
+}
+.rd-tk.cf {
+  fill: #ff4a3a;
+  stroke: #ff4a3a;
+}
+.rd-tk.low path {
+  stroke: #ffcf8a;
+  stroke-width: 0.45;
+  fill: none;
+}
+.rd-tk.low text {
+  fill: #ffcf8a;
+  font-size: 1.6px;
+}
+.rd-mark path {
+  fill: #ff5a3c;
+  stroke: #fff;
+  stroke-width: 0.15;
+}
+.rd-mark text {
+  fill: #ff9a88;
+  font-family: var(--mono);
+  font-size: 1.5px;
+}
+.rd-sw.cf {
+  stroke: #ff4a3a;
+  stroke-dasharray: 1.4 0.8;
+}
+.rd-sw.low {
+  stroke: #ffcf8a;
+  fill: none;
+}
+.rd-ord {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.rd-ord button {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 5px 7px;
+  font-family: inherit;
+  border: 1px solid #4aa3ff;
+  background: rgba(20, 40, 60, 0.9);
+  color: #dff0ff;
+}
+.rd-ord button.danger {
+  border-color: #8a3b30;
+  color: #f0a090;
+}
+.rd-ord small {
+  font-size: 10px;
+  opacity: 0.75;
+  font-family: var(--sans, inherit);
+}
+.rd-cues .label small {
+  font-weight: normal;
+  opacity: 0.7;
+  margin-left: 4px;
+}

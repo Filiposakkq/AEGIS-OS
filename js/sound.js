@@ -1,5 +1,6 @@
 // AEGIS OS sound: everything is synthesised with Web Audio (no audio files).
-// snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge, promote.
+// snd.play(type) plays a short clip: hydrophone, sonar, burst, static, radar, tape, charge, promote,
+// and for Air Watch rdradio, rdalarm, rdconflict, rdjet.
 // snd.voice(text) uses the browser's speech voice. snd.morse(text, lamp) keys Morse, calls lamp(true/false) and vibrates on phones.
 // snd.ambient(on) starts or stops the background hum + static used by the taskbar sound button.
 // One audio element plays every voice clip. Phones only let an element play during a tap, so this one is
@@ -156,6 +157,46 @@ const snd = (() => {
       hiss(t + 0.62, 0.14, 0.25, 160, 1.4);
       tone(70, t + 0.62, 0.25, 0.12);
       return 1.3;
+    },
+    // Air Watch: the guard frequency opening, a warning, a conflict, the alert pair taking off
+    rdradio(t) {
+      hiss(t, 0.4, 0.07, 1800, 0.6);
+      tone(1000, t + 0.4, 0.05, 0.03, 'square');
+      return 0.5;
+    },
+    rdalarm(t) {
+      for (let i = 0; i < 3; i++) {
+        tone(880, t + i * 0.5, 0.22, 0.04, 'square');
+        tone(660, t + i * 0.5 + 0.25, 0.22, 0.04, 'square');
+      }
+      return 1.5;
+    },
+    rdconflict(t) {
+      for (let i = 0; i < 4; i++) {
+        tone(1250, t + i * 0.3, 0.12, 0.045, 'square');
+        tone(940, t + i * 0.3 + 0.15, 0.12, 0.045, 'square');
+      }
+      return 1.2;
+    },
+    rdjet(t) {
+      const c = ac(),
+        n = noise(c, 3),
+        f = c.createBiquadFilter(),
+        g = gain(c, 0);
+      f.type = 'bandpass';
+      f.Q.value = 1.2;
+      f.frequency.setValueAtTime(300, t);
+      f.frequency.exponentialRampToValueAtTime(2400, t + 1.6);
+      f.frequency.exponentialRampToValueAtTime(500, t + 3);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.1, t + 1.4);
+      g.gain.linearRampToValueAtTime(0, t + 3);
+      n.connect(f);
+      f.connect(g);
+      n.start(t);
+      n.stop(t + 3);
+      tone(55, t, 2.5, 0.05, 'sawtooth');
+      return 3;
     }
   };
   function play(type) {
