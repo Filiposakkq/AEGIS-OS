@@ -17,6 +17,7 @@ function stormStart(ms = 6 * 60000, strike = Math.random() < 0.4) {
   if (qualMode('out') === 'live' && !outOpen().some(t => t.kind === 'snow')) outSpawn('snow');
   if (strike && qualMode('site') === 'live')
     setTimeout(() => stormOn() && mainsLoss('Lightning strike on the 11 kV line'), 30000);
+  incStorm(); // storm night: linked across the stations on duty (js/incident.js)
 }
 every(() => {
   if (stormOn()) return;

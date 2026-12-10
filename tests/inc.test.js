@@ -1,0 +1,96 @@
+// Linked incidents (Batch F): one event across the stations on duty, the incident board on each station,
+// legs settled by each station's own task or by the world, a deadline that marks the rest missed.
+const { chromium } = require('playwright');
+(async () => {
+  const [, , url, w, h, out = __dirname + '/out'] = process.argv;
+  const b = await chromium.launch();
+  const mob = +w < 700;
+  const p = await b.newPage({ viewport: { width: +w, height: +h }, isMobile: mob, hasTouch: mob });
+  await p.addInitScript(
+    () => (sessionStorage.setItem('aegis-auth', '1'), localStorage.setItem('aegis-induct', 'skip'))
+  );
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto(url);
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => (document.querySelector('#lockscreen').style.display = 'none'));
+  const ok = (c, m) => {
+    console.log((c ? 'PASS ' : 'FAIL ') + m);
+    if (!c) process.exitCode = 1;
+  };
+  // every station qualified and on duty
+  await p.evaluate(() => {
+    progress.rank = 4;
+    progress.open = sealed.map(s => s.id);
+    progress.briefed.push('NIGHTGLASS', 'KESTREL');
+    ['air', 'site', 'out', 'cmd', 'kes'].forEach(k => (Q(k).done = true));
+    ['site', 'out', 'kes'].forEach(k => (progress[k].on = true));
+    openApp('out');
+  });
+  await p.waitForTimeout(600);
+  // storm night: the airfield, KESTREL and the site mains, one board
+  ok(
+    await p.evaluate(() => {
+      stormStart(60000, false);
+      const n = incNow;
+      return (
+        n?.kind === 'storm' &&
+        n.legs.map(l => l.app).join() === 'out,kes,site' &&
+        n.legs[0].task?.kind === 'snow' &&
+        ['swell', 'window'].includes(n.legs[1].task?.kind) &&
+        !!document.querySelector('.window[data-id="out"] .inc-strip .leg.wait')
+      );
+    }),
+    'a storm opens a linked incident on the stations on duty, shown on the board'
+  );
+  if (out) await p.screenshot({ path: out + '/' + (mob ? 'm' : 'd') + '-inc.png' });
+  ok(
+    await p.evaluate(() => {
+      const [a, k] = incNow.legs;
+      a.task.res = { ok: true };
+      k.task.res = { ok: false };
+      mainsLoss('test');
+      incTick();
+      const waiting = incNow.legs[2].res === null;
+      mainsBack('test');
+      incTick();
+      const r = progress.incs?.[0];
+      return (
+        waiting &&
+        !!incNow.over &&
+        r.id === incNow.id &&
+        r.legs.map(l => l.res).join() === 'true,false,true' &&
+        !!document.querySelector('.window[data-id="out"] .inc-strip.done')
+      );
+    }),
+    'each leg settles from its own station; mains back settles power; the incident is kept'
+  );
+  // a leg left past the deadline is missed; tapping a leg opens that station
+  ok(
+    await p.evaluate(() => {
+      incNow = null;
+      wxEnd = 0;
+      stormStart(60000, false);
+      incNow.end = Date.now() - 1;
+      incTick();
+      return incNow.legs.every(l => l.res === false && l.late) && /missed/.test(incStrip());
+    }),
+    'past the deadline every open leg is missed'
+  );
+  await p.click('.window[data-id="out"] .inc-strip [data-incgo="kes"]');
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!windows.get('kes')?.querySelector('.inc-strip')), 'a leg opens its station');
+  ok(
+    await p.evaluate(() => {
+      incNow = null;
+      wxEnd = 0;
+      ['site', 'kes'].forEach(k => (progress[k].on = false));
+      stormStart(60000, false);
+      return !incNow;
+    }),
+    'with one station on duty nothing is linked'
+  );
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+  ok(!errs.length, 'no page errors ' + errs.join('; '));
+  await b.close();
+})();

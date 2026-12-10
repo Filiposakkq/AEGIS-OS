@@ -166,6 +166,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F108 | — | feature | Site Command and Survey Control had no drills. | Drills tab on both (not on the check ride): Site Command 4 (fire evacuation, threat call, countersigned lockdown, clock cut paper first), Survey 4 (dive plan, survey run, snag, sonar). Coach points at each step; nothing counts; the shift state comes back. Drill helpers shared in js/cmd.js. | added |
 | F109 | — | feature | Handing back either station said nothing about the shift. | End-of-shift report on hand-back: grade, a line from the night watch supervisor or Sato, counts and a tip per kind of call missed (write-ups count on Site Command). | added |
 | F110 | — | feature | Neither station had medals. | Eight medals: Clear Head, All Out, Keep Them Talking, Paper Trail (Site Command); Calm Sea, Steady Pilot, Slack Hand, Shadow Reader (Survey). | added |
+| F111 | — | feature | Stations never shared an event: a storm touched each one on its own. | Linked incidents (js/incident.js): one event across the stations on duty (live and on station; at least two). Each station gets a leg settled by its own task or a world check; the incident closes when all settle or at its deadline, and is kept in progress.incs. | added |
+| F112 | — | feature | No view of an incident across stations. | Incident board strip at the top of every station: the incident, its deadline, each leg (waiting, handled, wrong, missed) with what it asks; tap a leg to open that station. Storm night: airfield snow, KESTREL (swell if SKATE-4 is down, else a dive window) and a lightning strike on the site mains 20 s in. | added |
 
 ## Story answers
 

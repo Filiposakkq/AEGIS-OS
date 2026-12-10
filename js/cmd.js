@@ -485,7 +485,7 @@ function cmdApp() {
         : cmdTab === 'card'
           ? cmdCardHtml()
           : `<div class="sp-split"><div class="sp-left">${cmdTab === 'clocks' ? cmdClockSvg() : cmdSiteSvg()}</div>${side}</div>`;
-  return `<div class="radar cmdst">${qualBanner('cmd')}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${cmdDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : c.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !cmdDrill ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+  return `<div class="radar cmdst">${qualBanner('cmd')}${incStrip()}<div class="rd-top"><div><small>SITE COMMAND / K-17 · ${state}</small><b>${cmdDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : c.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !cmdDrill ? `<span class="rd-score">${c.ok} right · ${c.bad} wrong</span><button data-cdesk>${c.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, nm]) => `<button data-ctab="${k}" class="${cmdTab === k ? 'on' : ''}">${nm}</button>`).join('')}</div>${stCoachHtml(cmdDrill, CMD_DRILLS, cmdDrillBad, 'c')}${body}</div>`;
 }
 function cmdDraw(force) {

@@ -422,7 +422,7 @@ function kesApp() {
       : kesTab === 'log'
         ? `<div class="st-pane"><h3>Station log</h3><div class="rd-log">${k.log.length ? k.log.map(e => `<div class="${e.ok ? 'ok' : 'bad'}"><small>${esc(e.at)}</small> ${esc(e.what)} ${e.ok ? '✓' : '✗'}</div>`).join('') : '<p class="muted small">Nothing logged.</p>'}</div></div>`
         : `<div class="sp-split"><div class="sp-left">${kesTab === 'weather' ? kesWeatherHtml() : kesDiveSvg()}</div>${side}</div>`;
-  return `<div class="radar kesst">${qualBanner('kes')}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${kesDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : k.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !kesDrill ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
+  return `<div class="radar kesst">${qualBanner('kes')}${incStrip()}<div class="rd-top"><div><small>SURVEY CONTROL / KESTREL · CONTACT 118</small><b>${kesDrill ? 'DRILL' : m === 'sim' ? 'SIMULATOR' : k.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' && !kesDrill ? `<span class="rd-score">${k.ok} right · ${k.bad} wrong</span><button data-kdesk>${k.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([t, nm]) => `<button data-ktab="${t}" class="${kesTab === t ? 'on' : ''}">${nm}</button>`).join('')}</div>${stCoachHtml(kesDrill, KES_DRILLS, kesDrillBad, 'k')}${body}</div>`;
 }
 function kesDraw(force) {
