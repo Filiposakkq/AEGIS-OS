@@ -16163,3 +16163,250 @@ body.mobile .rd-scopebox:has(.rd-steer) .rd-zp {
   aspect-ratio: 1;
   height: auto;
 }
+/* Air Watch part 2: two jets, the tanker, IFF and radio on the scope, knobs, runway 27 */
+.rd-tk.pair.on path {
+  fill: #9fd0ff;
+  filter: drop-shadow(0 0 0.8px #9fd0ff);
+}
+.rd-tk.pair {
+  cursor: pointer;
+}
+.rd-tk.tanker {
+  fill: #c9b8ff;
+  stroke: #c9b8ff;
+}
+.rd-tk.tanker text {
+  font-size: 1.8px;
+}
+.rd-tk.tanker .hose,
+.rd-fx .hose {
+  stroke: #c9b8ff;
+  stroke-width: 0.35;
+  stroke-dasharray: 0.6 0.4;
+  fill: none;
+}
+.rd-fx .hose {
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+.rd-iffp {
+  fill: none;
+  stroke: #7fe0ff;
+  stroke-width: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rd-ping 1s ease-out infinite;
+}
+@keyframes rd-ping {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+.rd-ifft {
+  font-family: var(--mono);
+  font-size: 1.5px;
+  stroke: none;
+}
+.rd-ifft.ok {
+  fill: #6fcf8a;
+}
+.rd-ifft.m3 {
+  fill: #bfe0ff;
+}
+.rd-ifft.no {
+  fill: #ff8a73;
+}
+.rd-txw line {
+  stroke: #7fe0ff;
+  stroke-width: 0.3;
+  stroke-dasharray: 0.5 0.7;
+  animation: rd-strobe 0.4s steps(2) infinite;
+}
+.rd-txw circle {
+  fill: none;
+  stroke: #7fe0ff;
+  stroke-width: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rd-ping 1.2s ease-out infinite;
+}
+.rd-noise circle {
+  fill: #9dffb8;
+  opacity: 0.5;
+}
+.rd-vecl line {
+  stroke: #ffe08a;
+  stroke-width: 0.45;
+  stroke-dasharray: 1 0.6;
+}
+.rd-vecl text {
+  fill: #ffe08a;
+  font-family: var(--mono);
+  font-size: 2.2px;
+  font-weight: bold;
+}
+.rd-fx .flares circle {
+  fill: #ffb347;
+  filter: drop-shadow(0 0 3px #ff7a1a);
+  animation: rd-fl 0.9s ease-out infinite alternate;
+}
+@keyframes rd-fl {
+  to {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+}
+.rd-fx .tracer {
+  stroke: #ffcf5a;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  animation: rd-tr 0.5s linear infinite;
+}
+@keyframes rd-tr {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.rd-fx .ring {
+  fill: none;
+  stroke-width: 2.5;
+  animation: rd-strobe 0.6s steps(2) infinite;
+}
+.rd-jets {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.rd-jets button.on {
+  border-color: #9fd0ff;
+  background: rgba(74, 163, 255, 0.25);
+}
+.rd-tank {
+  margin-left: 8px;
+  padding: 2px 8px;
+}
+.rd-knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+.rd-knob-w {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.rd-knob-w small {
+  display: block;
+  opacity: 0.7;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.rd-knob {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+  position: relative;
+  background: radial-gradient(circle at 35% 30%, #5a6672, #1c2228 70%);
+  border: 2px solid #0c1014;
+  box-shadow:
+    0 0 0 3px #2a3138,
+    0 2px 4px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--a));
+  transition: transform 0.25s;
+}
+.rd-knob i {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 3px;
+  height: 12px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #ffcf8a;
+}
+.rd-rwy {
+  border: 1px solid var(--line, #3a4048);
+  padding: 6px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.rd-rwy-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rd-rwy-strip {
+  width: 140px;
+  flex: none;
+}
+.rd-rwy-strip rect {
+  fill: #2a2f34;
+  stroke: #6a737c;
+  stroke-width: 0.4;
+}
+.rd-rwy-strip .cl {
+  stroke: #e8eef4;
+  stroke-width: 0.5;
+  stroke-dasharray: 3 2;
+}
+.rd-rwy-strip text {
+  font-size: 3px;
+  fill: #9aa6b0;
+  font-family: var(--mono);
+}
+.rd-rwy-strip .pl {
+  fill: #ffcf8a;
+  animation: rd-roll linear forwards;
+  animation-duration: 20s;
+}
+@keyframes rd-roll {
+  from {
+    transform: translateX(92px);
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+.rd-rwy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.rd-rwy-row .n {
+  font-family: var(--mono);
+  opacity: 0.6;
+}
+.rd-rwy-row.clr b {
+  color: #6fcf8a;
+}
+.rd-rwy-row.emg b {
+  color: #ff7a66;
+}
+.rd-rwy-row button {
+  padding: 2px 8px;
+}
+body.mobile .rd-knobs {
+  grid-template-columns: 1fr;
+}
+.rd-sw.tanker {
+  fill: #c9b8ff;
+}
+.rd-sw.iff {
+  stroke: #7fe0ff;
+}
+.rd-tk.tanker path,
+.rd-tk.pair path {
+  stroke: none;
+}
