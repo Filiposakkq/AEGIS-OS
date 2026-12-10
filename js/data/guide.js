@@ -1007,7 +1007,9 @@ const guideHow = {
       'A snagged tether: tension climbs to 100% and it parts. Pay out slack first, then fly back round the same side of the post the tether went down. Never haul in on a snag.',
       'A dive window comes with a forecast (Weather tab). Launch only if the sea state stays at 3 or below for all three hours of the dive; otherwise hold.',
       'With the ROV down, recover it before anything else: before the ship repositions, before the weather. Nothing goes inside module C.',
-      'The buoy and the old data cable belong to the Independent Review: report, never switch off or cut.'
+      'The buoy and the old data cable belong to the Independent Review: report, never switch off or cut.',
+      'Link lost (the North Relay is jammed): nobody ashore can see the dive. Recover SKATE-4, or keep it on deck.',
+      'A linked incident (storm night, an evacuation, an intruder, a jammed relay) shows the Incident board at the top of every station on duty. Each station has its part; tap a part to open that station. When it closes, the board shows the after-action report.'
     ],
     'A situation left three minutes is missed. Drills practise one skill at a time and never count. Handing the station back shows your end-of-shift report.'
   ],
