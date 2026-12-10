@@ -226,26 +226,31 @@ const storyMessages = [
       'The pilot flew SKATE-4 into module C. The tether snagged on the hatch and parted. The last frame shows the NIGHTGLASS lamp from half a metre away, still lit forty years after Hale’s crew left, and the channel 03 hydrophone in its cradle. SKATE-4 is still down there, with the lamp. — E. Sato'
     ]
   },
+  // finWeak: a messy switch-off adds a line (below)
   {
     id: 'fin-proved',
     on: 'final:proved',
     wait: 60,
-    msg: [
+    msg: () => [
       'REVIEW',
       'After the switch-off',
       '0x03',
-      'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board holds every link from op-47-8 to the buoy, and the Inspector General cannot call it a story. My report goes in tonight with your name on it. Thank you. — H. Arendt'
+      finWeak(
+        'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board holds every link from op-47-8 to the buoy, and the Inspector General cannot call it a story. My report goes in tonight with your name on it. Thank you. — H. Arendt'
+      )
     ]
   },
   {
     id: 'fin-unproved',
     on: 'final:unproved',
     wait: 60,
-    msg: [
+    msg: () => [
       'REVIEW',
       'After the switch-off',
       '0x03',
-      'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board still has gaps, and the Inspector General will call this a story. Prove the rest on the board and I will attach it to my report. — H. Arendt'
+      finWeak(
+        'Room 4-11 is dark and channel 03 is still transmitting. So JANUS never kept it alive; JANUS was only listening, like the rest of us. Your Evidence Board still has gaps, and the Inspector General will call this a story. Prove the rest on the board and I will attach it to my report. — H. Arendt'
+      )
     ]
   },
   // ---------- the second layer: you work for the Board (js/world.js spy*). Hints, the burn, the reveal, your choice ----------
@@ -450,3 +455,12 @@ const FAREWELL_HEAD = {
   signed: ['Your reference', 'Reference: signed.'],
   refused: ['No reference', 'Reference: not signed. Your final report will show it as missing.']
 };
+
+// a messy switch-off (grade C or lower on the incident board, js/incident.js) weakens Arendt's report
+const FIN_WEAK =
+  'One thing will hurt us: the switch-off itself was untidy, and the incident log shows it. The Inspector General reads that log before my report, and will use it against us.';
+const finMessy = () => {
+  const i = (progress.incs || []).find(x => x.kind === 'final');
+  return !!i && 'CF'.includes(incGrade(i.legs.filter(l => l.res).length, i.legs.length));
+};
+const finWeak = body => (finMessy() ? body.replace(' — H. Arendt', ' ' + FIN_WEAK + ' — H. Arendt') : body);
