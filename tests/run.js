@@ -31,6 +31,7 @@ const plan = [
     'cmd',
     'kes',
     'inc',
+    'storyinc',
     'world',
     'quals',
     'guide',

@@ -41,6 +41,17 @@ INC_KINDS.relay = {
     blindDeck: 'Link lost: keep SKATE-4 on deck'
   }
 };
+// the story's incidents (js/acts.js): story: true takes the board from a random incident
+INC_KINDS.blackout = {
+  title: 'Blackout',
+  ms: 600000,
+  story: true,
+  ask: {
+    site: 'Start G1, then close QG: the generator onto the switchboard',
+    radar: 'Keep the watch on UPS power: no missed calls until the lights are back',
+    who: 'Find who used a Hall C terminal in the dark: answer in Mission Control'
+  }
+};
 // after-action report: the call that mattered, by kind
 const INC_LESSON = {
   storm:
@@ -49,7 +60,9 @@ const INC_LESSON = {
   chase:
     'Site Control sees where an intruder is; Site Command shuts the doors. Lock down early and the chase ends in a corridor.',
   relay:
-    'A jammed relay blinds more than the airfield. Find the jammer fast, and nobody flies SKATE-4 without the link.'
+    'A jammed relay blinds more than the airfield. Find the jammer fast, and nobody flies SKATE-4 without the link.',
+  blackout:
+    'A blackout is when someone acts unseen. Get the power back yourself, keep the watch going, then read the log for who was busy in the dark.'
 };
 // the evacuation: how long ago the missing person's badge reads were (the latest is where they were last)
 const INC_READS_MIN = [3, 22, 47];
