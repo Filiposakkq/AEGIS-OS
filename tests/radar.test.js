@@ -624,6 +624,58 @@ const { chromium } = require('playwright');
     return ok;
   });
   o.shape = await decide('shape', 'unknown', 'log');
+  // Air Watch medals: a clean watch with three landings earns two; a weak one earns none
+  o.medals = await p.evaluate(() => {
+    RD().feats = {};
+    rdFeats({ calls: [{ ok: true }, { ok: false }], land: 1 });
+    const none = !Object.keys(RD().feats).length;
+    rdFeats({ calls: Array(9).fill({ ok: true, k: 'civil' }), land: 3 });
+    const got = MEDALS.filter(m => ['cleanwatch', 'runway'].includes(m.id)).every(m => m.got());
+    RD().feats = {};
+    return none && got;
+  });
+  // guided drills: a cleared scope, a coach that moves on as you go, nothing counts, the watch comes back
+  o.drills = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      until = async f => {
+        for (let i = 0; i < 30 && !f(); i++) await wait(100);
+        return !!f();
+      },
+      q = s => windows.get('radar').querySelector(s),
+      before = rdTracks.length,
+      score = [RD().ok, RD().bad];
+    q('[data-rtab="drills"]').click();
+    const list = document.querySelectorAll('.rd-drill').length === RADAR_DRILLS.length;
+    q('[data-rdrill="log"]').click();
+    const t = rdDrill.t,
+      clean = rdLive().length === 1;
+    const hl = await until(() => q(`.rd-tk.rd-hl[data-rtk="${t.id}"]`));
+    rdSel = t.id;
+    refreshApp('radar');
+    const step2 = await until(() => /STEP 2 OF 2/.test(q('.rd-coach').textContent) && q('.rd-hl[data-rcls]'));
+    q('[data-rcls]').value = 'airliner';
+    q('[data-ract="log"]').click();
+    const done = await until(() => /DONE/.test(q('.rd-coach').textContent) && RD().drills.includes('log'));
+    const counted = RD().ok !== score[0] || RD().bad !== score[1];
+    // the runway drill, and a wrong move offers a retry
+    q('[data-rdrill-end]').click();
+    q('[data-rdrill="rwy"]').click();
+    const a = rdDrill.t;
+    q(`[data-rclr="${a.id}"]`).click();
+    Object.assign(a, { x: 50.5, y: 50.5 });
+    rdTick();
+    const rwy = await until(() => RD().drills.includes('rwy'));
+    q('[data-rdrill-end]').click();
+    q('[data-rdrill="radio"]').click();
+    rdSel = rdDrill.t.id;
+    refreshApp('radar');
+    q('[data-rcls]').value = 'light';
+    q('[data-ract="log"]').click();
+    const retry = await until(() => q('.rd-coach.bad [data-rdrill="radio"]'));
+    q('[data-rdrill-end]').click();
+    const back = !rdDrill && rdTracks.length === before && rdTab === 'drills';
+    return list && clean && hl && step2 && done && !counted && rwy && retry && back;
+  });
   await p.evaluate(() => document.querySelector('[data-rtab="tiers"]').click());
   o.tabs = await p.evaluate(() => document.querySelectorAll('.rd-tier').length === RADAR_TIERS.length);
   // the board's Case tab: a wrong answer, then the right one with the right cards

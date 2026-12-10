@@ -16440,3 +16440,64 @@ body.mobile .rd-scope * {
   margin: 2px 0 6px;
   color: #9fb8a8;
 }
+/* guided drills: the list, the coach over the scope, and what to press next */
+.rd-drills {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+.rd-drill {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  background: #0b120e;
+  border: 1px solid #1d2a22;
+  border-radius: 4px;
+}
+.rd-drill .n {
+  font: 700 14px var(--mono);
+  color: #7fbf95;
+  text-align: center;
+}
+.rd-drill.done .n {
+  color: #57c878;
+}
+.rd-drill b {
+  display: block;
+}
+.rd-drill small {
+  color: #8aa394;
+}
+.rd-coach {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: #0f1a14;
+  border: 1px solid #3f7a55;
+  border-left: 4px solid #ffd34d;
+  border-radius: 4px;
+}
+.rd-coach.ok {
+  border-left-color: #57c878;
+}
+.rd-coach.bad {
+  border-left-color: #e0604a;
+}
+.rd-coach p {
+  margin: 4px 0 6px;
+}
+.rd-hl:not(g) {
+  outline: 2px solid #ffd34d;
+  outline-offset: 2px;
+  animation: rd-hl 1.2s ease-in-out infinite;
+}
+.rd-tk.rd-hl circle:not(.hit):not(.tr) {
+  stroke: #ffd34d;
+  stroke-width: 0.7;
+}
+@keyframes rd-hl {
+  50% {
+    outline-color: rgba(255, 211, 77, 0.25);
+  }
+}

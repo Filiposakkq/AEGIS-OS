@@ -138,6 +138,8 @@ Severity: blocker, major, minor, polish. Every item below was found by playing, 
 | F80 | — | feature | Every watch drew from the same kinds of traffic. | Rare nights: a drone swarm (call Security, too many to shoot), an airliner squawking 7700 (bring it in, it lands first), a defector (scramble, read the photo, lead it down, never shoot), a trainer lost in cloud (radio it home, clear it, log it). | added |
 | F81 | — | feature | Records never showed up in Air Watch. | Story echoes: after IMG-004 a faint no-squawk track out of Hangar 2; after UA-013 a slow, flat return at sea. They say which record they match, the Pin card carries it, and nothing needs them. | added |
 | F82 | 3 | minor | A trainer coming home showed "Cleared to land" and no buttons before you had cleared it, so it could not be logged. | The landing note shows only once cleared; until then the cue says to clear it in the runway box. | fixed |
+| F83 | — | feature | The only way to learn an Air Watch skill was the live scope or the graded simulator. | Drills tab: six drills (log an airliner, talk a lost pilot round, scramble and stop a drone, call it in with proof, separate two airliners, land a trainer) on a cleared scope, with a coach that names each step and highlights what to press. A wrong move offers a retry. Nothing counts; the watch comes back after. | added |
+| F84 | — | feature | Air Watch had one medal (qualifying). | Four desk medals: Top Cover (REACH 41 escorted in), Clean Watch (8+ tracks, A grade), Low and Dark (a smuggler caught), Runway 27 (3+ landings, no runway mistakes in a watch). Live watches only. | added |
 
 ## Story answers
 

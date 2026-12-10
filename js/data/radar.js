@@ -722,3 +722,127 @@ storyMessages.push({
     'You passed the check ride. K-17 watches the air over VANTA-3 for us from tonight. Most of what you see is airliners on J-19 and our trainers in SABLE. When R-4808 is hot, whatever is inside it is not your business. Anything heading for my runway is. Check the plans and the notices before you scramble anyone. — O. Kade, Site Chief'
   ]
 });
+
+// Guided drills (Drills tab): a cleared scope, one skill, a coach that points at the next thing to press.
+// Nothing in a drill counts: no score, no simulator streak, no infractions. setup(d) puts its tracks on d.
+// steps: [what to do, done(d), selector to highlight]
+const RADAR_DRILLS = [
+  {
+    id: 'log',
+    name: 'Read and log an airliner',
+    skill: 'The everyday call: most of a watch is this.',
+    setup: d => (d.t = Object.assign(rdSpawn('civil'), { x: 30, y: 26.2 })),
+    steps: [
+      [
+        'Tap the yellow track on the J-19 airway, or its strip on the right.',
+        d => rdSel === d.t.id,
+        d => `[data-rtk="${d.t.id}"]`
+      ],
+      [
+        'Read WHAT THE RADAR TELLS YOU: a flight plan, an airliner squawk, on the airway. Pick Airliner under Identify, then press Log, no action.',
+        d => d.t.res?.ok,
+        () => '[data-rcls]'
+      ]
+    ]
+  },
+  {
+    id: 'radio',
+    name: 'Talk a lost pilot round',
+    skill: 'The guard frequency: a lost pilot needs a heading, not a fighter.',
+    setup: d => (d.t = Object.assign(rdSpawn('stray'), { x: 82, y: 86 })),
+    steps: [
+      [
+        'Tap the track in the south-east: squawk 7000, no flight plan.',
+        d => rdSel === d.t.id,
+        d => `[data-rtk="${d.t.id}"]`
+      ],
+      ['Press 📻 Radio it.', d => !!d.t.talk, () => '[data-rradio]'],
+      ['Pick the reply that turns it away from the range.', d => d.t.radioed, () => '.rd-say-opts button'],
+      ['Now pick Light aircraft under Identify and press Log, no action.', d => d.t.res?.ok, () => '[data-rcls]']
+    ]
+  },
+  {
+    id: 'scramble',
+    name: 'Scramble and stop a drone',
+    skill: 'The alert pair: launch, catch, read the photo, give the order.',
+    setup: d => (d.t = Object.assign(rdSpawn('drone'), { x: 50, y: 22, hdg: 180 })),
+    steps: [
+      ['Tap the low, slow track coming in from the north.', d => rdSel === d.t.id, d => `[data-rtk="${d.t.id}"]`],
+      ['Pick Drone under Identify, then press Scramble intercept.', d => d.t.chase, () => '[data-ract="intercept"]'],
+      [
+        'ALERT 1 is rolling. Tap the scope ahead of the drone to point the jets at it, or just watch them close in.',
+        d => rdPair()?.hold === d.t.id,
+        () => '.rd-scope'
+      ],
+      ['The photo is in. Tap what gives it away: nobody can fly that.', d => rdPair()?.vid, () => '.rd-photo'],
+      [
+        'Nobody on board and heading for the runway: order Shoot it down.',
+        d => d.t.res?.ok,
+        () => '[data-rord="shoot"]'
+      ]
+    ]
+  },
+  {
+    id: 'call',
+    name: 'Call it in, with proof',
+    skill: 'What fighters cannot fix: the right people, and something they can act on.',
+    setup: d => (d.t = rdSpawn('jam')),
+    steps: [
+      [
+        'Tap the slow ship off the coast, at the end of the bright line.',
+        d => rdSel === d.t.id,
+        d => `[data-rtk="${d.t.id}"]`
+      ],
+      [
+        'Pick Jamming under Identify, then press 📞 Call it in.',
+        d => rdCallIn?.id === d.t.id,
+        () => '[data-ract="report"]'
+      ],
+      ['A ship at sea: pick Coast Guard.', d => rdCallIn?.to === 'coast', () => '[data-rag="coast"]'],
+      ['Tick Its track on the scope as proof, then press Make the call.', d => d.t.res?.ok, () => '[data-rpf="path"]']
+    ]
+  },
+  {
+    id: 'sep',
+    name: 'Keep two airliners apart',
+    skill: 'Separation: same height, closing head-on. One climbs.',
+    setup: d => {
+      d.t = rdSpawn('conflict');
+      d.b = rdLive().find(x => x !== d.t && x.kind === 'civil' && x.alt === d.t.alt);
+      const [[ax, ay], [bx, by]] = RADAR_MAP.airway,
+        at = x => ay + ((by - ay) * (x - ax)) / (bx - ax);
+      Object.assign(d.t, { x: 12, y: at(12), hdg: rdBearing({ x: ax, y: ay }, { x: bx, y: by }) });
+      Object.assign(d.b, { x: 88, y: at(88), hdg: (d.t.hdg + 180) % 360 });
+    },
+    steps: [
+      [
+        'Two airliners at one height are closing on J-19: the red CONFLICT ring. Tap one of them.',
+        d => [d.t.id, d.b.id].includes(rdSel) && rdCfNow.length > 0,
+        d => `[data-rtk="${d.t.id}"]`
+      ],
+      ['Press 📻 Radio it.', d => !!(d.t.talk || d.b.talk), () => '[data-rradio]'],
+      [
+        'Pick the first reply: climb immediately, traffic head-on.',
+        d => !!(d.t.climb || d.b.climb),
+        () => '.rd-say-opts button'
+      ]
+    ]
+  },
+  {
+    id: 'rwy',
+    name: 'Land a trainer on runway 27',
+    skill: 'The runway: one at a time, and only with a clearance.',
+    setup: d => {
+      rdRwy = 0;
+      d.t = Object.assign(rdSpawn('arr'), { x: 40, y: 58 });
+    },
+    steps: [
+      [
+        'A trainer is coming home. Find it in the RUNWAY 27 box under the scope and press Clear to land.',
+        d => d.t.clr,
+        d => `[data-rclr="${d.t.id}"]`
+      ],
+      ['Cleared. Watch it in: it is done when it touches down.', d => d.t.gone, () => '.rd-rwy']
+    ]
+  }
+];

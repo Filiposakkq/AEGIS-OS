@@ -149,6 +149,38 @@ const MEDALS = [
     got: () => !!Q('air').done
   },
   {
+    id: 'escort',
+    name: 'Top Cover',
+    shape: 'pin',
+    c: ['#4a9be0', '#1c2a3a'],
+    how: 'Bring REACH 41 in under escort on Air Watch.',
+    got: () => !!progress.radar?.feats?.escort
+  },
+  {
+    id: 'cleanwatch',
+    name: 'Clean Watch',
+    shape: 'coin',
+    c: ['#57c878', '#14301e'],
+    how: 'Hand over an Air Watch with eight or more tracks decided and an A grade.',
+    got: () => !!progress.radar?.feats?.clean
+  },
+  {
+    id: 'smuggler',
+    name: 'Low and Dark',
+    shape: 'pin',
+    c: ['#c98a3a', '#2a1c0e'],
+    how: 'Catch a smuggler on Air Watch: force it down, or mark its strip for the police.',
+    got: () => !!progress.radar?.feats?.smuggle
+  },
+  {
+    id: 'runway',
+    name: 'Runway 27',
+    shape: 'coin',
+    c: ['#e8eef4', '#2b3440'],
+    how: 'Hand over an Air Watch with three or more landings and no runway mistakes.',
+    got: () => !!progress.radar?.feats?.rwy
+  },
+  {
     id: 'keys',
     name: 'Site Keys',
     shape: 'medal',

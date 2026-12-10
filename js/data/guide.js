@@ -951,7 +951,8 @@ const guideHow = {
       'Scramble at a second target while the pair flies together and ALERT 2 breaks off. Call the tanker when fuel runs short.',
       'Drag a line out of a selected aircraft to give it a new heading. Clear landings one at a time in the Runway 27 queue; a mayday goes first.',
       'Gain and the clutter filter clean up the scope, but turned too far they hide storms, or slow drones.',
-      'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.'
+      'R-4808 is a weapons test range. When it is hot, close it if something uncleared is about to fly in. Leave the test traffic alone.',
+      'Unsure of a skill? The Drills tab runs it on a cleared scope with a coach pointing at each step. Drills never count.'
     ],
     'Wrong calls bring angry calls and can be infractions. Right calls raise your case rank. The plain hints fade as you get better: urgent ones only after 15 right calls, none unless you ask after 40. The evening rush brings more traffic. Hand over the watch to get a graded report.'
   ],
