@@ -70,6 +70,27 @@ const { chromium } = require('playwright');
     }),
     'I2: a switch-off graded C or lower weakens Arendt’s report; a B does not'
   );
+  // one month later: three minutes after the farewells
+  await p.evaluate(() => {
+    progress.endAt = Date.now() - 400000;
+    progress.got.push('fin-proved');
+  });
+  await p.waitForTimeout(6000);
+  ok(
+    await p.evaluate(() => {
+      const m = inbox().find(x => x.key === 'end-month');
+      return (
+        !!m &&
+        m.subject === 'One month later' &&
+        m.body.includes(EPI.spy.confront) &&
+        m.body.includes(EPI.dive.held) &&
+        m.body.includes(EPI.ig[0][0]) &&
+        /3 of 4 signed\. A\. Petrov would not sign\./.test(m.body) &&
+        m.body.endsWith(EPI.end)
+      );
+    }),
+    'I3: one month later is put together from the choice, the dive, the report and the references'
+  );
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
 })();

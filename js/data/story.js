@@ -464,3 +464,56 @@ const finMessy = () => {
   return !!i && 'CF'.includes(incGrade(i.legs.filter(l => l.res).length, i.legs.length));
 };
 const finWeak = body => (finMessy() ? body.replace(' — H. Arendt', ' ' + FIN_WEAK + ' — H. Arendt') : body);
+
+// ---------- one month later: the epilogue, put together from your choices (js/world.js sends it) ----------
+const EPI = {
+  spy: {
+    expose:
+      'A. Petrov’s hearing was closed to the site. M. Voss runs the night watch now, and does not talk about her.',
+    poison: 'A. Petrov is still at her desk. The forums call the Night Forecast a hoax, and she has stopped posting.',
+    confront: 'A. Petrov brings two cups to the night shift now. One of them is for you.'
+  },
+  dive: {
+    held: 'SKATE-4 is back in its cradle on KESTREL’s deck. Sato’s photographs of the lamp in module C are in a sealed annex.',
+    inside: 'SKATE-4 is still in module C. On calm nights the hydrophone picks up its pinger, next to the lamp.'
+  },
+  ig: [
+    [
+      'The Inspector General accepted H. Arendt’s report. Room 4-11 stays dark.',
+      'The Inspector General has not ruled on H. Arendt’s report. She keeps a list of the gaps on her desk.'
+    ],
+    [
+      'The Inspector General accepted H. Arendt’s report, but only after reading the switch-off incident log twice.',
+      'The Inspector General has not ruled on H. Arendt’s report. She keeps a list of the gaps, with the switch-off incident log on top.'
+    ]
+  ],
+  end: 'Channel 03 is still transmitting. Last night the buoy picked up one more line, eleven minutes before anyone could have sent it: SO ARE YOU.'
+};
+const mentorShort = m => QUALS[DUTY_DESKS.find(k => QUALS[k].mentor === m)]?.mentorName.split(',')[0] || m;
+storyMessages.push({
+  id: 'end-month',
+  on: 'end:month',
+  msg: () => {
+    const refs = Object.entries(progress.refs || {}),
+      no = refs.filter(([, r]) => r === 'refused').map(([m]) => mentorShort(m));
+    const refLine = !refs.length
+      ? ''
+      : no.length
+        ? `Your references: ${refs.length - no.length} of ${refs.length} signed. ${no.join(' and ')} would not sign.`
+        : `Your references: all ${refs.length} signed.`;
+    return [
+      'EPILOGUE',
+      'One month later',
+      null,
+      [
+        EPI.spy[progress.spy] || '',
+        EPI.dive[ACT().dive] || EPI.dive.held,
+        EPI.ig[+finMessy()][progress.got.includes('fin-proved') ? 0 : 1],
+        refLine,
+        EPI.end
+      ]
+        .filter(Boolean)
+        .join(' ')
+    ];
+  }
+});
