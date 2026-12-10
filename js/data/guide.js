@@ -974,6 +974,8 @@ const guideHow = {
       'A task has a checklist: set the controls until every line is ticked, then confirm.',
       'Airfield: arrester cables (wires that catch landing jets) up for hook landings, down for take-offs. The plough only drives onto a closed runway.',
       'Wind: the crosswind on the runway in use must stay under 15 kt. When the wind shifts, switch to the runway (09/27 or 04/22) that points closest into it. Gulls or deer on the runway: send the bird patrol.',
+      'Alert pair: after a landing, refuel ALERT 1 first and arm it after, never both at once. Set readiness as Kade asks; scrambles go from ready-5.',
+      'Jamming: hop the link to a clean sub-channel (the tall red bar is the jammer), then turn the direction finder until the signal is 90% or more, and report.',
       'North Relay: tap a circle to move traffic onto a link. A failed link carries nothing, no link may go over capacity, and secret traffic never goes over HF (open radio).',
       'Hangar 2 belongs to IRON VEIL: report it, never operate it.',
       'Field trip tab: take the supply flight to VANTA-3 (runway clear, no storm) and look at what the records point at.'

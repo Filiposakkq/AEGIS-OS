@@ -13084,6 +13084,56 @@ body.mobile .sp-split {
   font-size: 2px;
   fill: #f2c14e;
 }
+/* the relay map keeps its size when the jamming panel is open: the column scrolls instead */
+.outst .sp-left {
+  overflow-y: auto;
+}
+.outst .sp-left > * {
+  flex-shrink: 0;
+}
+.os-nr .df {
+  stroke: #e8705a;
+  stroke-width: 0.4;
+  stroke-dasharray: 1.5 1;
+  fill: none;
+}
+.os-nr .jam {
+  font-size: 4px;
+  fill: #e8705a;
+}
+.os-spec {
+  display: flex;
+  gap: 6px;
+  height: 90px;
+  align-items: flex-end;
+}
+.os-spec button {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line, #3a4048);
+  background: #0e1317;
+}
+.os-spec button.on {
+  border-color: #ff9f43;
+}
+.os-spec i {
+  display: block;
+  background: #4a9be0;
+}
+.os-spec .jam i {
+  background: #e8705a;
+}
+.os-spec span {
+  font-size: 12px;
+  text-align: center;
+}
+.os-ctrl b.ok,
 .os-ctrl > b.ok {
   color: #7fd18b;
 }

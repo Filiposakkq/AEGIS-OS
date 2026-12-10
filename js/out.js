@@ -13,6 +13,7 @@ Object.assign(
   { ...progress }
 );
 progress.out.af.use ||= '09/27'; // saves from before the second runway
+progress.out.af.ready ||= 'ready-5';
 let outTasks = [],
   outSeq = progress.out.seq || 0, // kept in the save so a reload does not reuse task numbers
   outNext = 0,
@@ -25,6 +26,10 @@ let outTasks = [],
   outGhost = false, // the link that is not in the link plan
   outWind = [...OUT_WIND.base], // direction °, knots
   outWild = null, // gulls or deer on runway 09/27: { x, kind }
+  outPair = { fuel: 100, arm: true, hot: false, fueling: false, arming: 0 }, // ALERT 1 on the apron
+  outCh = { SAT: 'A', MW: 'A' }, // sub-channel each radio link is on
+  outJam = null, // a jammer on a link: { link, ch, brg, x, y, where }
+  outDf = 0, // where the direction finder points, degrees
   outSig = '';
 const OT = () => progress.out;
 const outMode = () => qualMode('out');
@@ -37,19 +42,28 @@ const outClear = () => !outVeh.some(outOnRwy);
 const outUp = id => !outDown[id];
 const outLoad = id => OUT_CHANS.filter(c => OT().route[c[0]] === id).reduce((s, c) => s + c[2], 0);
 const outXw = (use, w = outWind) => Math.round(w[1] * Math.abs(Math.sin(((w[0] - OUT_RWYS[use]) * Math.PI) / 180)));
+// the direction finder: 100% pointing straight at the jammer, falling off fast either side
+const outDfSig = () =>
+  outJam ? Math.round(100 * Math.max(0, Math.cos(((outDf - outJam.brg) * Math.PI) / 180)) ** 8) : 0;
+const outJammed = id => outJam?.link === id && outCh[id] === outJam.ch;
 const outCap = id => (outUp(id) ? OUT_LINKS.find(l => l[0] === id)[2] : 0);
 function outVal(k) {
   if (k === 'clear') return outClear();
   if (k === 'snow') return Math.round(outSnow);
   if (k === 'birds') return outWild ? 1 : 0;
   if (k === 'xwind') return outXw(OT().af.use) < OUT_WIND.limit;
+  if (k === 'fuel') return Math.round(outPair.fuel);
+  if (k === 'arm') return outPair.arm;
+  if (k === 'hot') return +outPair.hot;
+  if (k === 'jamch') return outJam && outJammed(outJam.link) ? 1 : 0;
+  if (k === 'df') return outDfSig() >= 90;
   if (k === 'dead') return OUT_CHANS.filter(c => !outUp(OT().route[c[0]])).length;
   if (k === 'over') return OUT_LINKS.filter(([id]) => outUp(id) && outLoad(id) > outCap(id)).length;
   return OT().af[k];
 }
 // 'clear' means two things: on the airfield, nothing on the runway; on the relay, no secret traffic on HF
 const outHfSecret = () => OUT_CHANS.filter(c => c[3] && OT().route[c[0]] === 'HF').length;
-const outNeed = t => (t.kind === 'fade' ? OUT_LINK_NEED : OUT_AF_TASKS[t.kind]?.need) || [];
+const outNeed = t => (t.kind === 'fade' ? OUT_LINK_NEED : t.need || OUT_AF_TASKS[t.kind]?.need) || [];
 const outMet = (t, [k, v]) => (t.kind === 'fade' && k === 'clear' ? outHfSecret() === 0 : outVal(k) === v);
 const outReady = t => outNeed(t).every(n => outMet(t, n));
 
@@ -59,8 +73,36 @@ function outSpawn(kind) {
     id: 'OS-' + (3100 + (progress.out.seq = ++outSeq) - 1),
     kind,
     born: Date.now(),
-    site: kind === 'fade' || kind === 'ghost' ? 'nr' : 'af'
+    site: ['fade', 'ghost', 'jam'].includes(kind) ? 'nr' : 'af'
   };
+  if (kind === 'ready') {
+    const [v, title, text] = OUT_READY.find(r => r[0] !== OT().af.ready);
+    Object.assign(t, { title, text, need: [['ready', v, `Pairs at ${v}`]] });
+  }
+  if (kind === 'turn') outPair = { fuel: 20, arm: false, hot: false, fueling: false, arming: 0 };
+  if (kind === 'jam') {
+    const used = ['MW', 'SAT'].filter(l => outUp(l) && outLoad(l)),
+      link = pick(used.length ? used : ['MW']),
+      [x, y, where] = pick(OUT_JAM_SITES);
+    // bearing from K-17 (the node at 18, 75), north up
+    outJam = {
+      link,
+      ch: outCh[link],
+      x,
+      y,
+      where,
+      brg: Math.round((Math.atan2(x - 18, 75 - y) * 180) / Math.PI + 360) % 360
+    };
+    Object.assign(t, {
+      link,
+      where,
+      brg: outJam.brg,
+      need: OUT_JAM_NEED,
+      title: `Jamming on ${link}`,
+      text: `Someone is transmitting noise on ${link} sub-channel ${outJam.ch}. Hop the link to a clean sub-channel, then turn the direction finder until it points at the jammer, and report it.`,
+      ok: 'Report the jammer to Security'
+    });
+  }
   if (kind === 'snow') outSnow = 100;
   if (kind === 'incursion')
     outVeh.push({ id: 'FUEL 2', kind: 'fuel', x: 138, y: 68, path: OUT_VEH.fuel.slice(1), spd: 5 });
@@ -92,12 +134,15 @@ function outPickKind() {
     mix = [
       ...Object.entries(OUT_AF_TASKS).map(([k, v]) => [k, v.w]),
       ['fade', OUT_TASK_W.fade],
+      ['jam', OUT_TASK_W.jam],
       ...(stage() >= 1 && outIssued() && !outGhost && !OT().cut ? [['ghost', OUT_TASK_W.ghost]] : [])
     ].filter(
       ([k]) =>
         !open.includes(k) &&
         !(k === 'snow' && outSnow) &&
         !(k === 'wild' && outWild) &&
+        !(k === 'jam' && outJam) &&
+        !(k === 'turn') &&
         !(k === 'incursion' && outVeh.some(v => v.kind === 'fuel')) &&
         !(k === 'hangar2' && outH2 > Date.now()) &&
         !(k === 'fade' && Object.keys(outDown).length)
@@ -121,6 +166,8 @@ function outInfraction(what, ev) {
 // one graded call; in training it goes to the simulator or the check ride instead
 function outGrade(t, ok, what) {
   t.res = { ok };
+  if (t.kind === 'jam') outJam = null;
+  if (t.kind === 'turn') outPair.hot = false;
   if (t.link && outDown[t.link] === true) outDown[t.link] = Date.now() + 60000;
   logAccess('OUTSTATIONS', `${t.id} ${outTitle(t).toUpperCase()}`, {
     src: 'OUTSTATIONS',
@@ -183,6 +230,8 @@ function outConfirm(t) {
             [160, 45]
           ]
     );
+  if (ok && t.kind === 'land') outSpawn('turn');
+  if (ok && t.kind === 'jam') outLog(`Jammer on ${t.link}: bearing ${t.brg}°. Security found ${t.where}`, true);
   if (!ok && ['land', 'depart'].includes(t.kind) && !outVal('xwind') && outIssued())
     outInfraction('Cleared a jet onto a runway with the crosswind past its limit');
   if (!ok && ['land', 'depart'].includes(t.kind) && !outClear() && outIssued())
@@ -236,6 +285,16 @@ function outPatrol() {
   path[2][0] = outWild.x;
   outVeh.push({ id: 'PATROL', kind: 'patrol', x: 14, y: 66, path, spd: 6 });
 }
+// ALERT 1 on the apron: refuel, then arm; doing both at once is the mistake
+function outTurn(what) {
+  const p = outPair;
+  if (what === 'fuel' && p.fuel < 100) p.fueling = true;
+  if (what === 'arm' && !p.arm && !p.arming) p.arming = 8;
+  if (p.fueling && p.arming) {
+    p.hot = true;
+    toast('ARMING WHILE REFUELLING: NEVER BOTH AT ONCE');
+  }
+}
 function outFuelOff() {
   const v = outVeh.find(x => x.kind === 'fuel');
   if (v) v.path = OUT_VEH.fuelBack.slice();
@@ -280,9 +339,12 @@ function outTick(t = Date.now()) {
   outVeh = outVeh.filter(v => v.path.length || (v.kind === 'fuel' && v.x < 120));
   for (const [id] of OUT_LINKS) {
     if (typeof outDown[id] === 'number' && t > outDown[id]) delete outDown[id];
-    const want = outDown[id] ? 12 : outBase[id];
+    const want = outDown[id] ? 12 : outJammed(id) ? 28 : outBase[id];
     outQ[id] = Math.max(2, Math.min(99, Math.round(outQ[id] + (want - outQ[id]) * 0.3 + rnd(-2, 2))));
   }
+  const p = outPair;
+  if (p.fueling && (p.fuel = Math.min(100, p.fuel + 8)) >= 100) p.fueling = false;
+  if (p.arming && !--p.arming) p.arm = true;
   for (const k of outOpen())
     if (t - k.born > OUT_MISS_MS) {
       outGrade(k, false, `${outTitle(k)}: left for three minutes.`);
@@ -380,7 +442,7 @@ function outCtrlHtml() {
       `<div class="os-ctrl"><span>${n}</span><div class="seg">${vals.map(v => `<button data-oset="${k}:${v}" class="${a[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>`
   ).join(
     ''
-  )}<div class="os-ctrl"><span>Wind ${String(outWind[0]).padStart(3, '0')}° / ${outWind[1]} kt</span><b class="${outVal('xwind') ? 'ok' : 'bad'}">crosswind on ${a.use}: ${outXw(a.use)} kt</b></div><div class="os-ctrl"><span>Vehicles</span><div class="seg"><button data-oplough>Send the plough</button>${outWild ? '<button data-opatrol>Send the bird patrol</button>' : ''}${outVeh.some(v => v.kind === 'fuel') ? '<button data-ofuel>Call FUEL 2 off</button>' : ''}</div></div></div>`;
+  )}<div class="os-ctrl"><span>Wind ${String(outWind[0]).padStart(3, '0')}° / ${outWind[1]} kt</span><b class="${outVal('xwind') ? 'ok' : 'bad'}">crosswind on ${a.use}: ${outXw(a.use)} kt</b></div><div class="os-ctrl"><span>ALERT 1 · fuel ${Math.round(outPair.fuel)}%${outPair.fueling ? ' ⛽' : ''} · ${outPair.arm ? 'weapons loaded' : outPair.arming ? 'arming…' : 'no weapons'}</span><div class="seg"><button data-oturn="fuel" ${outPair.fuel >= 100 || outPair.fueling ? 'disabled' : ''}>Refuel</button><button data-oturn="arm" ${outPair.arm || outPair.arming ? 'disabled' : ''}>Re-arm</button></div></div><div class="os-ctrl"><span>Vehicles</span><div class="seg"><button data-oplough>Send the plough</button>${outWild ? '<button data-opatrol>Send the bird patrol</button>' : ''}${outVeh.some(v => v.kind === 'fuel') ? '<button data-ofuel>Call FUEL 2 off</button>' : ''}</div></div></div>`;
 }
 // ---------- drawing: the relay ----------
 function outRelaySvg() {
@@ -408,8 +470,17 @@ function outRelaySvg() {
  <path class="ln ${st('MW')}${flow('MW')}" d="M30 70 L82 44 L132 26"/><path class="tower" d="M80 46 L82 39 L84 46 Z"/><text class="lb dim" x="84.6" y="42">REPEATER 1240 m</text>${outDown.MW ? '<text class="wx" x="74" y="36">❄ ❄ ❄</text>' : '<text class="wx dim" x="96" y="34">☁</text>'}${lab('MW', 92, 52)}
  <path class="ln ${st('FIB')}${flow('FIB')}" d="M30 80 C60 90 100 82 120 64 S139 40 140 26"/>${km.map(([x, y, k]) => `<circle class="kmk" cx="${x}" cy="${y}" r=".6"/><text class="lb dim km" x="${x + 1}" y="${y + 2.6}">km ${k}${k === 14 && outDown.FIB ? ' ✂' : ''}</text>`).join('')}${lab('FIB', 52, 80)}
  <path class="ln hf ${st('HF')}${flow('HF')}" d="M8 66 L56 2.6 L146 10"/>${lab('HF', 22, 26)}<text class="lb red" x="22" y="29.2">clear, unencrypted</text>
+ ${outJam ? `<path class="df" d="M18 75 L${(18 + 140 * Math.sin((outDf * Math.PI) / 180)).toFixed(1)} ${(75 - 140 * Math.cos((outDf * Math.PI) / 180)).toFixed(1)}"/><text class="lb red" x="32" y="66">DF ${outDf}°</text>${outDfSig() >= 90 ? `<text class="jam" x="${outJam.x - 1.6}" y="${outJam.y + 1.2}">✕</text><text class="lb red" x="${outJam.x + 2}" y="${outJam.y - 1.4}">jammer</text>` : ''}` : ''}
  ${outGhost ? '<path class="ln ghost flow" style="--d:1.2s" d="M152 26 L152 88 L104 88"/><text class="lb red" x="104" y="86.4">L-0 · not in the link plan</text><text class="lb red" x="104" y="91.2">SYNC +660 s</text>' : ''}
  </svg>${zpCtl('nr')}</div>`;
+}
+// jamming: the link's sub-channels as a spectrum, and the direction finder
+function outJamHtml() {
+  const j = outJam;
+  if (!j) return '';
+  const lvl = c => (c === j.ch ? 92 : 8 + ((c.charCodeAt(0) * 7) % 11));
+  return `<div class="os-jam"><h3>Spectrum · ${j.link}</h3><div class="os-spec">${OUT_SUBCH.map(c => `<button data-och="${j.link}:${c}" class="${outCh[j.link] === c ? 'on' : ''}${c === j.ch ? ' jam' : ''}"><i style="height:${lvl(c)}%"></i><span>${c}</span></button>`).join('')}</div><p class="muted small">Tap a sub-channel to hop ${j.link} onto it. The tall bar is the jammer.</p>
+ <h3>Direction finder</h3><div class="os-ctrl"><span>Bearing ${String(outDf).padStart(3, '0')}° · signal <b class="${outDfSig() >= 90 ? 'ok' : ''}">${outDfSig()}%</b></span><div class="seg">${[-30, -5, 5, 30].map(d => `<button data-odf="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}°</button>`).join('')}</div></div></div>`;
 }
 function outRouteHtml() {
   const r = OT().route;
@@ -430,7 +501,7 @@ function outTaskHtml(t) {
     opts = t.kind === 'ghost' ? OUT_GHOST_OPTS : d?.opts,
     age = Math.round((Date.now() - t.born) / 60000);
   return `<div class="st-alarm os-task"><div class="label">${t.id} · ${t.site === 'af' ? 'AIRFIELD' : 'NORTH RELAY'} · ${age} min</div><b>${esc(outTitle(t))}</b><p>${esc(t.text || d?.text || 'L-0 carries the archive time sync to somewhere that is not in the link plan, eleven minutes early.')}</p>
- ${need.length ? `<ul class="os-check">${need.map(n => `<li class="${outMet(t, n) ? 'ok' : ''}">${outMet(t, n) ? '✓' : '○'} ${esc(n[2])}</li>`).join('')}</ul><div class="st-acts"><button class="action" data-oconf="${t.id}">${esc(d?.ok || 'Traffic restored')}</button></div>` : ''}
+ ${need.length ? `<ul class="os-check">${need.map(n => `<li class="${outMet(t, n) ? 'ok' : ''}">${outMet(t, n) ? '✓' : '○'} ${esc(n[2])}</li>`).join('')}</ul><div class="st-acts"><button class="action" data-oconf="${t.id}">${esc(t.ok || d?.ok || 'Traffic restored')}</button></div>` : ''}
  ${opts ? `<div class="st-acts">${opts.map(([k, n, why]) => `<button data-oopt="${t.id}:${k}" title="${esc(why)}">${n}</button>`).join('')}</div>` : ''}</div>`;
 }
 function outTasksHtml(site) {
@@ -468,8 +539,8 @@ function outApp() {
       : outTab === 'log'
         ? outLogHtml()
         : outTab === 'relay'
-          ? `<div class="sp-split"><div class="sp-left">${outRelaySvg()}${outRouteHtml()}<p class="muted small">Tap a circle to move that traffic onto that link. Secret traffic never goes over HF.</p></div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('nr')}</aside></div>`
-          : `<div class="sp-split"><div class="sp-left">${outAfSvg()}${outCtrlHtml()}</div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('af')}<h3>Notices</h3><ul class="st-notes"><li>Hook landings need the arrester cables up; take-offs need them down.</li><li>The plough only drives onto a closed runway.</li><li>Crosswind limit 15 kt: use the runway that points closest into the wind.</li><li>Wildlife on the runway: send the bird patrol before anything moves.</li><li>Hangar 2 is IRON VEIL. Not ours.</li></ul></aside></div>`;
+          ? `<div class="sp-split"><div class="sp-left">${outRelaySvg()}${outJamHtml()}${outRouteHtml()}<p class="muted small">Tap a circle to move that traffic onto that link. Secret traffic never goes over HF.</p></div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('nr')}</aside></div>`
+          : `<div class="sp-split"><div class="sp-left">${outAfSvg()}${outCtrlHtml()}</div><aside class="st-pane"><h3>Tasks</h3>${outTasksHtml('af')}<h3>Notices</h3><ul class="st-notes"><li>Hook landings need the arrester cables up; take-offs need them down.</li><li>The plough only drives onto a closed runway.</li><li>Crosswind limit 15 kt: use the runway that points closest into the wind.</li><li>Wildlife on the runway: send the bird patrol before anything moves.</li><li>Turnaround: refuel first, then arm. Never both at once.</li><li>Scrambles go from ready-5 only.</li><li>Hangar 2 is IRON VEIL. Not ours.</li></ul></aside></div>`;
   return `<div class="radar outst">${qualBanner('out')}<div class="rd-top"><div><small>OUTSTATIONS / VANTA-3 · NORTH RELAY</small><b>${m === 'sim' ? 'SIMULATOR' : o.on ? 'ON STATION' : 'OFF STATION'}</b></div>${m === 'live' ? `<span class="rd-score">${o.ok} right · ${o.bad} wrong</span><button data-odesk>${o.on ? 'Hand back the station' : 'Take the station'}</button>` : ''}</div>
  <div class="toolbar apptabs">${tabs.map(([k, n]) => `<button data-otab="${k}" class="${outTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${body}</div>`;
 }
@@ -485,6 +556,10 @@ function outDraw(force) {
       outH2 > Date.now(),
       outGhost,
       outWind.join(),
+      outDf,
+      JSON.stringify(outCh),
+      !!outJam,
+      [Math.round(outPair.fuel), outPair.arm, outPair.hot, outPair.fueling, !!outPair.arming].join(),
       outWild?.kind,
       OT().log.length,
       outVeh.map(v => v.kind).join(),
@@ -515,7 +590,7 @@ function outDraw(force) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest(
-    '[data-otab],[data-odesk],[data-oset],[data-oplough],[data-opatrol],[data-ofuel],[data-oroute],[data-oconf],[data-oopt]'
+    '[data-otab],[data-odesk],[data-oset],[data-oplough],[data-opatrol],[data-oturn],[data-och],[data-odf],[data-ofuel],[data-oroute],[data-oconf],[data-oopt]'
   );
   if (!b || !b.closest('[data-id="out"]')) return; // the window: in the console layout the tabs sit in its side nav
   const d = b.dataset;
@@ -527,7 +602,13 @@ document.addEventListener('click', e => {
   } else if (d.oset) outSet(...d.oset.split(':'));
   else if ('oplough' in d) outPlough();
   else if ('opatrol' in d) outPatrol();
-  else if ('ofuel' in d) outFuelOff();
+  else if (d.oturn) outTurn(d.oturn);
+  else if (d.odf) outDf = (outDf + +d.odf + 360) % 360;
+  else if (d.och) {
+    const [l, c] = d.och.split(':');
+    outCh[l] = c;
+    logAccess('OUTSTATIONS', `${l} HOPPED TO SUB-CHANNEL ${c}`, { src: 'NORTH RELAY' });
+  } else if ('ofuel' in d) outFuelOff();
   else if (d.oroute) outRoute(...d.oroute.split(':'));
   else if (d.oconf) {
     const t = outOpen().find(x => x.id === d.oconf);

@@ -122,6 +122,40 @@ const { chromium } = require('playwright');
     }),
     'wildlife: bird patrol disperses it, then the landing is clear'
   );
+  // turnaround: a landing leaves ALERT 1 empty; arming while refuelling is wrong, fuel then arm is right
+  ok(
+    await p.evaluate(() => {
+      const run = both => {
+        const t = outSpawn('turn');
+        outDraw(true);
+        const w = windows.get('out');
+        w.querySelector('[data-oturn="fuel"]').click();
+        if (both) w.querySelector('[data-oturn="arm"]').click();
+        for (let i = 0; i < 12; i++) outTick();
+        if (!both) outTurn('arm');
+        for (let i = 0; i < 10; i++) outTick();
+        outConfirm(t);
+        return t.res.ok;
+      };
+      const landed = outTasks.some(t => t.kind === 'turn');
+      return landed && !run(true) && run(false);
+    }),
+    'turnaround: spawned by a landing; fuel then arm, never both at once'
+  );
+  // alert state: set the readiness Kade asks for; a scramble needs ready-5
+  ok(
+    await p.evaluate(() => {
+      OT().af.ready = 'ready-5';
+      const t = outSpawn('ready'),
+        dep = OUT_AF_TASKS.depart.need.some(n => n[0] === 'ready' && n[1] === 'ready-5');
+      outDraw(true);
+      windows.get('out').querySelector('[data-oset="ready:ready-15"]').click();
+      outConfirm(t);
+      OT().af.ready = 'ready-5';
+      return dep && t.need[0][1] === 'ready-15' && t.res.ok;
+    }),
+    'alert state: readiness set as asked; scrambles need ready-5'
+  );
   // Hangar 2: closing it is an infraction and Kade calls
   ok(
     await p.evaluate(() => {
@@ -162,6 +196,29 @@ const { chromium } = require('playwright');
       return progress.infractions.length === n + 1;
     }),
     'secret traffic on HF is an infraction'
+  );
+  // jamming: hop off the jammed sub-channel and point the direction finder at it, through the relay tab
+  ok(
+    await p.evaluate(() => {
+      outTab = 'relay';
+      const t = outSpawn('jam'),
+        q = s => windows.get('out').querySelector(s),
+        l = t.link;
+      for (let i = 0; i < 10; i++) outTick();
+      const weak = outQ[l] < 60;
+      outDraw(true);
+      const shown = !!q('.os-spec') && !!q('.os-nr .df');
+      outConfirm(t);
+      const early = !t.res.ok;
+      const t2 = outSpawn('jam');
+      outDraw(true);
+      q(`[data-och="${t2.link}:${OUT_SUBCH.find(c => c !== outJam.ch)}"]`).click();
+      for (let i = 0; i < 80 && !outVal('df'); i++) q('[data-odf="5"]').click();
+      const found = !!q('.os-nr .jam');
+      outConfirm(t2);
+      return weak && shown && early && found && t2.res.ok && !outJam;
+    }),
+    'jamming: hop sub-channel, direction finder on the jammer, report'
   );
   ok(
     await p.evaluate(() => {
